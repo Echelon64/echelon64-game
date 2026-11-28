@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ECHELON 64 — Checkers Arena</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none; }
+  body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 12px; }
+  .header { width: 100%; max-width: 420px; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #1e293b; border-radius: 12px; margin-bottom: 12px; border: 1px solid #334155; }
+  .logo { font-weight: 800; font-size: 18px; letter-spacing: 1px; color: #38bdf8; }
+  .logo span { color: #f8fafc; }
+  .wallet-btn { background: #2563eb; color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; }
+  .wallet-btn.connected { background: #059669; }
+  .lobby, .game-screen { width: 100%; max-width: 420px; }
+  .card { background: #1e293b; border-radius: 14px; padding: 16px; border: 1px solid #334155; margin-bottom: 12px; }
+  .card h2 { font-size: 15px; color: #94a3b8; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .arena-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .arena-btn { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px 10px; text-align: center; cursor: pointer; transition: 0.2s; }
+  .arena-btn:active { transform: scale(0.97); }
+  .arena-btn .stake { font-size: 18px; font-weight: 800; color: #f8fafc; }
+  .arena-btn .prize { font-size: 12px; color: #34d399; margin-top: 4px; font-weight: 600; }
+  .arena-btn.free { border-color: #38bdf8; }
+  .arena-btn.free .prize { color: #38bdf8; }
+  .player-bar { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 10px 14px; border-radius: 10px; border: 1px solid #334155; margin: 8px 0; }
+  .player-bar.active { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.2); }
+  .timer { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; padding: 4px 10px; background: #0f172a; border-radius: 6px; color: #f8fafc; }
+  .timer.low { color: #ef4444; }
+  .board { width: 100%; aspect-ratio: 1 / 1; display: grid; grid-template-columns: repeat(8, 1fr); border: 3px solid #334155; border-radius: 8px; overflow: hidden; }
+  .cell { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
+  .cell.light { background: #cbd5e1; }
+  .cell.dark { background: #334155; }
+  .cell.valid::after { content: ''; width: 14px; height: 14px; background: rgba(56, 189, 248, 0.7); border-radius: 50%; }
+  .piece { width: 76%; height: 76%; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; transition: transform 0.15s; box-shadow: 0 4px 6px rgba(0,0,0,0.4); }
+  .piece.white { background: radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1); border: 2px solid #94a3b8; color: #0f172a; }
+  .piece.black { background: radial-gradient(circle at 30% 30%, #475569, #0f172a); border: 2px solid #64748b; color: #f8fafc; }
+  .piece.selected { transform: scale(1.12); box-shadow: 0 0 0 3px #38bdf8; }
+  .piece.king::before { content: '♛'; font-size: 18px; }
+  .status-bar { text-align: center; font-size: 13px; color: #94a3b8; margin: 6px 0; min-height: 18px; }
+  .back-btn { width: 100%; padding: 12px; background: #334155; color: #f8fafc; border: none; border-radius: 10px; font-weight: 600; margin-top: 10px; cursor: pointer; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.9); align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+  .modal-box { background: #1e293b; border: 1px solid #38bdf8; border-radius: 16px; padding: 24px; text-align: center; max-width: 340px; width: 100%; }
+  .modal-box h3 { font-size: 22px; margin-bottom: 8px; color: #34d399; }
+  .modal-box p { font-size: 14px; color: #cbd5e1; margin-bottom: 18px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">ECHELON <span>64</span></div>
+  <button id="walletBtn" class="wallet-btn" onclick="toggleWallet()">Connect Wallet</button>
+</div>
+
+<div id="lobby" class="lobby">
+  <div class="card">
+    <h2>Checkers Arena • 1v1 Blitz (10s/move)</h2>
+    <div class="arena-grid">
+      <div class="arena-btn free" onclick="startGame(0)">
+        <div class="stake">FREE</div>
+        <div class="prize">Practice Mode</div>
+      </div>
+      <div class="arena-btn" onclick="startGame(1)">
+        <div class="stake">1 USDT</div>
+        <div class="prize">Win 1.80 USDT (90%)</div>
+      </div>
+      <div class="arena-btn" onclick="startGame(5)">
+        <div class="stake">5 USDT</div>
+        <div class="prize">Win 9.00 USDT (90%)</div>
+      </div>
+      <div class="arena-btn" onclick="startGame(10)">
+        <div class="stake">10 USDT</div>
+        <div class="prize">Win 18.00 USDT (90%)</div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="font-size: 12px; color: #94a3b8; line-height: 1.5;">
+    <strong style="color: #f8fafc;">Smart Contract Rules:</strong><br>
+    • Both players deposit equal entry fee.<br>
+    • Winner automatically receives 90% of total pool.<br>
+    • 10% platform fee • 10 sec per move anti-cheat timer.
+  </div>
+</div>
+
+<div id="gameScreen" class="game-screen hidden">
+  <div class="player-bar" id="topBar">
+    <div><strong id="oppName">Opponent (Black)</strong><div style="font-size:11px;color:#94a3b8;" id="poolInfo">Pool: 0 USDT</div></div>
+    <div class="timer" id="blackTimer">00:10</div>
+  </div>
+
+  <div class="board" id="board"></div>
+  <div class="status-bar" id="statusText">White's turn</div>
+
+  <div class="player-bar active" id="bottomBar">
+    <div><strong>You (White)</strong><div style="font-size:11px;color:#34d399;" id="walletStatus">Demo Balance</div></div>
+    <div class="timer" id="whiteTimer">00:10</div>
+  </div>
+
+  <button class="back-btn" onclick="exitGame()">Forfeit / Back to Lobby</button>
+</div>
+
+<div id="winModal" class="modal">
+  <div class="modal-box">
+    <h3 id="winTitle">VICTORY!</h3>
+    <p id="winDesc">Smart contract payout: +1.80 USDT</p>
+    <button class="wallet-btn" style="width:100%;padding:12px;" onclick="closeModal()">Back to Arena</button>
+  </div>
+</div>
+
+<script>
+let walletConnected = false;
+let currentStake = 0;
+let board = [];
+let turn = 'white';
+let selected = null;
+let validMoves = [];
+let moveTime = 10;
+let timerInterval = null;
+
+function toggleWallet() {
+  const btn = document.getElementById('walletBtn');
+  walletConnected = !walletConnected;
+  if (walletConnected) {
+    btn.textContent = '0x71C...89A (50 USDT)';
+    btn.classList.add('connected');
+  } else {
+    btn.textContent = 'Connect Wallet';
+    btn.classList.remove('connected');
+  }
+}
+
+function startGame(stake) {
+  if (stake > 0 && !walletConnected) {
+    alert('Please connect your Web3 wallet first (top right button) or play FREE mode.');
+    return;
+  }
+  currentStake = stake;
+  document.getElementById('lobby').classList.add('hidden');
+  document.getElementById('gameScreen').classList.remove('hidden');
+  document.getElementById('poolInfo').textContent = stake === 0 ? 'Practice Match' : `Pool: ${(stake*2).toFixed(2)} USDT • Win: ${(stake*1.8).toFixed(2)} USDT`;
+  document.getElementById('walletStatus').textContent = walletConnected ? '0x71C...89A' : 'Free Mode';
+  initBoard();
+  startTurnTimer();
+}
+
+function exitGame() {
+  clearInterval(timerInterval);
+  document.getElementById('gameScreen').classList.add('hidden');
+  document.getElementById('lobby').classList.remove('hidden');
+}
+
+function initBoard() {
+  board = Array(8).fill(null).map(() => Array(8).fill(null));
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      if ((r + c) % 2 === 1) {
+        if (r < 3) board[r][c] = { color: 'black', king: false };
+        if (r > 4) board[r][c] = { color: 'white', king: false };
+      }
+    }
+  }
+  turn = 'white';
+  selected = null;
+  validMoves = [];
+  renderBoard();
+}
+
+function startTurnTimer() {
+  clearInterval(timerInterval);
+  moveTime = 10;
+  updateTimersUI();
+  timerInterval = setInterval(() => {
+    moveTime--;
+    updateTimersUI();
+    if (moveTime <= 0) {
+      clearInterval(timerInterval);
+      endGame(turn === 'white' ? 'black' : 'white', 'Time expired!');
+    }
+  }, 1000);
+}
+
+function updateTimersUI() {
+  const wEl = document.getElementById('whiteTimer');
+  const bEl = document.getElementById('blackTimer');
+  document.getElementById('bottomBar').classList.toggle('active', turn === 'white');
+  document.getElementById('topBar').classList.toggle('active', turn === 'black');
+  if (turn === 'white') {
+    wEl.textContent = `00:${moveTime < 10 ? '0'+moveTime : moveTime}`;
+    wEl.classList.toggle('low', moveTime <= 3);
+    bEl.textContent = '00:10'; bEl.classList.remove('low');
+  } else {
+    bEl.textContent = `00:${moveTime < 10 ? '0'+moveTime : moveTime}`;
+    bEl.classList.toggle('low', moveTime <= 3);
+    wEl.textContent = '00:10'; wEl.classList.remove('low');
+  }
+}
+
+function getMovesForPiece(r, c, bState) {
+  const p = bState[r][c];
+  if (!p) return [];
+  const moves = [];
+  const dirs = p.king ? [[-1,-1],[-1,1],[1,-1],[1,1]] : (p.color === 'white' ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]]);
+  const capDirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
+
+  capDirs.forEach(([dr, dc]) => {
+    const mr = r + dr, mc = c + dc, jr = r + 2*dr, jc = c + 2*dc;
+    if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && bState[mr][mc] && bState[mr][mc].color !== p.color && !bState[jr][jc]) {
+      moves.push({ toR: jr, toC: jc, capR: mr, capC: mc });
+    }
+  });
+
+  if (moves.length === 0) {
+    dirs.forEach(([dr, dc]) => {
