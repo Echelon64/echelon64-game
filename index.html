@@ -1,4 +1,4 @@
-9<!DOCTYPE html>
+89<!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
 <meta charset="UTF-8">
@@ -431,6 +431,10 @@ function chsMoves(r, c) {
     [{dr:-2,dc:-1},{dr:-2,dc:1},{dr:-1,dc:-2},{dr:-1,dc:2},{dr:1,dc:-2},{dr:1,dc:2},{dr:2,dc:-1},{dr:2,dc:1}].forEach(function(x){ push(r+x.dr, c+x.dc); });
   } else if (p.t === 'K') {
     [{dr:-1,dc:-1},{dr:-1,dc:0},{dr:-1,dc:1},{dr:0,dc:-1},{dr:0,dc:1},{dr:1,dc:-1},{dr:1,dc:0},{dr:1,dc:1}].forEach(function(x){ push(r+x.dr, c+x.dc); });
+    if (!p.moved && c === 4) {
+      if (!getCell(r, 5) && !getCell(r, 6) && getCell(r, 7) && getCell(r, 7).t === 'R' && !getCell(r, 7).moved) res.push({ tr:r, tc:6, castle:'K', score:15 });
+      if (!getCell(r, 3) && !getCell(r, 2) && !getCell(r, 1) && getCell(r, 0) && getCell(r, 0).t === 'R' && !getCell(r, 0).moved) res.push({ tr:r, tc:2, castle:'Q', score:12 });
+    }
   } else {
     var dirs = [];
     if (p.t === 'R' || p.t === 'Q') dirs.push({dr:-1,dc:0},{dr:1,dc:0},{dr:0,dc:-1},{dr:0,dc:1});
@@ -455,6 +459,7 @@ function tap(r, c) {
 
 function execMove(fr, fc, mv) {
   var p = getCell(fr, fc), victim = getCell(mv.tr, mv.tc);
+  p.moved = true;
   setCell(mv.tr, mv.tc, p); setCell(fr, fc, null);
   lastMv = { fr:fr, fc:fc, tr:mv.tr, tc:mv.tc };
 
@@ -463,12 +468,27 @@ function execMove(fr, fc, mv) {
     else beep(460, 0.07);
     if ((p.c === 'w' && mv.tr === 0) || (p.c === 'b' && mv.tr === 7)) p.k = true;
   } else {
+    if (mv.castle === 'K') { var rk = getCell(fr, 7); setCell(fr, 5, rk); setCell(fr, 7, null); }
+    if (mv.castle === 'Q') { var rq = getCell(fr, 0); setCell(fr, 3, rq); setCell(fr, 0, null); }
     beep(victim ? 300 : 480, 0.08);
     if (p.t === 'P' && (mv.tr === 0 || mv.tr === 7)) { p.t = 'Q'; p.id = p.c + 'Q'; }
     if (victim && victim.t === 'K') { draw(); finish(p.c, 'King captured!'); return; }
   }
 
   sel = null; moves = [];
+
+  if (game !== 'chs' && mv.cr !== null) {
+    var chain = chkMoves(mv.tr, mv.tc).filter(function(x) { return x.cr !== null; });
+    if (chain.length > 0) {
+      draw();
+      if (mode === 'frd' || turn === 'w') {
+        sel = { r:mv.tr, c:mv.tc }; moves = chain; draw();
+      } else {
+        setTimeout(function() { execMove(mv.tr, mv.tc, chain.shift()); }, 420);
+      }
+      return;
+    }
+  }
 
   if (game !== 'chs') {
     var w = 0, b = 0;
@@ -488,7 +508,6 @@ function execMove(fr, fc, mv) {
   draw();
   if (mode !== 'frd' && turn === 'b') setTimeout(botPlay, 480);
 }
-
  function botPlay() {
   if (turn !== 'b') return;
   var pool = [];
