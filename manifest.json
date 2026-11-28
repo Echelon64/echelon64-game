@@ -1,0 +1,15 @@
+{
+  "name": "ECHELON 64",
+  "short_name": "ECHELON 64",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#050811",
+  "theme_color": "#050811",
+  "icons": [
+    {
+      "src": "01a2229e-c69b-7b03-a287-ac075e2bafe1.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
