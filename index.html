@@ -3,124 +3,441 @@
 <head>
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ECHELON 64 — Ultimate Skill Arena</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ECHELON 64 — Arena</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
-body{background:#060913;color:#f8fafc;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:10px 10px 75px}
-.app{width:100%;max-width:430px;display:flex;flex-direction:column;gap:10px}
-.hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#0f1626;border-radius:16px;border:1px solid #1e293b;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
-.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:16px}
-.ico{width:28px;height:28px;background:linear-gradient(135deg,#0284c7,#38bdf8);color:#060913;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900}
-.lvl{font-size:10px;background:#fbbf24;color:#060913;padding:2px 6px;border-radius:6px;font-weight:900}
-.bal{background:rgba(16,185,129,0.15);border:1px solid #10b981;color:#34d399;padding:5px 9px;border-radius:10px;font-size:12px;font-weight:800;display:none}
-.wbtn{background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;border:none;padding:8px 12px;border-radius:10px;font-weight:800;font-size:11px;cursor:pointer}
-.wbtn.ok{background:#1e293b;color:#38bdf8;border:1px solid #334155}
-.card{background:#0f1626;border-radius:16px;padding:14px;border:1px solid #1e293b}
-.ctit{font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px;display:flex;justify-content:space-between}
-.rlist{display:flex;flex-direction:column;gap:7px}
-.rbtn{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:12px;background:linear-gradient(90deg,#1e3a8a,#1d4ed8);border:1px solid #3b82f6;color:#fff;font-weight:800;font-size:12px;cursor:pointer}
-.rbtn.act{background:linear-gradient(90deg,#15803d,#22c55e);border-color:#86efac;box-shadow:0 0 15px rgba(34,197,94,0.4)}
-.selbox{display:flex;align-items:center;justify-content:space-between;background:#060913;border:1px solid #1e293b;border-radius:12px;padding:6px;margin-top:8px}
-.arr{width:36px;height:36px;background:#22c55e;color:#060913;border:none;border-radius:9px;font-weight:900;font-size:16px;cursor:pointer}
-.playbtn{width:100%;padding:15px;background:linear-gradient(180deg,#4ade80,#16a34a);color:#052e16;border:none;border-radius:14px;font-weight:900;font-size:17px;letter-spacing:1px;cursor:pointer;margin-top:10px;box-shadow:0 6px 20px rgba(34,197,94,0.4)}
-.playbtn:active{transform:scale(0.98)}
-.vsbar{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#7f1d1d,#991b1b,#7f1d1d);padding:10px 14px;border-radius:14px;border:2px solid #b91c1c}
-.pbox{display:flex;align-items:center;gap:8px}
-.av{width:42px;height:42px;border-radius:10px;background:#1e293b;border:3px solid #64748b;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;position:relative}
-.av.turn{border-color:#4ade80;box-shadow:0 0 14px #4ade80}
-.star{position:absolute;bottom:-5px;right:-5px;background:#fbbf24;color:#060913;font-size:10px;font-weight:900;padding:1px 5px;border-radius:6px}
-.city{background:linear-gradient(180deg,#14532d,#052e16);border:2px solid #ca8a04;color:#fde047;text-align:center;font-weight:900;font-size:18px;padding:7px;border-radius:12px;letter-spacing:1px;text-transform:uppercase}
-.brd{width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,1fr);border:4px solid #ca8a04;border-radius:10px;overflow:hidden}
-.sq{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
-.t-classic .l{background:#cbd5e1}.t-classic .d{background:#334155}
-.t-emerald .l{background:#d1fae5}.t-emerald .d{background:#065f46}
-.t-neon .l{background:#e0f2fe}.t-neon .d{background:#0c4a6e}
-.lm{background:rgba(251,191,36,0.4)!important}
-.sl{background:rgba(56,189,248,0.6)!important}
-.ht::after{content:'';width:14px;height:14px;border-radius:50%;background:#38bdf8;box-shadow:0 0 8px #38bdf8;position:absolute}
-.chk{width:78%;height:78%;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 6px rgba(0,0,0,0.5)}
-.chk.w{background:radial-gradient(circle at 30% 30%,#fef3c7,#d97706);border:2px solid #fde68a;color:#451a03}
-.chk.b{background:radial-gradient(circle at 30% 30%,#fb923c,#c2410c);border:2px solid #fed7aa;color:#fff}
-.chk.k::before{content:'♛';font-size:19px}
-.chs{font-size:34px;line-height:1}
-.chs.w{color:#fff;text-shadow:0 2px 3px #000}.chs.b{color:#060913;text-shadow:0 1px 1px #fff}
-.potbar{display:flex;justify-content:space-between;align-items:center;background:#451a03;border:2px solid #ca8a04;padding:8px 14px;border-radius:12px}
-.potval{font-size:18px;font-weight:900;color:#fde047}
-.rtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
-.rtab{padding:9px;background:#1e293b;color:#94a3b8;border:none;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer}
-.rtab.act{background:#fbbf24;color:#060913}
-.rkrow{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#060913;border-radius:10px;margin-bottom:6px;font-size:13px;font-weight:700}
-.rkrow.me{background:linear-gradient(90deg,#15803d,#22c55e);color:#052e16;font-weight:900}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#0f1626;border-top:1px solid #1e293b;display:flex;justify-content:space-around;padding:8px 0;z-index:40}
-.nbtn{background:none;border:none;color:#64748b;font-size:10px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
-.nbtn.act{color:#38bdf8}
-.nico{font-size:18px}
-.mod{display:none;position:fixed;inset:0;background:rgba(6,9,19,0.92);align-items:center;justify-content:center;padding:20px;z-index:50}
-.mbox{background:#0f1626;border:2px solid #fbbf24;border-radius:18px;padding:24px;text-align:center;max-width:340px;width:100%}
-.spin{width:48px;height:48px;border:4px solid #1e293b;border-top-color:#38bdf8;border-radius:50%;margin:0 auto 14px;animation:sp 1s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-.hid{display:none!important}
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; user-select: none; }
+  body { background: #070b14; color: #f8fafc; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 12px 12px 75px; }
+  .app { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; }
+  .hdr { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #111827; border-radius: 14px; border: 1px solid #1f2937; }
+  .logo { font-weight: 900; font-size: 17px; }
+  .logo span { color: #38bdf8; }
+  .bal { background: #064e3b; color: #34d399; padding: 5px 9px; border-radius: 8px; font-size: 12px; font-weight: bold; display: none; }
+  .btn { background: #2563eb; color: #fff; border: none; padding: 9px 13px; border-radius: 10px; font-weight: bold; font-size: 12px; cursor: pointer; }
+  .btn.ok { background: #1f2937; color: #38bdf8; border: 1px solid #374151; }
+  .card { background: #111827; border-radius: 16px; padding: 14px; border: 1px solid #1f2937; }
+  .lbl { font-size: 11px; color: #9ca3af; font-weight: bold; text-transform: uppercase; margin-bottom: 8px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+  .opt { background: #1f2937; border: 2px solid #374151; color: #d1d5db; padding: 11px 6px; border-radius: 10px; font-weight: bold; font-size: 12px; text-align: center; cursor: pointer; }
+  .opt.act { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+  .opt.lvl-act { background: #047857; border-color: #34d399; color: #fff; }
+  .play { width: 100%; padding: 15px; background: #16a34a; color: #fff; border: none; border-radius: 12px; font-weight: 900; font-size: 16px; cursor: pointer; }
+  .play:active { opacity: 0.85; }
+  .vs { display: flex; justify-content: space-between; align-items: center; background: #7f1d1d; padding: 10px 14px; border-radius: 12px; border: 2px solid #b91c1c; }
+  .p-tag { padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; background: #1f2937; border: 2px solid transparent; }
+  .p-tag.turn { border-color: #4ade80; color: #4ade80; }
+  .banner { background: #064e3b; border: 2px solid #ca8a04; color: #fde047; text-align: center; font-weight: 900; padding: 6px; border-radius: 10px; font-size: 15px; }
+  .brd { width: 100%; aspect-ratio: 1 / 1; display: grid; grid-template-columns: repeat(8, 1fr); border: 3px solid #ca8a04; border-radius: 8px; overflow: hidden; }
+  .sq { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; }
+  .l { background: #cbd5e1; }
+  .d { background: #334155; }
+  .sel { background: rgba(56, 189, 248, 0.65) !important; }
+  .hint::after { content: ''; width: 14px; height: 14px; border-radius: 50%; background: #38bdf8; position: absolute; }
+  .chk { width: 76%; height: 76%; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 5px rgba(0,0,0,0.5); }
+  .chk.w { background: #fef3c7; border: 2px solid #d97706; color: #78350f; }
+  .chk.b { background: #ea580c; border: 2px solid #fed7aa; color: #fff; }
+  .chk.k::before { content: '♛'; font-size: 18px; }
+  .chs { font-size: 32px; line-height: 1; }
+  .chs.w { color: #fff; text-shadow: 0 2px 3px #000; }
+  .chs.b { color: #090d16; text-shadow: 0 1px 1px #fff; }
+  .botbar { display: flex; justify-content: space-between; align-items: center; background: #451a03; border: 2px solid #ca8a04; padding: 8px 12px; border-radius: 10px; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #111827; border-top: 1px solid #1f2937; display: flex; justify-content: space-around; padding: 10px 0; }
+  .nav-b { background: none; border: none; color: #9ca3af; font-weight: bold; font-size: 12px; cursor: pointer; }
+  .nav-b.act { color: #38bdf8; }
+  .row { display: flex; justify-content: space-between; padding: 10px; background: #070b14; border-radius: 8px; margin-bottom: 6px; font-size: 13px; }
+  .row.me { background: #15803d; font-weight: bold; }
+  .mod { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+  .mbox { background: #111827; border: 2px solid #38bdf8; border-radius: 16px; padding: 22px; text-align: center; max-width: 320px; width: 100%; }
+  .hid { display: none !important; }
 </style>
 </head>
 <body>
 <div class="app">
   <div class="hdr">
-    <div class="brand"><div class="ico">64</div><div>ECHELON <span style="color:#38bdf8">64</span> <span class="lvl" id="lvlB">LVL 1</span></div></div>
+    <div class="logo">ECHELON <span>64</span></div>
     <div style="display:flex;gap:6px;align-items:center">
       <div id="balP" class="bal">100.00 USDT</div>
-      <button id="wBtn" class="wbtn" onclick="conn()">Connect Wallet</button>
+      <button id="wBtn" class="btn" onclick="conn()">Connect Wallet</button>
     </div>
   </div>
 
+  <!-- HOME -->
   <div id="vHome">
     <div class="card">
-      <div class="ctit"><span>Select Game Rules</span><span style="color:#4ade80">● 214 Online</span></div>
-      <div class="rlist" id="ruleList">
-        <div class="rbtn act" onclick="pickRule('intl',this)"><span>🌍 INTERNATIONAL CHECKERS</span><span>10s</span></div>
-        <div class="rbtn" onclick="pickRule('amer',this)"><span>🇺🇸 AMERICAN CHECKERS</span><span>10s</span></div>
-        <div class="rbtn" onclick="pickRule('russ',this)"><span>🇷🇺 RUSSIAN CHECKERS</span><span>10s</span></div>
-        <div class="rbtn" onclick="pickRule('give',this)"><span>🔄 GIVEAWAY (LOSERS WIN)</span><span>10s</span></div>
-        <div class="rbtn" onclick="pickRule('ches',this)"><span>♟ BLITZ CHESS ARENA</span><span>3+0</span></div>
+      <div class="lbl">1. Choose Game</div>
+      <div class="grid2">
+        <div id="gChk" class="opt act" onclick="setGame('chk')">🔴 CHECKERS</div>
+        <div id="gChs" class="opt" onclick="setGame('chs')">♟ CHESS</div>
       </div>
 
-      <div class="selbox">
-        <button class="arr" onclick="chCity(-1)">◀</button>
-        <div style="text-align:center"><div style="font-weight:900;font-size:14px;color:#fde047" id="cityTxt">PRACTICE (FREE)</div><div style="font-size:11px;color:#94a3b8" id="prizeTxt">Train vs Tactical AI</div></div>
-        <button class="arr" onclick="chCity(1)">▶</button>
+      <div class="lbl">2. Choose Mode</div>
+      <div class="grid3">
+        <div id="mBot" class="opt act" onclick="setMode('bot')">🤖 VS BOT</div>
+        <div id="mFrd" class="opt" onclick="setMode('frd')">👥 2 PLAYERS</div>
+        <div id="mOnl" class="opt" onclick="setMode('onl')">🌐 ONLINE</div>
       </div>
 
-      <button class="playbtn" onclick="startFind()">START PLAYING</button>
+      <div id="boxBot">
+        <div class="lbl">3. Bot Difficulty</div>
+        <div class="grid3">
+          <div id="l1" class="opt lvl-act" onclick="setLvl(1)">EASY</div>
+          <div id="l2" class="opt" onclick="setLvl(2)">MEDIUM</div>
+          <div id="l3" class="opt" onclick="setLvl(3)">MASTER</div>
+        </div>
+      </div>
+
+      <div id="boxOnl" class="hid">
+        <div class="lbl">3. Online Arena Stake (Win 90% Pool)</div>
+        <div class="grid3">
+          <div id="s1" class="opt lvl-act" onclick="setStk(1)">1 USDT</div>
+          <div id="s5" class="opt" onclick="setStk(5)">5 USDT</div>
+          <div id="s25" class="opt" onclick="setStk(25)">25 USDT</div>
+        </div>
+      </div>
+
+      <div id="boxFrd" class="hid">
+        <div class="lbl">3. Local Match</div>
+        <div style="font-size:12px;color:#9ca3af;margin-bottom:12px;padding:8px;background:#070b14;border-radius:8px;">
+          Play with a friend on the same screen. White moves first, then Black.
+        </div>
+      </div>
+
+      <button class="play" onclick="start()">START PLAYING</button>
     </div>
   </div>
 
+  <!-- RANKINGS -->
   <div id="vRank" class="hid">
     <div class="card">
-      <div class="ctit"><span>Compete With Players</span><span style="color:#fbbf24">Season Pool: 2,500 USDT</span></div>
-      <div class="rtabs">
-        <button id="rtGlob" class="rtab act" onclick="setRk('glob')">🌐 GLOBAL</button>
-        <button id="rtNat" class="rtab" onclick="setRk('nat')">🏆 LEAGUE TOP</button>
-      </div>
-      <div id="rkList"></div>
+      <div class="lbl">Global Rankings</div>
+      <div class="row"><span>1. Magnus_Web3</span><span style="color:#34d399">2,410 USDT</span></div>
+      <div class="row"><span>2. SkyPilot_99</span><span style="color:#34d399">1,890 USDT</span></div>
+      <div class="row me"><span>3. Commander (YOU)</span><span id="rkBal">100 USDT</span></div>
+      <div class="row"><span>4. KnightRider</span><span style="color:#34d399">85 USDT</span></div>
     </div>
   </div>
 
-  <div id="vRew" class="hid">
-    <div class="card">
-      <div class="ctit"><span>Daily Rewards & Quests</span></div>
-      <div class="rkrow"><div><div>🎁 Daily Check-in Bonus</div><div style="font-size:11px;color:#94a3b8">Claim free test USDT</div></div><button class="wbtn" id="claimBtn" onclick="claim()">+10 USDT</button></div>
-      <div class="rkrow"><div><div>🔥 First Victory Quest</div><div style="font-size:11px;color:#94a3b8">Win any arena match</div></div><span style="color:#fbbf24">+50 XP</span></div>
-    </div>
-  </div>
-
-  <div id="vShop" class="hid">
-    <div class="card">
-      <div class="ctit"><span>Board Themes Shop</span></div>
-      <div class="rkrow"><span>🪵 Classic Slate Board</span><button class="wbtn ok" onclick="setTheme('classic')">Equip</button></div>
-      <div class="rkrow"><span>🌲 Emerald Club (15 USDT)</span><button class="wbtn" onclick="buyTheme('emerald',15)">Select / Buy</button></div>
-      <div class="rkrow"><span>💎 Cyber Neon (30 USDT)</span><button class="wbtn" onclick="buyTheme('neon',30)">Select / Buy</button></div>
-    </div>
-  </div>
-
+  <!-- ARENA -->
   <div id="vArena" class="hid">
-    <div class="vsbar" style="margin-bottom:8px">
+    <div class="vs">
+      <div id="tagW" class="p-tag turn">WHITE (YOU)</div>
+      <div style="font-weight:900;color:#fde047">VS</div>
+      <div id="tagB" class="p-tag">BLACK (BOT)</div>
+    </div>
+    <div id="banner" class="banner">PRACTICE ARENA</div>
+    <div id="brd" class="brd"></div>
+    <div class="botbar">
+      <button class="btn" style="background:#7f1d1d" onclick="quit()">☰ Leave</button>
+      <div id="potTxt" style="font-weight:900;color:#fde047">FREE MATCH</div>
+      <div id="clkTxt" style="font-weight:bold;color:#4ade80">03:00</div>
+    </div>
+  </div>
+</div>
+
+<div id="nav" class="nav">
+  <button id="nHome" class="nav-b act" onclick="nav('home')">🏠 HOME</button>
+  <button id="nRank" class="nav-b" onclick="nav('rank')">👑 RANKINGS</button>
+</div>
+
+<div id="mWait" class="mod">
+  <div class="mbox">
+    <h3 style="color:#38bdf8;margin-bottom:8px">Searching Opponent...</h3>
+    <p id="wTxt" style="font-size:13px;color:#9ca3af">Locking smart contract...</p>
+  </div>
+</div>
+
+<div id="mEnd" class="mod">
+  <div class="mbox">
+    <h2 id="eTit" style="margin-bottom:8px">VICTORY!</h2>
+    <p id="eSub" style="font-size:13px;color:#9ca3af;margin-bottom:16px"></p>
+    <button class="play" onclick="closeEnd()">BACK TO MENU</button>
+  </div>
+</div>
+
+<script>
+var wallet = false;
+var bal = 100.00;
+var game = 'chk';
+var mode = 'bot';
+var lvl = 1;
+var stk = 1;
+var board = {};
+var turn = 'w';
+var sel = null;
+var moves = [];
+var sec = 180;
+var timer = null;
+
+var CHESS_IC = { wK:'♔', wQ:'♕', wR:'♖', wB:'♗', wN:'♘', wP:'♙', bK:'♚', bQ:'♛', bR:'♜', bB:'♝', bN:'♞', bP:'♟' };
+var VALS = { P:10, N:30, B:30, R:50, Q:90, K:900 };
+
+function conn() {
+  wallet = !wallet;
+  var b = document.getElementById('wBtn');
+  var p = document.getElementById('balP');
+  if (wallet) {
+    b.textContent = '0x71C...89A';
+    b.classList.add('ok');
+    p.style.display = 'block';
+    p.textContent = bal.toFixed(2) + ' USDT';
+  } else {
+    b.textContent = 'Connect Wallet';
+    b.classList.remove('ok');
+    p.style.display = 'none';
+  }
+}
+
+function nav(t) {
+  document.getElementById('vHome').classList.toggle('hid', t !== 'home');
+  document.getElementById('vRank').classList.toggle('hid', t !== 'rank');
+  document.getElementById('nHome').classList.toggle('act', t === 'home');
+  document.getElementById('nRank').classList.toggle('act', t === 'rank');
+  if (t === 'rank') {
+    document.getElementById('rkBal').textContent = bal.toFixed(0) + ' USDT';
+  }
+}
+
+function setGame(g) {
+  game = g;
+  document.getElementById('gChk').classList.toggle('act', g === 'chk');
+  document.getElementById('gChs').classList.toggle('act', g === 'chs');
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('mBot').classList.toggle('act', m === 'bot');
+  document.getElementById('mFrd').classList.toggle('act', m === 'frd');
+  document.getElementById('mOnl').classList.toggle('act', m === 'onl');
+  document.getElementById('boxBot').classList.toggle('hid', m !== 'bot');
+  document.getElementById('boxFrd').classList.toggle('hid', m !== 'frd');
+  document.getElementById('boxOnl').classList.toggle('hid', m !== 'onl');
+}
+
+function setLvl(l) {
+  lvl = l;
+  document.getElementById('l1').classList.toggle('lvl-act', l === 1);
+  document.getElementById('l2').classList.toggle('lvl-act', l === 2);
+  document.getElementById('l3').classList.toggle('lvl-act', l === 3);
+}
+
+function setStk(s) {
+  stk = s;
+  document.getElementById('s1').classList.toggle('lvl-act', s === 1);
+  document.getElementById('s5').classList.toggle('lvl-act', s === 5);
+  document.getElementById('s25').classList.toggle('lvl-act', s === 25);
+}
+
+function start() {
+  if (mode === 'onl') {
+    if (!wallet) { alert('Tap "Connect Wallet" at the top right first!'); return; }
+    if (bal < stk) { alert('Not enough USDT!'); return; }
+    document.getElementById('wTxt').textContent = 'Locking ' + stk + ' USDT in smart contract...';
+    document.getElementById('mWait').style.display = 'flex';
+    setTimeout(function() {
+      document.getElementById('mWait').style.display = 'none';
+      bal = bal - stk;
+      document.getElementById('balP').textContent = bal.toFixed(2) + ' USDT';
+      openBoard();
+    }, 1200);
+  } else {
+    openBoard();
+  }
+}
+
+function openBoard() {
+  document.getElementById('vHome').classList.add('hid');
+  document.getElementById('vRank').classList.add('hid');
+  document.getElementById('nav').classList.add('hid');
+  document.getElementById('vArena').classList.remove('hid');
+
+  var lvNames = { 1:'EASY BOT', 2:'MEDIUM BOT', 3:'MASTER BOT' };
+  document.getElementById('tagW').textContent = mode === 'frd' ? 'PLAYER 1 (WHITE)' : 'YOU (WHITE)';
+  document.getElementById('tagB').textContent = mode === 'frd' ? 'PLAYER 2 (BLACK)' : (mode === 'bot' ? lvNames[lvl] : 'ONLINE RIVAL');
+  document.getElementById('banner').textContent = mode === 'onl' ? 'ONLINE ARENA • ' + stk + ' USDT' : (mode === 'frd' ? '2 PLAYERS LOCAL' : 'VS ' + lvNames[lvl]);
+  document.getElementById('potTxt').textContent = mode === 'onl' ? '👑 ' + (stk * 1.8).toFixed(2) + ' USDT' : 'FREE MATCH';
+
+  turn = 'w'; sel = null; moves = []; board = {};
+
+  if (game === 'chk') {
+    for (var r = 0; r < 8; r++) {
+      for (var c = 0; c < 8; c++) {
+        if ((r + c) % 2 === 1) {
+          if (r < 3) setCell(r, c, { c:'b', k:false });
+          if (r > 4) setCell(r, c, { c:'w', k:false });
+        }
+      }
+    }
+  } else {
+    var row0 = 'RNBQKBNR';
+    for (var i = 0; i < 8; i++) {
+      setCell(0, i, { c:'b', t:row0.charAt(i), id:'b' + row0.charAt(i) });
+      setCell(1, i, { c:'b', t:'P', id:'bP' });
+      setCell(6, i, { c:'w', t:'P', id:'wP' });
+      setCell(7, i, { c:'w', t:row0.charAt(i), id:'w' + row0.charAt(i) });
+    }
+  }
+
+  sec = 180;
+  clearInterval(timer);
+  timer = setInterval(function() {
+    sec--;
+    var m = Math.floor(sec / 60), s = sec % 60;
+    document.getElementById('clkTxt').textContent = '0' + m + ':' + (s < 10 ? '0' + s : s);
+    if (sec <= 0) { clearInterval(timer); finish(turn === 'w' ? 'b' : 'w', 'Time expired!'); }
+  }, 1000);
+  draw();
+}
+
+function quit() {
+  clearInterval(timer);
+  document.getElementById('vArena').classList.add('hid');
+  document.getElementById('nav').classList.remove('hid');
+  nav('home');
+}
+
+function getCell(r, c) { return board[r + '_' + c] || null; }
+function setCell(r, c, v) { if (v) board[r + '_' + c] = v; else delete board[r + '_' + c]; }
+
+function chkMoves(r, c) {
+  var p = getCell(r, c); if (!p) return [];
+  var res = [], dirs = [ {dr:-1,dc:-1}, {dr:-1,dc:1}, {dr:1,dc:-1}, {dr:1,dc:1} ];
+  dirs.forEach(function(d) {
+    var mr = r + d.dr, mc = c + d.dc, jr = r + 2*d.dr, jc = c + 2*d.dc;
+    if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && getCell(mr, mc) && getCell(mr, mc).c !== p.c && !getCell(jr, jc)) {
+      res.push({ tr:jr, tc:jc, cr:mr, cc:mc, score:50 });
+    }
+  });
+  if (res.length === 0) {
+    dirs.forEach(function(d) {
+      if (!p.k && p.c === 'w' && d.dr > 0) return;
+      if (!p.k && p.c === 'b' && d.dr < 0) return;
+      var nr = r + d.dr, nc = c + d.dc;
+      if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !getCell(nr, nc)) {
+        res.push({ tr:nr, tc:nc, cr:null, cc:null, score:(nr === 0 || nr === 7) ? 20 : 5 });
+      }
+    });
+  }
+  return res;
+}
+
+function chsMoves(r, c) {
+  var p = getCell(r, c); if (!p) return [];
+  var res = [];
+  function push(nr, nc) {
+    if (nr < 0 || nr > 7 || nc < 0 || nc > 7) return false;
+    var tg = getCell(nr, nc);
+    if (!tg) { res.push({ tr:nr, tc:nc, score:1 }); return true; }
+    if (tg.c !== p.c) res.push({ tr:nr, tc:nc, score:VALS[tg.t] * 10 });
+    return false;
+  }
+  if (p.t === 'P') {
+    var d = p.c === 'w' ? -1 : 1, sr = p.c === 'w' ? 6 : 1;
+    if (r + d >= 0 && r + d < 8 && !getCell(r + d, c)) {
+      res.push({ tr:r+d, tc:c, score:2 });
+      if (r === sr && !getCell(r + 2*d, c)) res.push({ tr:r+2*d, tc:c, score:3 });
+    }
+    [-1, 1].forEach(function(dc) {
+      var nc = c + dc;
+      if (r + d >= 0 && r + d < 8 && nc >= 0 && nc < 8 && getCell(r + d, nc) && getCell(r + d, nc).c !== p.c) {
+        res.push({ tr:r+d, tc:nc, score:VALS[getCell(r+d,nc).t] * 10 });
+      }
+    });
+  } else if (p.t === 'N') {
+    [{dr:-2,dc:-1},{dr:-2,dc:1},{dr:-1,dc:-2},{dr:-1,dc:2},{dr:1,dc:-2},{dr:1,dc:2},{dr:2,dc:-1},{dr:2,dc:1}].forEach(function(x){ push(r+x.dr, c+x.dc); });
+  } else if (p.t === 'K') {
+    [{dr:-1,dc:-1},{dr:-1,dc:0},{dr:-1,dc:1},{dr:0,dc:-1},{dr:0,dc:1},{dr:1,dc:-1},{dr:1,dc:0},{dr:1,dc:1}].forEach(function(x){ push(r+x.dr, c+x.dc); });
+  } else {
+    var dirs = [];
+    if (p.t === 'R' || p.t === 'Q') dirs.push({dr:-1,dc:0},{dr:1,dc:0},{dr:0,dc:-1},{dr:0,dc:1});
+    if (p.t === 'B' || p.t === 'Q') dirs.push({dr:-1,dc:-1},{dr:-1,dc:1},{dr:1,dc:-1},{dr:1,dc:1});
+    dirs.forEach(function(x){ for (var s=1; s<8; s++) if (!push(r+x.dr*s, c+x.dc*s)) break; });
+  }
+  return res;
+}
+
+function tap(r, c) {
+  if (mode !== 'frd' && turn !== 'w') return;
+  var mv = moves.find(function(x) { return x.tr === r && x.tc === c; });
+  if (mv && sel) { execMove(sel.r, sel.c, mv); return; }
+  var p = getCell(r, c);
+  if (p && p.c === turn) { sel = { r:r, c:c }; moves = game === 'chk' ? chkMoves(r, c) : chsMoves(r, c); draw(); }
+}
+
+function execMove(fr, fc, mv) {
+  var p = getCell(fr, fc), victim = getCell(mv.tr, mv.tc);
+  setCell(mv.tr, mv.tc, p); setCell(fr, fc, null);
+  if (game === 'chk') {
+    if (mv.cr !== null) setCell(mv.cr, mv.cc, null);
+    if ((p.c === 'w' && mv.tr === 0) || (p.c === 'b' && mv.tr === 7)) p.k = true;
+  } else {
+    if (p.t === 'P' && (mv.tr === 0 || mv.tr === 7)) { p.t = 'Q'; p.id = p.c + 'Q'; }
+    if (victim && victim.t === 'K') { draw(); finish(p.c, 'King captured!'); return; }
+  }
+  sel = null; moves = [];
+  if (game === 'chk') {
+    var w = 0, b = 0;
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+      var pc = getCell(r, c); if (pc && pc.c === 'w') w++; if (pc && pc.c === 'b') b++;
+    }
+    if (b === 0) { draw(); finish('w', 'All Black pieces captured!'); return; }
+    if (w === 0) { draw(); finish('b', 'All White pieces captured!'); return; }
+  }
+  turn = turn === 'w' ? 'b' : 'w';
+  draw();
+  if (mode !== 'frd' && turn === 'b') setTimeout(botPlay, 500);
+}
+
+function botPlay() {
+  if (turn !== 'b') return;
+  var pool = [];
+  for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+    var p = getCell(r, c);
+    if (p && p.c === 'b') {
+      var list = game === 'chk' ? chkMoves(r, c) : chsMoves(r, c);
+      list.forEach(function(m) { pool.push({ fr:r, fc:c, mv:m, score:m.score + Math.random()*3 }); });
+    }
+  }
+  if (pool.length === 0) { finish('w', 'Opponent has no moves!'); return; }
+  pool.sort(function(a, b) { return b.score - a.score; });
+  var pick = pool.shift();
+  if (lvl === 1 && pool.length > 0) pick = pool[Math.floor(Math.random() * pool.length)];
+  execMove(pick.fr, pick.fc, pick.mv);
+}
+
+function finish(winner, reason) {
+  clearInterval(timer);
+  var t = document.getElementById('eTit'), s = document.getElementById('eSub');
+  if (mode === 'frd') { t.textContent = winner === 'w' ? 'PLAYER 1 WINS!' : 'PLAYER 2 WINS!'; t.style.color = '#4ade80'; s.textContent = reason; }
+  else if (winner === 'w') {
+    t.textContent = 'VICTORY!'; t.style.color = '#4ade80';
+    if (mode === 'onl') { var winAmt = stk * 1.8; bal = bal + winAmt; document.getElementById('balP').textContent = bal.toFixed(2) + ' USDT'; s.textContent = reason + ' Smart contract sent +' + winAmt.toFixed(2) + ' USDT!'; }
+    else s.textContent = reason;
+  } else { t.textContent = 'DEFEAT'; t.style.color = '#ef4444'; s.textContent = reason; }
+  document.getElementById('mEnd').style.display = 'flex';
+}
+
+function closeEnd() { document.getElementById('mEnd').style.display = 'none'; quit(); }
+
+function draw() {
+  document.getElementById('tagW').classList.toggle('turn', turn === 'w');
+  document.getElementById('tagB').classList.toggle('turn', turn === 'b');
+  var b = document.getElementById('brd'); b.innerHTML = '';
+  for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+    var sq = document.createElement('div'); sq.className = 'sq ' + ((r + c) % 2 === 0 ? 'l' : 'd');
+    if (sel && sel.r === r && sel.c === c) sq.classList.add('sel');
+    if (moves.some(function(x) { return x.tr === r && x.tc === c; })) sq.classList.add('hint');
+    (function(rw, cl) { sq.onclick = function() { tap(rw, cl); }; })(r, c);
+    var p = getCell(r, c);
+    if (p) {
+      var el = document.createElement('div');
+      if (game === 'chs') { el.className = 'chs ' + p.c; el.textContent = CHESS_IC[p.id]; }
+      else el.className = 'chk ' + p.c + (p.k ? ' k' : '');
+      sq.appendChild(el);
+    }
+    b.appendChild(sq);
+  }
+}
+</script>
+</body>
+</html>
