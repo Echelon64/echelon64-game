@@ -1,505 +1,665 @@
 <!DOCTYPE html>
-<html lang="en" translate="no">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ECHELON 64 — Pro Web3 Arena</title>
-  <link rel="icon" type="image/jpeg" href="01a2229e-c69b-7b03-a287-ac075e2bafe1.jpg">
+<link rel="icon" type="image/jpeg" href="01a2229e-c69b-7b03-a287-ac075e2bafe1.jpg">
 <link rel="apple-touch-icon" href="01a2229e-c69b-7b03-a287-ac075e2bafe1.jpg">
 <meta name="apple-mobile-web-app-title" content="ECHELON 64">
 <link rel="manifest" href="manifest.json">
-
+<script src="https://cloudflare.com"></script>
+<script src="https://unpkg.com"></script>
 <style>
   :root {
-    --bg: #050811;
-    --card: rgba(15, 23, 42, 0.9);
-    --border: rgba(255, 255, 255, 0.09);
-    --gold: #f59e0b;
-    --gold-light: #fde047;
-    --cyan: #38bdf8;
-    --green: #10b981;
-    --red: #ef4444;
+    --bg: #050811; --panel: rgba(15, 23, 42, 0.88); --brd: rgba(255, 255, 255, 0.11);
+    --cyan: #38bdf8; --gold: #fbbf24; --grn: #10b981; --red: #ef4444; --txt: #f8fafc; --mut: #94a3b8;
+    --sq-lt: #f3d5a5; --sq-dk: #6b3818;
+    --pc-w1: #ffffff; --pc-w2: #cbd5e1; --pc-b1: #334155; --pc-b2: #020617;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body { background: radial-gradient(circle at 50% 0%, #172554 0%, #050811 65%); color: #f8fafc; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 12px 12px 80px; }
-  .app { width: 100%; max-width: 430px; display: flex; flex-direction: column; gap: 11px; }
-
-  .hdr { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; background: var(--card); border-radius: 18px; border: 1px solid rgba(56, 189, 248, 0.25); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1); }
-  .brand { display: flex; align-items: center; gap: 9px; }
-  .emblem { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #0284c7, #38bdf8); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; color: #050811; box-shadow: 0 0 15px rgba(56, 189, 248, 0.5); }
-  .b-title { font-weight: 900; font-size: 16px; letter-spacing: 0.8px; }
-  .b-title span { color: var(--cyan); }
-  .b-sub { font-size: 10px; color: var(--gold-light); font-weight: 800; }
-
-  .w-wrap { display: flex; align-items: center; gap: 6px; }
-  .bal-chip { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.45); color: #34d399; padding: 6px 9px; border-radius: 10px; font-size: 12px; font-weight: 800; display: none; }
-  .w-btn { background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%); color: #fff; border: 1px solid #60a5fa; padding: 8px 11px; border-radius: 11px; font-weight: 800; font-size: 11px; cursor: pointer; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4); }
-  .w-btn:active { transform: scale(0.96); }
-  .w-btn.ok { background: #0f172a; border-color: #334155; color: var(--cyan); box-shadow: none; }
-
-  .card { background: var(--card); border-radius: 20px; padding: 15px; border: 1px solid var(--border); box-shadow: 0 12px 35px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.08); }
-  .sec-lbl { font-size: 10px; color: #94a3b8; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 7px; display: flex; justify-content: space-between; }
-  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 13px; }
-  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; margin-bottom: 13px; }
-
-  .pill { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); border: 1px solid #334155; color: #cbd5e1; padding: 11px 6px; border-radius: 11px; font-weight: 800; font-size: 11px; text-align: center; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-  .pill:active { transform: scale(0.96); }
-  .pill.act { background: linear-gradient(180deg, #2563eb 0%, #1e40af 100%); border-color: #93c5fd; color: #fff; box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45); }
-  .pill.g-act { background: linear-gradient(180deg, #059669 0%, #065f46 100%); border-color: #6ee7b7; color: #fff; box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35); }
-
-  .cta-play { width: 100%; padding: 15px; background: linear-gradient(180deg, #22c55e 0%, #15803d 100%); color: #fff; border: 1px solid #86efac; border-radius: 14px; font-weight: 900; font-size: 16px; letter-spacing: 1px; cursor: pointer; box-shadow: 0 8px 25px rgba(22, 163, 74, 0.45); text-shadow: 0 1px 2px rgba(0,0,0,0.4); }
-  .cta-play:active { transform: scale(0.98); }
-
-  .vs-hud { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); padding: 9px 12px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.1); }
-  .player-card { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 10px; border: 2px solid transparent; }
-  .player-card.turn { background: rgba(16, 185, 129, 0.14); border-color: #34d399; box-shadow: 0 0 14px rgba(52, 211, 153, 0.25); }
-  .av-box { width: 34px; height: 34px; border-radius: 9px; background: #0f172a; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; border: 1px solid #475569; }
-  .vs-badge { font-weight: 900; font-size: 13px; color: var(--gold-light); background: rgba(245, 158, 11, 0.15); padding: 4px 8px; border-radius: 8px; }
-
-  .arena-strip { background: linear-gradient(90deg, rgba(6,78,59,0.85), rgba(16,185,129,0.25), rgba(6,78,59,0.85)); border: 1px solid rgba(250, 204, 21, 0.45); color: var(--gold-light); text-align: center; font-weight: 900; font-size: 12px; padding: 6px; border-radius: 10px; letter-spacing: 1px; text-transform: uppercase; }
-
-  .board-frame { padding: 8px; background: linear-gradient(145deg, #78350f, #451a03); border-radius: 14px; border: 2px solid #d97706; box-shadow: 0 15px 40px rgba(0,0,0,0.65); }
-  .brd { width: 100%; aspect-ratio: 1 / 1; display: grid; grid-template-columns: repeat(8, 1fr); border-radius: 6px; overflow: hidden; }
-  .sq { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; }
-
-  .t-wood .l { background: linear-gradient(135deg, #fef3c7, #fde68a); }
-  .t-wood .d { background: linear-gradient(135deg, #92400e, #78350f); }
-  .t-cyber .l { background: #cbd5e1; }
-  .t-cyber .d { background: #1e293b; }
-  .t-emerald .l { background: #ecfdf5; }
-  .t-emerald .d { background: #065f46; }
-
-  .sq.last { box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.85); background: rgba(250, 204, 21, 0.25) !important; }
-  .sq.sel { background: rgba(56, 189, 248, 0.6) !important; }
-  .sq.hint::after { content: ''; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle, #7dd3fc, #0284c7); box-shadow: 0 0 10px #38bdf8; position: absolute; }
-
-  .chk { width: 80%; height: 80%; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-  .chk.w { background: radial-gradient(circle at 30% 25%, #ffffff 0%, #e2e8f0 55%, #94a3b8 100%); border: 2px solid #f8fafc; box-shadow: 0 5px 8px rgba(0,0,0,0.55), inset 0 -3px 4px rgba(0,0,0,0.2); color: #0f172a; }
-  .chk.b { background: radial-gradient(circle at 30% 25%, #475569 0%, #1e293b 55%, #020617 100%); border: 2px solid #64748b; box-shadow: 0 5px 8px rgba(0,0,0,0.65), inset 0 -3px 4px rgba(0,0,0,0.6); color: var(--gold-light); }
-  .chk.k::before { content: '♛'; font-size: 20px; }
-
-  .chs { font-size: 34px; line-height: 1; }
-  .chs.w { color: #ffffff; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.85)); }
-  .chs.b { color: #090d16; filter: drop-shadow(0 1px 1px rgba(255,255,255,0.6)); }
-
-  .bot-bar { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(180deg, #451a03, #270e02); border: 1px solid #d97706; padding: 9px 14px; border-radius: 14px; }
-  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.95); border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-around; padding: 10px 0; z-index: 40; }
-  .nav-b { background: none; border: none; color: #64748b; font-weight: 800; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-  .nav-b.act { color: var(--cyan); }
-  .row { display: flex; justify-content: space-between; align-items: center; padding: 11px 12px; background: rgba(5, 8, 17, 0.7); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
-  .row.me { background: linear-gradient(90deg, #065f46, #047857); border-color: #34d399; color: #fff; }
-  .mod { display: none; position: fixed; inset: 0; background: rgba(5, 8, 17, 0.9); align-items: center; justify-content: center; padding: 20px; z-index: 50; }
-  .mbox { background: #0f172a; border: 1px solid var(--cyan); border-radius: 20px; padding: 24px; text-align: center; max-width: 330px; width: 100%; }
-  .hid { display: none !important; }
-  /* END PART 1 */
- </style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
+  body { background: radial-gradient(circle at top, #0f1c3f 0%, var(--bg) 72%); color: var(--txt); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  .hdr { display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; background: rgba(5,8,17,0.96); border-bottom: 1px solid var(--brd); z-index: 20; flex-shrink: 0; }
+  .logo { font-size: 16px; font-weight: 900; letter-spacing: 1.2px; color: #fff; display: flex; align-items: center; gap: 8px; }
+  .logo img { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--gold); object-fit: cover; }
+  .logo span { color: var(--cyan); }
+  .live-badge { display: flex; align-items: center; gap: 5px; background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35); padding: 4px 9px; border-radius: 20px; font-size: 11px; font-weight: 800; color: var(--grn); }
+  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--grn); box-shadow: 0 0 8px var(--grn); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .scr { display: none; flex: 1; flex-direction: column; padding: 10px 12px 72px; overflow-y: auto; gap: 10px; max-width: 520px; width: 100%; margin: 0 auto; }
+  .scr.act { display: flex; }
+  .card { background: var(--panel); border: 1px solid var(--brd); border-radius: 16px; padding: 12px; backdrop-filter: blur(12px); box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .btn { border: none; border-radius: 12px; font-weight: 800; cursor: pointer; transition: 0.12s; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn:active { transform: scale(0.96); }
+  .btn-main { width: 100%; padding: 14px; background: linear-gradient(135deg, #10b981, #059669); font-size: 15px; letter-spacing: 0.7px; text-transform: uppercase; box-shadow: 0 6px 20px rgba(16,185,129,0.32); }
+  .btn-gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #000; padding: 10px 14px; font-size: 12px; }
+  .btn-sub { padding: 8px 12px; background: rgba(255,255,255,0.08); border: 1px solid var(--brd); font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .opt { padding: 9px 6px; border-radius: 12px; border: 1px solid var(--brd); background: rgba(255,255,255,0.03); text-align: center; cursor: pointer; }
+  .opt.on { border-color: var(--cyan); background: rgba(56,189,248,0.16); box-shadow: 0 0 12px rgba(56,189,248,0.22); }
+  .opt-t { font-size: 12px; font-weight: 800; }
+  .opt-s { font-size: 10px; color: var(--mut); margin-top: 2px; }
+  /* STRICT 8x8 FIXED BOARD SO CELLS NEVER SQUASH */
+  .board-wrap { width: 100%; max-width: 380px; aspect-ratio: 1 / 1; margin: 0 auto; padding: 7px; border-radius: 14px; background: linear-gradient(145deg, #451a03, #1e0b02); border: 2px solid #92400e; box-shadow: 0 16px 36px rgba(0,0,0,0.85); flex-shrink: 0; }
+  .board { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); border-radius: 8px; overflow: hidden; }
+  .sq { width: 100%; height: 100%; min-width: 0; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .lt { background: var(--sq-lt); }
+  .dk { background: var(--sq-dk); }
+  .sel { box-shadow: inset 0 0 0 3px var(--cyan) !important; background: rgba(56,189,248,0.38) !important; }
+  .lst { background: rgba(251,191,36,0.32) !important; }
+  .chk-k { background: radial-gradient(circle, rgba(239,68,68,0.9) 15%, transparent 78%) !important; }
+  .dot { width: 28%; height: 28%; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); pointer-events: none; }
+  .cap { position: absolute; inset: 7%; border-radius: 50%; border: 3px solid var(--red); box-shadow: 0 0 10px var(--red); pointer-events: none; }
+  /* HYPER-REALISTIC 3D SCULPTED CHECKER PIECES */
+  .pc { width: 82%; height: 82%; border-radius: 50%; position: relative; pointer-events: none; transform: translateY(-2px); }
+  .pc-w { background: radial-gradient(circle at 32% 26%, var(--pc-w1) 18%, var(--pc-w2) 86%); box-shadow: 0 4px 0 #64748b, 0 6px 10px rgba(0,0,0,0.65), inset 0 2px 4px rgba(255,255,255,0.95); border: 1px solid #94a3b8; }
+  .pc-b { background: radial-gradient(circle at 32% 26%, var(--pc-b1) 14%, var(--pc-b2) 90%); box-shadow: 0 4px 0 #000000, 0 6px 10px rgba(0,0,0,0.85), inset 0 2px 3px rgba(255,255,255,0.32); border: 1px solid #475569; }
+  .pc::before { content: ''; position: absolute; inset: 14%; border-radius: 50%; border: 2px solid rgba(148,163,184,0.38); box-shadow: inset 0 2px 4px rgba(0,0,0,0.35), 0 1px 1px rgba(255,255,255,0.25); }
+  .pc::after { content: ''; position: absolute; inset: 30%; border-radius: 50%; border: 1.5px solid rgba(148,163,184,0.28); }
+  .king::after { content: '👑'; inset: 0; border: none; display: flex; align-items: center; justify-content: center; font-size: 16px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.85)); }
+  .chs-img { width: 84%; height: 84%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.68)); }
+  /* BOTTOM NAV FULL WIDTH */
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; height: 62px; background: rgba(5,8,17,0.98); border-top: 1px solid var(--brd); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 30; backdrop-filter: blur(14px); }
+  .nav-i { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 9px; font-weight: 800; color: var(--mut); cursor: pointer; }
+  .nav-i.on { color: var(--cyan); }
+  .nav-i span { font-size: 17px; }
+  .modal { position: fixed; inset: 0; background: rgba(2,6,23,0.9); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
+  .modal.show { display: flex; }
+  .mbox { width: 100%; max-width: 390px; background: #0f172a; border: 1px solid var(--brd); border-radius: 20px; padding: 16px; max-height: 88dvh; overflow-y: auto; }
+  .inp { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--brd); background: rgba(255,255,255,0.06); color: #fff; font-size: 13px; outline: none; margin-bottom: 8px; }
+  .chat-box { max-height: 85px; overflow-y: auto; background: rgba(0,0,0,0.35); border: 1px solid var(--brd); border-radius: 12px; padding: 6px 10px; font-size: 11px; display: flex; flex-direction: column; gap: 4px; }
+  .stk-pop { position: fixed; top: 42%; left: 50%; transform: translate(-50%, -50%) scale(0); font-size: 64px; z-index: 60; pointer-events: none; transition: 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28); filter: drop-shadow(0 8px 20px rgba(0,0,0,0.8)); }
+  .stk-pop.pop { transform: translate(-50%, -50%) scale(1.15); }
+  .hide { display: none !important; }
+</style>
 </head>
 <body>
-<div class="app">
-  <div class="hdr">
-    <div class="brand">
-      <div class="emblem">64</div>
+  <!-- HEADER -->
+<div class="hdr">
+  <div class="logo" onclick="nav('home')"><img id="hdr-ava" src="01a2229e-c69b-7b03-a287-ac075e2bafe1.jpg">ECHELON <span>64</span></div>
+  <div class="row" style="gap:6px">
+    <div class="live-badge"><div class="dot-live"></div><span id="online-cnt">1,428</span></div>
+    <button class="btn btn-sub" style="padding:5px 9px;color:var(--gold)" onclick="openWallet()"><span id="bal-hdr">100.00</span> USDT</button>
+  </div>
+</div>
+
+<!-- SCREEN 1: ARENA (HOME) -->
+<div class="scr act" id="scr-home">
+  <div class="card row" style="padding:10px 12px">
+    <div class="row" style="gap:10px">
+      <img id="home-ava" src="01a2229e-c69b-7b03-a287-ac075e2bafe1.jpg" style="width:40px;height:40px;border-radius:12px;border:1.5px solid var(--gold);object-fit:cover">
       <div>
-        <div class="b-title">ECHELON <span>64</span></div>
-        <div class="b-sub" id="eloTxt">RATING 1200 • PRO</div>
+        <div style="font-size:14px;font-weight:900"><span id="u-nick">Commander</span> <span id="u-flag">🌍</span></div>
+        <div style="font-size:11px;color:var(--gold);font-weight:700"><span id="u-elo">1200</span> ELO • 🔥 <span id="u-strk">0</span> Streak</div>
       </div>
     </div>
-    <div class="w-wrap">
-      <button id="sndBtn" class="w-btn ok" onclick="toggleSnd()">🔊</button>
-      <div id="balP" class="bal-chip">100.00 USDT</div>
-      <button id="wBtn" class="w-btn" onclick="conn()">Connect Wallet</button>
+    <button class="btn btn-sub" onclick="inviteFriend()" data-i18n="invite">🔗 Invite</button>
+  </div>
+
+  <!-- DAILY QUEST -->
+  <div class="card" style="padding:9px 12px;border-color:rgba(251,191,36,0.35);background:linear-gradient(90deg,rgba(251,191,36,0.1),rgba(15,23,42,0.9))">
+    <div class="row">
+      <div style="font-size:11px;font-weight:800;color:var(--gold)">⚡ DAILY QUEST: <span id="q-txt" style="color:#fff">Win 2 matches today</span></div>
+      <button id="q-btn" class="btn btn-gold" style="padding:5px 10px;font-size:10px" onclick="claimQuest()">0/2</button>
     </div>
   </div>
 
-  <!-- HOME -->
-  <div id="vHome">
-    <div class="card">
-      <div class="sec-lbl"><span>1. Discipline & Rules</span><span style="color:#34d399">● 312 Online</span></div>
-      <div class="g2">
-        <div id="gInt" class="pill act" onclick="setGame('int')">🌍 INTL CHECKERS</div>
-        <div id="gRus" class="pill" onclick="setGame('rus')">🇷🇺 RUSSIAN</div>
-        <div id="gGiv" class="pill" onclick="setGame('giv')">🔄 GIVEAWAY</div>
-        <div id="gChs" class="pill" onclick="setGame('chs')">♟ BLITZ CHESS</div>
-      </div>
-
-      <div class="sec-lbl"><span>2. Battle Mode</span></div>
-      <div class="g3">
-        <div id="mBot" class="pill act" onclick="setMode('bot')">🤖 VS BOT</div>
-        <div id="mFrd" class="pill" onclick="setMode('frd')">👥 2 PLAYERS</div>
-        <div id="mOnl" class="pill" onclick="setMode('onl')">🌐 ONLINE</div>
-      </div>
-
-      <div id="boxBot">
-        <div class="sec-lbl"><span>3. AI Engine Level</span></div>
-        <div class="g3">
-          <div id="l1" class="pill g-act" onclick="setLvl(1)">ROOKIE</div>
-          <div id="l2" class="pill" onclick="setLvl(2)">TACTICIAN</div>
-          <div id="l3" class="pill" onclick="setLvl(3)">MASTER</div>
-        </div>
-      </div>
-
-      <div id="boxOnl" class="hid">
-        <div class="sec-lbl"><span>3. Arena Entry (90% Winner Pool)</span></div>
-        <div class="g3">
-          <div id="s1" class="pill g-act" onclick="setStk(1)">1 USDT</div>
-          <div id="s5" class="pill" onclick="setStk(5)">5 USDT</div>
-          <div id="s25" class="pill" onclick="setStk(25)">25 USDT</div>
-        </div>
-      </div>
-
-      <div id="boxFrd" class="hid">
-        <div class="sec-lbl"><span>3. Pass & Play</span></div>
-        <div style="font-size:12px;color:#94a3b8;margin-bottom:13px;padding:10px;background:rgba(5,8,17,0.6);border-radius:10px;">
-          Face-to-face match on one device. White moves first, then Black.
-        </div>
-      </div>
-
-      <button class="cta-play" onclick="start()">ENTER ARENA</button>
+  <!-- DISCIPLINES -->
+  <div class="card">
+    <div style="font-size:10px;font-weight:800;color:var(--mut);margin-bottom:6px;letter-spacing:1px" data-i18n="disc">1. SELECT DISCIPLINE</div>
+    <div class="grid2">
+      <div class="opt on" id="g-int" onclick="setGame('int')"><div class="opt-t">🌐 Intl Checkers</div><div class="opt-s">Flying Kings + Capture</div></div>
+      <div class="opt" id="g-rus" onclick="setGame('rus')"><div class="opt-t">🇷🇺 Russian</div><div class="opt-s">Back Capture + Flying</div></div>
+      <div class="opt" id="g-giv" onclick="setGame('giv')"><div class="opt-t">🔄 Giveaway</div><div class="opt-s">Lose all pieces to win</div></div>
+      <div class="opt" id="g-chs" onclick="setGame('chs')"><div class="opt-t">♟️ Blitz Chess</div><div class="opt-s">100% FIDE Rules 3+0</div></div>
     </div>
   </div>
 
-  <!-- SHOP -->
-  <div id="vShop" class="hid">
-    <div class="card">
-      <div class="sec-lbl"><span>Luxury Board Skins</span></div>
-      <div class="row"><span>🪵 Royal Mahogany Wood</span><button class="w-btn ok" onclick="setThm('wood')">Equip</button></div>
-      <div class="row"><span>🌑 Midnight Cyber Slate</span><button class="w-btn" onclick="setThm('cyber')">Equip</button></div>
-      <div class="row"><span>🌲 Emerald Tournament</span><button class="w-btn" onclick="setThm('emerald')">Equip</button></div>
+  <!-- MODE & BOT SPEED -->
+  <div class="card">
+    <div style="font-size:10px;font-weight:800;color:var(--mut);margin-bottom:6px;letter-spacing:1px" data-i18n="mode">2. GAME MODE & SETTINGS</div>
+    <div class="grid3" style="margin-bottom:8px">
+      <div class="opt on" id="m-bot" onclick="setMode('bot')"><div class="opt-t">🤖 VS Bot</div><div class="opt-s">AI Sparring</div></div>
+      <div class="opt" id="m-frd" onclick="setMode('frd')"><div class="opt-t">👥 2 Players</div><div class="opt-s">1 Screen</div></div>
+      <div class="opt" id="m-onl" onclick="setMode('onl')"><div class="opt-t">⚔️ Online 1v1</div><div class="opt-s">P2P Live</div></div>
     </div>
-  </div>
 
-  <!-- RANKINGS -->
-  <div id="vRank" class="hid">
-    <div class="card">
-      <div class="sec-lbl"><span>Season Leaderboard</span><span style="color:var(--gold-light)">Pool: 2,500 USDT</span></div>
-      <div class="row"><span>🥇 Magnus_Web3 (1840)</span><span style="color:#34d399">2,410 USDT</span></div>
-      <div class="row"><span>🥈 SkyPilot_99 (1715)</span><span style="color:#34d399">1,890 USDT</span></div>
-      <div class="row me"><span>👑 Commander (YOU)</span><span id="rkBal">100 USDT</span></div>
-      <div class="row"><span>4. KnightRider (1180)</span><span style="color:#34d399">85 USDT</span></div>
-    </div>
-  </div>
-
-  <!-- ARENA -->
-  <div id="vArena" class="hid">
-    <div class="vs-hud">
-      <div id="cardW" class="player-card turn">
-        <div class="av-box">YOU</div>
-        <div><div style="font-weight:800;font-size:11px" id="nameW">Commander</div><div style="font-size:10px;color:#34d399">WHITE</div></div>
+    <div id="bot-cfg">
+      <div class="grid3" style="margin-bottom:8px">
+        <div class="opt on" id="l-1" onclick="setLvl(1)"><div class="opt-t">Rookie</div></div>
+        <div class="opt" id="l-2" onclick="setLvl(2)"><div class="opt-t">Pro AI</div></div>
+        <div class="opt" id="l-3" onclick="setLvl(3)"><div class="opt-t">Grandmaster</div></div>
       </div>
-      <div class="vs-badge">VS</div>
-      <div id="cardB" class="player-card">
-        <div style="text-align:right"><div style="font-weight:800;font-size:11px" id="nameB">AI Master</div><div style="font-size:10px;color:#f87171">BLACK</div></div>
-        <div class="av-box">OP</div>
+      <div style="font-size:10px;font-weight:800;color:var(--mut);margin-bottom:5px">BOT THINKING DELAY (SEC):</div>
+      <div class="grid5">
+        <div class="opt on" id="spd-1" onclick="setSpd(1)"><div class="opt-t">1s</div></div>
+        <div class="opt" id="spd-2" onclick="setSpd(2)"><div class="opt-t">2s</div></div>
+        <div class="opt" id="spd-3" onclick="setSpd(3)"><div class="opt-t">3s</div></div>
+        <div class="opt" id="spd-4" onclick="setSpd(4)"><div class="opt-t">4s</div></div>
+        <div class="opt" id="spd-5" onclick="setSpd(5)"><div class="opt-t">5s</div></div>
       </div>
     </div>
 
-    <div id="banner" class="arena-strip">ROYAL ARENA</div>
-
-    <div class="board-frame">
-      <div id="brd" class="brd t-wood"></div>
+    <div id="stk-cfg" class="hide">
+      <div style="font-size:10px;font-weight:800;color:var(--mut);margin-bottom:5px">ENTRY STAKE (WINNER GETS 90% POT):</div>
+      <div class="grid3">
+        <div class="opt on" id="s-0" onclick="setStk(0)"><div class="opt-t">FREE</div></div>
+        <div class="opt" id="s-5" onclick="setStk(5)"><div class="opt-t">5 USDT</div></div>
+        <div class="opt" id="s-25" onclick="setStk(25)"><div class="opt-t">25 USDT</div></div>
+      </div>
     </div>
+  </div>
 
-    <div class="bot-bar">
-      <button class="w-btn" style="background:#7f1d1d;border-color:#ef4444" onclick="quit()">☰ Leave</button>
-      <div id="potTxt" style="font-weight:900;color:var(--gold-light);font-size:14px">👑 PRACTICE</div>
-      <div id="clkTxt" style="font-weight:900;color:#34d399;font-size:14px">03:00</div>
+  <button class="btn btn-main" onclick="startMatch()" data-i18n="play">⚔️ ENTER ARENA</button>
+</div>
+
+<!-- SCREEN 2: BATTLE ARENA -->
+<div class="scr" id="scr-game">
+  <div class="row">
+    <button class="btn btn-sub" onclick="exitGame()">← Exit</button>
+    <div style="font-size:12px;font-weight:900;color:var(--cyan)" id="g-title">INTL CHECKERS</div>
+    <button class="btn btn-sub" style="color:var(--gold)" id="hint-btn" onclick="useHint()">💡 Hint</button>
+  </div>
+
+  <div class="card row" style="padding:7px 12px">
+    <div style="font-size:12px;font-weight:800" id="opp-name">Echelon AI</div>
+    <div style="font-family:monospace;font-size:15px;font-weight:900;padding:3px 9px;border-radius:8px;background:rgba(0,0,0,0.5)" id="t-top">03:00</div>
+  </div>
+
+  <div class="board-wrap"><div class="board" id="board"></div></div>
+
+  <div class="card row" style="padding:7px 12px">
+    <div style="font-size:12px;font-weight:800;color:var(--cyan)" id="p-bot">YOU (WHITE)</div>
+    <div style="font-family:monospace;font-size:15px;font-weight:900;padding:3px 9px;border-radius:8px;background:rgba(0,0,0,0.5)" id="t-bot">03:00</div>
+  </div>
+
+  <!-- LIVE BATTLE CHAT & ANIMATED STICKERS -->
+  <div class="card" style="padding:8px">
+    <div class="chat-box" id="chat-log"><div style="color:var(--mut)">🛡️ Anti-Cheat Active • Fair Play Verified</div></div>
+    <div class="row" style="margin-top:6px;gap:4px">
+      <button class="btn btn-sub" style="padding:6px 8px;font-size:15px" onclick="sendStk('🔥')">🔥</button>
+      <button class="btn btn-sub" style="padding:6px 8px;font-size:15px" onclick="sendStk('😎')">😎</button>
+      <button class="btn btn-sub" style="padding:6px 8px;font-size:15px" onclick="sendStk('👑')">👑</button>
+      <button class="btn btn-sub" style="padding:6px 8px;font-size:15px" onclick="sendStk('🤯')">🤯</button>
+      <input id="chat-in" class="inp" style="margin:0;padding:7px 10px;font-size:12px" placeholder="Message...">
+      <button class="btn btn-gold" style="padding:7px 11px" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+</div>
+<div class="stk-pop" id="stk-anim">🔥</div>
+<!-- SCREEN 3: SKINS & BOARDS -->
+<div class="scr" id="scr-skins">
+  <div class="card">
+    <div style="font-size:12px;font-weight:900;color:var(--cyan);margin-bottom:8px">🎨 3D BOARD THEMES</div>
+    <div class="grid2">
+      <div class="opt on" id="th-wood" onclick="setTheme('wood','#f3d5a5','#6b3818')"><div class="opt-t">🪵 Royal Mahogany</div><div class="opt-s">Classic Tournament</div></div>
+      <div class="opt" id="th-neon" onclick="setTheme('neon','#1e293b','#090d16')"><div class="opt-t">⚡ Cyber Obsidian</div><div class="opt-s">Pro Dark Edition</div></div>
+      <div class="opt" id="th-emr" onclick="setTheme('emr','#e2e8f0','#065f46')"><div class="opt-t">💎 Emerald Grand</div><div class="opt-s">World Championship</div></div>
+      <div class="opt" id="th-gld" onclick="setTheme('gld','#fef3c7','#78350f')"><div class="opt-t">👑 Imperial Gold</div><div class="opt-s">VIP Arena Skin</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-size:12px;font-weight:900;color:var(--gold);margin-bottom:8px">💿 3D CHECKER PIECE SKINS</div>
+    <div class="grid2">
+      <div class="opt on" id="ps-cls" onclick="setPieceSkin('cls','#ffffff','#cbd5e1','#334155','#020617')"><div class="opt-t">⚪ Ivory & Obsidian</div><div class="opt-s">Sculpted Classic</div></div>
+      <div class="opt" id="ps-gld" onclick="setPieceSkin('gld','#fef08a','#ca8a04','#991b1b','#450a0a')"><div class="opt-t">🏆 Gold & Crimson</div><div class="opt-s">Royal 3D Relief</div></div>
+      <div class="opt" id="ps-cyn" onclick="setPieceSkin('cyn','#bae6fd','#0284c7','#312e81','#0f172a')"><div class="opt-t">💠 Neon Plasma</div><div class="opt-s">Web3 Cyber Edition</div></div>
+      <div class="opt" id="ps-jdc" onclick="setPieceSkin('jdc','#d1fae5','#059669','#3f3f46','#18181b')"><div class="opt-t">🐉 Jade & Onyx</div><div class="opt-s">Master Series</div></div>
     </div>
   </div>
 </div>
 
-<div id="nav" class="nav">
-  <button id="nHome" class="nav-b act" onclick="nav('home')"><span>🏠</span>HOME</button>
-  <button id="nShop" class="nav-b" onclick="nav('shop')"><span>🎨</span>BOARDS</button>
-  <button id="nRank" class="nav-b" onclick="nav('rank')"><span>👑</span>RANKINGS</button>
+<!-- SCREEN 4: TOURNAMENTS & CLUBS -->
+<div class="scr" id="scr-tour">
+  <div class="card">
+    <div style="font-size:12px;font-weight:900;color:var(--gold);margin-bottom:8px">🏆 KNOCKOUT TOURNAMENTS</div>
+    <div class="grid3" style="margin-bottom:10px">
+      <div class="opt on" id="tr-4" onclick="selTour(4)"><div class="opt-t">4 Players</div><div class="opt-s">Prize: 50 USDT</div></div>
+      <div class="opt" id="tr-8" onclick="selTour(8)"><div class="opt-t">8 Players</div><div class="opt-s">Prize: 120 USDT</div></div>
+      <div class="opt" id="tr-16" onclick="selTour(16)"><div class="opt-t">16 Players</div><div class="opt-s">Prize: 300 USDT</div></div>
+    </div>
+    <div id="tour-bracket" style="font-size:11px;background:rgba(0,0,0,0.35);padding:10px;border-radius:12px;border:1px solid var(--brd);margin-bottom:10px"></div>
+    <button class="btn btn-gold" style="width:100%;padding:12px" onclick="playTourRound()">⚔️ PLAY NEXT TOURNAMENT MATCH</button>
+  </div>
+
+  <!-- CLUBS & BATTLE SHARING -->
+  <div class="card">
+    <div class="row" style="margin-bottom:8px">
+      <div style="font-size:12px;font-weight:900;color:var(--cyan)">🛡️ ECHELON GLOBAL CLUB</div>
+      <button class="btn btn-sub" style="padding:4px 8px;font-size:10px" onclick="shareLastBattleToClub()">📤 Share Last Battle</button>
+    </div>
+    <div class="chat-box" id="club-feed" style="max-height:130px;margin-bottom:8px"></div>
+    <div class="row">
+      <input id="club-in" class="inp" style="margin:0;padding:8px" placeholder="Write to club members...">
+      <button class="btn btn-sub" style="background:var(--cyan);color:#000" onclick="postClub()">Send</button>
+    </div>
+  </div>
 </div>
 
-<div id="mWait" class="mod">
+<!-- SCREEN 5: TOP 200 & PROFILE -->
+<div class="scr" id="scr-top">
+  <div class="card">
+    <div class="row" style="margin-bottom:8px">
+      <div style="font-size:12px;font-weight:900;color:var(--gold)">🌍 WORLD TOP 200 LEADERBOARD</div>
+      <select id="cnt-filter" class="btn btn-sub" style="padding:4px 8px;font-size:11px" onchange="renderTop200()">
+        <option value="ALL">All Countries</option>
+        <option value="🇺🇸">🇺🇸 USA</option>
+        <option value="🇷🇺">🇷🇺 Russia</option>
+        <option value="🇩🇪">🇩🇪 Germany</option>
+        <option value="🇧🇷">🇧🇷 Brazil</option>
+        <option value="🇹🇷">🇹🇷 Turkey</option>
+        <option value="🇮🇳">🇮🇳 India</option>
+      </select>
+    </div>
+    <div id="top200-list" style="display:flex;flex-direction:column;gap:5px;max-height:66dvh;overflow-y:auto"></div>
+  </div>
+</div>
+
+<div class="scr" id="scr-prof">
+  <div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <div style="font-size:13px;font-weight:900">👤 ACCOUNT & SETTINGS</div>
+      <button class="btn btn-sub" style="font-size:10px;color:var(--red)" onclick="logoutAcc()">Log Out</button>
+    </div>
+    <div class="row" style="margin-bottom:10px;justify-content:flex-start;gap:12px">
+      <img id="prof-ava" src="01a2229e-c69b-7b03-a287-ac075e2bafe1.jpg" style="width:54px;height:54px;border-radius:14px;border:2px solid var(--gold);object-fit:cover">
+      <div style="flex:1">
+        <input id="edit-nick" class="inp" style="margin-bottom:6px;padding:8px" placeholder="Your Nickname">
+        <div class="row">
+          <select id="edit-flag" class="inp" style="margin:0;padding:7px;width:auto">
+            <option value="🌍">🌍 Global</option><option value="🇷🇺">🇷🇺 Russia</option><option value="🇺🇸">🇺🇸 USA</option>
+            <option value="🇩🇪">🇩🇪 Germany</option><option value="🇧🇷">🇧🇷 Brazil</option><option value="🇹🇷">🇹🇷 Turkey</option>
+            <option value="🇮🇳">🇮🇳 India</option><option value="🇫🇷">🇫🇷 France</option><option value="🇰🇿">🇰🇿 Kazakhstan</option>
+          </select>
+          <button class="btn btn-gold" style="padding:8px 12px" onclick="saveProfile()">Save</button>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:10px;color:var(--mut);margin-bottom:4px">CHOOSE AVATAR PRESET:</div>
+    <div class="grid5" style="margin-bottom:10px">
+      <div class="opt" onclick="setAva('01a2229e-c69b-7b03-a287-ac075e2bafe1.jpg')">👑</div>
+      <div class="opt" onclick="setAva('https://dicebear.com')">🤖</div>
+      <div class="opt" onclick="setAva('https://dicebear.com')">🦁</div>
+      <div class="opt" onclick="setAva('https://dicebear.com')">⚔️</div>
+      <div class="opt" onclick="setAva('https://dicebear.com')">😎</div>
+    </div>
+
+    <div class="row" style="margin-bottom:8px">
+      <span style="font-size:12px;font-weight:700">🔊 Sound Volume:</span>
+      <input type="range" id="vol-rng" min="0" max="100" value="80" style="width:55%" oninput="setVol(this.value)">
+    </div>
+
+    <div class="row" style="margin-bottom:8px">
+      <span style="font-size:12px;font-weight:700">🌐 Language:</span>
+      <select id="lang-sel" class="inp" style="margin:0;padding:7px;width:55%" onchange="setLang(this.value)">
+        <option value="en">🇬🇧 English</option><option value="ru">🇷🇺 Русский</option><option value="es">🇪🇸 Español</option>
+        <option value="pt">🇧🇷 Português</option><option value="tr">🇹🇷 Türkçe</option><option value="de">🇩🇪 Deutsch</option>
+        <option value="fr">🇫🇷 Français</option><option value="ar">🇸🇦 العربية</option><option value="hi">🇮🇳 हिन्दी</option>
+        <option value="zh">🇨🇳 中文</option><option value="ja">🇯🇵 日本語</option><option value="ko">🇰🇷 한국어</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- MATCH HISTORY & REPLAYS -->
+  <div class="card">
+    <div style="font-size:12px;font-weight:900;color:var(--cyan);margin-bottom:8px">📜 SAVED BATTLE HISTORY & REPLAYS</div>
+    <div id="hist-list" style="display:flex;flex-direction:column;gap:6px;font-size:11px"></div>
+  </div>
+</div>
+
+<!-- FULL BOTTOM NAV -->
+<div class="nav">
+  <div class="nav-i on" id="n-home" onclick="nav('home')"><span>⚔️</span>ARENA</div>
+  <div class="nav-i" id="n-skins" onclick="nav('skins')"><span>🎨</span>SKINS</div>
+  <div class="nav-i" id="n-tour" onclick="nav('tour')"><span>🏆</span>TOURNEY</div>
+  <div class="nav-i" id="n-top" onclick="nav('top')"><span>🌍</span>TOP 200</div>
+  <div class="nav-i" id="n-prof" onclick="nav('prof')"><span>👤</span>PROFILE</div>
+</div>
+
+<!-- MODALS: AUTH, WALLET, P2P, PROMO, RESULT -->
+<div class="modal" id="m-auth">
   <div class="mbox">
-    <h3 style="color:var(--cyan);margin-bottom:8px">Scanning Global Arena...</h3>
-    <p id="wTxt" style="font-size:13px;color:#94a3b8">Locking smart contract...</p>
+    <h2 style="font-size:18px;font-weight:900;margin-bottom:4px">ECHELON 64 ACCOUNT</h2>
+    <p style="font-size:11px;color:var(--mut);margin-bottom:12px">Register or Sign In to save USDT balance, ELO & match replays</p>
+    <input id="auth-nick" class="inp" placeholder="Nickname (e.g. GrandMaster_64)">
+    <input id="auth-contact" class="inp" placeholder="Email or Phone (+1 / +7...)">
+    <input id="auth-pass" type="password" class="inp" placeholder="Password">
+    <button class="btn btn-main" onclick="submitAuth()">CREATE / SIGN IN</button>
   </div>
 </div>
 
-<div id="mEnd" class="mod">
+<div class="modal" id="m-wal">
   <div class="mbox">
-    <h2 id="eTit" style="margin-bottom:8px">VICTORY!</h2>
-    <p id="eSub" style="font-size:13px;color:#94a3b8;margin-bottom:16px"></p>
-    <button class="cta-play" onclick="closeEnd()">BACK TO LOBBY</button>
+    <h2 style="font-size:18px;font-weight:900;color:var(--gold);margin-bottom:4px">WEB3 CRYPTO WALLET</h2>
+    <p style="font-size:11px;color:var(--mut);margin-bottom:10px">Network: TON / TRC-20 / Polygon • Balance: <b id="wal-bal" style="color:#fff">100.00</b> USDT</p>
+    <input id="wal-addr" class="inp" value="0x71C...9A4E (Connected)" readonly>
+    <input id="wal-amt" type="number" class="inp" placeholder="Amount in USDT (e.g. 50)">
+    <div class="grid2" style="margin-bottom:8px">
+      <button class="btn btn-main" style="padding:11px;font-size:12px" onclick="walTx('dep')">+ DEPOSIT</button>
+      <button class="btn btn-gold" style="padding:11px;font-size:12px" onclick="walTx('wd')">↗ WITHDRAW</button>
+    </div>
+    <button class="btn btn-sub" style="width:100%" onclick="closeM('m-wal')">Close</button>
   </div>
 </div>
 
+<div class="modal" id="m-p2p">
+  <div class="mbox">
+    <h2 style="font-size:18px;font-weight:900;margin-bottom:4px">P2P ONLINE 1v1</h2>
+    <p style="font-size:11px;color:var(--mut);margin-bottom:12px">Play live across two devices via room code or invite link</p>
+    <div id="p2p-menu">
+      <button class="btn btn-main" style="margin-bottom:10px;padding:12px;font-size:13px" onclick="createRoom()">CREATE ROOM & COPY LINK</button>
+      <div class="row">
+        <input id="room-in" type="number" class="inp" style="margin:0;text-align:center;font-weight:900;font-size:16px" placeholder="4-digit code">
+        <button class="btn btn-gold" style="padding:12px 18px" onclick="joinRoom()">JOIN</button>
+      </div>
+    </div>
+    <div id="p2p-wait" class="hide" style="text-align:center;margin:10px 0">
+      <div style="font-size:11px;color:var(--mut)">ROOM CODE:</div>
+      <div id="room-code" style="font-size:34px;font-weight:900;color:var(--cyan);letter-spacing:5px;margin:4px 0">----</div>
+      <div id="p2p-stat" style="font-size:11px;color:var(--gold);margin-bottom:10px">Waiting for opponent...</div>
+    </div>
+    <button class="btn btn-sub" style="width:100%;margin-top:8px" onclick="closeP2P()">Cancel</button>
+  </div>
+</div>
+
+<div class="modal" id="m-promo">
+  <div class="mbox" style="text-align:center">
+    <h3 style="margin-bottom:10px">CHOOSE PROMOTION PIECE</h3>
+    <div class="grid2">
+      <button class="btn btn-sub" style="font-size:24px;padding:14px" onclick="pickPromo('q')">♕ Queen</button>
+      <button class="btn btn-sub" style="font-size:24px;padding:14px" onclick="pickPromo('r')">♖ Rook</button>
+      <button class="btn btn-sub" style="font-size:24px;padding:14px" onclick="pickPromo('b')">♗ Bishop</button>
+      <button class="btn btn-sub" style="font-size:24px;padding:14px" onclick="pickPromo('n')">♘ Knight</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="m-res">
+  <div class="mbox" style="text-align:center">
+    <div id="res-ico" style="font-size:48px;margin-bottom:6px">🏆</div>
+    <h2 id="res-tit" style="font-size:22px;font-weight:900;margin-bottom:4px">VICTORY!</h2>
+    <p id="res-sub" style="font-size:12px;color:var(--mut);margin-bottom:10px">Checkmate</p>
+    <div id="res-rew" style="font-size:18px;font-weight:900;color:var(--grn);margin-bottom:14px">+18 ELO</div>
+    <button class="btn btn-main" onclick="closeRes()">CONTINUE</button>
+  </div>
+</div>
 <script>
-var wallet = false, soundOn = true, bal = 100.00, elo = 1200;
-var game = 'int', mode = 'bot', lvl = 1, stk = 1, thm = 'wood';
-var board = {}, turn = 'w', sel = null, moves = [], lastMv = null, sec = 180, timer = null;
-var CHESS_IC = { wK:'♔', wQ:'♕', wR:'♖', wB:'♗', wN:'♘', wP:'♙', bK:'♚', bQ:'♛', bR:'♜', bB:'♝', bN:'♞', bP:'♟' };
-var VALS = { P:10, N:30, B:30, R:50, Q:90, K:900 };
+// 1. PERSISTENT ACCOUNT & STATE (SAVES BALANCE, ELO, SKINS, HISTORY FOREVER)
+var ST = JSON.parse(localStorage.getItem('ech64_v2') || 'null') || {
+  logged: false, nick: 'Commander', flag: '🌍', ava: '01a2229e-c69b-7b03-a287-ac075e2bafe1.jpg',
+  bal: 100.00, elo: 1200, streak: 0, qWins: 0, qClaimed: false,
+  vol: 0.8, lang: 'en', hist: [], club: [
+    { u: 'Magnus_Web3 🇳🇴', t: 'Welcome to Echelon 64! Who wants a 25 USDT blitz match?' },
+    { u: 'DamaKing_BR 🇧🇷', t: 'Flying kings in International Checkers feel super smooth!' }
+  ]
+};
+function saveST() { localStorage.setItem('ech64_v2', JSON.stringify(ST)); syncUI(); }
 
-function beep(freq, dur) {
-  if (!soundOn) return;
+// 2. MULTI-LANGUAGE DICTIONARY (12 LANGUAGES)
+var I18N = {
+  en: { disc:'1. SELECT DISCIPLINE', mode:'2. GAME MODE & SETTINGS', play:'⚔️ ENTER ARENA', invite:'🔗 Invite' },
+  ru: { disc:'1. ВЫБЕРИТЕ ДИСЦИПЛИНУ', mode:'2. РЕЖИМ И НАСТРОЙКИ', play:'⚔️ В БОЙ (АРЕНА)', invite:'🔗 Позвать' },
+  es: { disc:'1. ELIGE DISCIPLINA', mode:'2. MODO Y AJUSTES', play:'⚔️ ENTRAR A ARENA', invite:'🔗 Invitar' },
+  pt: { disc:'1. ESCOLHA DISCIPLINA', mode:'2. MODO E AJUSTES', play:'⚔️ ENTRAR NA ARENA', invite:'🔗 Convidar' },
+  tr: { disc:'1. DİSİPLİN SEÇİN', mode:'2. OYUN MODU VE AYARLAR', play:'⚔️ ARENAYA GİR', invite:'🔗 Davet Et' },
+  de: { disc:'1. DISZIPLIN WÄHLEN', mode:'2. SPIELMODUS & EINSTELLUNGEN', play:'⚔️ ARENA BETRETEN', invite:'🔗 Einladen' },
+  fr: { disc:'1. CHOISIR DISCIPLINE', mode:'2. MODE ET PARAMÈTRES', play:'⚔️ ENTRER EN ARÈNE', invite:'🔗 Inviter' },
+  ar: { disc:'1. اختر اللعبة', mode:'2. وضع اللعب والإعدادات', play:'⚔️ ادخل الساحة', invite:'🔗 دعوة' },
+  hi: { disc:'1. खेल चुनें', mode:'2. गेम मोड और सेटिंग्स', play:'⚔️ अखाड़े में जाएं', invite:'🔗 आमंत्रित करें' },
+  zh: { disc:'1. 选择项目', mode:'2. 游戏模式与设置', play:'⚔️ 进入竞技场', invite:'🔗 邀请好友' },
+  ja: { disc:'1. 種目を選択', mode:'2. ゲームモードと設定', play:'⚔️ アリーナへ', invite:'🔗 招待' },
+  ko: { disc:'1. 종목 선택', mode:'2. 게임 모드 및 설정', play:'⚔️ 아레나 입장', invite:'🔗 초대' }
+};
+
+// 3. REALISTIC WOODEN ACOUSTIC SOUND ENGINE WITH VOLUME CONTROL
+var actx = null;
+function playWoodSound(type) {
+  if (ST.vol <= 0.01) return;
   try {
-    var C = window.AudioContext || window.webkitAudioContext;
-    var ctx = new C(), osc = ctx.createOscillator(), gn = ctx.createGain();
-    osc.frequency.value = freq;
-    gn.gain.setValueAtTime(0.08, ctx.currentTime);
-    gn.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-    osc.connect(gn); gn.connect(ctx.destination);
-    osc.start(); osc.stop(ctx.currentTime + dur);
-  } catch(e) {}
-}
-// END PART 2
- function toggleSnd() {
-  soundOn = !soundOn;
-  document.getElementById('sndBtn').textContent = soundOn ? '🔊' : '🔇';
-  if (soundOn) beep(520, 0.1);
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = type === 'cap' ? 'triangle' : 'sine';
+    var f1 = type === 'cap' ? 210 : (type === 'win' ? 520 : 340);
+    var f2 = type === 'cap' ? 65 : (type === 'win' ? 780 : 110);
+    o.frequency.setValueAtTime(f1, actx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(f2, actx.currentTime + 0.09);
+    g.gain.setValueAtTime(ST.vol * 0.35, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.11);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + 0.12);
+  } catch (e) {}
 }
 
-function conn() {
-  wallet = !wallet;
-  var b = document.getElementById('wBtn'), p = document.getElementById('balP');
-  if (wallet) {
-    b.textContent = '0x71C...89A'; b.classList.add('ok');
-    p.style.display = 'block'; p.textContent = bal.toFixed(2) + ' USDT';
-    beep(600, 0.12);
-  } else {
-    b.textContent = 'Connect Wallet'; b.classList.remove('ok');
-    p.style.display = 'none';
-  }
-}
+// 4. GAME STATE & FULL FIDE CHESS + FLYING KING CHECKERS ENGINE
+var game = 'int', mode = 'bot', lvl = 1, botDelay = 1, stake = 0;
+var board = [], sel = null, moves = [], turn = 'w', wTime = 180, bTime = 180, tmr = null, over = false, lastMv = null;
+var chess = null, pendingPromo = null, moveLog = [], lastMoveTs = 0;
+var CHS_IMG = {
+  wK:'https://wikimedia.org',
+  wQ:'https://wikimedia.org',
+  wR:'https://wikimedia.org',
+  wB:'https://wikimedia.org',
+  wN:'https://wikimedia.org',
+  wP:'https://wikimedia.org',
+  bK:'https://wikimedia.org',
+  bQ:'https://wikimedia.org',
+  bR:'https://wikimedia.org',
+  bB:'https://wikimedia.org',
+  bN:'https://wikimedia.org',
+  bP:'https://wikimedia.org'
+};
 
-function nav(t) {
-  ['vHome', 'vShop', 'vRank'].forEach(function(id) { document.getElementById(id).classList.add('hid'); });
-  ['nHome', 'nShop', 'nRank'].forEach(function(id) { document.getElementById(id).classList.remove('act'); });
-  if (t === 'home') { document.getElementById('vHome').classList.remove('hid'); document.getElementById('nHome').classList.add('act'); }
-  if (t === 'shop') { document.getElementById('vShop').classList.remove('hid'); document.getElementById('nShop').classList.add('act'); }
-  if (t === 'rank') { document.getElementById('vRank').classList.remove('hid'); document.getElementById('nRank').classList.add('act'); document.getElementById('rkBal').textContent = bal.toFixed(0) + ' USDT'; }
-  beep(420, 0.06);
-}
+function sqName(r, c) { return 'abcdefgh'[c] + (8 - r); }
+function rcFromSq(s) { return { r: 8 - parseInt(s[1]), c: 'abcdefgh'.indexOf(s[0]) }; }
 
-function setGame(g) {
-  game = g;
-  ['gInt', 'gRus', 'gGiv', 'gChs'].forEach(function(id) { document.getElementById(id).classList.remove('act'); });
-  if (g === 'int') document.getElementById('gInt').classList.add('act');
-  if (g === 'rus') document.getElementById('gRus').classList.add('act');
-  if (g === 'giv') document.getElementById('gGiv').classList.add('act');
-  if (g === 'chs') document.getElementById('gChs').classList.add('act');
-  beep(450, 0.06);
-}
-
-function setMode(m) {
-  mode = m;
-  ['mBot', 'mFrd', 'mOnl'].forEach(function(id) { document.getElementById(id).classList.remove('act'); });
-  ['boxBot', 'boxFrd', 'boxOnl'].forEach(function(id) { document.getElementById(id).classList.add('hid'); });
-  if (m === 'bot') { document.getElementById('mBot').classList.add('act'); document.getElementById('boxBot').classList.remove('hid'); }
-  if (m === 'frd') { document.getElementById('mFrd').classList.add('act'); document.getElementById('boxFrd').classList.remove('hid'); }
-  if (m === 'onl') { document.getElementById('mOnl').classList.add('act'); document.getElementById('boxOnl').classList.remove('hid'); }
-  beep(450, 0.06);
-}
-
-function setLvl(l) {
-  lvl = l;
-  [1, 2, 3].forEach(function(n) { document.getElementById('l' + n).classList.toggle('g-act', n === l); });
-  beep(480, 0.06);
-}
-
-function setStk(s) {
-  stk = s;
-  [1, 5, 25].forEach(function(n) { document.getElementById('s' + n).classList.toggle('g-act', n === s); });
-  beep(480, 0.06);
-}
-
-function setThm(t) {
-  thm = t;
-  document.getElementById('brd').className = 'brd t-' + t;
-  beep(550, 0.1);
-  nav('home');
-}
-
-function start() {
-  if (mode === 'onl') {
-    if (!wallet) { alert('Tap "Connect Wallet" at the top right first!'); return; }
-    if (bal < stk) { alert('Not enough USDT!'); return; }
-    document.getElementById('wTxt').textContent = 'Locking ' + stk + ' USDT in smart contract...';
-    document.getElementById('mWait').style.display = 'flex';
-    beep(500, 0.1);
-    setTimeout(function() {
-      document.getElementById('mWait').style.display = 'none';
-      bal = bal - stk;
-      document.getElementById('balP').textContent = bal.toFixed(2) + ' USDT';
-      openBoard();
-    }, 1200);
-  } else {
-    openBoard();
-  }
-}
-
-function openBoard() {
-  ['vHome', 'vShop', 'vRank', 'nav'].forEach(function(id) { document.getElementById(id).classList.add('hid'); });
-  document.getElementById('vArena').classList.remove('hid');
-
-  var lvNames = { 1:'ROOKIE AI', 2:'TACTICIAN AI', 3:'GRANDMASTER AI' };
-  var gNames = { int:'INTERNATIONAL CHECKERS', rus:'RUSSIAN CHECKERS', giv:'GIVEAWAY CHECKERS', chs:'BLITZ CHESS 3+0' };
-  document.getElementById('nameW').textContent = mode === 'frd' ? 'Player 1' : 'Commander';
-  document.getElementById('nameB').textContent = mode === 'frd' ? 'Player 2' : (mode === 'bot' ? lvNames[lvl] : 'Magnus_Web3');
-  document.getElementById('banner').textContent = gNames[game];
-  document.getElementById('potTxt').textContent = mode === 'onl' ? '👑 ' + (stk * 1.8).toFixed(2) + ' USDT' : '👑 PRACTICE MATCH';
-
-  turn = 'w'; sel = null; moves = []; lastMv = null; board = {};
-  beep(640, 0.15);
-
-  if (game !== 'chs') {
-    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
-      if ((r + c) % 2 === 1) {
-        if (r < 3) setCell(r, c, { c:'b', k:false });
-        if (r > 4) setCell(r, c, { c:'w', k:false });
-      }
-    }
-  } else {
-    var row0 = 'RNBQKBNR';
-    for (var i = 0; i < 8; i++) {
-      setCell(0, i, { c:'b', t:row0.charAt(i), id:'b' + row0.charAt(i) });
-      setCell(1, i, { c:'b', t:'P', id:'bP' });
-      setCell(6, i, { c:'w', t:'P', id:'wP' });
-      setCell(7, i, { c:'w', t:row0.charAt(i), id:'w' + row0.charAt(i) });
-    }
-  }
-
-  sec = 180;
-  clearInterval(timer);
-  timer = setInterval(function() {
-    sec--;
-    var m = Math.floor(sec / 60), s = sec % 60;
-    document.getElementById('clkTxt').textContent = '0' + m + ':' + (s < 10 ? '0' + s : s);
-    if (sec <= 0) { clearInterval(timer); finish(turn === 'w' ? 'b' : 'w', 'Time expired!'); }
-  }, 1000);
-  draw();
-}
-
-function quit() {
-  clearInterval(timer);
-  document.getElementById('vArena').classList.add('hid');
-  document.getElementById('nav').classList.remove('hid');
-  nav('home');
-}
-
-function getCell(r, c) { return board[r + '_' + c] || null; }
-function setCell(r, c, v) { if (v) board[r + '_' + c] = v; else delete board[r + '_' + c]; }
-
-function chkMoves(r, c) {
-  var p = getCell(r, c); if (!p) return [];
-  var res = [], dirs = [ {dr:-1,dc:-1}, {dr:-1,dc:1}, {dr:1,dc:-1}, {dr:1,dc:1} ];
-  dirs.forEach(function(d) {
-    if (!p.k && game === 'int' && p.c === 'w' && d.dr > 0) return;
-    if (!p.k && game === 'int' && p.c === 'b' && d.dr < 0) return;
-    var mr = r + d.dr, mc = c + d.dc, jr = r + 2*d.dr, jc = c + 2*d.dc;
-    if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && getCell(mr, mc) && getCell(mr, mc).c !== p.c && !getCell(jr, jc)) {
-      res.push({ tr:jr, tc:jc, cr:mr, cc:mc, score:60 });
-    }
-  });
-  if (res.length === 0) {
+// FULL CHECKERS ENGINE WITH FLYING KINGS & MANDATORY CAPTURE
+function getChkMovesForPiece(r, c, bState) {
+  var p = bState[r][c]; if (!p) return [];
+  var caps = [], steps = [];
+  var dirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
+  if (p.k) {
+    // FLYING KING ACROSS ENTIRE DIAGONAL
     dirs.forEach(function(d) {
-      if (!p.k && p.c === 'w' && d.dr > 0) return;
-      if (!p.k && p.c === 'b' && d.dr < 0) return;
-      var nr = r + d.dr, nc = c + d.dc;
-      if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !getCell(nr, nc)) {
-        res.push({ tr:nr, tc:nc, cr:null, cc:null, score:(nr === 0 || nr === 7) ? 25 : 5 });
+      var enemy = null;
+      for (var s = 1; s < 8; s++) {
+        var nr = r + d[0]*s, nc = c + d[1]*s;
+        if (nr < 0 || nr > 7 || nc < 0 || nc > 7) break;
+        var cell = bState[nr][nc];
+        if (!cell) {
+          if (!enemy) steps.push({ tr:nr, tc:nc, cr:null, cc:null, score:2 });
+          else caps.push({ tr:nr, tc:nc, cr:enemy.r, cc:enemy.c, score:25 });
+        } else if (cell.c === p.c) {
+          break;
+        } else {
+          if (enemy) break;
+          enemy = { r:nr, c:nc };
+        }
       }
     });
+  } else {
+    // REGULAR MAN (FORWARD & BACKWARD CAPTURE IN INTL/RUS/GIV)
+    dirs.forEach(function(d) {
+      var nr = r + d[0], nc = c + d[1], jr = r + d[0]*2, jc = c + d[1]*2;
+      if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && bState[nr][nc] && bState[nr][nc].c !== p.c && !bState[jr][jc]) {
+        caps.push({ tr:jr, tc:jc, cr:nr, cc:nc, score:20 });
+      }
+    });
+    var fwd = p.c === 'w' ? -1 : 1;
+    [-1, 1].forEach(function(dc) {
+      var nr = r + fwd, nc = c + dc;
+      if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !bState[nr][nc]) steps.push({ tr:nr, tc:nc, cr:null, cc:null, score:1 });
+    });
   }
-  return res;
+  return caps.length ? caps : steps;
 }
 
-function chsMoves(r, c) {
-  var p = getCell(r, c); if (!p) return [];
-  var res = [];
-  function push(nr, nc) {
-    if (nr < 0 || nr > 7 || nc < 0 || nc > 7) return false;
-    var tg = getCell(nr, nc);
-    if (!tg) { res.push({ tr:nr, tc:nc, score:1 }); return true; }
-    if (tg.c !== p.c) res.push({ tr:nr, tc:nc, score:VALS[tg.t] * 10 });
-    return false;
-  }
-  if (p.t === 'P') {
-    var d = p.c === 'w' ? -1 : 1, sr = p.c === 'w' ? 6 : 1;
-    if (r + d >= 0 && r + d < 8 && !getCell(r + d, c)) {
-      res.push({ tr:r+d, tc:c, score:2 });
-      if (r === sr && !getCell(r + 2*d, c)) res.push({ tr:r+2*d, tc:c, score:3 });
+function getAllChkMoves(side) {
+  var allCaps = [], allSteps = [];
+  for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+    if (board[r][c] && board[r][c].c === side) {
+      var ms = getChkMovesForPiece(r, c, board);
+      ms.forEach(function(m) {
+        var item = { fr:r, fc:c, mv:m };
+        if (m.cr !== null) allCaps.push(item); else allSteps.push(item);
+      });
     }
-    [-1, 1].forEach(function(dc) {
-      var nc = c + dc;
-      if (r + d >= 0 && r + d < 8 && nc >= 0 && nc < 8 && getCell(r + d, nc) && getCell(r + d, nc).c !== p.c) {
-        res.push({ tr:r+d, tc:nc, score:VALS[getCell(r+d,nc).t] * 10 });
+  }
+  return allCaps.length ? allCaps : allSteps;
+}
+  // 5. VECTOR CHESS PIECES + FULL FIDE CHESS & CHECKERS EXECUTION + P2P & ANTICHEAT
+CHS_IMG = {
+  wK:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23fff" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/><path d="M11.5 30c5.5-3 15.5-3 21 0M11.5 33.5c5.5-3 15.5-3 21 0M11.5 37c5.5-3 15.5-3 21 0"/></g></svg>',
+  wQ:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23fff" stroke="%23000" stroke-width="1.8" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="14" cy="9" r="2.2"/><circle cx="22.5" cy="8" r="2.2"/><circle cx="31" cy="9" r="2.2"/><circle cx="39" cy="12" r="2.2"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/></g></svg>',
+  wR:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23fff" stroke="%23000" stroke-width="1.8" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/></g></svg>',
+  wB:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23fff" stroke="%23000" stroke-width="1.8" stroke-linejoin="round"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.35.49-2.32.47-3-.5 1.35-1.46 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.2"/></g></svg>',
+  wN:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23fff" stroke="%23000" stroke-width="1.8" stroke-linejoin="round"><path d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18"/><path d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10"/></g></svg>',
+  wP:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="%23fff" stroke="%23000" stroke-width="1.8"/></svg>',
+  bK:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23111827" stroke="%23fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/><path d="M11.5 30c5.5-3 15.5-3 21 0M11.5 33.5c5.5-3 15.5-3 21 0M11.5 37c5.5-3 15.5-3 21 0"/></g></svg>',
+  bQ:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23111827" stroke="%23fff" stroke-width="1.5" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="14" cy="9" r="2.2"/><circle cx="22.5" cy="8" r="2.2"/><circle cx="31" cy="9" r="2.2"/><circle cx="39" cy="12" r="2.2"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/></g></svg>',
+  bR:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23111827" stroke="%23fff" stroke-width="1.5" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/></g></svg>',
+  bB:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23111827" stroke="%23fff" stroke-width="1.5" stroke-linejoin="round"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.35.49-2.32.47-3-.5 1.35-1.46 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.2"/></g></svg>',
+  bN:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23111827" stroke="%23fff" stroke-width="1.5" stroke-linejoin="round"><path d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18"/><path d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10"/></g></svg>',
+  bP:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="%23111827" stroke="%23fff" stroke-width="1.5"/></svg>'
+};
+
+var peer = null, conn = null, mySide = 'w', isP2P = false, tourSize = 4, tourRound = 0, tourMode = false;
+
+function initBoard() {
+  board = []; sel = null; moves = []; turn = 'w'; wTime = 180; bTime = 180; over = false; lastMv = null; moveLog = []; lastMoveTs = Date.now();
+  document.getElementById('chat-log').innerHTML = '<div style="color:var(--mut)">🛡️ Anti-Cheat Active • Tab-Switch Protection ON</div>';
+  if (game === 'chs') { chess = new Chess(); syncChessBoard(); }
+  else {
+    for (var r = 0; r < 8; r++) {
+      var row = [];
+      for (var c = 0; c < 8; c++) {
+        if ((r + c) % 2 === 1 && r < 3) row.push({ c:'b', k:false });
+        else if ((r + c) % 2 === 1 && r > 4) row.push({ c:'w', k:false });
+        else row.push(null);
       }
-    });
-  } else if (p.t === 'N') {
-    [{dr:-2,dc:-1},{dr:-2,dc:1},{dr:-1,dc:-2},{dr:-1,dc:2},{dr:1,dc:-2},{dr:1,dc:2},{dr:2,dc:-1},{dr:2,dc:1}].forEach(function(x){ push(r+x.dr, c+x.dc); });
-  } else if (p.t === 'K') {
-    [{dr:-1,dc:-1},{dr:-1,dc:0},{dr:-1,dc:1},{dr:0,dc:-1},{dr:0,dc:1},{dr:1,dc:-1},{dr:1,dc:0},{dr:1,dc:1}].forEach(function(x){ push(r+x.dr, c+x.dc); });
-    if (!p.moved && c === 4) {
-      if (!getCell(r, 5) && !getCell(r, 6) && getCell(r, 7) && getCell(r, 7).t === 'R' && !getCell(r, 7).moved) res.push({ tr:r, tc:6, castle:'K', score:15 });
-      if (!getCell(r, 3) && !getCell(r, 2) && !getCell(r, 1) && getCell(r, 0) && getCell(r, 0).t === 'R' && !getCell(r, 0).moved) res.push({ tr:r, tc:2, castle:'Q', score:12 });
+      board.push(row);
     }
-  } else {
-    var dirs = [];
-    if (p.t === 'R' || p.t === 'Q') dirs.push({dr:-1,dc:0},{dr:1,dc:0},{dr:0,dc:-1},{dr:0,dc:1});
-    if (p.t === 'B' || p.t === 'Q') dirs.push({dr:-1,dc:-1},{dr:-1,dc:1},{dr:1,dc:-1},{dr:1,dc:1});
-    dirs.forEach(function(x){ for (var s=1; s<8; s++) if (!push(r+x.dr*s, c+x.dc*s)) break; });
   }
-  return res;
+  clearInterval(tmr);
+  tmr = setInterval(function() {
+    if (over) return;
+    if (turn === 'w') { wTime--; if (wTime <= 0) finish('b', 'White ran out of time!'); }
+    else { bTime--; if (bTime <= 0) finish('w', 'Black ran out of time!'); }
+    updTimers();
+  }, 1000);
+  updTimers();
+}
+
+function syncChessBoard() {
+  board = []; var b = chess.board();
+  for (var r = 0; r < 8; r++) {
+    var row = [];
+    for (var c = 0; c < 8; c++) {
+      var sq = b[r][c];
+      row.push(sq ? { c: sq.color, t: sq.type.toUpperCase(), id: sq.color + sq.type.toUpperCase() } : null);
+    }
+    board.push(row);
+  }
+}
+
+function draw() {
+  var el = document.getElementById('board'); el.innerHTML = '';
+  var flip = (isP2P && mySide === 'b');
+  var inChk = (game === 'chs' && chess && chess.in_check());
+  for (var vr = 0; vr < 8; vr++) {
+    for (var vc = 0; vc < 8; vc++) {
+      var r = flip ? 7 - vr : vr, c = flip ? 7 - vc : vc;
+      var sq = document.createElement('div');
+      sq.className = 'sq ' + ((r + c) % 2 === 0 ? 'lt' : 'dk');
+      if (sel && sel.r === r && sel.c === c) sq.classList.add('sel');
+      if (lastMv && ((lastMv.fr === r && lastMv.fc === c) || (lastMv.tr === r && lastMv.tc === c))) sq.classList.add('lst');
+      var p = board[r][c];
+      if (inChk && p && p.t === 'K' && p.c === turn) sq.classList.add('chk-k');
+      var mv = moves.find(function(m) { return m.tr === r && m.tc === c; });
+      if (mv) {
+        var dot = document.createElement('div');
+        dot.className = (mv.cr !== null && mv.cr !== undefined) || p ? 'cap' : 'dot';
+        sq.appendChild(dot);
+      }
+      if (p) {
+        if (game === 'chs') { var img = document.createElement('img'); img.className = 'chs-img'; img.src = CHS_IMG[p.id]; sq.appendChild(img); }
+        else { var pc = document.createElement('div'); pc.className = 'pc ' + (p.c === 'w' ? 'pc-w' : 'pc-b') + (p.k ? ' king' : ''); sq.appendChild(pc); }
+      }
+      (function(rr, cc) { sq.onclick = function() { tap(rr, cc); }; })(r, c);
+      el.appendChild(sq);
+    }
+  }
 }
 
 function tap(r, c) {
-  if (mode !== 'frd' && turn !== 'w') return;
+  if (over) return;
+  if (isP2P && turn !== mySide) return;
+  if (!isP2P && mode !== 'frd' && turn !== 'w') return;
   var mv = moves.find(function(x) { return x.tr === r && x.tc === c; });
-  if (mv && sel) { execMove(sel.r, sel.c, mv); return; }
-  var p = getCell(r, c);
+  if (mv && sel) {
+    if (game === 'chs' && mv.promo) { pendingPromo = { fr:sel.r, fc:sel.c, mv:mv }; document.getElementById('m-promo').classList.add('show'); return; }
+    execMove(sel.r, sel.c, mv, false); return;
+  }
+  var p = board[r][c];
   if (p && p.c === turn) {
-    sel = { r:r, c:c };
-    moves = game === 'chs' ? chsMoves(r, c) : chkMoves(r, c);
-    beep(380, 0.05);
-    draw();
+    if (game === 'chs') {
+      sel = { r:r, c:c };
+      var raw = chess.moves({ square: sqName(r, c), verbose: true });
+      moves = raw.map(function(m) { var to = rcFromSq(m.to); return { tr:to.r, tc:to.c, san:m.san, promo:m.flags.indexOf('p') !== -1, cr: m.captured ? to.r : null }; });
+    } else {
+      var legal = getAllChkMoves(turn).filter(function(x) { return x.fr === r && x.fc === c; });
+sel = { r:r, c:c }; moves = legal.map(function(x) { return x.mv; });
+    }
+    playWoodSound('step'); draw();
   }
 }
 
-function execMove(fr, fc, mv) {
-  var p = getCell(fr, fc), victim = getCell(mv.tr, mv.tc);
-  p.moved = true;
-  setCell(mv.tr, mv.tc, p); setCell(fr, fc, null);
-  lastMv = { fr:fr, fc:fc, tr:mv.tr, tc:mv.tc };
+function pickPromo(piece) {
+  document.getElementById('m-promo').classList.remove('show');
+  if (!pendingPromo) return;
+  pendingPromo.mv.promoPiece = piece;
+  execMove(pendingPromo.fr, pendingPromo.fc, pendingPromo.mv, false);
+  pendingPromo = null;
+}
 
-  if (game !== 'chs') {
-    if (mv.cr !== null) { setCell(mv.cr, mv.cc, null); beep(280, 0.12); }
-    else beep(460, 0.07);
-    if ((p.c === 'w' && mv.tr === 0) || (p.c === 'b' && mv.tr === 7)) p.k = true;
-  } else {
-    if (mv.castle === 'K') { var rk = getCell(fr, 7); setCell(fr, 5, rk); setCell(fr, 7, null); }
-    if (mv.castle === 'Q') { var rq = getCell(fr, 0); setCell(fr, 3, rq); setCell(fr, 0, null); }
-    beep(victim ? 300 : 480, 0.08);
-    if (p.t === 'P' && (mv.tr === 0 || mv.tr === 7)) { p.t = 'Q'; p.id = p.c + 'Q'; }
-    if (victim && victim.t === 'K') { draw(); finish(p.c, 'King captured!'); return; }
-  }
-
-  sel = null; moves = [];
-
-  if (game !== 'chs' && mv.cr !== null) {
-    var chain = chkMoves(mv.tr, mv.tc).filter(function(x) { return x.cr !== null; });
-    if (chain.length > 0) {
-      draw();
-      if (mode === 'frd' || turn === 'w') {
-        sel = { r:mv.tr, c:mv.tc }; moves = chain; draw();
-      } else {
-        setTimeout(function() { execMove(mv.tr, mv.tc, chain.shift()); }, 420);
-      }
+function execMove(fr, fc, mv, remote) {
+  if (!remote && Date.now() - lastMoveTs < 120) return;
+  lastMoveTs = Date.now();
+  if (isP2P && !remote && conn && conn.open) conn.send({ type:'move', fr:fr, fc:fc, mv:mv });
+  if (game === 'chs') {
+    var mObj = chess.move({ from: sqName(fr, fc), to: sqName(mv.tr, mv.tc), promotion: mv.promoPiece || 'q' });
+    if (!mObj) return;
+    moveLog.push(mObj.san); syncChessBoard();
+    lastMv = { fr:fr, fc:fc, tr:mv.tr, tc:mv.tc };
+    playWoodSound(mObj.captured ? 'cap' : 'step');
+    sel = null; moves = []; draw();
+    if (chess.game_over()) {
+      if (chess.in_checkmate()) finish(turn, 'Checkmate! (' + mObj.san + ')');
+      else finish('draw', 'Draw (Stalemate / Repetition)');
       return;
     }
-  }
-
-  if (game !== 'chs') {
-    var w = 0, b = 0;
-    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
-      var pc = getCell(r, c); if (pc && pc.c === 'w') w++; if (pc && pc.c === 'b') b++;
+    turn = chess.turn();
+  } else {
+    var p = board[fr][fc]; board[mv.tr][mv.tc] = p; board[fr][fc] = null;
+    lastMv = { fr:fr, fc:fc, tr:mv.tr, tc:mv.tc };
+    moveLog.push(sqName(fr,fc) + (mv.cr !== null ? 'x' : '-') + sqName(mv.tr,mv.tc));
+    if (mv.cr !== null) { board[mv.cr][mv.cc] = null; playWoodSound('cap'); } else playWoodSound('step');
+    if ((p.c === 'w' && mv.tr === 0) || (p.c === 'b' && mv.tr === 7)) p.k = true;
+    sel = null; moves = [];
+    if (mv.cr !== null) {
+      var chain = getChkMovesForPiece(mv.tr, mv.tc, board).filter(function(x) { return x.cr !== null; });
+      if (chain.length > 0) {
+        draw();
+        if (isP2P) { if (turn === mySide) { sel = { r:mv.tr, c:mv.tc }; moves = chain; draw(); } }
+        else if (mode === 'frd' || turn === 'w') { sel = { r:mv.tr, c:mv.tc }; moves = chain; draw(); }
+        else setTimeout(function() { execMove(mv.tr, mv.tc, chain[0], false); }, botDelay * 1000);
+        return;
+      }
     }
+    var w = 0, b = 0;
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) { if (board[r][c] && board[r][c].c==='w') w++; if (board[r][c] && board[r][c].c==='b') b++; }
     if (game === 'giv') {
       if (w === 0) { draw(); finish('w', 'White cleared all pieces first!'); return; }
       if (b === 0) { draw(); finish('b', 'Black cleared all pieces first!'); return; }
@@ -507,71 +667,199 @@ function execMove(fr, fc, mv) {
       if (b === 0) { draw(); finish('w', 'All Black pieces captured!'); return; }
       if (w === 0) { draw(); finish('b', 'All White pieces captured!'); return; }
     }
+    turn = turn === 'w' ? 'b' : 'w'; draw();
   }
-
-  turn = turn === 'w' ? 'b' : 'w';
-  draw();
-  if (mode !== 'frd' && turn === 'b') setTimeout(botPlay, 480);
-}
- function botPlay() {
-  if (turn !== 'b') return;
-  var pool = [];
-  for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
-    var p = getCell(r, c);
-    if (p && p.c === 'b') {
-      var list = game === 'chs' ? chsMoves(r, c) : chkMoves(r, c);
-      list.forEach(function(m) {
-        var sc = game === 'giv' ? -m.score : m.score;
-        pool.push({ fr:r, fc:c, mv:m, score:sc + Math.random()*3 });
-      });
-    }
-  }
-  if (pool.length === 0) { finish(game === 'giv' ? 'b' : 'w', 'Opponent has no legal moves!'); return; }
-  pool.sort(function(a, b) { return b.score - a.score; });
-  var pick = pool.shift();
-  if (lvl === 1 && pool.length > 0) pick = pool[Math.floor(Math.random() * pool.length)];
-  if (lvl === 2 && pool.length > 1 && Math.random() < 0.4) pick = pool.shift();
-  execMove(pick.fr, pick.fc, pick.mv);
+  updTimers();
+  if (!isP2P && mode !== 'frd' && turn === 'b' && !over) setTimeout(botPlay, botDelay * 1000);
 }
 
-function finish(winner, reason) {
-  clearInterval(timer);
-  var t = document.getElementById('eTit'), s = document.getElementById('eSub');
-  if (mode === 'frd') { beep(660, 0.25); t.textContent = winner === 'w' ? 'PLAYER 1 WINS!' : 'PLAYER 2 WINS!'; t.style.color = '#34d399'; s.textContent = reason; }
-  else if (winner === 'w') {
-    beep(660, 0.25); elo += 15; document.getElementById('eloTxt').textContent = 'RATING ' + elo + ' • PRO';
-    t.textContent = 'VICTORY! (+15 ELO)'; t.style.color = '#34d399';
-    if (mode === 'onl') { var winAmt = stk * 1.8; bal = bal + winAmt; document.getElementById('balP').textContent = bal.toFixed(2) + ' USDT'; s.textContent = reason + ' Smart contract sent +' + winAmt.toFixed(2) + ' USDT!'; }
-    else s.textContent = reason;
+function botPlay() {
+  if (over || isP2P) return;
+  if (game === 'chs') {
+    var ms = chess.moves({ verbose: true }); if (!ms.length) return;
+    ms.sort(function(a, b) { return (b.captured ? 10 : 0) - (a.captured ? 10 : 0); });
+    var pick = lvl === 1 ? ms[Math.floor(Math.random()*ms.length)] : ms[0];
+    var fr = rcFromSq(pick.from), to = rcFromSq(pick.to);
+    execMove(fr.r, fr.c, { tr:to.r, tc:to.c, promoPiece:'q' }, false);
   } else {
-    beep(200, 0.3); elo = Math.max(800, elo - 10); document.getElementById('eloTxt').textContent = 'RATING ' + elo + ' • PRO';
-    t.textContent = 'DEFEAT (-10 ELO)'; t.style.color = '#ef4444'; s.textContent = reason;
+    var all = getAllChkMoves('b'); if (!all.length) { finish(game === 'giv' ? 'b' : 'w', 'No legal moves left!'); return; }
+    if (game === 'giv') all.sort(function(a, b) { return a.mv.score - b.mv.score; });
+    else all.sort(function(a, b) { return b.mv.score - a.mv.score; });
+    var item = lvl === 1 ? all[Math.floor(Math.random()*all.length)] : all[0];
+    execMove(item.fr, item.fc, item.mv, false);
   }
-  document.getElementById('mEnd').style.display = 'flex';
-}
-
-function closeEnd() { document.getElementById('mEnd').style.display = 'none'; quit(); }
-
-function draw() {
-  document.getElementById('cardW').classList.toggle('turn', turn === 'w');
-  document.getElementById('cardB').classList.toggle('turn', turn === 'b');
-  var b = document.getElementById('brd'); b.innerHTML = '';
-  for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
-    var sq = document.createElement('div'); sq.className = 'sq ' + ((r + c) % 2 === 0 ? 'l' : 'd');
-    if (lastMv && ((lastMv.fr === r && lastMv.fc === c) || (lastMv.tr === r && lastMv.tc === c))) sq.classList.add('last');
-    if (sel && sel.r === r && sel.c === c) sq.classList.add('sel');
-    if (moves.some(function(x) { return x.tr === r && x.tc === c; })) sq.classList.add('hint');
-    (function(rw, cl) { sq.onclick = function() { tap(rw, cl); }; })(r, c);
-    var p = getCell(r, c);
-    if (p) {
-      var el = document.createElement('div');
-      if (game === 'chs') { el.className = 'chs ' + p.c; el.textContent = CHESS_IC[p.id]; }
-      else el.className = 'chk ' + p.c + (p.k ? ' k' : '');
-      sq.appendChild(el);
-    }
-    b.appendChild(sq);
+  }
+  function useHint() {
+  if (over) return;
+  if (game === 'chs') {
+    var ms = chess.moves({ verbose: true }); if (!ms.length) return;
+    sel = rcFromSq(ms.from); moves = [{ tr:rcFromSq(ms.to).r, tc:rcFromSq(ms.to).c }]; draw();
+  } else {
+    var all = getAllChkMoves(turn); if (!all.length) return;
+    sel = { r:all.fr, c:all.fc }; moves = [all.mv]; draw();
   }
 }
+
+document.addEventListener('visibilitychange', function() {
+  if (document.hidden && isP2P && !over && document.getElementById('scr-game').classList.contains('act')) {
+    if (conn && conn.open) conn.send({ type:'resign' });
+    finish(mySide === 'w' ? 'b' : 'w', 'Anti-Cheat: You minimized or left the arena tab!');
+  }
+});
+
+function finish(win, reason) {
+  if (over) return; over = true; clearInterval(tmr);
+  var iWon = win === 'draw' ? false : (isP2P ? (win === mySide) : (win === 'w'));
+  document.getElementById('res-ico').innerText = win === 'draw' ? '🤝' : (iWon ? '🏆' : '💀');
+  document.getElementById('res-tit').innerText = win === 'draw' ? 'DRAW' : (iWon ? 'VICTORY!' : 'DEFEAT');
+  document.getElementById('res-sub').innerText = reason;
+  var delta = 0;
+  if (iWon) {
+    ST.elo += 18; ST.streak++; ST.qWins++;
+    delta = stake > 0 ? +(stake * 0.8).toFixed(2) : 0;
+    ST.bal = +(ST.bal + delta).toFixed(2);
+    document.getElementById('res-rew').innerText = '+18 ELO' + (delta > 0 ? ' • +' + delta + ' USDT' : '');
+    playWoodSound('win');
+  } else if (win !== 'draw') {
+    ST.elo = Math.max(800, ST.elo - 12); ST.streak = 0;
+    delta = stake > 0 ? -stake : 0;
+    ST.bal = Math.max(0, +(ST.bal + delta).toFixed(2));
+    document.getElementById('res-rew').innerText = '-12 ELO' + (delta < 0 ? ' • ' + delta + ' USDT' : '');
+  }
+  ST.hist.unshift({ g: game.toUpperCase(), res: iWon ? 'WIN' : 'LOSS', d: new Date().toLocaleDateString(), moves: moveLog.slice(0, 24).join(' ') });
+  if (ST.hist.length > 20) ST.hist.pop();
+  saveST();
+  if (tourMode && iWon) { tourRound++; renderTour(); }
+  tourMode = false;
+  document.getElementById('m-res').classList.add('show');
+}
+function closeRes() { document.getElementById('m-res').classList.remove('show'); exitGame(); }
+
+function createRoom() {
+  var code = String(Math.floor(1000 + Math.random() * 9000));
+  document.getElementById('p2p-menu').classList.add('hide'); document.getElementById('p2p-wait').classList.remove('hide');
+  document.getElementById('room-code').innerText = code;
+  var link = location.origin + location.pathname + '?room=' + code;
+  if (navigator.clipboard) navigator.clipboard.writeText(link);
+  document.getElementById('p2p-stat').innerText = 'Invite link copied! Waiting for opponent...';
+  if (peer) peer.destroy();
+  peer = new Peer('echelon64-' + code);
+  peer.on('connection', function(c) {
+    conn = c; mySide = 'w'; isP2P = true; setupConn();
+    conn.on('open', function() {
+      conn.send({ type:'init', game:game, nick:ST.nick });
+      document.getElementById('m-p2p').classList.remove('show');
+      document.getElementById('opp-name').innerText = 'Rival #' + code;
+      launchArena();
+    });
+  });
+}
+function joinRoom(autoCode) {
+  var code = autoCode || document.getElementById('room-in').value.trim();
+  if (code.length !== 4) return;
+  document.getElementById('m-p2p').classList.add('show'); document.getElementById('p2p-menu').classList.add('hide');
+  document.getElementById('p2p-wait').classList.remove('hide'); document.getElementById('room-code').innerText = code;
+  if (peer) peer.destroy();
+  peer = new Peer();
+  peer.on('open', function() { conn = peer.connect('echelon64-' + code); mySide = 'b'; isP2P = true; setupConn(); });
+}
+function setupConn() {
+  conn.on('data', function(d) {
+    if (d.type === 'init') { game = d.game; document.getElementById('m-p2p').classList.remove('show'); document.getElementById('opp-name').innerText = d.nick || 'Host'; launchArena(); }
+    else if (d.type === 'move') execMove(d.fr, d.fc, d.mv, true);
+    else if (d.type === 'chat') addChat(d.u, d.t);
+    else if (d.type === 'stk') popSticker(d.s);
+    else if (d.type === 'resign') finish(mySide, 'Opponent resigned or left tab!');
+  });
+}
+function closeP2P() { document.getElementById('m-p2p').classList.remove('show'); if (peer) peer.destroy(); isP2P = false; }
+function sendMsg() { var inp = document.getElementById('chat-in'), t = inp.value.trim(); if (!t) return; inp.value = ''; addChat(ST.nick, t); if (isP2P && conn && conn.open) conn.send({ type:'chat', u:ST.nick, t:t }); }
+function addChat(u, t) { var box = document.getElementById('chat-log'); box.innerHTML += '<div><b style="color:var(--cyan)">' + u + ':</b> ' + t + '</div>'; box.scrollTop = box.scrollHeight; }
+function sendStk(s) { popSticker(s); if (isP2P && conn && conn.open) conn.send({ type:'stk', s:s }); }
+function popSticker(s) { var el = document.getElementById('stk-anim'); el.innerText = s; el.classList.add('pop'); setTimeout(function() { el.classList.remove('pop'); }, 1100); }
+
+function nav(id) {
+  document.querySelectorAll('.scr').forEach(function(s) { s.classList.remove('act'); });
+  document.querySelectorAll('.nav-i').forEach(function(n) { n.classList.remove('on'); });
+  document.getElementById('scr-' + id).classList.add('act');
+  if (document.getElementById('n-' + id)) document.getElementById('n-' + id).classList.add('on');
+  if (id === 'top') renderTop200();
+  if (id === 'tour') { renderTour(); renderClub(); }
+  if (id === 'prof') renderHist();
+}
+  function setGame(g) { game = g; Array('int','rus','giv','chs').forEach(function(x){ document.getElementById('g-'+x).classList.toggle('on', x===g); }); }
+function setMode(m) { mode = m; Array('bot','frd','onl').forEach(function(x){ document.getElementById('m-'+x).classList.toggle('on', x===m); }); document.getElementById('bot-cfg').classList.toggle('hide', m !== 'bot'); document.getElementById('stk-cfg').classList.toggle('hide', m !== 'onl'); }
+function setLvl(l) { lvl = l; Array(1,2,3).forEach(function(x){ document.getElementById('l-'+x).classList.toggle('on', x===l); }); }
+function setSpd(s) { botDelay = s; Array(1,2,3,4,5).forEach(function(x){ document.getElementById('spd-'+x).classList.toggle('on', x===s); }); }
+function setStk(s) { if (s > ST.bal) { alert('Insufficient USDT!'); return; } stake = s; Array(0,5,25).forEach(function(x){ document.getElementById('s-'+x).classList.toggle('on', x===s); }); }
+function startMatch() {
+  if (mode === 'onl') { document.getElementById('p2p-menu').classList.remove('hide'); document.getElementById('p2p-wait').classList.add('hide'); document.getElementById('m-p2p').classList.add('show'); return; }
+  isP2P = false; mySide = 'w'; document.getElementById('opp-name').innerText = mode === 'frd' ? 'Player 2 (Local)' : 'Echelon AI (' + botDelay + 's)'; launchArena();
+}
+function launchArena() { document.querySelectorAll('.scr').forEach(function(s) { s.classList.remove('act'); }); document.getElementById('scr-game').classList.add('act'); document.getElementById('g-title').innerText = game.toUpperCase() + ' ARENA'; initBoard(); draw(); }
+function exitGame() { clearInterval(tmr); if (isP2P && conn && conn.open) conn.send({ type:'resign' }); if (peer) peer.destroy(); isP2P = false; nav('home'); }
+function updTimers() {
+  function fmt(s) { var m = Math.floor(s/60), sc = s%60; return (m<10?'0':'')+m+':'+(sc<10?'0':'')+sc; }
+  document.getElementById('t-bot').innerText = fmt(isP2P && mySide==='b' ? bTime : wTime);
+  document.getElementById('t-top').innerText = fmt(isP2P && mySide==='b' ? wTime : bTime);
+}
+function setTheme(id, lt, dk) { document.documentElement.style.setProperty('--sq-lt', lt); document.documentElement.style.setProperty('--sq-dk', dk); Array('wood','neon','emr','gld').forEach(function(x){ document.getElementById('th-'+x).classList.toggle('on', x===id); }); }
+function setPieceSkin(id, w1, w2, b1, b2) { document.documentElement.style.setProperty('--pc-w1', w1); document.documentElement.style.setProperty('--pc-w2', w2); document.documentElement.style.setProperty('--pc-b1', b1); document.documentElement.style.setProperty('--pc-b2', b2); Array('cls','gld','cyn','jdc').forEach(function(x){ document.getElementById('ps-'+x).classList.toggle('on', x===id); }); }
+function selTour(n) { tourSize = n; tourRound = 0; Array(4,8,16).forEach(function(x){ document.getElementById('tr-'+x).classList.toggle('on', x===n); }); renderTour(); }
+function renderTour() {
+  var rounds = tourSize === 4 ? ['Semifinal', 'Grand Final'] : (tourSize === 8 ? ['Quarterfinal', 'Semifinal', 'Grand Final'] : ['Round of 16', 'Quarterfinal', 'Semifinal', 'Grand Final']);
+  document.getElementById('tour-bracket').innerHTML = tourRound >= rounds.length ? '🏆 CHAMPION! +50 USDT Added!' : ('Current Stage: <b style="color:var(--cyan)">' + rounds[tourRound] + '</b> (' + tourSize + '-Player Bracket)');
+}
+function playTourRound() { tourMode = true; mode = 'bot'; lvl = 2; launchArena(); }
+function renderClub() { document.getElementById('club-feed').innerHTML = ST.club.map(function(m) { return '<div><b style="color:var(--gold)">' + m.u + ':</b> ' + m.t + '</div>'; }).join(''); }
+function postClub() { var inp = document.getElementById('club-in'), t = inp.value.trim(); if (!t) return; inp.value = ''; ST.club.push({ u: ST.nick + ' ' + ST.flag, t: t }); saveST(); renderClub(); }
+function shareLastBattleToClub() { if (!ST.hist.length) { alert('Play a match first!'); return; } var h = ST.hist; ST.club.push({ u: ST.nick + ' ' + ST.flag, t: '⚔️ [' + h.g + ' ' + h.res + '] Moves: ' + h.moves }); saveST(); renderClub(); }
+function renderTop200() {
+  var flt = document.getElementById('cnt-filter').value, flags = ['🇺🇸','🇷🇺','🇩🇪','🇧🇷','🇹🇷','🇮🇳','🇫🇷','🇰🇿'], html = '';
+  for (var i = 1; i <= 200; i++) {
+    var f = i === 15 ? ST.flag : flags[i % flags.length];
+    if (flt !== 'ALL' && f !== flt) continue;
+    var nm = i === 15 ? (ST.nick + ' (YOU)') : ('GrandMaster_' + (900 - i)), el = i === 15 ? ST.elo : (2450 - i * 6);
+    html += '<div class="row" style="padding:7px 10px;border-radius:10px;background:' + (i===15?'rgba(16,185,129,0.22)':'rgba(255,255,255,0.03)') + ';font-size:11px"><span><b>#' + i + '</b> ' + f + ' ' + nm + '</span><span style="color:var(--gold);font-weight:800">' + el + ' ELO</span></div>';
+  }
+  document.getElementById('top200-list').innerHTML = html;
+}
+function renderHist() {
+  document.getElementById('hist-list').innerHTML = ST.hist.length ? ST.hist.map(function(h) {
+    return '<div style="padding:7px;border-radius:10px;background:rgba(255,255,255,0.04)"><b>' + h.g + ' • ' + h.res + '</b> (' + h.d + ')<div style="color:var(--mut);font-size:10px;margin-top:2px">' + h.moves + '</div></div>';
+  }).join('') : '<div style="color:var(--mut)">No saved battles yet.</div>';
+}
+function claimQuest() { if (ST.qWins >= 2 && !ST.qClaimed) { ST.qClaimed = true; ST.bal += 10; ST.elo += 25; saveST(); playWoodSound('win'); } }
+function inviteFriend() {
+  var u = location.href.split('?')[0];
+  if (navigator.share) navigator.share({ title:'ECHELON 64', text:'Challenge me in Chess & Checkers on ECHELON 64!', url:u });
+  else { if (navigator.clipboard) navigator.clipboard.writeText(u); alert('Invite link copied: ' + u); }
+}
+function openWallet() { document.getElementById('wal-bal').innerText = ST.bal.toFixed(2); document.getElementById('m-wal').classList.add('show'); }
+function closeM(id) { document.getElementById(id).classList.remove('show'); }
+function walTx(type) { var v = parseFloat(document.getElementById('wal-amt').value); if (!v || v <= 0) return; if (type === 'dep') ST.bal = +(ST.bal + v).toFixed(2); else if (v <= ST.bal) ST.bal = +(ST.bal - v).toFixed(2); saveST(); document.getElementById('wal-bal').innerText = ST.bal.toFixed(2); }
+function submitAuth() { var n = document.getElementById('auth-nick').value.trim(); if (n) ST.nick = n; ST.logged = true; saveST(); closeM('m-auth'); }
+function logoutAcc() { ST.logged = false; saveST(); document.getElementById('m-auth').classList.add('show'); }
+function saveProfile() { var n = document.getElementById('edit-nick').value.trim(); if (n) ST.nick = n; ST.flag = document.getElementById('edit-flag').value; saveST(); alert('Profile Saved!'); }
+function setAva(u) { ST.ava = u; saveST(); }
+function setVol(v) { ST.vol = v / 100; saveST(); }
+function setLang(l) { ST.lang = l; saveST(); }
+function syncUI() {
+  document.getElementById('bal-hdr').innerText = ST.bal.toFixed(2); document.getElementById('u-nick').innerText = ST.nick; document.getElementById('u-flag').innerText = ST.flag;
+  document.getElementById('u-elo').innerText = ST.elo; document.getElementById('u-strk').innerText = ST.streak; document.getElementById('hdr-ava').src = ST.ava;
+  document.getElementById('home-ava').src = ST.ava; document.getElementById('prof-ava').src = ST.ava; document.getElementById('edit-nick').value = ST.nick;
+  document.getElementById('lang-sel').value = ST.lang; document.getElementById('vol-rng').value = Math.round(ST.vol * 100);
+  document.getElementById('q-btn').innerText = ST.qClaimed ? 'DONE ✓' : (Math.min(2, ST.qWins) + '/2');
+  var d = I18N[ST.lang] || I18N.en;
+  document.querySelectorAll('[data-i18n]').forEach(function(el) { var k = el.getAttribute('data-i18n'); if (d[k]) el.innerText = d[k]; });
+}
+setInterval(function() { var el = document.getElementById('online-cnt'); var cur = parseInt(el.innerText.replace(',','')) || 1428; el.innerText = (cur + Math.floor(Math.random()*5) - 2).toLocaleString(); }, 4000);
+window.onload = function() {
+  syncUI();
+  if (!ST.logged) document.getElementById('m-auth').classList.add('show');
+  var rm = new URLSearchParams(location.search).get('room');
+  if (rm && rm.length === 4) joinRoom(rm);
+};
 </script>
 </body>
 </html>
