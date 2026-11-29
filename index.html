@@ -740,7 +740,7 @@ body{
       }
     } else if (act === 'sendClub') {
       var ci = document.getElementById('club-in');
-      if (ci.value.trim()) {
+      ST.club.unshift(ST.nick + ': ' + ci.value.trim());
         ST.club.unshift(ST.flag + ' ' + ST.nick + ': ' + ci.value.trim());
         if (ST.club.length > 15) ST.club.pop();
         ci.value = ''; save();
