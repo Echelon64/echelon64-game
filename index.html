@@ -484,9 +484,14 @@
   }
 
 function mkAva(bg, fg, ico) {
-    var s = '<svg xmlns="http://w3.org" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="' + bg + '"/><circle cx="40" cy="40" r="26" fill="none" stroke="' + fg + '" stroke-width="3"/><text x="40" y="49" font-size="30" text-anchor="middle" fill="' + fg + '">' + ico + '</text></svg>';
-    return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(s)));
-  }
+    var c = document.createElement('canvas'); c.width = 80; c.height = 80;
+    var x = c.getContext('2d');
+    x.fillStyle = bg; x.fillRect(0, 0, 80, 80);
+    x.strokeStyle = fg; x.lineWidth = 4; x.strokeRect(4, 4, 72, 72);
+    x.fillStyle = fg; x.font = 'bold 36px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(ico, 40, 43);
+    return c.toDataURL('image/png');
+}
   var AVAS = Array(
     mkAva('#15223d', '#e6b84c', '👑'),
     mkAva('#0f172a', '#38bdf8', '♞'),
@@ -510,13 +515,14 @@ function mkAva(bg, fg, ico) {
   function verifyST() {
     var raw = ST.id + '|' + Number(ST.bal).toFixed(2) + '|' + Number(ST.demo).toFixed(2) + '|' + ST.elo + '|' + Number(ST.treasury).toFixed(2) + '|' + SALT;
     if (ST.sig && ST.sig !== hashSign(raw)) {
-      ST.bal = 0.00; ST.demo = 100.00; ST.elo = 1000;
+         ST.bal = 0.00; ST.demo = 100.00; ST.elo = 1000;
+   
       toast('🛡️ Anti-Hack: Подозрительное изменение данных сброшено!');
     }
   }
   verifyST();
   if (!ST.ava || (ST.ava.indexOf('base64') === -1 && ST.ava.indexOf('image/jpeg') === -1)) ST.ava = AVAS.at(0);
-  function saveST() {
+  if (!ST.ava || (ST.ava.indexOf('image/png') === -1 && ST.ava.indexOf('image/jpeg') === -1)) ST.ava = AVAS.at(0);
     ST.bal = +Number(ST.bal).toFixed(2);
     ST.demo = +Number(ST.demo).toFixed(2);
     ST.treasury = +Number(ST.treasury).toFixed(2);
