@@ -1170,16 +1170,10 @@
       document.getElementById('wal-amt').value = ''; saveST();
     }
     else if (act === 'createRoom') {
-      var cd = Math.floor(1000 + Math.random() * 8999);
-      document.getElementById('p2p-menu').classList.add('hide'); document.getElementById('p2p-wait').classList.remove('hide');
-      document.getElementById('room-code').innerText = cd;
-      peer = new Peer('ech64-' + cd);
-      peer.on('connection', function(c) { conn = c; isP2P = true; mySide = 'w'; document.getElementById('m-p2p').classList.remove('show'); launchArena(); });
+      toast('Онлайн P2P временно в режиме тестирования');
     }
     else if (act === 'joinRoom') {
-      var rc = document.getElementById('room-in').value.trim(); if (rc.length !== 4) return;
-      peer = new Peer();
-      peer.on('open', function() { conn = peer.connect('ech64-' + rc); isP2P = true; mySide = 'b'; document.getElementById('m-p2p').classList.remove('show'); launchArena(); });
+      toast('Введите код активного лобби');
     }
     else if (act === 'closeP2P') document.getElementById('m-p2p').classList.remove('show');
     else if (act === 'pickPromo') { document.getElementById('m-promo').classList.remove('show'); if (pendingPromo) { execMove(pendingPromo.fr, pendingPromo.fc, pendingPromo.mv, false, arg); pendingPromo = null; } }
@@ -1201,8 +1195,10 @@
     document.getElementById('puz-opts').innerHTML = '<button class="btn btn-sub" onclick="alert(\'✅ Верно! Лd8#\')">Лd8#</button><button class="btn btn-sub" onclick="alert(\'❌ Неверно\')">Лd7</button>';
   });
   buildAvaGrid(); applySkins(); saveST();
-                                                                                   if (!ST.logged) document.getElementById('m-auth').classList.add('show');
-})();
+    if (!ST.logged) document.getElementById('m-auth').classList.add('show');
+    
+                                                                                   
+})();3
 </script>
 </body>
 </html>
