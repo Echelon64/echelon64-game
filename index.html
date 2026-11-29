@@ -461,7 +461,7 @@
 </div></div>
   <script>
     window.onerror = function(msg, src, line) {
-  alert('ОШИБКА НА СТРОКЕ ' + line + ': ' + msg);
+  document.querySelector('.logo').innerText = 'ERR L:' + line + ' ' + msg;
 };
     </script>
 <script>
