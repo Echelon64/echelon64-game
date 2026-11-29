@@ -1,0 +1,55 @@
+window.ECHELON_DATA = {
+  COUNTRIES: [["RU", "🇷🇺", "Россия"], ["KZ", "🇰🇿", "Казахстан"], ["BY", "🇧🇾", "Беларусь"], ["UZ", "🇺🇿", "Узбекистан"], ["KG", "🇰🇬", "Кыргызстан"], ["TJ", "🇹🇯", "Таджикистан"], ["TM", "🇹🇲", "Туркменистан"], ["AZ", "🇦🇿", "Азербайджан"], ["AM", "🇦🇲", "Армения"], ["GE", "🇬🇪", "Грузия"], ["MD", "🇲🇩", "Молдова"], ["UA", "🇺🇦", "Украина"], ["US", "🇺🇸", "США"], ["CA", "🇨🇦", "Канада"], ["MX", "🇲🇽", "Мексика"], ["BR", "🇧🇷", "Бразилия"], ["AR", "🇦🇷", "Аргентина"], ["CL", "🇨🇱", "Чили"], ["CO", "🇨🇴", "Колумбия"], ["PE", "🇵🇪", "Перу"], ["VE", "🇻🇪", "Венесуэла"], ["UY", "🇺🇾", "Уругвай"], ["PY", "🇵🇾", "Парагвай"], ["BO", "🇧🇴", "Боливия"], ["EC", "🇪🇨", "Эквадор"], ["CR", "🇨🇷", "Коста-Рика"], ["PA", "🇵🇦", "Панама"], ["CU", "🇨🇺", "Куба"], ["DO", "🇩🇴", "Доминикана"], ["GB", "🇬🇧", "Великобритания"], ["DE", "🇩🇪", "Германия"], ["FR", "🇫🇷", "Франция"], ["IT", "🇮🇹", "Италия"], ["ES", "🇪🇸", "Испания"], ["PT", "🇵🇹", "Португалия"], ["NL", "🇳🇱", "Нидерланды"], ["BE", "🇧🇪", "Бельгия"], ["CH", "🇨🇭", "Швейцария"], ["AT", "🇦🇹", "Австрия"], ["PL", "🇵🇱", "Польша"], ["CZ", "🇨🇿", "Чехия"], ["SK", "🇸🇰", "Словакия"], ["HU", "🇭🇺", "Венгрия"], ["RO", "🇷🇴", "Румыния"], ["BG", "🇧🇬", "Болгария"], ["GR", "🇬🇷", "Греция"], ["RS", "🇷🇸", "Сербия"], ["HR", "🇭🇷", "Хорватия"], ["SI", "🇸🇮", "Словения"], ["BA", "🇧🇦", "Босния и Герцеговина"], ["ME", "🇲🇪", "Черногория"], ["MK", "🇲🇰", "Северная Македония"], ["AL", "🇦🇱", "Албания"], ["SE", "🇸🇪", "Швеция"], ["NO", "🇳🇴", "Норвегия"], ["FI", "🇫🇮", "Финляндия"], ["DK", "🇩🇰", "Дания"], ["IS", "🇮🇸", "Исландия"], ["IE", "🇮🇪", "Ирландия"], ["EE", "🇪🇪", "Эстония"], ["LV", "🇱🇻", "Латвия"], ["LT", "🇱🇹", "Литва"], ["TR", "🇹🇷", "Турция"], ["AE", "🇦🇪", "ОАЭ"], ["SA", "🇸🇦", "Саудовская Аравия"], ["QA", "🇶🇦", "Катар"], ["KW", "🇰🇼", "Кувейт"], ["OM", "🇴🇲", "Оман"], ["BH", "🇧🇭", "Бахрейн"], ["IL", "🇮🇱", "Израиль"], ["JO", "🇯🇴", "Иордания"], ["LB", "🇱🇧", "Ливан"], ["IQ", "🇮🇶", "Ирак"], ["IR", "🇮🇷", "Иран"], ["EG", "🇪🇬", "Египет"], ["MA", "🇲🇦", "Марокко"], ["TN", "🇹🇳", "Тунис"], ["DZ", "🇩🇿", "Алжир"], ["ZA", "🇿🇦", "ЮАР"], ["NG", "🇳🇬", "Нигерия"], ["KE", "🇰🇪", "Кения"], ["ET", "🇪🇹", "Эфиопия"], ["GH", "🇬🇭", "Гана"], ["CN", "🇨🇳", "Китай"], ["JP", "🇯🇵", "Япония"], ["KR", "🇰🇷", "Южная Корея"], ["IN", "🇮🇳", "Индия"], ["PK", "🇵🇰", "Пакистан"], ["BD", "🇧🇩", "Бангладеш"], ["VN", "🇻🇳", "Вьетнам"], ["TH", "🇹🇭", "Таиланд"], ["ID", "🇮🇩", "Индонезия"], ["MY", "🇲🇾", "Малайзия"], ["SG", "🇸🇬", "Сингапур"], ["PH", "🇵🇭", "Филиппины"], ["MN", "🇲🇳", "Монголия"], ["NP", "🇳🇵", "Непал"], ["LK", "🇱🇰", "Шри-Ланка"], ["AU", "🇦🇺", "Австралия"], ["NZ", "🇳🇿", "Новая Зеландия"], ["CY", "🇨🇾", "Кипр"], ["MT", "🇲🇹", "Мальта"], ["LU", "🇱🇺", "Люксембург"], ["MC", "🇲🇨", "Монако"], ["AD", "🇦🇩", "Андорра"], ["LI", "🇱🇮", "Лихтенштейн"], ["SM", "🇸🇲", "Сан-Марино"], ["VA", "🇻🇦", "Ватикан"], ["JM", "🇯🇲", "Ямайка"], ["TT", "🇹🇹", "Тринидад и Тобаго"], ["GT", "🇬🇹", "Гватемала"], ["HN", "🇭🇳", "Гондурас"], ["SV", "🇸🇻", "Сальвадор"], ["NI", "🇳🇮", "Никарагуа"], ["PR", "🇵🇷", "Пуэрто-Рико"]],
+  I18N: {"ru": {"nav_arena": "Арена", "nav_puz": "Задачи", "nav_skins": "Скины", "nav_cup": "Кубок", "nav_friends": "Друзья", "nav_prof": "Профиль", "btn_play": "⚔️ В БОЙ НА АРЕНУ", "btn_hint": "💡 Подсказка", "btn_draw": "🤝 Ничья", "btn_resign": "🏳 Сдаться", "turn_w": "Ваш ход (Белые)", "turn_b": "Ход Чёрных", "ai_greet": "Привет! Я Echelon AI. Спроси меня о правилах шашек, шахмат FIDE, рейтинге ELO, скинах или турнирах."}, "en": {"nav_arena": "Arena", "nav_puz": "Puzzles", "nav_skins": "Skins", "nav_cup": "Cup", "nav_friends": "Friends", "nav_prof": "Profile", "btn_play": "⚔️ ENTER ARENA", "btn_hint": "💡 Hint", "btn_draw": "🤝 Draw", "btn_resign": "🏳 Resign", "turn_w": "Your turn (White)", "turn_b": "Black's turn", "ai_greet": "Hi! I am Echelon AI. Ask me about checkers rules, FIDE chess, ELO ratings, skins, or tournaments."}, "es": {"nav_arena": "Arena", "nav_puz": "Puzles", "nav_skins": "Skins", "nav_cup": "Copa", "nav_friends": "Amigos", "nav_prof": "Perfil", "btn_play": "⚔️ ENTRAR A LA ARENA", "btn_hint": "💡 Pista", "btn_draw": "🤝 Tablas", "btn_resign": "🏳 Rendirse", "turn_w": "Tu turno (Blancas)", "turn_b": "Turno de Negras", "ai_greet": "¡Hola! Soy Echelon AI. Pregúntame sobre reglas, ELO, skins o torneos."}, "de": {"nav_arena": "Arena", "nav_puz": "Rätsel", "nav_skins": "Skins", "nav_cup": "Pokal", "nav_friends": "Freunde", "nav_prof": "Profil", "btn_play": "⚔️ IN DIE ARENA", "btn_hint": "💡 Tipp", "btn_draw": "🤝 Remis", "btn_resign": "🏳 Aufgeben", "turn_w": "Dein Zug (Weiß)", "turn_b": "Schwarz am Zug", "ai_greet": "Hallo! Ich bin Echelon AI. Frag mich zu Regeln, ELO, Skins oder Turnieren."}, "tr": {"nav_arena": "Arena", "nav_puz": "Bulmaca", "nav_skins": "Görünüm", "nav_cup": "Kupa", "nav_friends": "Arkadaşlar", "nav_prof": "Profil", "btn_play": "⚔️ ARENAYA GİR", "btn_hint": "💡 İpucu", "btn_draw": "🤝 Berabere", "btn_resign": "🏳 Pes Et", "turn_w": "Senin sıran (Beyaz)", "turn_b": "Siyahın sırası", "ai_greet": "Merhaba! Ben Echelon AI. Kurallar, ELO, görünümler veya turnuvalar hakkında sorabilirsin."}, "kz": {"nav_arena": "Арена", "nav_puz": "Есептер", "nav_skins": "Скиндер", "nav_cup": "Кубок", "nav_friends": "Достар", "nav_prof": "Профиль", "btn_play": "⚔️ АРЕНАҒА ШЫҒУ", "btn_hint": "💡 Көмек", "btn_draw": "🤝 Тең ойын", "btn_resign": "🏳 Берілу", "turn_w": "Сіздің жүрісіңіз (Ақтар)", "turn_b": "Қаралар жүрісі", "ai_greet": "Сәлем! Мен Echelon AI. Ойын ережелері, ELO, скиндер немесе турнирлер туралы сұраңыз."}},
+  THEMES: [{"id": "cls", "name": "Классика", "price": 0, "l": "#e2e8f0", "d": "#334155"}, {"id": "wood", "name": "Благородный дуб", "price": 0, "l": "#deb887", "d": "#8b4513"}, {"id": "emr", "name": "Изумрудный зал", "price": 60, "l": "#a7f3d0", "d": "#065f46"}, {"id": "gld", "name": "Царское золото", "price": 120, "l": "#fef08a", "d": "#78350f"}, {"id": "obs", "name": "Обсидиан", "price": 150, "l": "#94a3b8", "d": "#0f172a"}, {"id": "roy", "name": "Королевский сапфир", "price": 200, "l": "#bfdbfe", "d": "#1e3a8a"}],
+  SKINS: [{"id": "cls", "name": "Мрамор и Графит", "price": 0, "w1": "#ffffff", "w2": "#cbd5e1", "b1": "#334155", "b2": "#0f172a"}, {"id": "gld", "name": "Слитки Золота", "price": 80, "w1": "#fef08a", "w2": "#eab308", "b1": "#451a03", "b2": "#1c1917"}, {"id": "cyn", "name": "Кибер-Неон", "price": 110, "w1": "#bae6fd", "w2": "#0284c7", "b1": "#1e1b4b", "b2": "#090d16"}, {"id": "rb", "name": "Императорский Рубин", "price": 160, "w1": "#fecdd3", "w2": "#e11d48", "b1": "#4c0519", "b2": "#1f040b"}],
+  AVATARS: [{"id": "av1", "icon": "👑", "name": "Король"}, {"id": "av2", "icon": "♟️", "name": "Гроссмейстер"}, {"id": "av3", "icon": "⚔️", "name": "Рыцарь"}, {"id": "av4", "icon": "🔥", "name": "Феникс"}, {"id": "av5", "icon": "🐉", "name": "Дракон"}, {"id": "av6", "icon": "💎", "name": "Алмаз"}, {"id": "av7", "icon": "🦁", "name": "Лев"}, {"id": "av8", "icon": "🚀", "name": "Космос"}],
+  PUZZLES: [{"id": 1, "title": "Двойной удар в шашках", "desc": "Белые ходят и забирают 2 шашки соперника одним ударом (+25 DEMO).", "pieces": [{"r": 5, "c": 2, "s": "w", "k": false}, {"r": 4, "c": 3, "s": "b", "k": false}, {"r": 2, "c": 5, "s": "b", "k": false}, {"r": 6, "c": 1, "s": "w", "k": false}], "from": [5, 2], "to": [3, 4], "reward": 25}, {"id": 2, "title": "Прорыв в дамки", "desc": "Сделайте точный ударный ход и прорвитесь на дамочное поле (+30 DEMO).", "pieces": [{"r": 2, "c": 3, "s": "w", "k": false}, {"r": 1, "c": 4, "s": "b", "k": false}, {"r": 5, "c": 4, "s": "w", "k": false}, {"r": 3, "c": 6, "s": "b", "k": false}], "from": [2, 3], "to": [0, 5], "reward": 30}, {"id": 3, "title": "Охота летающей дамки", "desc": "Используйте дальнобойность дамки, чтобы сбить шашку по большой диагонали (+35 DEMO).", "pieces": [{"r": 6, "c": 1, "s": "w", "k": true}, {"r": 3, "c": 4, "s": "b", "k": false}, {"r": 7, "c": 4, "s": "w", "k": false}, {"r": 1, "c": 2, "s": "b", "k": false}], "from": [6, 1], "to": [2, 5], "reward": 35}, {"id": 4, "title": "Комбинация с боем назад", "desc": "В русских и международных шашках простая шашка бьёт назад (+40 DEMO).", "pieces": [{"r": 3, "c": 4, "s": "w", "k": false}, {"r": 4, "c": 3, "s": "b", "k": false}, {"r": 6, "c": 1, "s": "b", "k": false}, {"r": 7, "c": 6, "s": "w", "k": false}], "from": [3, 4], "to": [5, 2], "reward": 40}],
+  askAI: function(query) {
+    var q = (query || '').toLowerCase();
+    if (q.indexOf('международ') !== -1 || q.indexOf('дамк') !== -1 || q.indexOf('шашк') !== -1) {
+      return 'В международных и русских шашках взятие обязательно. Простая шашка бьёт и вперёд, и назад. Дамка «летающая» — ходит и бьёт на любое число пустых клеток по диагонали.';
+    }
+    if (q.indexOf('поддав') !== -1) {
+      return 'В Поддавках цель противоположная: нужно первым отдать все свои шашки сопернику или добиться ситуации, когда у вас не осталось ни одного возможного хода.';
+    }
+    if (q.indexOf('шахмат') !== -1 || q.indexOf('fide') !== -1 || q.indexOf('пешк') !== -1) {
+      return 'В Шахматах FIDE действуют все классические правила: рокировка, взятие на проходе, шах, мат и превращение пешки на 8-й горизонтали в Ферзя, Ладью, Слона или Коня.';
+    }
+    if (q.indexOf('elo') !== -1 || q.indexOf('рейтинг') !== -1) {
+      return 'В клубе ECHELON 64 ведётся 4 рейтинга ELO: по Международным шашкам, Русским шашкам, Шахматам FIDE и Общий рейтинг по всем категориям. За каждую победу начисляется +15 ELO.';
+    }
+    if (q.indexOf('скин') !== -1 || q.indexOf('куп') !== -1 || q.indexOf('demo') !== -1) {
+      return 'Монеты DEMO начисляются за победы, решение задач, ежедневные квесты и в Колесе фортуны. Во вкладке «Скины» любую тему доски и стиль фигур можно сначала примерить на мини-доске перед покупкой.';
+    }
+    if (q.indexOf('друг') !== -1 || q.indexOf('друз') !== -1 || q.indexOf('приглас') !== -1) {
+      return 'Во вкладке «Друзья» вы можете скопировать персональную ссылку-приглашение (+50 DEMO), добавить друга по нику или ID, открыть его профиль и вызвать на бой.';
+    }
+    return 'Я Echelon AI! Могу подсказать правила Международных и Русских шашек, Поддавков, Шахмат FIDE, объяснить систему 4 рейтингов ELO, покупку скинов с примеркой или добавление друзей.';
+  },
+  SFX: (function() {
+    var ctx = null;
+    function tone(freq, dur, type) {
+      try {
+        if (localStorage.getItem('ech_muted') === '1') return;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!ctx) ctx = new AC();
+        var o = ctx.createOscillator();
+        var g = ctx.createGain();
+        o.type = type || 'sine';
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+    return {
+      move: function() { tone(360, 0.08, 'triangle'); },
+      cap: function() { tone(220, 0.14, 'sawtooth'); },
+      win: function() { tone(520, 0.12, 'sine'); setTimeout(function(){ tone(680, 0.2, 'sine'); }, 130); },
+      click: function() { tone(480, 0.04, 'sine'); }
+    };
+  })()
+};
