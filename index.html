@@ -471,7 +471,8 @@
     for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
     return (h >>> 0).toString(16);
   }
-  function escHTML(s) { return String(s).replace(/[&<>"']/g, function(m) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}).at ? ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m] : m; }); }
+                                            function escHTML(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
   function toast(msg) {
     var el = document.getElementById('toast'); el.innerText = msg; el.style.display = 'block';
     clearTimeout(el._t); el._t = setTimeout(function() { el.style.display = 'none'; }, 2800);
