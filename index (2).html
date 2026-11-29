@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ECHELON 64 PRO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<header class="top-bar">
+  <button type="button" class="logo-btn" data-act="nav" data-arg="home">♟ ECHELON 64</button>
+  <div class="top-pills">
+    <button type="button" class="pill-btn" data-act="openModal" data-arg="m-ai">🤖 ИИ</button>
+    <button type="button" class="pill-btn" data-act="openModal" data-arg="m-spin">🎡 Бонус</button>
+    <span class="pill-stat" id="top-elo">1200 ELO</span>
+    <button type="button" class="pill-btn gold" data-act="openModal" data-arg="m-wal" id="top-bal">100 DEMO</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- ЭКРАН 1: АРЕНА (ГЛАВНОЕ МЕНЮ) -->
+  <section class="scr act" id="scr-home">
+    <div class="card hero-card">
+      <div>
+        <div class="hero-nick" id="home-nick">Игрок 🇷🇺</div>
+        <div class="hero-sub" id="home-stat">Побед: 0 • Серия: 0 • Новичок</div>
+      </div>
+      <div class="hero-btns">
+        <button type="button" class="opt-btn on" data-act="openModal" data-arg="m-quest">🎯 Квесты</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-lbl">1. ВЫБЕРИТЕ ДИСЦИПЛИНУ</div>
+      <div class="grid-2">
+        <button type="button" class="opt-btn on" id="g-int" data-act="setGame" data-arg="int">
+          🌐 Международные<small>Летающая дамка</small>
+        </button>
+        <button type="button" class="opt-btn" id="g-rus" data-act="setGame" data-arg="rus">
+          🇷🇺 Русские шашки<small>Бой назад + дамка</small>
+        </button>
+        <button type="button" class="opt-btn" id="g-giv" data-act="setGame" data-arg="giv">
+          🔄 Поддавки<small>Отдай все шашки</small>
+        </button>
+        <button type="button" class="opt-btn" id="g-chs" data-act="setGame" data-arg="chs">
+          ♟ Шахматы FIDE<small>Полные правила</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-lbl">2. РЕЖИМ И КОНТРОЛЬ ВРЕМЕНИ</div>
+      <div class="grid-2 mb-8">
+        <button type="button" class="opt-btn on" id="m-bot" data-act="setMode" data-arg="bot">
+          🤖 Против ИИ<small>Минимакс движок</small>
+        </button>
+        <button type="button" class="opt-btn" id="m-frd" data-act="setMode" data-arg="frd">
+          👥 2 Игрока<small>На одном экране</small>
+        </button>
+      </div>
+      <div class="grid-3 mb-8">
+        <button type="button" class="opt-btn on" id="tc-15" data-act="setTC" data-arg="15">⚡ 15с/ход</button>
+        <button type="button" class="opt-btn" id="tc-30" data-act="setTC" data-arg="30">⏱ 30с/ход</button>
+        <button type="button" class="opt-btn" id="tc-180" data-act="setTC" data-arg="180">⏳ 3 мин</button>
+      </div>
+      <div id="bot-cfg">
+        <div class="sec-lbl">УРОВЕНЬ СЛОЖНОСТИ И СКОРОСТЬ ИИ</div>
+        <div class="grid-3 mb-6">
+          <button type="button" class="opt-btn on" id="lv-1" data-act="setLvl" data-arg="1">Новичок</button>
+          <button type="button" class="opt-btn" id="lv-2" data-act="setLvl" data-arg="2">Мастер</button>
+          <button type="button" class="opt-btn" id="lv-3" data-act="setLvl" data-arg="3">Гроссмейстер</button>
+        </div>
+        <div class="grid-5">
+          <button type="button" class="opt-btn on" id="spd-1" data-act="setSpd" data-arg="1">1с</button>
+          <button type="button" class="opt-btn" id="spd-2" data-act="setSpd" data-arg="2">2с</button>
+          <button type="button" class="opt-btn" id="spd-3" data-act="setSpd" data-arg="3">3с</button>
+          <button type="button" class="opt-btn" id="spd-4" data-act="setSpd" data-arg="4">4с</button>
+          <button type="button" class="opt-btn" id="spd-5" data-act="setSpd" data-arg="5">5с</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn-main" data-act="startMatch">⚔️ В БОЙ НА АРЕНУ</button>
+  </section>
+
+  <!-- ЭКРАН 2: БОЕВАЯ АРЕНА -->
+  <section class="scr" id="scr-arena">
+    <div class="card arena-head">
+      <div class="opp-name" id="opp-title">🤖 Echelon AI</div>
+      <div class="arena-tools">
+        <button type="button" class="mini-btn" id="snd-btn" data-act="toggleSound">🔊</button>
+        <button type="button" class="mini-btn" data-act="toggleZen">🧘 Дзен</button>
+        <span class="pill-stat" id="tmr-box">00:15</span>
+      </div>
+    </div>
+
+    <!-- Живая шкала перевеса -->
+    <div class="eval-wrap" id="eval-wrap">
+      <div class="eval-bar" id="eval-bar" style="width:50%"></div>
+      <span class="eval-txt" id="eval-txt">Баланс: 0.0</span>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="card arena-foot" id="arena-panel">
+      <div class="turn-row">
+        <span id="turn-lbl">Ход Белых</span>
+        <span class="gold-txt" id="score-lbl">12 : 12</span>
+      </div>
+      <div class="grid-3">
+        <button type="button" class="opt-btn" data-act="useHint">💡 Подсказка</button>
+        <button type="button" class="opt-btn" data-act="offerDraw">🤝 Ничья</button>
+        <button type="button" class="opt-btn" data-act="exitArena">🏳 Сдаться</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 3: АКАДЕМИЯ ЗАДАЧ -->
+  <section class="scr" id="scr-puz">
+    <div class="card">
+      <div class="card-title">🧩 ТАКТИЧЕСКИЕ ЗАДАЧИ</div>
+      <p class="mut-txt" id="puz-desc">Найдите выигрывающий удар или мат в 1 ход и получите +25 DEMO!</p>
+      <div class="board" id="puz-board"></div>
+      <div class="grid-2 mt-10">
+        <button type="button" class="opt-btn" data-act="puzHint">💡 Подсказка тренера</button>
+        <button type="button" class="opt-btn on" data-act="nextPuz">Следующая задача ➡</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 4: СКИНЫ -->
+  <section class="scr" id="scr-skins">
+    <div class="card">
+      <div class="sec-lbl">ТЕМА ДОСКИ</div>
+      <div class="grid-2">
+        <button type="button" class="opt-btn on" id="th-cls" data-act="setTheme" data-arg="cls">🏛 Классика</button>
+        <button type="button" class="opt-btn" id="th-wood" data-act="setTheme" data-arg="wood">🪵 Дерево</button>
+        <button type="button" class="opt-btn" id="th-emr" data-act="setTheme" data-arg="emr">💎 Изумруд</button>
+        <button type="button" class="opt-btn" id="th-gld" data-act="setTheme" data-arg="gld">👑 Золото</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-lbl">СТИЛЬ ШАШЕК И ФИГУР</div>
+      <div class="grid-2">
+        <button type="button" class="opt-btn on" id="ps-cls" data-act="setSkin" data-arg="cls">⚪ Мрамор</button>
+        <button type="button" class="opt-btn" id="ps-gld" data-act="setSkin" data-arg="gld">🟡 Царское золото</button>
+        <button type="button" class="opt-btn" id="ps-cyn" data-act="setSkin" data-arg="cyn">🔵 Кибер-неон</button>
+        <button type="button" class="opt-btn" id="ps-rb" data-act="setSkin" data-arg="rb">🔴 Рубин</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 5: КУБОК И РЕЙТИНГ -->
+  <section class="scr" id="scr-tour">
+    <div class="card">
+      <div class="card-title">🏆 КУБОК ECHELON 64</div>
+      <p class="mut-txt">Победите 3 соперников подряд и заберите +150 DEMO и +40 ELO!</p>
+      <div class="grid-3 mb-10">
+        <div class="step-box on" id="tr-1">1/4 Финала</div>
+        <div class="step-box" id="tr-2">Полуфинал</div>
+        <div class="step-box" id="tr-3">Финал 🏆</div>
+      </div>
+      <button type="button" class="btn-main" data-act="startTour">⚔️ ИГРАТЬ РАУНД КУБКА</button>
+    </div>
+    <div class="card">
+      <div class="sec-lbl">🌍 МИРОВОЙ ЛИДЕРБОРД ТОП-15</div>
+      <div id="top-list"></div>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 6: ПРОФИЛЬ И ЧАТ -->
+  <section class="scr" id="scr-prof">
+    <div class="card">
+      <div class="sec-lbl">ПРОФИЛЬ ИГРОКА</div>
+      <div class="row-gap mb-10">
+        <select id="in-flag" class="inp-select">
+          <option value="🇷🇺">🇷🇺</option>
+          <option value="🇰🇿">🇰🇿</option>
+          <option value="🇧🇾">🇧🇾</option>
+          <option value="🇺🇸">🇺🇸</option>
+          <option value="🇩🇪">🇩🇪</option>
+        </select>
+        <input id="in-nick" class="inp-field" placeholder="Ваш никнейм">
+      </div>
+      <button type="button" class="btn-main" data-act="saveNick">💾 СОХРАНИТЬ ПРОФИЛЬ</button>
+    </div>
+
+    <div class="card">
+      <div class="sec-lbl">💬 ЧАТ КЛУБА</div>
+      <div id="club-log" class="chat-box"></div>
+      <div class="row-gap">
+        <input id="club-in" class="inp-field" placeholder="Сообщение в клуб...">
+        <button type="button" class="opt-btn on" data-act="sendClub">Отпр.</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-lbl">📜 ИСТОРИЯ ПОСЛЕДНИХ МАТЧЕЙ</div>
+      <div id="hist-list" class="mut-txt">Матчей пока нет</div>
+    </div>
+  </section>
+</main>
+
+<!-- МОДАЛЬНЫЕ ОКНА -->
+<div class="mod" id="m-ai">
+  <div class="mod-box">
+    <div class="mod-head">
+      <span>🤖 ECHELON AI ПОДДЕРЖКА 24/7</span>
+      <button type="button" class="mini-btn" data-act="closeModal" data-arg="m-ai">✕</button>
+    </div>
+    <div id="ai-log" class="ai-chat-log"></div>
+    <div class="ai-chips">
+      <button type="button" class="chip-btn" data-act="askAI" data-arg="Правила шашек">Правила шашек</button>
+      <button type="button" class="chip-btn" data-act="askAI" data-arg="Шахматы FIDE">Шахматы FIDE</button>
+      <button type="button" class="chip-btn" data-act="askAI" data-arg="Как поднять ELO">Как поднять ELO</button>
+      <button type="button" class="chip-btn" data-act="askAI" data-arg="Кубок и призы">Кубок и призы</button>
+    </div>
+    <div class="row-gap">
+      <input id="ai-in" class="inp-field" placeholder="Задайте вопрос ИИ...">
+      <button type="button" class="opt-btn on" data-act="sendAI">Спросить</button>
+    </div>
+  </div>
+</div>
+
+<div class="mod" id="m-promo">
+  <div class="mod-box center">
+    <div class="card-title">♟ ПРЕВРАЩЕНИЕ ПЕШКИ</div>
+    <div class="grid-4 mt-10">
+      <button type="button" class="opt-btn" data-act="pickPromo" data-arg="q">♕<small>Ферзь</small></button>
+      <button type="button" class="opt-btn" data-act="pickPromo" data-arg="r">♖<small>Ладья</small></button>
+      <button type="button" class="opt-btn" data-act="pickPromo" data-arg="b">♗<small>Слон</small></button>
+      <button type="button" class="opt-btn" data-act="pickPromo" data-arg="n">♘<small>Конь</small></button>
+    </div>
+  </div>
+</div>
+
+<div class="mod" id="m-quest">
+  <div class="mod-box">
+    <div class="mod-head">
+      <span>🎯 ЕЖЕДНЕВНЫЕ КВЕСТЫ</span>
+      <button type="button" class="mini-btn" data-act="closeModal" data-arg="m-quest">✕</button>
+    </div>
+    <div id="quest-list"></div>
+  </div>
+</div>
+
+<div class="mod" id="m-spin">
+  <div class="mod-box center">
+    <div class="card-title">🎡 КОЛЕСО ФОРТУНЫ</div>
+    <div class="wheel-ico" id="wheel-ico">🎡</div>
+    <p class="mut-txt" id="spin-msg">Крутите раз в день и выигрывайте DEMO и ELO!</p>
+    <button type="button" class="btn-main mb-8" data-act="doSpin">🎰 КРУТИТЬ КОЛЕСО</button>
+    <button type="button" class="btn-sec" data-act="closeModal" data-arg="m-spin">Закрыть</button>
+  </div>
+</div>
+
+<div class="mod" id="m-wal">
+  <div class="mod-box">
+    <div class="card-title">💰 КОШЕЛЁК ECHELON</div>
+    <p class="mut-txt">Пополните игровой баланс DEMO для участия в турнирах и бонусов.</p>
+    <button type="button" class="btn-main mb-8" data-act="addDemo">➕ ПОПОЛНИТЬ +100 DEMO</button>
+    <button type="button" class="btn-sec" data-act="closeModal" data-arg="m-wal">Закрыть</button>
+  </div>
+</div>
+
+<div class="mod" id="m-res">
+  <div class="mod-box center">
+    <div class="res-ico" id="res-ico">🏆</div>
+    <div class="res-ttl" id="res-ttl">ПОБЕДА!</div>
+    <div class="gold-txt mb-12" id="res-sub">+15 ELO • +20 DEMO</div>
+    <button type="button" class="btn-main mb-8" data-act="rematch">🔄 РЕВАНШ</button>
+    <button type="button" class="btn-sec" data-act="closeRes">В главное меню</button>
+  </div>
+</div>
+
+<nav class="bot-nav">
+  <button type="button" class="nav-btn on" id="n-home" data-act="nav" data-arg="home"><span>⚔️</span>Арена</button>
+  <button type="button" class="nav-btn" id="n-puz" data-act="nav" data-arg="puz"><span>🧩</span>Задачи</button>
+  <button type="button" class="nav-btn" id="n-skins" data-act="nav" data-arg="skins"><span>🎨</span>Скины</button>
+  <button type="button" class="nav-btn" id="n-tour" data-act="nav" data-arg="tour"><span>🏆</span>Кубок</button>
+  <button type="button" class="nav-btn" id="n-prof" data-act="nav" data-arg="prof"><span>👤</span>Профиль</button>
+</nav>
+
+<script src="games.js"></script>
+<script src="ai_support.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
