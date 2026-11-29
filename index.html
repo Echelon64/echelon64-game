@@ -1,865 +1,1240 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ECHELON 64 — Pro Web3 Arena</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob: https://cloudflare.com https://unpkg.com wss: https:;">
+<title>ECHELON 64 — Royal Chess & Checkers Club</title>
+<meta property="og:title" content="ECHELON 64 — Royal Chess & Checkers Club">
+<meta property="og:description" content="100% FIDE Chess & Flying-King Checkers 1v1, Tournaments & Global Club.">
+<meta property="og:image" content="https://github.io">
 <link rel="icon" type="image/jpeg" href="01a2229e-c69b-7b03-a287-ac075e2bafe1.jpg">
 <link rel="apple-touch-icon" href="01a2229e-c69b-7b03-a287-ac075e2bafe1.jpg">
-<meta name="apple-mobile-web-app-title" content="ECHELON 64">
 <link rel="manifest" href="manifest.json">
-<script src="https://cloudflare.com"></script>
+<script src="https://cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script src="https://unpkg.com"></script>
 <style>
   :root {
-    --bg: #050811; --panel: rgba(15, 23, 42, 0.88); --brd: rgba(255, 255, 255, 0.11);
-    --cyan: #38bdf8; --gold: #fbbf24; --grn: #10b981; --red: #ef4444; --txt: #f8fafc; --mut: #94a3b8;
-    --sq-lt: #f3d5a5; --sq-dk: #6b3818;
-    --pc-w1: #ffffff; --pc-w2: #cbd5e1; --pc-b1: #334155; --pc-b2: #020617;
+    --bg: #070b14; --panel: linear-gradient(160deg, rgba(22, 30, 48, 0.94), rgba(11, 16, 28, 0.96));
+    --brd: rgba(212, 175, 55, 0.24); --brd-soft: rgba(255, 255, 255, 0.1);
+    --cyan: #38bdf8; --gold: #e6b84c; --gold-hi: #fde68a; --grn: #10b981; --red: #ef4444;
+    --txt: #f8fafc; --mut: #cbd5e1;
+    --sq-lt: #f5deb3; --sq-dk: #6e3b1e;
+    --pc-w1: #fffdf7; --pc-w2: #d6cbb5; --pc-b1: #2b3544; --pc-b2: #090d16;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
-  body { background: radial-gradient(circle at top, #0f1c3f 0%, var(--bg) 72%); color: var(--txt); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-  .hdr { display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; background: rgba(5,8,17,0.96); border-bottom: 1px solid var(--brd); z-index: 20; flex-shrink: 0; }
-  .logo { font-size: 16px; font-weight: 900; letter-spacing: 1.2px; color: #fff; display: flex; align-items: center; gap: 8px; }
-  .logo img { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--gold); object-fit: cover; }
-  .logo span { color: var(--cyan); }
-  .live-badge { display: flex; align-items: center; gap: 5px; background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35); padding: 4px 9px; border-radius: 20px; font-size: 11px; font-weight: 800; color: var(--grn); }
-  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--grn); box-shadow: 0 0 8px var(--grn); animation: pulse 1.5s infinite; }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-  .scr { display: none; flex: 1; flex-direction: column; padding: 10px 12px 72px; overflow-y: auto; gap: 10px; max-width: 520px; width: 100%; margin: 0 auto; }
+  input, textarea, select { user-select: text; -webkit-user-select: text; }
+  html, body { height: 100%; background: radial-gradient(circle at top, #15223d 0%, var(--bg) 75%); color: var(--txt); display: flex; flex-direction: column; overflow: hidden; overscroll-behavior-y: contain; }
+  .hdr { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: rgba(7,11,20,0.98); border-bottom: 1px solid var(--brd); z-index: 20; flex-shrink: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+  .logo { font-size: 16px; font-weight: 900; letter-spacing: 1.2px; color: #fff; display: flex; align-items: center; gap: 8px; touch-action: manipulation; cursor: pointer; }
+  .logo svg { width: 32px; height: 32px; border-radius: 9px; border: 1.5px solid var(--gold); background: #0f172a; flex-shrink: 0; box-shadow: 0 0 12px rgba(230,184,76,0.3); }
+  .logo span { color: var(--gold); }
+  .live-pill { display: flex; align-items: center; gap: 5px; background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.38); padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 800; color: var(--grn); }
+  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--grn); box-shadow: 0 0 8px var(--grn); }
+  .scr { display: none; flex: 1; flex-direction: column; padding: 12px 13px 76px; overflow-y: auto; gap: 10px; max-width: 520px; width: 100%; margin: 0 auto; -webkit-overflow-scrolling: touch; }
   .scr.act { display: flex; }
-  .card { background: var(--panel); border: 1px solid var(--brd); border-radius: 16px; padding: 12px; backdrop-filter: blur(12px); box-shadow: 0 8px 24px rgba(0,0,0,0.45); }
+  .card { background: var(--panel); border: 1px solid var(--brd); border-radius: 18px; padding: 13px; box-shadow: 0 10px 28px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06); }
   .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .btn { border: none; border-radius: 12px; font-weight: 800; cursor: pointer; transition: 0.12s; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-  .btn:active { transform: scale(0.96); }
-  .btn-main { width: 100%; padding: 14px; background: linear-gradient(135deg, #10b981, #059669); font-size: 15px; letter-spacing: 0.7px; text-transform: uppercase; box-shadow: 0 6px 20px rgba(16,185,129,0.32); }
-  .btn-gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #000; padding: 10px 14px; font-size: 12px; }
-  .btn-sub { padding: 8px 12px; background: rgba(255,255,255,0.08); border: 1px solid var(--brd); font-size: 12px; }
+  .btn { border: none; border-radius: 13px; font-weight: 800; cursor: pointer; transition: 0.12s; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px; touch-action: manipulation; min-height: 38px; }
+  .btn:active { transform: scale(0.97); }
+  .btn-main { width: 100%; padding: 15px; background: linear-gradient(135deg, #10b981, #047857); font-size: 15px; letter-spacing: 0.7px; text-transform: uppercase; box-shadow: 0 8px 24px rgba(16,185,129,0.35), inset 0 1px 0 rgba(255,255,255,0.25); }
+  .btn-gold { background: linear-gradient(135deg, #f5d076, #c89328); color: #140e02; padding: 10px 14px; font-size: 12px; box-shadow: 0 4px 14px rgba(230,184,76,0.28); }
+  .btn-sub { padding: 8px 12px; background: rgba(255,255,255,0.08); border: 1px solid var(--brd-soft); font-size: 12px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-  .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-  .opt { padding: 9px 6px; border-radius: 12px; border: 1px solid var(--brd); background: rgba(255,255,255,0.03); text-align: center; cursor: pointer; }
-  .opt.on { border-color: var(--cyan); background: rgba(56,189,248,0.16); box-shadow: 0 0 12px rgba(56,189,248,0.22); }
-  .opt-t { font-size: 12px; font-weight: 800; }
-  .opt-s { font-size: 10px; color: var(--mut); margin-top: 2px; }
-  /* STRICT 8x8 FIXED BOARD SO CELLS NEVER SQUASH */
-  .board-wrap { width: 100%; max-width: 380px; aspect-ratio: 1 / 1; margin: 0 auto; padding: 7px; border-radius: 14px; background: linear-gradient(145deg, #451a03, #1e0b02); border: 2px solid #92400e; box-shadow: 0 16px 36px rgba(0,0,0,0.85); flex-shrink: 0; }
-  .board { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); border-radius: 8px; overflow: hidden; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .opt { padding: 10px 7px; border-radius: 13px; border: 1px solid var(--brd-soft); background: rgba(255,255,255,0.03); text-align: center; cursor: pointer; touch-action: manipulation; transition: 0.15s; }
+  .opt.on { border-color: var(--gold); background: linear-gradient(180deg, rgba(230,184,76,0.2), rgba(230,184,76,0.06)); box-shadow: 0 0 14px rgba(230,184,76,0.22); }
+  .opt-t { font-size: 12px; font-weight: 800; color: #fff; }
+  .opt-s { font-size: 10px; color: var(--mut); margin-top: 3px; }
+  .board-wrap { width: clamp(275px, min(91vw, 45dvh), 395px); aspect-ratio: 1 / 1; margin: 0 auto; padding: 9px; border-radius: 18px; background: linear-gradient(145deg, #54230a, #1d0a02); border: 2.5px solid var(--gold); box-shadow: 0 20px 44px rgba(0,0,0,0.92), inset 0 1px 2px rgba(255,255,255,0.3); flex-shrink: 0; transition: 0.3s; }
+  .board-wrap.on-fire { border-color: #f97316; box-shadow: 0 0 28px rgba(249,115,22,0.85); }
+  .board { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 12px rgba(0,0,0,0.65); }
+  .mini-board { width: 156px; height: 156px; margin: 0 auto 10px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); border-radius: 12px; overflow: hidden; border: 2px solid var(--gold); box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
   .sq { width: 100%; height: 100%; min-width: 0; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .lt { background: var(--sq-lt); }
   .dk { background: var(--sq-dk); }
-  .sel { box-shadow: inset 0 0 0 3px var(--cyan) !important; background: rgba(56,189,248,0.38) !important; }
-  .lst { background: rgba(251,191,36,0.32) !important; }
-  .chk-k { background: radial-gradient(circle, rgba(239,68,68,0.9) 15%, transparent 78%) !important; }
-  .dot { width: 28%; height: 28%; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); pointer-events: none; }
+  .coord { position: absolute; font-size: 9px; font-weight: 900; opacity: 0.72; pointer-events: none; }
+  .c-f { bottom: 1px; right: 3px; }
+  .c-r { top: 1px; left: 3px; }
+  .sel { box-shadow: inset 0 0 0 3px var(--gold) !important; background: rgba(230,184,76,0.38) !important; }
+  .lst { background: rgba(56,189,248,0.28) !important; }
+  .chk-k { background: radial-gradient(circle, rgba(239,68,68,0.92) 15%, transparent 78%) !important; }
+  .dot { width: 28%; height: 28%; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); pointer-events: none; }
   .cap { position: absolute; inset: 7%; border-radius: 50%; border: 3px solid var(--red); box-shadow: 0 0 10px var(--red); pointer-events: none; }
-  /* HYPER-REALISTIC 3D SCULPTED CHECKER PIECES */
   .pc { width: 82%; height: 82%; border-radius: 50%; position: relative; pointer-events: none; transform: translateY(-2px); }
-  .pc-w { background: radial-gradient(circle at 32% 26%, var(--pc-w1) 18%, var(--pc-w2) 86%); box-shadow: 0 4px 0 #64748b, 0 6px 10px rgba(0,0,0,0.65), inset 0 2px 4px rgba(255,255,255,0.95); border: 1px solid #94a3b8; }
-  .pc-b { background: radial-gradient(circle at 32% 26%, var(--pc-b1) 14%, var(--pc-b2) 90%); box-shadow: 0 4px 0 #000000, 0 6px 10px rgba(0,0,0,0.85), inset 0 2px 3px rgba(255,255,255,0.32); border: 1px solid #475569; }
-  .pc::before { content: ''; position: absolute; inset: 14%; border-radius: 50%; border: 2px solid rgba(148,163,184,0.38); box-shadow: inset 0 2px 4px rgba(0,0,0,0.35), 0 1px 1px rgba(255,255,255,0.25); }
-  .pc::after { content: ''; position: absolute; inset: 30%; border-radius: 50%; border: 1.5px solid rgba(148,163,184,0.28); }
-  .king::after { content: '👑'; inset: 0; border: none; display: flex; align-items: center; justify-content: center; font-size: 16px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.85)); }
-  .chs-img { width: 84%; height: 84%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.68)); }
-  /* BOTTOM NAV FULL WIDTH */
-  .nav { position: fixed; bottom: 0; left: 0; right: 0; height: 62px; background: rgba(5,8,17,0.98); border-top: 1px solid var(--brd); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 30; backdrop-filter: blur(14px); }
-  .nav-i { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 9px; font-weight: 800; color: var(--mut); cursor: pointer; }
-  .nav-i.on { color: var(--cyan); }
+  .pc-w { background: radial-gradient(circle at 28% 24%, var(--pc-w1) 16%, var(--pc-w2) 88%); box-shadow: 0 5px 0 #57534e, 0 8px 14px rgba(0,0,0,0.75), inset 0 2px 5px rgba(255,255,255,1); border: 1.5px solid #e7e5e4; }
+  .pc-b { background: radial-gradient(circle at 28% 24%, var(--pc-b1) 12%, var(--pc-b2) 92%); box-shadow: 0 5px 0 #000000, 0 8px 14px rgba(0,0,0,0.92), inset 0 2px 4px rgba(255,255,255,0.35); border: 1.5px solid #64748b; }
+  .pc::before { content: ''; position: absolute; inset: 13%; border-radius: 50%; border: 2px solid rgba(230,184,76,0.5); box-shadow: inset 0 2px 5px rgba(0,0,0,0.45); }
+  .pc::after { content: ''; position: absolute; inset: 28%; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.32); }
+  .king { border-color: var(--gold) !important; box-shadow: 0 5px 0 #92400e, 0 0 16px rgba(230,184,76,0.75) !important; }
+  .king::after { content: '👑'; inset: 0; border: none; display: flex; align-items: center; justify-content: center; font-size: 17px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.95)); }
+  .chs-img { width: 86%; height: 86%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 0 1.5px rgba(255,255,255,0.55)) drop-shadow(0 4px 5px rgba(0,0,0,0.88)); }
+  .tbar-bg { width: 100%; height: 4px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .tbar { height: 100%; width: 100%; background: var(--gold); transition: width 0.3s linear, background 0.3s; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: rgba(7,11,20,0.98); border-top: 1px solid var(--brd); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 30; }
+  .kbd-open .nav { display: none; }
+  .nav-i { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; font-weight: 800; color: var(--mut); cursor: pointer; touch-action: manipulation; }
+  .nav-i.on { color: var(--gold); }
   .nav-i span { font-size: 17px; }
-  .modal { position: fixed; inset: 0; background: rgba(2,6,23,0.9); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
+  .modal { position: fixed; inset: 0; background: rgba(4,7,14,0.93); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
   .modal.show { display: flex; }
-  .mbox { width: 100%; max-width: 390px; background: #0f172a; border: 1px solid var(--brd); border-radius: 20px; padding: 16px; max-height: 88dvh; overflow-y: auto; }
-  .inp { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--brd); background: rgba(255,255,255,0.06); color: #fff; font-size: 13px; outline: none; margin-bottom: 8px; }
-  .chat-box { max-height: 85px; overflow-y: auto; background: rgba(0,0,0,0.35); border: 1px solid var(--brd); border-radius: 12px; padding: 6px 10px; font-size: 11px; display: flex; flex-direction: column; gap: 4px; }
-  .stk-pop { position: fixed; top: 42%; left: 50%; transform: translate(-50%, -50%) scale(0); font-size: 64px; z-index: 60; pointer-events: none; transition: 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28); filter: drop-shadow(0 8px 20px rgba(0,0,0,0.8)); }
-  .stk-pop.pop { transform: translate(-50%, -50%) scale(1.15); }
-  .hide { display: none !important; }
-</style>
-</head>
-<body>
-  <!-- HEADER -->
+  .mbox { width: 100%; max-width: 400px; background: linear-gradient(170deg, #141d31, #0b101d); border: 1.5px solid var(--brd); border-radius: 22px; padding: 18px; max-height: 88dvh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,0.9); }
+  .inp { width: 100%; padding: 11px 13px; border-radius: 13px; border: 1px solid var(--brd-soft); background: rgba(255,255,255,0.07); color: #fff; font-size: 14px; outline: none; margin-bottom: 8px; }
+  <div class="gate" id="net-gate">
+  <div style="font-size:52px">📡</div>
+  <h2 style="font-size:20px;font-weight:900;color:var(--gold)">НЕТ ПОДКЛЮЧЕНИЯ К ИНТЕРНЕТУ</h2>
+  <p style="font-size:13px;color:var(--mut);max-width:300px">Для входа на арену ECHELON 64, защиты рейтинга и синхронизации баланса требуется стабильный интернет.</p>
+  <button class="btn btn-gold" style="padding:12px 24px;font-size:13px" data-act="recheckNet">🔄 ПРОВЕРИТЬ СВЯЗЬ</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <div class="hdr">
-  <div class="logo" onclick="nav('home')"><img id="hdr-ava" src="01a2229e-c69b-7b03-a287-ac075e2bafe1.jpg">ECHELON <span>64</span></div>
+  <div class="logo" data-act="logoTap">
+    <svg viewBox="0 0 36 36"><rect width="36" height="36" rx="8" fill="#0f172a"/><path d="M18 6l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z" fill="#e6b84c"/><rect x="10" y="25" width="16" height="4" rx="2" fill="#38bdf8"/></svg>
+    ECHELON <span>64</span>
+  </div>
   <div class="row" style="gap:6px">
-    <div class="live-badge"><div class="dot-live"></div><span id="online-cnt">1,428</span></div>
-    <button class="btn btn-sub" style="padding:5px 9px;color:var(--gold)" onclick="openWallet()"><span id="bal-hdr">100.00</span> USDT</button>
+    <div class="live-pill"><div class="dot-live"></div><span id="online-cnt">1</span></div>
+    <button class="btn btn-sub" style="padding:5px 9px;color:var(--gold)" data-act="openWallet"><span id="bal-hdr">0.00</span> <span id="cur-hdr">USDT</span></button>
+    <button class="btn btn-sub" style="padding:5px 8px" data-act="openModal" data-arg="m-set">⚙️</button>
   </div>
 </div>
 
-<!-- SCREEN 1: ARENA (HOME) -->
 <div class="scr act" id="scr-home">
+  <div id="tg-warn" class="card row hide" style="padding:8px 12px;border-color:var(--cyan);background:rgba(56,189,248,0.12)">
+    <div style="font-size:11px;font-weight:800">🌐 Откройте в Chrome/Safari для установки и 1v1</div>
+    <button class="btn btn-gold" style="padding:5px 9px;font-size:10px" data-act="copyLink">Копировать</button>
+  </div>
+
   <div class="card row" style="padding:10px 12px">
-    <div class="row" style="gap:10px">
-      <img id="home-ava" src="01a2229e-c69b-7b03-a287-ac075e2bafe1.jpg" style="width:40px;height:40px;border-radius:12px;border:1.5px solid var(--gold);object-fit:cover">
-      <div>
-        <div style="font-size:14px;font-weight:900"><span id="u-nick">Commander</span> <span id="u-flag">🌍</span></div>
-        <div style="font-size:11px;color:var(--gold);font-weight:700"><span id="u-elo">1200</span> ELO • 🔥 <span id="u-strk">0</span> Streak</div>
+    <div class="row" style="gap:10px;min-width:0">
+      <img id="home-ava" src="" style="width:44px;height:44px;border-radius:13px;border:2px solid var(--gold);object-fit:cover;flex-shrink:0">
+      <div style="min-width:0">
+        <div style="font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span id="u-nick">Player</span> <span id="u-flag">🌍</span></div>
+        <div style="font-size:11px;color:var(--gold);font-weight:800"><span id="u-rank">🥉 Bronze</span> • <span id="u-elo">1200</span> ELO • 🔥<span id="u-strk">0</span></div>
       </div>
     </div>
-    <button class="btn btn-sub" onclick="inviteFriend()" data-i18n="invite">🔗 Invite</button>
+    <div class="row" style="gap:5px;flex-shrink:0">
+      <button class="btn btn-sub" style="padding:7px 9px" data-act="openModal" data-arg="m-puz" title="Задачи">🧩</button>
+      <button class="btn btn-sub" style="padding:7px 9px" data-act="openModal" data-arg="m-spin" title="Колесо">🎡</button>
+      <button class="btn btn-gold" style="padding:7px 10px" data-act="inviteFriend">🔗</button>
+    </div>
   </div>
 
-  <!-- DAILY QUEST -->
-  <div class="card" style="padding:9px 12px;border-color:rgba(251,191,36,0.35);background:linear-gradient(90deg,rgba(251,191,36,0.1),rgba(15,23,42,0.9))">
+  <div class="card" style="padding:9px 12px;border-color:rgba(230,184,76,0.4);background:linear-gradient(90deg,rgba(230,184,76,0.12),rgba(15,23,42,0.94))">
     <div class="row">
-      <div style="font-size:11px;font-weight:800;color:var(--gold)">⚡ DAILY QUEST: <span id="q-txt" style="color:#fff">Win 2 matches today</span></div>
-      <button id="q-btn" class="btn btn-gold" style="padding:5px 10px;font-size:10px" onclick="claimQuest()">0/2</button>
+      <div style="font-size:11px;font-weight:800;color:var(--gold)">⚡ <span data-i18n="quest">КВЕСТ ДНЯ:</span> <span style="color:#fff" data-i18n="questSub">Выиграй 2 матча сегодня</span></div>
+      <button id="q-btn" class="btn btn-gold" style="padding:5px 10px;font-size:10px" data-act="claimQuest">0/2</button>
     </div>
   </div>
 
-  <!-- DISCIPLINES -->
   <div class="card">
-    <div style="font-size:10px;font-weight:800;color:var(--mut);margin-bottom:6px;letter-spacing:1px" data-i18n="disc">1. SELECT DISCIPLINE</div>
+    <div style="font-size:10px;font-weight:800;color:var(--mut);margin-bottom:6px;letter-spacing:1px" data-i18n="disc">1. ВЫБЕРИТЕ ДИСЦИПЛИНУ</div>
     <div class="grid2">
-      <div class="opt on" id="g-int" onclick="setGame('int')"><div class="opt-t">🌐 Intl Checkers</div><div class="opt-s">Flying Kings + Capture</div></div>
-      <div class="opt" id="g-rus" onclick="setGame('rus')"><div class="opt-t">🇷🇺 Russian</div><div class="opt-s">Back Capture + Flying</div></div>
-      <div class="opt" id="g-giv" onclick="setGame('giv')"><div class="opt-t">🔄 Giveaway</div><div class="opt-s">Lose all pieces to win</div></div>
-      <div class="opt" id="g-chs" onclick="setGame('chs')"><div class="opt-t">♟️ Blitz Chess</div><div class="opt-s">100% FIDE Rules 3+0</div></div>
+      <div class="opt on" id="g-int" data-act="setGame" data-arg="int"><div class="opt-t">🌐 Международные</div><div class="opt-s">Летающая дамка + бой</div></div>
+      <div class="opt" id="g-rus" data-act="setGame" data-arg="rus"><div class="opt-t">🇷🇺 Русские шашки</div><div class="opt-s">Бой назад + дамка</div></div>
+      <div class="opt" id="g-giv" data-act="setGame" data-arg="giv"><div class="opt-t">🔄 Поддавки</div><div class="opt-s">Отдай все шашки первым</div></div>
+      <div class="opt" id="g-chs" data-act="setGame" data-arg="chs"><div class="opt-t">♟️ Шахматы FIDE</div><div class="opt-s">100% правила + превращение</div></div>
     </div>
   </div>
 
-  <!-- MODE & BOT SPEED -->
   <div class="card">
-    <div style="font-size:10px;font-weight:800;color:var(--mut);margin-bottom:6px;letter-spacing:1px" data-i18n="mode">2. GAME MODE & SETTINGS</div>
+    <div style="font-size:10px;font-weight:800;color:var(--mut);margin-bottom:6px;letter-spacing:1px" data-i18n="mode">2. РЕЖИМ, ВРЕМЯ И СТАВКА</div>
     <div class="grid3" style="margin-bottom:8px">
-      <div class="opt on" id="m-bot" onclick="setMode('bot')"><div class="opt-t">🤖 VS Bot</div><div class="opt-s">AI Sparring</div></div>
-      <div class="opt" id="m-frd" onclick="setMode('frd')"><div class="opt-t">👥 2 Players</div><div class="opt-s">1 Screen</div></div>
-      <div class="opt" id="m-onl" onclick="setMode('onl')"><div class="opt-t">⚔️ Online 1v1</div><div class="opt-s">P2P Live</div></div>
+      <div class="opt on" id="m-bot" data-act="setMode" data-arg="bot"><div class="opt-t">🤖 Против ИИ</div><div class="opt-s">Тренировка</div></div>
+      <div class="opt" id="m-frd" data-act="setMode" data-arg="frd"><div class="opt-t">👥 2 Игрока</div><div class="opt-s">На 1 экране</div></div>
+      <div class="opt" id="m-onl" data-act="setMode" data-arg="onl"><div class="opt-t">⚔️ Онлайн 1v1</div><div class="opt-s">Живой P2P</div></div>
+    </div>
+
+    <div style="font-size:10px;font-weight:800;color:var(--mut);margin-bottom:5px">КОНТРОЛЬ ВРЕМЕНИ:</div>
+    <div class="grid3" style="margin-bottom:8px">
+      <div class="opt on" id="tc-15" data-act="setTC" data-arg="15"><div class="opt-t">⚡ 15с / ход</div><div class="opt-s">Турбо</div></div>
+      <div class="opt" id="tc-30" data-act="setTC" data-arg="30"><div class="opt-t">⏱️ 30с / ход</div><div class="opt-s">Рапид</div></div>
+      <div class="opt" id="tc-180" data-act="setTC" data-arg="180"><div class="opt-t">⏳ 3 мин игра</div><div class="opt-s">Классика</div></div>
     </div>
 
     <div id="bot-cfg">
-      <div class="grid3" style="margin-bottom:8px">
-        <div class="opt on" id="l-1" onclick="setLvl(1)"><div class="opt-t">Rookie</div></div>
-        <div class="opt" id="l-2" onclick="setLvl(2)"><div class="opt-t">Pro AI</div></div>
-        <div class="opt" id="l-3" onclick="setLvl(3)"><div class="opt-t">Grandmaster</div></div>
+      <div class="grid3" style="margin-bottom:7px">
+        <div class="opt on" id="l-1" data-act="setLvl" data-arg="1"><div class="opt-t">Новичок</div></div>
+        <div class="opt" id="l-2" data-act="setLvl" data-arg="2"><div class="opt-t">Профи ИИ</div></div>
+        <div class="opt" id="l-3" data-act="setLvl" data-arg="3"><div class="opt-t">Гроссмейстер</div></div>
       </div>
-      <div style="font-size:10px;font-weight:800;color:var(--mut);margin-bottom:5px">BOT THINKING DELAY (SEC):</div>
+      <div style="font-size:10px;font-weight:800;color:var(--mut);margin-bottom:5px">СКОРОСТЬ ХОДА БОТА (СЕК):</div>
       <div class="grid5">
-        <div class="opt on" id="spd-1" onclick="setSpd(1)"><div class="opt-t">1s</div></div>
-        <div class="opt" id="spd-2" onclick="setSpd(2)"><div class="opt-t">2s</div></div>
-        <div class="opt" id="spd-3" onclick="setSpd(3)"><div class="opt-t">3s</div></div>
-        <div class="opt" id="spd-4" onclick="setSpd(4)"><div class="opt-t">4s</div></div>
-        <div class="opt" id="spd-5" onclick="setSpd(5)"><div class="opt-t">5s</div></div>
+        <div class="opt on" id="spd-1" data-act="setSpd" data-arg="1"><div class="opt-t">1с</div></div>
+        <div class="opt" id="spd-2" data-act="setSpd" data-arg="2"><div class="opt-t">2с</div></div>
+        <div class="opt" id="spd-3" data-act="setSpd" data-arg="3"><div class="opt-t">3с</div></div>
+        <div class="opt" id="spd-4" data-act="setSpd" data-arg="4"><div class="opt-t">4с</div></div>
+        <div class="opt" id="spd-5" data-act="setSpd" data-arg="5"><div class="opt-t">5с</div></div>
       </div>
     </div>
 
     <div id="stk-cfg" class="hide">
-      <div style="font-size:10px;font-weight:800;color:var(--mut);margin-bottom:5px">ENTRY STAKE (WINNER GETS 90% POT):</div>
+      <div style="font-size:10px;font-weight:800;color:var(--mut);margin-bottom:5px">СТАВКА НА МАТЧ (КОМИССИЯ АРЕНЫ 10%):</div>
       <div class="grid3">
-        <div class="opt on" id="s-0" onclick="setStk(0)"><div class="opt-t">FREE</div></div>
-        <div class="opt" id="s-5" onclick="setStk(5)"><div class="opt-t">5 USDT</div></div>
-        <div class="opt" id="s-25" onclick="setStk(25)"><div class="opt-t">25 USDT</div></div>
+        <div class="opt on" id="s-0" data-act="setStk" data-arg="0"><div class="opt-t">БЕСПЛАТНО</div></div>
+        <div class="opt" id="s-5" data-act="setStk" data-arg="5"><div class="opt-t">5 USDT</div></div>
+        <div class="opt" id="s-25" data-act="setStk" data-arg="25"><div class="opt-t">25 USDT</div></div>
       </div>
     </div>
   </div>
 
-  <button class="btn btn-main" onclick="startMatch()" data-i18n="play">⚔️ ENTER ARENA</button>
+  <button class="btn btn-main" data-act="startMatch" data-i18n="play">⚔️ В БОЙ НА АРЕНУ</button>
 </div>
 
-<!-- SCREEN 2: BATTLE ARENA -->
 <div class="scr" id="scr-game">
   <div class="row">
-    <button class="btn btn-sub" onclick="exitGame()">← Exit</button>
-    <div style="font-size:12px;font-weight:900;color:var(--cyan)" id="g-title">INTL CHECKERS</div>
-    <button class="btn btn-sub" style="color:var(--gold)" id="hint-btn" onclick="useHint()">💡 Hint</button>
+    <button class="btn btn-sub" data-act="askExit">← Выход</button>
+    <div style="font-size:12px;font-weight:900;color:var(--gold)" id="g-title">ARENA</div>
+    <div class="row" style="gap:5px">
+      <button class="btn btn-sub" style="padding:6px 8px" data-act="offerDraw" title="Ничья">🤝</button>
+      <button class="btn btn-sub" style="padding:6px 8px" data-act="toggleZen" title="Фокус">👁️</button>
+      <button class="btn btn-sub" style="padding:6px 8px;color:var(--gold)" data-act="useHint">💡 <span id="hint-cnt">2</span></button>
+    </div>
   </div>
 
-  <div class="card row" style="padding:7px 12px">
-    <div style="font-size:12px;font-weight:800" id="opp-name">Echelon AI</div>
-    <div style="font-family:monospace;font-size:15px;font-weight:900;padding:3px 9px;border-radius:8px;background:rgba(0,0,0,0.5)" id="t-top">03:00</div>
+  <div class="card" style="padding:7px 11px">
+    <div class="row">
+      <div class="row" style="gap:7px">
+        <img id="opp-ava" src="" style="width:26px;height:26px;border-radius:8px;border:1px solid var(--gold);object-fit:cover">
+        <span style="font-size:12px;font-weight:800" id="opp-name">Echelon AI</span>
+      </div>
+      <div style="font-family:monospace;font-size:15px;font-weight:900;padding:2px 8px;border-radius:8px;background:rgba(0,0,0,0.5)" id="t-top">00:15</div>
+    </div>
+    <div class="tbar-bg"><div class="tbar" id="bar-top"></div></div>
   </div>
 
-  <div class="board-wrap"><div class="board" id="board"></div></div>
+  <div class="board-wrap" id="b-wrap"><div class="board" id="board"></div></div>
 
-  <div class="card row" style="padding:7px 12px">
-    <div style="font-size:12px;font-weight:800;color:var(--cyan)" id="p-bot">YOU (WHITE)</div>
-    <div style="font-family:monospace;font-size:15px;font-weight:900;padding:3px 9px;border-radius:8px;background:rgba(0,0,0,0.5)" id="t-bot">03:00</div>
+  <div class="card" style="padding:7px 11px">
+    <div class="row">
+      <div style="font-size:12px;font-weight:800;color:var(--gold)" id="p-bot">ВЫ (БЕЛЫЕ)</div>
+      <div style="font-family:monospace;font-size:15px;font-weight:900;padding:2px 8px;border-radius:8px;background:rgba(0,0,0,0.5)" id="t-bot">00:15</div>
+    </div>
+    <div class="tbar-bg"><div class="tbar" id="bar-bot"></div></div>
   </div>
 
-  <!-- LIVE BATTLE CHAT & ANIMATED STICKERS -->
-  <div class="card" style="padding:8px">
-    <div class="chat-box" id="chat-log"><div style="color:var(--mut)">🛡️ Anti-Cheat Active • Fair Play Verified</div></div>
+  <div class="card" id="battle-chat" style="padding:8px">
+    <div class="chat-box" id="chat-log"><div style="color:var(--mut)">🛡️ Античит включён • Запрет сворачивания (буфер звонка 12с)</div></div>
     <div class="row" style="margin-top:6px;gap:4px">
-      <button class="btn btn-sub" style="padding:6px 8px;font-size:15px" onclick="sendStk('🔥')">🔥</button>
-      <button class="btn btn-sub" style="padding:6px 8px;font-size:15px" onclick="sendStk('😎')">😎</button>
-      <button class="btn btn-sub" style="padding:6px 8px;font-size:15px" onclick="sendStk('👑')">👑</button>
-      <button class="btn btn-sub" style="padding:6px 8px;font-size:15px" onclick="sendStk('🤯')">🤯</button>
-      <input id="chat-in" class="inp" style="margin:0;padding:7px 10px;font-size:12px" placeholder="Message...">
-      <button class="btn btn-gold" style="padding:7px 11px" onclick="sendMsg()">➤</button>
+      <button class="btn btn-sub" style="padding:6px 8px;font-size:15px" data-act="sendStk" data-arg="🔥">🔥</button>
+      <button class="btn btn-sub" style="padding:6px 8px;font-size:15px" data-act="sendStk" data-arg="😎">😎</button>
+      <button class="btn btn-sub" style="padding:6px 8px;font-size:15px" data-act="sendStk" data-arg="👑">👑</button>
+      <button class="btn btn-sub" style="padding:6px 8px;font-size:15px" data-act="sendStk" data-arg="🤯">🤯</button>
+      <input id="chat-in" class="inp" style="margin:0;padding:7px 10px;font-size:12px" placeholder="Сообщение...">
+      <button class="btn btn-gold" style="padding:7px 11px" data-act="sendMsg">➤</button>
     </div>
   </div>
 </div>
 <div class="stk-pop" id="stk-anim">🔥</div>
-<!-- SCREEN 3: SKINS & BOARDS -->
+
 <div class="scr" id="scr-skins">
+  <div class="card" style="text-align:center">
+    <div style="font-size:11px;font-weight:900;color:var(--gold);margin-bottom:6px">👁️ ЖИВОЙ ПРЕДПРОСМОТР 3D-СКИНА</div>
+  <div class="mini-board" id="skin-preview"></div>
+    <div style="font-size:10px;color:var(--mut)">Выбранный скин сохраняется автоматически</div>
+  </div>
   <div class="card">
-    <div style="font-size:12px;font-weight:900;color:var(--cyan);margin-bottom:8px">🎨 3D BOARD THEMES</div>
+    <div style="font-size:12px;font-weight:900;color:var(--gold);margin-bottom:8px">🎨 ТЕМЫ 3D-ДОСКИ</div>
     <div class="grid2">
-      <div class="opt on" id="th-wood" onclick="setTheme('wood','#f3d5a5','#6b3818')"><div class="opt-t">🪵 Royal Mahogany</div><div class="opt-s">Classic Tournament</div></div>
-      <div class="opt" id="th-neon" onclick="setTheme('neon','#1e293b','#090d16')"><div class="opt-t">⚡ Cyber Obsidian</div><div class="opt-s">Pro Dark Edition</div></div>
-      <div class="opt" id="th-emr" onclick="setTheme('emr','#e2e8f0','#065f46')"><div class="opt-t">💎 Emerald Grand</div><div class="opt-s">World Championship</div></div>
-      <div class="opt" id="th-gld" onclick="setTheme('gld','#fef3c7','#78350f')"><div class="opt-t">👑 Imperial Gold</div><div class="opt-s">VIP Arena Skin</div></div>
+      <div class="opt on" id="th-wood" data-act="setTheme" data-arg="wood"><div class="opt-t">🪵 Королевский орех</div><div class="opt-s">Турнирная классика</div></div>
+      <div class="opt" id="th-neon" data-act="setTheme" data-arg="neon"><div class="opt-t">🌑 Чёрный обсидиан</div><div class="opt-s">Премиум тёмный</div></div>
+      <div class="opt" id="th-emr" data-act="setTheme" data-arg="emr"><div class="opt-t">💎 Изумрудный зал</div><div class="opt-s">Чемпионат мира</div></div>
+      <div class="opt" id="th-gld" data-act="setTheme" data-arg="gld"><div class="opt-t">👑 Имперское золото</div><div class="opt-s">VIP-коллекция</div></div>
     </div>
   </div>
   <div class="card">
-    <div style="font-size:12px;font-weight:900;color:var(--gold);margin-bottom:8px">💿 3D CHECKER PIECE SKINS</div>
+    <div style="font-size:12px;font-weight:900;color:var(--cyan);margin-bottom:8px">💿 СКИНЫ 3D-ШАШЕК</div>
     <div class="grid2">
-      <div class="opt on" id="ps-cls" onclick="setPieceSkin('cls','#ffffff','#cbd5e1','#334155','#020617')"><div class="opt-t">⚪ Ivory & Obsidian</div><div class="opt-s">Sculpted Classic</div></div>
-      <div class="opt" id="ps-gld" onclick="setPieceSkin('gld','#fef08a','#ca8a04','#991b1b','#450a0a')"><div class="opt-t">🏆 Gold & Crimson</div><div class="opt-s">Royal 3D Relief</div></div>
-      <div class="opt" id="ps-cyn" onclick="setPieceSkin('cyn','#bae6fd','#0284c7','#312e81','#0f172a')"><div class="opt-t">💠 Neon Plasma</div><div class="opt-s">Web3 Cyber Edition</div></div>
-      <div class="opt" id="ps-jdc" onclick="setPieceSkin('jdc','#d1fae5','#059669','#3f3f46','#18181b')"><div class="opt-t">🐉 Jade & Onyx</div><div class="opt-s">Master Series</div></div>
+      <div class="opt on" id="ps-cls" data-act="setPieceSkin" data-arg="cls"><div class="opt-t">⚪ Слоновая кость</div><div class="opt-s">Резной рельеф</div></div>
+      <div class="opt" id="ps-gld" data-act="setPieceSkin" data-arg="gld"><div class="opt-t">🏆 Золото и Рубин</div><div class="opt-s">Королевский набор</div></div>
+      <div class="opt" id="ps-cyn" data-act="setPieceSkin" data-arg="cyn"><div class="opt-t">💠 Сапфир и Неон</div><div class="opt-s">Web3 Элитный</div></div>
+      <div class="opt" id="ps-jdc" data-act="setPieceSkin" data-arg="jdc"><div class="opt-t">🐉 Нефрит и Оникс</div><div class="opt-s">Мастер-серия</div></div>
     </div>
   </div>
 </div>
-
-<!-- SCREEN 4: TOURNAMENTS & CLUBS -->
-<div class="scr" id="scr-tour">
+  <div class="scr" id="scr-tour">
   <div class="card">
-    <div style="font-size:12px;font-weight:900;color:var(--gold);margin-bottom:8px">🏆 KNOCKOUT TOURNAMENTS</div>
-    <div class="grid3" style="margin-bottom:10px">
-      <div class="opt on" id="tr-4" onclick="selTour(4)"><div class="opt-t">4 Players</div><div class="opt-s">Prize: 50 USDT</div></div>
-      <div class="opt" id="tr-8" onclick="selTour(8)"><div class="opt-t">8 Players</div><div class="opt-s">Prize: 120 USDT</div></div>
-      <div class="opt" id="tr-16" onclick="selTour(16)"><div class="opt-t">16 Players</div><div class="opt-s">Prize: 300 USDT</div></div>
+    <div style="font-size:12px;font-weight:900;color:var(--gold);margin-bottom:8px">🏆 ТУРНИРНАЯ ПАУТИНКА (KNOCKOUT)</div>
+    <div class="grid3" style="margin-bottom:8px">
+      <div class="opt on" id="tr-4" data-act="selTour" data-arg="4"><div class="opt-t">4 Игрока</div><div class="opt-s">Приз: 34 USDT</div></div>
+      <div class="opt" id="tr-8" data-act="selTour" data-arg="8"><div class="opt-t">8 Игроков</div><div class="opt-s">Приз: 68 USDT</div></div>
+      <div class="opt" id="tr-16" data-act="selTour" data-arg="16"><div class="opt-t">16 Игроков</div><div class="opt-s">Приз: 136 USDT</div></div>
     </div>
-    <div id="tour-bracket" style="font-size:11px;background:rgba(0,0,0,0.35);padding:10px;border-radius:12px;border:1px solid var(--brd);margin-bottom:10px"></div>
-    <button class="btn btn-gold" style="width:100%;padding:12px" onclick="playTourRound()">⚔️ PLAY NEXT TOURNAMENT MATCH</button>
+    <div style="font-size:10px;color:var(--mut);margin-bottom:4px">Нажмите на любого игрока в сетке, чтобы открыть его профиль:</div>
+    <div class="bracket-scroll" id="tour-web"></div>
+    <button class="btn btn-gold" style="width:100%;padding:12px;margin-top:8px" data-act="playTourRound">⚔️ ИГРАТЬ СЛЕДУЮЩИЙ РАУНД</button>
   </div>
 
-  <!-- CLUBS & BATTLE SHARING -->
+  <div class="card">
+    <div style="font-size:12px;font-weight:900;color:var(--cyan);margin-bottom:8px">👥 ДРУЗЬЯ ОНЛАЙН И ПОИСК</div>
+    <div class="row" style="margin-bottom:8px">
+      <input id="frd-search" class="inp" style="margin:0;padding:8px" placeholder="Ник или ID друга (ECH-...)">
+      <button class="btn btn-gold" style="padding:8px 12px" data-act="addFriendByNick">➕</button>
+    </div>
+    <div id="friends-list" style="display:flex;flex-direction:column;gap:6px;font-size:12px"></div>
+  </div>
+
   <div class="card">
     <div class="row" style="margin-bottom:8px">
-      <div style="font-size:12px;font-weight:900;color:var(--cyan)">🛡️ ECHELON GLOBAL CLUB</div>
-      <button class="btn btn-sub" style="padding:4px 8px;font-size:10px" onclick="shareLastBattleToClub()">📤 Share Last Battle</button>
+      <div style="font-size:12px;font-weight:900;color:var(--gold)">🛡️ МИРОВОЙ КЛУБ ECHELON</div>
+      <button class="btn btn-sub" style="padding:4px 8px;font-size:10px" data-act="shareLastBattleToClub">📤 Поделиться боем</button>
     </div>
-    <div class="chat-box" id="club-feed" style="max-height:130px;margin-bottom:8px"></div>
+    <div class="chat-box" id="club-feed" style="max-height:110px;margin-bottom:8px"></div>
     <div class="row">
-      <input id="club-in" class="inp" style="margin:0;padding:8px" placeholder="Write to club members...">
-      <button class="btn btn-sub" style="background:var(--cyan);color:#000" onclick="postClub()">Send</button>
+      <input id="club-in" class="inp" style="margin:0;padding:8px" placeholder="Написать в клуб...">
+      <button class="btn btn-sub" style="background:var(--gold);color:#000" data-act="postClub">➤</button>
     </div>
   </div>
 </div>
 
-<!-- SCREEN 5: TOP 200 & PROFILE -->
 <div class="scr" id="scr-top">
   <div class="card">
     <div class="row" style="margin-bottom:8px">
-      <div style="font-size:12px;font-weight:900;color:var(--gold)">🌍 WORLD TOP 200 LEADERBOARD</div>
-      <select id="cnt-filter" class="btn btn-sub" style="padding:4px 8px;font-size:11px" onchange="renderTop200()">
-        <option value="ALL">All Countries</option>
-        <option value="🇺🇸">🇺🇸 USA</option>
-        <option value="🇷🇺">🇷🇺 Russia</option>
-        <option value="🇩🇪">🇩🇪 Germany</option>
-        <option value="🇧🇷">🇧🇷 Brazil</option>
-        <option value="🇹🇷">🇹🇷 Turkey</option>
-        <option value="🇮🇳">🇮🇳 India</option>
+      <div style="font-size:12px;font-weight:900;color:var(--gold)">🌍 ТОП-200 ИГРОКОВ И БАЛАНСЫ</div>
+      <select id="cnt-filter" class="btn btn-sub" style="padding:5px 8px;font-size:11px" data-act="renderTop200">
+        <option value="ALL">🌍 Весь мир (Топ 200)</option><option value="🇷🇺">🇷🇺 Россия</option><option value="🇺🇸">🇺🇸 США</option>
+        <option value="🇩🇪">🇩🇪 Германия</option><option value="🇧🇷">🇧🇷 Бразилия</option><option value="🇹🇷">🇹🇷 Турция</option>
+        <option value="🇮🇳">🇮🇳 Индия</option><option value="🇰🇿">🇰🇿 Казахстан</option>
       </select>
     </div>
-    <div id="top200-list" style="display:flex;flex-direction:column;gap:5px;max-height:66dvh;overflow-y:auto"></div>
+    <div id="top200-list" style="display:flex;flex-direction:column;gap:6px;max-height:66dvh;overflow-y:auto"></div>
   </div>
 </div>
-
-<div class="scr" id="scr-prof">
+  <div class="scr" id="scr-prof">
   <div class="card">
     <div class="row" style="margin-bottom:10px">
-      <div style="font-size:13px;font-weight:900">👤 ACCOUNT & SETTINGS</div>
-      <button class="btn btn-sub" style="font-size:10px;color:var(--red)" onclick="logoutAcc()">Log Out</button>
+      <div style="font-size:13px;font-weight:900">👤 ПРОФИЛЬ И ГАЛЕРЕЯ</div>
+      <div class="row" style="gap:5px">
+        <button class="btn btn-sub" style="padding:5px 8px;font-size:10px" data-act="openModal" data-arg="m-sup">💬 Поддержка</button>
+        <button class="btn btn-sub" style="padding:5px 8px;font-size:10px;color:var(--red)" data-act="logoutAcc">Выйти</button>
+      </div>
     </div>
     <div class="row" style="margin-bottom:10px;justify-content:flex-start;gap:12px">
-      <img id="prof-ava" src="01a2229e-c69b-7b03-a287-ac075e2bafe1.jpg" style="width:54px;height:54px;border-radius:14px;border:2px solid var(--gold);object-fit:cover">
-      <div style="flex:1">
-        <input id="edit-nick" class="inp" style="margin-bottom:6px;padding:8px" placeholder="Your Nickname">
+      <img id="prof-ava" src="" style="width:58px;height:58px;border-radius:15px;border:2px solid var(--gold);object-fit:cover;flex-shrink:0">
+      <div style="flex:1;min-width:0">
+        <input id="edit-nick" class="inp" style="margin-bottom:6px;padding:8px" maxlength="16" placeholder="Ваш никнейм">
         <div class="row">
           <select id="edit-flag" class="inp" style="margin:0;padding:7px;width:auto">
-            <option value="🌍">🌍 Global</option><option value="🇷🇺">🇷🇺 Russia</option><option value="🇺🇸">🇺🇸 USA</option>
-            <option value="🇩🇪">🇩🇪 Germany</option><option value="🇧🇷">🇧🇷 Brazil</option><option value="🇹🇷">🇹🇷 Turkey</option>
-            <option value="🇮🇳">🇮🇳 India</option><option value="🇫🇷">🇫🇷 France</option><option value="🇰🇿">🇰🇿 Kazakhstan</option>
+            <option value="🌍">🌍 Мир</option><option value="🇷🇺">🇷🇺 Россия</option><option value="🇺🇸">🇺🇸 США</option>
+            <option value="🇩🇪">🇩🇪 Германия</option><option value="🇧🇷">🇧🇷 Бразилия</option><option value="🇹🇷">🇹🇷 Турция</option>
+            <option value="🇮🇳">🇮🇳 Индия</option><option value="🇫🇷">🇫🇷 Франция</option><option value="🇰🇿">🇰🇿 Казахстан</option>
           </select>
-          <button class="btn btn-gold" style="padding:8px 12px" onclick="saveProfile()">Save</button>
+          <button class="btn btn-gold" style="padding:8px 12px" data-act="saveProfile">Сохранить</button>
         </div>
       </div>
     </div>
-    <div style="font-size:10px;color:var(--mut);margin-bottom:4px">CHOOSE AVATAR PRESET:</div>
-    <div class="grid5" style="margin-bottom:10px">
-      <div class="opt" onclick="setAva('01a2229e-c69b-7b03-a287-ac075e2bafe1.jpg')">👑</div>
-      <div class="opt" onclick="setAva('https://dicebear.com')">🤖</div>
-      <div class="opt" onclick="setAva('https://dicebear.com')">🦁</div>
-      <div class="opt" onclick="setAva('https://dicebear.com')">⚔️</div>
-      <div class="opt" onclick="setAva('https://dicebear.com')">😎</div>
-    </div>
-
-    <div class="row" style="margin-bottom:8px">
-      <span style="font-size:12px;font-weight:700">🔊 Sound Volume:</span>
-      <input type="range" id="vol-rng" min="0" max="100" value="80" style="width:55%" oninput="setVol(this.value)">
-    </div>
-
-    <div class="row" style="margin-bottom:8px">
-      <span style="font-size:12px;font-weight:700">🌐 Language:</span>
-      <select id="lang-sel" class="inp" style="margin:0;padding:7px;width:55%" onchange="setLang(this.value)">
-        <option value="en">🇬🇧 English</option><option value="ru">🇷🇺 Русский</option><option value="es">🇪🇸 Español</option>
-        <option value="pt">🇧🇷 Português</option><option value="tr">🇹🇷 Türkçe</option><option value="de">🇩🇪 Deutsch</option>
-        <option value="fr">🇫🇷 Français</option><option value="ar">🇸🇦 العربية</option><option value="hi">🇮🇳 हिन्दी</option>
-        <option value="zh">🇨🇳 中文</option><option value="ja">🇯🇵 日本語</option><option value="ko">🇰🇷 한국어</option>
-      </select>
-    </div>
+    <div style="font-size:10px;color:var(--mut);margin-bottom:6px">АВАТАР (ИЗ ГАЛЕРЕИ ТЕЛЕФОНА ИЛИ WEB3-КОЛЛЕКЦИЯ):</div>
+    <div class="grid5" id="ava-grid" style="margin-bottom:8px"></div>
+    <div style="font-size:11px;color:var(--gold);font-weight:800;margin-top:6px">🏆 ВИТРИНА ТРОФЕЕВ: <span id="trophies-box" style="color:#fff">Пока нет кубков</span></div>
   </div>
-
-  <!-- MATCH HISTORY & REPLAYS -->
   <div class="card">
-    <div style="font-size:12px;font-weight:900;color:var(--cyan);margin-bottom:8px">📜 SAVED BATTLE HISTORY & REPLAYS</div>
+    <div style="font-size:12px;font-weight:900;color:var(--cyan);margin-bottom:8px">📜 ИСТОРИЯ БОЁВ И ПОШАГОВЫЕ ПОВТОРЫ</div>
     <div id="hist-list" style="display:flex;flex-direction:column;gap:6px;font-size:11px"></div>
   </div>
 </div>
 
-<!-- FULL BOTTOM NAV -->
 <div class="nav">
-  <div class="nav-i on" id="n-home" onclick="nav('home')"><span>⚔️</span>ARENA</div>
-  <div class="nav-i" id="n-skins" onclick="nav('skins')"><span>🎨</span>SKINS</div>
-  <div class="nav-i" id="n-tour" onclick="nav('tour')"><span>🏆</span>TOURNEY</div>
-  <div class="nav-i" id="n-top" onclick="nav('top')"><span>🌍</span>TOP 200</div>
-  <div class="nav-i" id="n-prof" onclick="nav('prof')"><span>👤</span>PROFILE</div>
+  <div class="nav-i on" id="n-home" data-act="nav" data-arg="home"><span>⚔️</span>АРЕНА</div>
+  <div class="nav-i" id="n-skins" data-act="nav" data-arg="skins"><span>🎨</span>СКИНЫ</div>
+  <div class="nav-i" id="n-tour" data-act="nav" data-arg="tour"><span>🏆</span>ТУРНИР</div>
+  <div class="nav-i" id="n-top" data-act="nav" data-arg="top"><span>🌍</span>ТОП 200</div>
+  <div class="nav-i" id="n-prof" data-act="nav" data-arg="prof"><span>👤</span>ПРОФИЛЬ</div>
 </div>
 
-<!-- MODALS: AUTH, WALLET, P2P, PROMO, RESULT -->
-<div class="modal" id="m-auth">
-  <div class="mbox">
-    <h2 style="font-size:18px;font-weight:900;margin-bottom:4px">ECHELON 64 ACCOUNT</h2>
-    <p style="font-size:11px;color:var(--mut);margin-bottom:12px">Register or Sign In to save USDT balance, ELO & match replays</p>
-    <input id="auth-nick" class="inp" placeholder="Nickname (e.g. GrandMaster_64)">
-    <input id="auth-contact" class="inp" placeholder="Email or Phone (+1 / +7...)">
-    <input id="auth-pass" type="password" class="inp" placeholder="Password">
-    <button class="btn btn-main" onclick="submitAuth()">CREATE / SIGN IN</button>
+<div class="modal" id="m-auth"><div class="mbox">
+  <h2 style="font-size:18px;font-weight:900;color:var(--gold);margin-bottom:4px">ECHELON 64 — ВХОД И РЕГИСТРАЦИЯ</h2>
+  <p style="font-size:11px;color:var(--mut);margin-bottom:10px">Введите корректные данные для защиты баланса USDT и рейтинга ELO</p>
+  <input id="auth-nick" class="inp" maxlength="16" placeholder="Никнейм (от 3 букв/цифр)">
+  <input id="auth-contact" class="inp" placeholder="Email (name@mail.ru) или Телефон (+7...)">
+  <input id="auth-pass" type="password" class="inp" placeholder="Пароль (минимум 6 символов)">
+  <div id="auth-err" style="color:var(--red);font-size:11px;font-weight:800;margin-bottom:8px"></div>
+  <button class="btn btn-main" data-act="submitAuth">СОЗДАТЬ / ВОЙТИ В АККАУНТ</button>
+</div></div>
+
+<div class="modal" id="m-set"><div class="mbox">
+  <div class="row" style="margin-bottom:10px"><h3 style="color:var(--gold)">⚙️ НАСТРОЙКИ ПЛАТФОРМЫ</h3><button class="btn btn-sub" style="padding:4px 9px" data-act="closeModal" data-arg="m-set">✕</button></div>
+  <div class="row" style="margin-bottom:10px"><span style="font-size:12px;font-weight:800">🌐 Язык (12 языков):</span>
+    <select id="lang-sel" class="inp" style="margin:0;padding:7px;width:55%" data-act="setLang">
+      <option value="ru">🇷🇺 Русский</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option>
+      <option value="pt">🇧🇷 Português</option><option value="tr">🇹🇷 Türkçe</option><option value="de">🇩🇪 Deutsch</option>
+      <option value="fr">🇫🇷 Français</option><option value="ar">🇸🇦 العربية</option><option value="hi">🇮🇳 हिन्दी</option>
+      <option value="zh">🇨🇳 中文</option><option value="ja">🇯🇵 日本語</option><option value="ko">🇰🇷 한국어</option>
+    </select>
   </div>
-</div>
+  <div class="row" style="margin-bottom:10px"><span style="font-size:12px;font-weight:800">🔊 Громкость звука:</span><input type="range" id="vol-rng" min="0" max="100" value="80" style="width:55%" data-act="setVol"></div>
+  <div class="row" style="margin-bottom:10px"><span style="font-size:12px;font-weight:800">📳 Виброотклик ходов:</span><input type="checkbox" id="vib-chk" checked style="width:20px;height:20px" data-act="toggleOpt" data-arg="vib"></div>
+  <div class="row" style="margin-bottom:10px"><span style="font-size:12px;font-weight:800">🧭 Координаты (a–h / 1–8):</span><input type="checkbox" id="crd-chk" checked style="width:20px;height:20px" data-act="toggleOpt" data-arg="crd"></div>
+  <div class="row" style="margin-bottom:12px"><span style="font-size:12px;font-weight:800">🔄 Автоповорот (2 игрока):</span><input type="checkbox" id="rot-chk" checked style="width:20px;height:20px" data-act="toggleOpt" data-arg="rot"></div>
+  <button class="btn btn-gold" style="width:100%;margin-bottom:8px" data-act="openModal" data-arg="m-sup">🤖 ИИ-ПОДДЕРЖКА 24/7</button>
+  <button class="btn btn-sub" style="width:100%" data-act="closeModal" data-arg="m-set">Закрыть</button>
+</div></div>
 
-<div class="modal" id="m-wal">
-  <div class="mbox">
-    <h2 style="font-size:18px;font-weight:900;color:var(--gold);margin-bottom:4px">WEB3 CRYPTO WALLET</h2>
-    <p style="font-size:11px;color:var(--mut);margin-bottom:10px">Network: TON / TRC-20 / Polygon • Balance: <b id="wal-bal" style="color:#fff">100.00</b> USDT</p>
-    <input id="wal-addr" class="inp" value="0x71C...9A4E (Connected)" readonly>
-    <input id="wal-amt" type="number" class="inp" placeholder="Amount in USDT (e.g. 50)">
-    <div class="grid2" style="margin-bottom:8px">
-      <button class="btn btn-main" style="padding:11px;font-size:12px" onclick="walTx('dep')">+ DEPOSIT</button>
-      <button class="btn btn-gold" style="padding:11px;font-size:12px" onclick="walTx('wd')">↗ WITHDRAW</button>
-    </div>
-    <button class="btn btn-sub" style="width:100%" onclick="closeM('m-wal')">Close</button>
+<div class="modal" id="m-sup"><div class="mbox">
+  <div class="row" style="margin-bottom:8px"><h3 style="color:var(--cyan)">🤖 ECHELON AI SUPPORT 24/7</h3><button class="btn btn-sub" style="padding:4px 9px" data-act="closeModal" data-arg="m-sup">✕</button></div>
+  <div class="chat-box" id="sup-log" style="max-height:160px;margin-bottom:8px"></div>
+  <div class="grid2" style="margin-bottom:8px">
+    <button class="btn btn-sub" style="font-size:10px" data-act="askAI" data-arg="rules">📖 Правила игр</button>
+    <button class="btn btn-sub" style="font-size:10px" data-act="askAI" data-arg="anticheat">🛡️ Античит и звонки</button>
+    <button class="btn btn-sub" style="font-size:10px" data-act="askAI" data-arg="wallet">💰 Вывод и USDT</button>
+    <button class="btn btn-sub" style="font-size:10px" data-act="askAI" data-arg="ranks">🏆 Лиги и турниры</button>
   </div>
-</div>
-
-<div class="modal" id="m-p2p">
-  <div class="mbox">
-    <h2 style="font-size:18px;font-weight:900;margin-bottom:4px">P2P ONLINE 1v1</h2>
-    <p style="font-size:11px;color:var(--mut);margin-bottom:12px">Play live across two devices via room code or invite link</p>
-    <div id="p2p-menu">
-      <button class="btn btn-main" style="margin-bottom:10px;padding:12px;font-size:13px" onclick="createRoom()">CREATE ROOM & COPY LINK</button>
-      <div class="row">
-        <input id="room-in" type="number" class="inp" style="margin:0;text-align:center;font-weight:900;font-size:16px" placeholder="4-digit code">
-        <button class="btn btn-gold" style="padding:12px 18px" onclick="joinRoom()">JOIN</button>
-      </div>
-    </div>
-    <div id="p2p-wait" class="hide" style="text-align:center;margin:10px 0">
-      <div style="font-size:11px;color:var(--mut)">ROOM CODE:</div>
-      <div id="room-code" style="font-size:34px;font-weight:900;color:var(--cyan);letter-spacing:5px;margin:4px 0">----</div>
-      <div id="p2p-stat" style="font-size:11px;color:var(--gold);margin-bottom:10px">Waiting for opponent...</div>
-    </div>
-    <button class="btn btn-sub" style="width:100%;margin-top:8px" onclick="closeP2P()">Cancel</button>
+  <div class="row"><input id="sup-in" class="inp" style="margin:0;padding:8px" placeholder="Задайте любой вопрос..."><button class="btn btn-gold" style="padding:8px 12px" data-act="sendAI">➤</button></div>
+</div></div>
+<div class="modal" id="m-wal"><div class="mbox">
+  <div class="row" style="margin-bottom:8px"><h3 style="color:var(--gold)">💎 WEB3 КОШЕЛЁК</h3><button class="btn btn-sub" style="padding:4px 9px" data-act="closeModal" data-arg="m-wal">✕</button></div>
+  <p style="font-size:11px;color:var(--mut);margin-bottom:8px">Выводной счёт: <b id="wal-bal" style="color:#fff">0.00</b> USDT • Бонус/Демо: <b id="wal-demo" style="color:var(--cyan)">100.00</b> DEMO</p>
+  <div class="grid2" style="margin-bottom:8px">
+    <button class="btn btn-sub" id="cur-usdt" data-act="setCur" data-arg="USDT">Играть на USDT</button>
+    <button class="btn btn-sub" id="cur-demo" data-act="setCur" data-arg="DEMO">Играть на DEMO</button>
   </div>
-</div>
-
-<div class="modal" id="m-promo">
-  <div class="mbox" style="text-align:center">
-    <h3 style="margin-bottom:10px">CHOOSE PROMOTION PIECE</h3>
-    <div class="grid2">
-      <button class="btn btn-sub" style="font-size:24px;padding:14px" onclick="pickPromo('q')">♕ Queen</button>
-      <button class="btn btn-sub" style="font-size:24px;padding:14px" onclick="pickPromo('r')">♖ Rook</button>
-      <button class="btn btn-sub" style="font-size:24px;padding:14px" onclick="pickPromo('b')">♗ Bishop</button>
-      <button class="btn btn-sub" style="font-size:24px;padding:14px" onclick="pickPromo('n')">♘ Knight</button>
-    </div>
+  <input id="wal-amt" type="number" class="inp" placeholder="Сумма USDT (например 50)">
+  <div class="grid2">
+    <button class="btn btn-main" style="padding:10px;font-size:12px" data-act="walTx" data-arg="dep">+ ПОПОЛНИТЬ</button>
+    <button class="btn btn-gold" style="padding:10px;font-size:12px" data-act="walTx" data-arg="wd">↗ ВЫВЕСТИ (-2%)</button>
   </div>
-</div>
+</div></div>
 
-<div class="modal" id="m-res">
-  <div class="mbox" style="text-align:center">
-    <div id="res-ico" style="font-size:48px;margin-bottom:6px">🏆</div>
-    <h2 id="res-tit" style="font-size:22px;font-weight:900;margin-bottom:4px">VICTORY!</h2>
-    <p id="res-sub" style="font-size:12px;color:var(--mut);margin-bottom:10px">Checkmate</p>
-    <div id="res-rew" style="font-size:18px;font-weight:900;color:var(--grn);margin-bottom:14px">+18 ELO</div>
-    <button class="btn btn-main" onclick="closeRes()">CONTINUE</button>
+<div class="modal" id="m-owner"><div class="mbox">
+  <div class="row" style="margin-bottom:8px"><h3 style="color:var(--gold)">🏦 КАЗНА ВЛАДЕЛЬЦА (TREASURY)</h3><button class="btn btn-sub" style="padding:4px 9px" data-act="closeModal" data-arg="m-owner">✕</button></div>
+  <p style="font-size:12px;margin-bottom:6px">Чистая прибыль платформы: <b id="own-profit" style="color:var(--grn);font-size:18px">0.00 USDT</b></p>
+  <p style="font-size:11px;color:var(--mut);margin-bottom:10px">Комиссия арены (рейк): <b id="own-rake">10%</b> • Платных матчей: <b id="own-cnt">0</b></p>
+  <div class="chat-box" id="own-log" style="max-height:130px"></div>
+</div></div>
+
+<div class="modal" id="m-pview"><div class="mbox" style="text-align:center">
+  <div class="row" style="justify-content:flex-end"><button class="btn btn-sub" style="padding:4px 9px" data-act="closeModal" data-arg="m-pview">✕</button></div>
+  <img id="pv-ava" src="" style="width:68px;height:68px;border-radius:18px;border:2px solid var(--gold);object-fit:cover;margin-bottom:8px">
+  <h3 id="pv-nick" style="font-size:18px;font-weight:900">Player</h3>
+  <div id="pv-rank" style="font-size:12px;color:var(--gold);font-weight:800;margin:4px 0">Gold League</div>
+  <div style="font-size:12px;color:var(--mut);margin-bottom:12px">Баланс: <b id="pv-bal" style="color:#fff">0.00 USDT</b> • Побед подряд: <b id="pv-strk" style="color:var(--grn)">0</b></div>
+  <button class="btn btn-main" id="pv-add-btn" data-act="addViewedFriend">➕ ДОБАВИТЬ В ДРУЗЬЯ</button>
+</div></div>
+
+<div class="modal" id="m-p2p"><div class="mbox">
+  <div class="row" style="margin-bottom:8px"><h3 style="color:var(--gold)">⚔️ ОНЛАЙН ДУЭЛЬ 1 НА 1</h3><button class="btn btn-sub" style="padding:4px 9px" data-act="closeP2P">✕</button></div>
+  <div id="p2p-menu">
+    <button class="btn btn-main" style="margin-bottom:10px;padding:12px;font-size:13px" data-act="createRoom">СОЗДАТЬ КОМНАТУ И ССЫЛКУ</button>
+    <div class="row"><input id="room-in" type="number" class="inp" style="margin:0;text-align:center;font-weight:900;font-size:16px" placeholder="Код из 4 цифр"><button class="btn btn-gold" style="padding:12px 18px" data-act="joinRoom">ВОЙТИ</button></div>
   </div>
-</div>
-<script>
-// 1. PERSISTENT ACCOUNT & STATE (SAVES BALANCE, ELO, SKINS, HISTORY FOREVER)
-var ST = JSON.parse(localStorage.getItem('ech64_v2') || 'null') || {
-  logged: false, nick: 'Commander', flag: '🌍', ava: '01a2229e-c69b-7b03-a287-ac075e2bafe1.jpg',
-  bal: 100.00, elo: 1200, streak: 0, qWins: 0, qClaimed: false,
-  vol: 0.8, lang: 'en', hist: [], club: [
-    { u: 'Magnus_Web3 🇳🇴', t: 'Welcome to Echelon 64! Who wants a 25 USDT blitz match?' },
-    { u: 'DamaKing_BR 🇧🇷', t: 'Flying kings in International Checkers feel super smooth!' }
-  ]
-};
-function saveST() { localStorage.setItem('ech64_v2', JSON.stringify(ST)); syncUI(); }
+  <div id="p2p-wait" class="hide" style="text-align:center;margin:10px 0">
+    <div style="font-size:11px;color:var(--mut)">КОД КОМНАТЫ:</div>
+    <div id="room-code" style="font-size:34px;font-weight:900;color:var(--gold);letter-spacing:5px;margin:4px 0">----</div>
+    <div id="p2p-stat" style="font-size:11px;color:var(--cyan);margin-bottom:10px">Ожидание соперника...</div>
+  </div>
+</div></div>
 
-// 2. MULTI-LANGUAGE DICTIONARY (12 LANGUAGES)
-var I18N = {
-  en: { disc:'1. SELECT DISCIPLINE', mode:'2. GAME MODE & SETTINGS', play:'⚔️ ENTER ARENA', invite:'🔗 Invite' },
-  ru: { disc:'1. ВЫБЕРИТЕ ДИСЦИПЛИНУ', mode:'2. РЕЖИМ И НАСТРОЙКИ', play:'⚔️ В БОЙ (АРЕНА)', invite:'🔗 Позвать' },
-  es: { disc:'1. ELIGE DISCIPLINA', mode:'2. MODO Y AJUSTES', play:'⚔️ ENTRAR A ARENA', invite:'🔗 Invitar' },
-  pt: { disc:'1. ESCOLHA DISCIPLINA', mode:'2. MODO E AJUSTES', play:'⚔️ ENTRAR NA ARENA', invite:'🔗 Convidar' },
-  tr: { disc:'1. DİSİPLİN SEÇİN', mode:'2. OYUN MODU VE AYARLAR', play:'⚔️ ARENAYA GİR', invite:'🔗 Davet Et' },
-  de: { disc:'1. DISZIPLIN WÄHLEN', mode:'2. SPIELMODUS & EINSTELLUNGEN', play:'⚔️ ARENA BETRETEN', invite:'🔗 Einladen' },
-  fr: { disc:'1. CHOISIR DISCIPLINE', mode:'2. MODE ET PARAMÈTRES', play:'⚔️ ENTRER EN ARÈNE', invite:'🔗 Inviter' },
-  ar: { disc:'1. اختر اللعبة', mode:'2. وضع اللعب والإعدادات', play:'⚔️ ادخل الساحة', invite:'🔗 دعوة' },
-  hi: { disc:'1. खेल चुनें', mode:'2. गेम मोड और सेटिंग्स', play:'⚔️ अखाड़े में जाएं', invite:'🔗 आमंत्रित करें' },
-  zh: { disc:'1. 选择项目', mode:'2. 游戏模式与设置', play:'⚔️ 进入竞技场', invite:'🔗 邀请好友' },
-  ja: { disc:'1. 種目を選択', mode:'2. ゲームモードと設定', play:'⚔️ アリーナへ', invite:'🔗 招待' },
-  ko: { disc:'1. 종목 선택', mode:'2. 게임 모드 및 설정', play:'⚔️ 아레나 입장', invite:'🔗 초대' }
-};
+<div class="modal" id="m-promo"><div class="mbox" style="text-align:center">
+  <h3 style="margin-bottom:10px;color:var(--gold)">ВЫБЕРИТЕ ФИГУРУ ПРЕВРАЩЕНИЯ</h3>
+  <div class="grid2">
+    <button class="btn btn-sub" style="font-size:22px;padding:14px" data-act="pickPromo" data-arg="q">♕ Ферзь</button>
+    <button class="btn btn-sub" style="font-size:22px;padding:14px" data-act="pickPromo" data-arg="r">♖ Ладья</button>
+    <button class="btn btn-sub" style="font-size:22px;padding:14px" data-act="pickPromo" data-arg="b">♗ Слон</button>
+    <button class="btn btn-sub" style="font-size:22px;padding:14px" data-act="pickPromo" data-arg="n">♘ Конь</button>
+  </div>
+</div></div>
 
-// 3. REALISTIC WOODEN ACOUSTIC SOUND ENGINE WITH VOLUME CONTROL
-var actx = null;
-function playWoodSound(type) {
-  if (ST.vol <= 0.01) return;
-  try {
-    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    var o = actx.createOscillator(), g = actx.createGain();
-    o.type = type === 'cap' ? 'triangle' : 'sine';
-    var f1 = type === 'cap' ? 210 : (type === 'win' ? 520 : 340);
-    var f2 = type === 'cap' ? 65 : (type === 'win' ? 780 : 110);
-    o.frequency.setValueAtTime(f1, actx.currentTime);
-    o.frequency.exponentialRampToValueAtTime(f2, actx.currentTime + 0.09);
-    g.gain.setValueAtTime(ST.vol * 0.35, actx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.11);
-    o.connect(g); g.connect(actx.destination);
-    o.start(); o.stop(actx.currentTime + 0.12);
-  } catch (e) {}
-}
+<div class="modal" id="m-puz"><div class="mbox" style="text-align:center">
+  <div class="row" style="margin-bottom:8px"><h3 style="color:var(--gold)">🧩 ТАКТИЧЕСКИЙ ЭТЮД</h3><button class="btn btn-sub" style="padding:4px 9px" data-act="closeModal" data-arg="m-puz">✕</button></div>
+  <p id="puz-q" style="font-size:12px;color:var(--mut);margin-bottom:10px"></p>
+  <div id="puz-opts" class="grid2"></div>
+</div></div>
 
-// 4. GAME STATE & FULL FIDE CHESS + FLYING KING CHECKERS ENGINE
-var game = 'int', mode = 'bot', lvl = 1, botDelay = 1, stake = 0;
-var board = [], sel = null, moves = [], turn = 'w', wTime = 180, bTime = 180, tmr = null, over = false, lastMv = null;
-var chess = null, pendingPromo = null, moveLog = [], lastMoveTs = 0;
-var CHS_IMG = {
-  wK:'https://wikimedia.org',
-  wQ:'https://wikimedia.org',
-  wR:'https://wikimedia.org',
-  wB:'https://wikimedia.org',
-  wN:'https://wikimedia.org',
-  wP:'https://wikimedia.org',
-  bK:'https://wikimedia.org',
-  bQ:'https://wikimedia.org',
-  bR:'https://wikimedia.org',
-  bB:'https://wikimedia.org',
-  bN:'https://wikimedia.org',
-  bP:'https://wikimedia.org'
-};
+<div class="modal" id="m-spin"><div class="mbox" style="text-align:center">
+  <div class="row" style="margin-bottom:8px"><h3 style="color:var(--gold)">🎡 КОЛЕСО ФОРТУНЫ</h3><button class="btn btn-sub" style="padding:4px 9px" data-act="closeModal" data-arg="m-spin">✕</button></div>
+  <div id="spin-wheel" style="font-size:56px;margin:12px 0;transition:transform 1.5s cubic-bezier(0.2,0.8,0.2,1)">🎡</div>
+  <p id="spin-stat" style="font-size:12px;color:var(--mut);margin-bottom:12px">Испытайте удачу раз в 24 часа!</p>
+  <button class="btn btn-gold" style="width:100%;padding:12px" data-act="doSpin">КРУТИТЬ БЕСПЛАТНО</button>
+</div></div>
 
-function sqName(r, c) { return 'abcdefgh'[c] + (8 - r); }
-function rcFromSq(s) { return { r: 8 - parseInt(s[1]), c: 'abcdefgh'.indexOf(s[0]) }; }
+<div class="modal" id="m-res"><div class="mbox" style="text-align:center">
+  <div id="res-ico" style="font-size:48px;margin-bottom:6px">🏆</div>
+  <h2 id="res-tit" style="font-size:22px;font-weight:900;margin-bottom:4px">ПОБЕДА!</h2>
+  <p id="res-sub" style="font-size:12px;color:var(--mut);margin-bottom:8px">Мат</p>
+  <div id="res-rew" style="font-size:18px;font-weight:900;color:var(--grn);margin-bottom:12px">+18 ELO</div>
+  <div class="grid2" style="margin-bottom:8px">
+    <button class="btn btn-gold" data-act="shareVictoryCard">📸 Карточка победы</button>
+    <button class="btn btn-sub" data-act="rematch">🔄 Реванш</button>
+  </div>
+  <button class="btn btn-main" data-act="closeRes">ПРОДОЛЖИТЬ</button>
+</div></div>
+  <script>
+(function(){
+  'use strict';
+  var SALT = 'ECH64_VIP_2026_SHIELD';
+  function hashSign(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16);
+  }
+  function escHTML(s) { return String(s).replace(/[&<>"']/g, function(m) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}).at ? ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m] : m; }); }
+  function toast(msg) {
+    var el = document.getElementById('toast'); el.innerText = msg; el.style.display = 'block';
+    clearTimeout(el._t); el._t = setTimeout(function() { el.style.display = 'none'; }, 2800);
+  }
 
-// FULL CHECKERS ENGINE WITH FLYING KINGS & MANDATORY CAPTURE
-function getChkMovesForPiece(r, c, bState) {
-  var p = bState[r][c]; if (!p) return [];
-  var caps = [], steps = [];
-  var dirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
-  if (p.k) {
-    // FLYING KING ACROSS ENTIRE DIAGONAL
+  var AVAS = Array(
+    'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="%2315223d"/><path d="M40 14l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="%23e6b84c"/><rect x="22" y="56" width="36" height="8" rx="4" fill="%2338bdf8"/></svg>',
+    'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="%230f172a"/><circle cx="40" cy="36" r="18" fill="%2338bdf8"/><rect x="28" y="31" width="24" height="8" rx="4" fill="%23050811"/><path d="M22 66c0-10 36-10 36 0" fill="%23e6b84c"/></svg>',
+    'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="%231e1b4b"/><polygon points="40,14 60,34 40,66 20,34" fill="%23e6b84c"/><circle cx="40" cy="36" r="8" fill="%23fff"/></svg>',
+    'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="%23064e3b"/><circle cx="40" cy="40" r="22" fill="%2310b981" stroke="%23e6b84c" stroke-width="4"/><text x="40" y="47" font-size="22" text-anchor="middle" fill="%23fff">♞</text></svg>'
+  );
+
+  var defST = {
+    id: 'ECH-' + Math.floor(100000 + Math.random() * 899999),
+    nick: 'Commander', flag: '🇷🇺', elo: 1200, streak: 0,
+    bal: 0.00, demo: 100.00, cur: 'DEMO',
+    ava: AVAS.at(0), lang: 'ru', vol: 0.8, vib: true, crd: true, rot: true,
+    theme: 'wood', pskin: 'cls', logged: false, passHash: '',
+    qDate: new Date().toDateString(), qWins: 0, qClaimed: false, spinDate: '',
+    trophies: Array(), friends: Array(), hist: Array(),
+    club: Array({ u: 'System 🛡️', t: 'Welcome to ECHELON 64 Royal Arena!' }),
+    treasury: 0.00, rake: 10, paidMatches: 0, ownLog: Array(), paidIds: Array(), sig: ''
+  };
+
+  var ST = Object.assign({}, defST, JSON.parse(localStorage.getItem('ech64_v3') || '{}'));
+  function verifyST() {
+    var raw = ST.id + '|' + Number(ST.bal).toFixed(2) + '|' + Number(ST.demo).toFixed(2) + '|' + ST.elo + '|' + Number(ST.treasury).toFixed(2) + '|' + SALT;
+    if (ST.sig && ST.sig !== hashSign(raw)) {
+      ST.bal = 0.00; ST.demo = 100.00; ST.elo = 1000;
+      toast('🛡️ Anti-Hack: Подозрительное изменение данных сброшено!');
+    }
+  }
+  verifyST();
+  function saveST() {
+    ST.bal = +Number(ST.bal).toFixed(2);
+    ST.demo = +Number(ST.demo).toFixed(2);
+    ST.treasury = +Number(ST.treasury).toFixed(2);
+    var raw = ST.id + '|' + ST.bal.toFixed(2) + '|' + ST.demo.toFixed(2) + '|' + ST.elo + '|' + ST.treasury.toFixed(2) + '|' + SALT;
+    ST.sig = hashSign(raw);
+    localStorage.setItem('ech64_v3', JSON.stringify(ST));
+    syncCloudDirectory();
+    syncUI();
+  }
+
+  var netOk = true, okPings = 0;
+  function checkRealInternet() {
+    if (!navigator.onLine) { netOk = false; okPings = 0; document.getElementById('net-gate').classList.add('show'); return; }
+    fetch('https://cloudflare.com', { mode: 'no-cors', cache: 'no-store' })
+      .then(function() {
+        okPings++;
+        if (okPings >= 1) { netOk = true; document.getElementById('net-gate').classList.remove('show'); }
+      })
+      .catch(function() {
+        okPings = 0; netOk = false;
+        if (!inActiveCallGrace) document.getElementById('net-gate').classList.add('show');
+      });
+  }
+  setInterval(checkRealInternet, 5000);
+    var I18N = {
+    ru: { quest:'КВЕСТ ДНЯ:', questSub:'Выиграй 2 матча сегодня', disc:'1. ВЫБЕРИТЕ ДИСЦИПЛИНУ', mode:'2. РЕЖИМ, ВРЕМЯ И СТАВКА', play:'⚔️ В БОЙ НА АРЕНУ', you:'ВЫ (БЕЛЫЕ)', opp:'СОПЕРНИК' },
+    en: { quest:'DAILY QUEST:', questSub:'Win 2 matches today', disc:'1. SELECT DISCIPLINE', mode:'2. MODE, TIME & STAKE', play:'⚔️ ENTER ARENA', you:'YOU (WHITE)', opp:'OPPONENT' },
+    es: { quest:'MISIÓN DIARIA:', questSub:'Gana 2 partidas hoy', disc:'1. DISCIPLINA', mode:'2. MODO Y TIEMPO', play:'⚔️ ENTRAR A LA ARENA', you:'TÚ (BLANCAS)', opp:'RIVAL' },
+    pt: { quest:'MISSÃO DIÁRIA:', questSub:'Vença 2 partidas hoje', disc:'1. DISCIPLINA', mode:'2. MODO E TEMPO', play:'⚔️ ENTRAR NA ARENA', you:'VOCÊ (BRANCAS)', opp:'RIVAL' },
+    tr: { quest:'GÜNLÜK GÖREV:', questSub:'Bugün 2 maç kazan', disc:'1. OYUN SEÇİN', mode:'2. MOD VE SÜRE', play:'⚔️ ARENAYA GİR', you:'SEN (BEYAZ)', opp:'RAKİP' },
+    de: { quest:'TAGESQUEST:', questSub:'Gewinne heute 2 Spiele', disc:'1. DISZIPLIN', mode:'2. MODUS & ZEIT', play:'⚔️ ARENA BETRETEN', you:'DU (WEISS)', opp:'GEGNER' },
+    fr: { quest:'QUÊTE DU JOUR:', questSub:'Gagnez 2 matchs', disc:'1. DISCIPLINE', mode:'2. MODE & TEMPS', play:'⚔️ ENTRER DANS L’ARÈNE', you:'VOUS (BLANCS)', opp:'ADVERSAIRE' },
+    ar: { quest:'مهمة اليوم:', questSub:'اربح مباراتين اليوم', disc:'1. اختر اللعبة', mode:'2. الوضع والوقت', play:'⚔️ ادخل الساحة', you:'أنت (أبيض)', opp:'الخصم' },
+    hi: { quest:'दैनिक कार्य:', questSub:'आज 2 मैच जीतें', disc:'1. खेल चुनें', mode:'2. मोड और समय', play:'⚔️ अखाड़े में प्रवेश करें', you:'आप (सफेद)', opp:'प्रतिद्वंद्वी' },
+    zh: { quest:'每日任务:', questSub:'今日赢取2场比赛', disc:'1. 选择项目', mode:'2. 模式与时间', play:'⚔️ 进入竞技场', you:'你 (白方)', opp:'对手' },
+    ja: { quest:'デイリークエスト:', questSub:'今日2勝する', disc:'1. 種目を選択', mode:'2. モードと時間', play:'⚔️ アリーナへ', you:'あなた (白)', opp:'対戦相手' },
+    ko: { quest:'일일 퀘스트:', questSub:'오늘 2승 달성', disc:'1. 종목 선택', mode:'2. 모드 및 시간', play:'⚔️ 아레나 입장', you:'나 (백)', opp:'상대' }
+  };
+
+  function getRank(elo) {
+    if (elo >= 2000) return '👑 Echelon Legend';
+    if (elo >= 1800) return '♚ Master King';
+    if (elo >= 1600) return '♛ Diamond Queen';
+    if (elo >= 1400) return '♜ Platinum Rook';
+    if (elo >= 1200) return '♝ Gold Bishop';
+    if (elo >= 1000) return '♞ Silver Knight';
+    return '♟️ Bronze Pawn';
+  }
+
+  var actx = null;
+  document.addEventListener('pointerdown', function() {
+    if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); }
+    if (actx && actx.state === 'suspended') actx.resume();
+  }, { passive: true });
+
+  function playSnd(type) {
+    if (ST.vib && navigator.vibrate) navigator.vibrate(type === 'cap' ? 40 : (type === 'win' ? Array(60,40,80) : 15));
+    if (ST.vol <= 0.01 || !actx) return;
+    try {
+      if (actx.state === 'suspended') actx.resume();
+      var o = actx.createOscillator(), g = actx.createGain(), now = actx.currentTime;
+      o.type = type === 'win' ? 'triangle' : 'sine';
+      o.frequency.setValueAtTime(type === 'cap' ? 140 : (type === 'win' ? 520 : 280), now);
+      o.frequency.exponentialRampToValueAtTime(type === 'win' ? 880 : 65, now + (type === 'win' ? 0.35 : 0.1));
+      g.gain.setValueAtTime(ST.vol * 0.45, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + (type === 'win' ? 0.38 : 0.11));
+      o.connect(g); g.connect(actx.destination); o.start(now); o.stop(now + (type === 'win' ? 0.4 : 0.12));
+    } catch(e) {}
+  }
+
+  function buildAvaGrid() {
+    var box = document.getElementById('ava-grid');
+    var html = '<label class="opt" style="border-color:var(--gold);color:var(--gold);font-weight:900;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center">📷<span>Фото</span><input type="file" id="gal-in" accept="image/*" style="display:none"></label>';
+    AVAS.forEach(function(u, idx) {
+      html += '<div class="opt" data-act="setAva" data-arg="' + idx + '" style="padding:4px"><img src="' + u + '" style="width:36px;height:36px;border-radius:9px"></div>';
+    });
+    box.innerHTML = html;
+    document.getElementById('gal-in').onchange = function(ev) {
+      var f = ev.target.files.item(0); if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function(e) {
+        var img = new Image();
+        img.onload = function() {
+          var cv = document.createElement('canvas'); cv.width = 96; cv.height = 96;
+          cv.getContext('2d').drawImage(img, 0, 0, 96, 96);
+          ST.ava = cv.toDataURL('image/jpeg', 0.75);
+          saveST(); toast('📸 Аватар из галереи сохранён!');
+        };
+        img.src = e.target.result;
+      };
+      rd.readAsDataURL(f);
+    };
+    }
+      var game = 'int', mode = 'bot', lvl = 1, botDelay = 1, stake = 0, turnCtrl = 15;
+  var board = Array(), sel = null, moves = Array(), turn = 'w', over = false, lastMv = null;
+  var wTime = 15, bTime = 15, tmr = null, moveLog = Array(), chess = null, pendingPromo = null;
+  var isP2P = false, mySide = 'w', peer = null, conn = null, lastMoveTs = 0, hintsLeft = 2;
+  var zenMode = false, tourMode = false, tourSize = 4, tourRound = 0, inActiveCallGrace = false, callCount = 0;
+
+  var CHS_SVG = {
+    wp: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><circle cx="22.5" cy="14" r="5" fill="%23fff" stroke="%23000" stroke-width="2"/><path d="M15 36h15l-3-14h-9z" fill="%23fff" stroke="%23000" stroke-width="2"/></svg>',
+    wr: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M12 36h21v-4H12zm2-4l2-15h13l2 15zm-2-15V11h4v3h4v-3h5v3h4v-3h4v6z" fill="%23fff" stroke="%23000" stroke-width="2"/></svg>',
+    wn: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M14 36h18v-4H14zm2-4c0-8 4-14 10-16l-2-5-6 3c-4 2-6 8-6 18z" fill="%23fff" stroke="%23000" stroke-width="2"/></svg>',
+    wb: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><circle cx="22.5" cy="9" r="3" fill="%23fff" stroke="%23000" stroke-width="2"/><path d="M14 36h17l-3-16c-3-5-8-5-11 0z" fill="%23fff" stroke="%23000" stroke-width="2"/></svg>',
+    wq: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M13 36h19l3-19-7 7-5.5-11-5.5 11-7-7z" fill="%23fff" stroke="%23000" stroke-width="2"/></svg>',
+    wk: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M21 6h3v6h-3zm-3 3h9v3h-9zM14 36h17l2-18-10.5 4L12 18z" fill="%23fff" stroke="%23000" stroke-width="2"/></svg>',
+    bp: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><circle cx="22.5" cy="14" r="5" fill="%231e293b" stroke="%23e6b84c" stroke-width="2"/><path d="M15 36h15l-3-14h-9z" fill="%231e293b" stroke="%23e6b84c" stroke-width="2"/></svg>',
+    br: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M12 36h21v-4H12zm2-4l2-15h13l2 15zm-2-15V11h4v3h4v-3h5v3h4v-3h4v6z" fill="%231e293b" stroke="%23e6b84c" stroke-width="2"/></svg>',
+    bn: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M14 36h18v-4H14zm2-4c0-8 4-14 10-16l-2-5-6 3c-4 2-6 8-6 18z" fill="%231e293b" stroke="%23e6b84c" stroke-width="2"/></svg>',
+    bb: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><circle cx="22.5" cy="9" r="3" fill="%231e293b" stroke="%23e6b84c" stroke-width="2"/><path d="M14 36h17l-3-16c-3-5-8-5-11 0z" fill="%231e293b" stroke="%23e6b84c" stroke-width="2"/></svg>',
+    bq: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M13 36h19l3-19-7 7-5.5-11-5.5 11-7-7z" fill="%231e293b" stroke="%23e6b84c" stroke-width="2"/></svg>',
+    bk: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M21 6h3v6h-3zm-3 3h9v3h-9zM14 36h17l2-18-10.5 4L12 18z" fill="%231e293b" stroke="%23e6b84c" stroke-width="2"/></svg>'
+  };
+
+  function sqName(r, c) { return 'abcdefgh'.charAt(c) + (8 - r); }
+  function rcFromSq(sq) { return { r: 8 - parseInt(sq.charAt(1)), c: 'abcdefgh'.indexOf(sq.charAt(0)) }; }
+  function getCell(b, r, c) { return b.at(r).at(c); }
+  function setCell(b, r, c, val) { b.at(r).splice(c, 1, val); }
+
+  function initBoard() {
+    board = Array.from({ length: 8 }, function() { return Array.from({ length: 8 }, function() { return null; }); });
+    sel = null; moves = Array(); turn = 'w'; over = false; lastMv = null; moveLog = Array(); hintsLeft = 2;
+    document.getElementById('hint-cnt').innerText = '2';
+    wTime = turnCtrl; bTime = turnCtrl;
+    if (game === 'chs') {
+      chess = new Chess();
+      syncChessBoard();
+    } else {
+      chess = null;
+      for (var r = 0; r < 8; r++) {
+        for (var c = 0; c < 8; c++) {
+          if ((r + c) % 2 === 1) {
+            if (r < 3) setCell(board, r, c, { c: 'b', k: false });
+            else if (r > 4) setCell(board, r, c, { c: 'w', k: false });
+          }
+        }
+      }
+    }
+    clearInterval(tmr);
+    tmr = setInterval(function() {
+      if (over || inActiveCallGrace) return;
+      if (turn === 'w') { wTime--; if (wTime <= 5 && wTime > 0) playSnd('step'); if (wTime <= 0) finish('b', 'Время белых истекло!'); }
+      else { bTime--; if (bTime <= 5 && bTime > 0) playSnd('step'); if (bTime <= 0) finish('w', 'Время чёрных истекло!'); }
+      updTimers();
+    }, 1000);
+    updTimers();
+  }
+
+  function syncChessBoard() {
+    var b = chess.board();
+    for (var r = 0; r < 8; r++) {
+      for (var c = 0; c < 8; c++) {
+        var cell = b.at(r).at(c);
+        setCell(board, r, c, cell ? { c: cell.color, t: cell.type } : null);
+      }
+    }
+  }
+
+  function getChkMovesForPiece(r, c, b) {
+    var p = getCell(b, r, c); if (!p) return Array();
+    var res = Array(), dirs = Array(Array(-1,-1), Array(-1,1), Array(1,-1), Array(1,1));
     dirs.forEach(function(d) {
-      var enemy = null;
-      for (var s = 1; s < 8; s++) {
-        var nr = r + d[0]*s, nc = c + d[1]*s;
-        if (nr < 0 || nr > 7 || nc < 0 || nc > 7) break;
-        var cell = bState[nr][nc];
-        if (!cell) {
-          if (!enemy) steps.push({ tr:nr, tc:nc, cr:null, cc:null, score:2 });
-          else caps.push({ tr:nr, tc:nc, cr:enemy.r, cc:enemy.c, score:25 });
-        } else if (cell.c === p.c) {
-          break;
-        } else {
-          if (enemy) break;
-          enemy = { r:nr, c:nc };
+      var dr = d.at(0), dc = d.at(1);
+      if (p.k) {
+        var nr = r + dr, nc = c + dc, enemy = null;
+        while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+          var cur = getCell(b, nr, nc);
+          if (!cur) {
+            if (!enemy) res.push({ tr:nr, tc:nc, cr:null, cc:null, score:2 });
+            else res.push({ tr:nr, tc:nc, cr:enemy.r, cc:enemy.c, score:12 });
+          } else {
+            if (cur.c === p.c || enemy) break;
+            enemy = { r:nr, c:nc };
+          }
+          nr += dr; nc += dc;
+        }
+      } else {
+        var mr = r + dr, mc = c + dc, jr = r + dr*2, jc = c + dc*2;
+        if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && getCell(b, mr, mc) && getCell(b, mr, mc).c !== p.c && !getCell(b, jr, jc)) {
+          if (game !== 'int' || (p.c === 'w' ? dr < 0 : dr > 0)) res.push({ tr:jr, tc:jc, cr:mr, cc:mc, score:10 });
+        }
+        var tr = r + dr, tc = c + dc;
+        if (tr >= 0 && tr < 8 && tc >= 0 && tc < 8 && !getCell(b, tr, tc)) {
+          if (p.c === 'w' ? dr < 0 : dr > 0) res.push({ tr:tr, tc:tc, cr:null, cc:null, score:1 });
         }
       }
     });
-  } else {
-    // REGULAR MAN (FORWARD & BACKWARD CAPTURE IN INTL/RUS/GIV)
-    dirs.forEach(function(d) {
-      var nr = r + d[0], nc = c + d[1], jr = r + d[0]*2, jc = c + d[1]*2;
-      if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && bState[nr][nc] && bState[nr][nc].c !== p.c && !bState[jr][jc]) {
-        caps.push({ tr:jr, tc:jc, cr:nr, cc:nc, score:20 });
-      }
-    });
-    var fwd = p.c === 'w' ? -1 : 1;
-    [-1, 1].forEach(function(dc) {
-      var nr = r + fwd, nc = c + dc;
-      if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && !bState[nr][nc]) steps.push({ tr:nr, tc:nc, cr:null, cc:null, score:1 });
-    });
+    return res;
   }
-  return caps.length ? caps : steps;
-}
 
-function getAllChkMoves(side) {
-  var allCaps = [], allSteps = [];
-  for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
-    if (board[r][c] && board[r][c].c === side) {
-      var ms = getChkMovesForPiece(r, c, board);
-      ms.forEach(function(m) {
-        var item = { fr:r, fc:c, mv:m };
-        if (m.cr !== null) allCaps.push(item); else allSteps.push(item);
-      });
-    }
-  }
-  return allCaps.length ? allCaps : allSteps;
-}
-  // 5. VECTOR CHESS PIECES + FULL FIDE CHESS & CHECKERS EXECUTION + P2P & ANTICHEAT
-CHS_IMG = {
-  wK:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23fff" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/><path d="M11.5 30c5.5-3 15.5-3 21 0M11.5 33.5c5.5-3 15.5-3 21 0M11.5 37c5.5-3 15.5-3 21 0"/></g></svg>',
-  wQ:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23fff" stroke="%23000" stroke-width="1.8" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="14" cy="9" r="2.2"/><circle cx="22.5" cy="8" r="2.2"/><circle cx="31" cy="9" r="2.2"/><circle cx="39" cy="12" r="2.2"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/></g></svg>',
-  wR:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23fff" stroke="%23000" stroke-width="1.8" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/></g></svg>',
-  wB:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23fff" stroke="%23000" stroke-width="1.8" stroke-linejoin="round"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.35.49-2.32.47-3-.5 1.35-1.46 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.2"/></g></svg>',
-  wN:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23fff" stroke="%23000" stroke-width="1.8" stroke-linejoin="round"><path d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18"/><path d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10"/></g></svg>',
-  wP:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="%23fff" stroke="%23000" stroke-width="1.8"/></svg>',
-  bK:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23111827" stroke="%23fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22.5 11.63V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/><path d="M11.5 30c5.5-3 15.5-3 21 0M11.5 33.5c5.5-3 15.5-3 21 0M11.5 37c5.5-3 15.5-3 21 0"/></g></svg>',
-  bQ:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23111827" stroke="%23fff" stroke-width="1.5" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2"/><circle cx="14" cy="9" r="2.2"/><circle cx="22.5" cy="8" r="2.2"/><circle cx="31" cy="9" r="2.2"/><circle cx="39" cy="12" r="2.2"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/></g></svg>',
-  bR:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23111827" stroke="%23fff" stroke-width="1.5" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3"/><path d="M31 17v12.5H14V17"/><path d="M31 29.5l1.5 2.5h-20l1.5-2.5"/></g></svg>',
-  bB:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23111827" stroke="%23fff" stroke-width="1.5" stroke-linejoin="round"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.35.49-2.32.47-3-.5 1.35-1.46 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.2"/></g></svg>',
-  bN:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><g fill="%23111827" stroke="%23fff" stroke-width="1.5" stroke-linejoin="round"><path d="M 22,10 C 32.5,11 38.5,18 38,39 L 15,39 C 15,30 25,32.5 23,18"/><path d="M 24,18 C 24.38,20.91 18.45,25.37 16,27 C 13,29 13.18,31.34 11,31 C 9.958,30.06 12.41,27.96 11,28 C 10,28 11.19,29.23 10,30 C 9,30 5.997,31 6,26 C 6,24 12,14 12,14 C 12,14 13.89,12.1 14,10.5 C 13.27,9.506 13.5,8.5 13.5,7.5 C 14.5,6.5 16.5,10 16.5,10 L 18.5,10 C 18.5,10 19.28,8.008 21,7 C 22,7 22,10 22,10"/></g></svg>',
-  bP:'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="%23111827" stroke="%23fff" stroke-width="1.5"/></svg>'
-};
-
-var peer = null, conn = null, mySide = 'w', isP2P = false, tourSize = 4, tourRound = 0, tourMode = false;
-
-function initBoard() {
-  board = []; sel = null; moves = []; turn = 'w'; wTime = 180; bTime = 180; over = false; lastMv = null; moveLog = []; lastMoveTs = Date.now();
-  document.getElementById('chat-log').innerHTML = '<div style="color:var(--mut)">🛡️ Anti-Cheat Active • Tab-Switch Protection ON</div>';
-  if (game === 'chs') { chess = new Chess(); syncChessBoard(); }
-  else {
+  function getAllChkMoves(side) {
+    var all = Array(), hasCap = false;
     for (var r = 0; r < 8; r++) {
-      var row = [];
       for (var c = 0; c < 8; c++) {
-        if ((r + c) % 2 === 1 && r < 3) row.push({ c:'b', k:false });
-        else if ((r + c) % 2 === 1 && r > 4) row.push({ c:'w', k:false });
-        else row.push(null);
+        var p = getCell(board, r, c);
+        if (p && p.c === side) {
+          getChkMovesForPiece(r, c, board).forEach(function(mv) {
+            if (mv.cr !== null) hasCap = true;
+            all.push({ fr:r, fc:c, mv:mv });
+          });
+        }
       }
-      board.push(row);
+    }
+    return hasCap ? all.filter(function(x) { return x.mv.cr !== null; }) : all;
+          }
+      function draw() {
+    var bEl = document.getElementById('board'); bEl.innerHTML = '';
+    var flip = (isP2P && mySide === 'b') || (mode === 'frd' && ST.rot && turn === 'b');
+    var inChk = (game === 'chs' && chess.in_check());
+    for (var vr = 0; vr < 8; vr++) {
+      for (var vc = 0; vc < 8; vc++) {
+        var r = flip ? 7 - vr : vr, c = flip ? 7 - vc : vc;
+        var sq = document.createElement('div');
+        sq.className = 'sq ' + ((r + c) % 2 === 0 ? 'lt' : 'dk');
+        if (sel && sel.r === r && sel.c === c) sq.classList.add('sel');
+        if (lastMv && ((lastMv.fr === r && lastMv.fc === c) || (lastMv.tr === r && lastMv.tc === c))) sq.classList.add('lst');
+        if (ST.crd) {
+          if (vr === 7) sq.innerHTML += '<span class="coord c-f">' + 'abcdefgh'.charAt(c) + '</span>';
+          if (vc === 0) sq.innerHTML += '<span class="coord c-r">' + (8 - r) + '</span>';
+        }
+        var p = getCell(board, r, c);
+        if (p) {
+          if (game === 'chs') {
+            if (inChk && p.t === 'k' && p.c === turn) sq.classList.add('chk-k');
+            var img = document.createElement('img');
+            img.className = 'chs-img'; img.src = CHS_SVG[p.c + p.t]; sq.appendChild(img);
+          } else {
+            var pc = document.createElement('div');
+            pc.className = 'pc ' + (p.c === 'w' ? 'pc-w' : 'pc-b') + (p.k ? ' king' : '');
+            sq.appendChild(pc);
+          }
+        }
+        var mv = moves.find(function(m) { return m.tr === r && m.tc === c; });
+        if (mv) {
+          var mk = document.createElement('div');
+          mk.className = (mv.cr !== null || p) ? 'cap' : 'dot';
+          sq.appendChild(mk);
+        }
+        (function(rr, cc) { sq.onclick = function() { onSq(rr, cc); }; })(r, c);
+        bEl.appendChild(sq);
+      }
     }
   }
-  clearInterval(tmr);
-  tmr = setInterval(function() {
+
+  function onSq(r, c) {
     if (over) return;
-    if (turn === 'w') { wTime--; if (wTime <= 0) finish('b', 'White ran out of time!'); }
-    else { bTime--; if (bTime <= 0) finish('w', 'Black ran out of time!'); }
-    updTimers();
-  }, 1000);
-  updTimers();
-}
-
-function syncChessBoard() {
-  board = []; var b = chess.board();
-  for (var r = 0; r < 8; r++) {
-    var row = [];
-    for (var c = 0; c < 8; c++) {
-      var sq = b[r][c];
-      row.push(sq ? { c: sq.color, t: sq.type.toUpperCase(), id: sq.color + sq.type.toUpperCase() } : null);
-    }
-    board.push(row);
-  }
-}
-
-function draw() {
-  var el = document.getElementById('board'); el.innerHTML = '';
-  var flip = (isP2P && mySide === 'b');
-  var inChk = (game === 'chs' && chess && chess.in_check());
-  for (var vr = 0; vr < 8; vr++) {
-    for (var vc = 0; vc < 8; vc++) {
-      var r = flip ? 7 - vr : vr, c = flip ? 7 - vc : vc;
-      var sq = document.createElement('div');
-      sq.className = 'sq ' + ((r + c) % 2 === 0 ? 'lt' : 'dk');
-      if (sel && sel.r === r && sel.c === c) sq.classList.add('sel');
-      if (lastMv && ((lastMv.fr === r && lastMv.fc === c) || (lastMv.tr === r && lastMv.tc === c))) sq.classList.add('lst');
-      var p = board[r][c];
-      if (inChk && p && p.t === 'K' && p.c === turn) sq.classList.add('chk-k');
-      var mv = moves.find(function(m) { return m.tr === r && m.tc === c; });
-      if (mv) {
-        var dot = document.createElement('div');
-        dot.className = (mv.cr !== null && mv.cr !== undefined) || p ? 'cap' : 'dot';
-        sq.appendChild(dot);
+    if (mode === 'bot' && turn === 'b') return;
+    if (isP2P && turn !== mySide) return;
+    var mv = moves.find(function(m) { return m.tr === r && m.tc === c; });
+    if (mv && sel) { execMove(sel.r, sel.c, mv, false); return; }
+    var p = getCell(board, r, c);
+    if (p && p.c === turn) {
+      if (game === 'chs') {
+        var legal = chess.moves({ square: sqName(r, c), verbose: true });
+        if (!legal.length) return;
+        sel = { r:r, c:c };
+        moves = legal.map(function(m) { var d = rcFromSq(m.to); return { tr:d.r, tc:d.c, san:m.san, flags:m.flags, cr:m.captured ? 1 : null }; });
+      } else {
+        var all = getAllChkMoves(turn);
+        var mine = all.filter(function(x) { return x.fr === r && x.fc === c; }).map(function(x) { return x.mv; });
+        if (!mine.length) { toast('⚠️ Обязательное взятие другой шашкой!'); return; }
+        sel = { r:r, c:c }; moves = mine;
       }
-      if (p) {
-        if (game === 'chs') { var img = document.createElement('img'); img.className = 'chs-img'; img.src = CHS_IMG[p.id]; sq.appendChild(img); }
-        else { var pc = document.createElement('div'); pc.className = 'pc ' + (p.c === 'w' ? 'pc-w' : 'pc-b') + (p.k ? ' king' : ''); sq.appendChild(pc); }
-      }
-      (function(rr, cc) { sq.onclick = function() { tap(rr, cc); }; })(r, c);
-      el.appendChild(sq);
-    }
+      playSnd('step'); draw();
+    } else { sel = null; moves = Array(); draw(); }
   }
-}
 
-function tap(r, c) {
-  if (over) return;
-  if (isP2P && turn !== mySide) return;
-  if (!isP2P && mode !== 'frd' && turn !== 'w') return;
-  var mv = moves.find(function(x) { return x.tr === r && x.tc === c; });
-  if (mv && sel) {
-    if (game === 'chs' && mv.promo) { pendingPromo = { fr:sel.r, fc:sel.c, mv:mv }; document.getElementById('m-promo').classList.add('show'); return; }
-    execMove(sel.r, sel.c, mv, false); return;
-  }
-  var p = board[r][c];
-  if (p && p.c === turn) {
+  function execMove(fr, fc, mv, fromNet, promoPiece) {
+    var now = Date.now();
+    if (fromNet && now - lastMoveTs < 150) return;
+    lastMoveTs = now;
     if (game === 'chs') {
-      sel = { r:r, c:c };
-      var raw = chess.moves({ square: sqName(r, c), verbose: true });
-      moves = raw.map(function(m) { var to = rcFromSq(m.to); return { tr:to.r, tc:to.c, san:m.san, promo:m.flags.indexOf('p') !== -1, cr: m.captured ? to.r : null }; });
-    } else {
-      var legal = getAllChkMoves(turn).filter(function(x) { return x.fr === r && x.fc === c; });
-sel = { r:r, c:c }; moves = legal.map(function(x) { return x.mv; });
-    }
-    playWoodSound('step'); draw();
-  }
-}
-
-function pickPromo(piece) {
-  document.getElementById('m-promo').classList.remove('show');
-  if (!pendingPromo) return;
-  pendingPromo.mv.promoPiece = piece;
-  execMove(pendingPromo.fr, pendingPromo.fc, pendingPromo.mv, false);
-  pendingPromo = null;
-}
-
-function execMove(fr, fc, mv, remote) {
-  if (!remote && Date.now() - lastMoveTs < 120) return;
-  lastMoveTs = Date.now();
-  if (isP2P && !remote && conn && conn.open) conn.send({ type:'move', fr:fr, fc:fc, mv:mv });
-  if (game === 'chs') {
-    var mObj = chess.move({ from: sqName(fr, fc), to: sqName(mv.tr, mv.tc), promotion: mv.promoPiece || 'q' });
-    if (!mObj) return;
-    moveLog.push(mObj.san); syncChessBoard();
-    lastMv = { fr:fr, fc:fc, tr:mv.tr, tc:mv.tc };
-    playWoodSound(mObj.captured ? 'cap' : 'step');
-    sel = null; moves = []; draw();
-    if (chess.game_over()) {
-      if (chess.in_checkmate()) finish(turn, 'Checkmate! (' + mObj.san + ')');
-      else finish('draw', 'Draw (Stalemate / Repetition)');
-      return;
-    }
-    turn = chess.turn();
-  } else {
-    var p = board[fr][fc]; board[mv.tr][mv.tc] = p; board[fr][fc] = null;
-    lastMv = { fr:fr, fc:fc, tr:mv.tr, tc:mv.tc };
-    moveLog.push(sqName(fr,fc) + (mv.cr !== null ? 'x' : '-') + sqName(mv.tr,mv.tc));
-    if (mv.cr !== null) { board[mv.cr][mv.cc] = null; playWoodSound('cap'); } else playWoodSound('step');
-    if ((p.c === 'w' && mv.tr === 0) || (p.c === 'b' && mv.tr === 7)) p.k = true;
-    sel = null; moves = [];
-    if (mv.cr !== null) {
-      var chain = getChkMovesForPiece(mv.tr, mv.tc, board).filter(function(x) { return x.cr !== null; });
-      if (chain.length > 0) {
-        draw();
-        if (isP2P) { if (turn === mySide) { sel = { r:mv.tr, c:mv.tc }; moves = chain; draw(); } }
-        else if (mode === 'frd' || turn === 'w') { sel = { r:mv.tr, c:mv.tc }; moves = chain; draw(); }
-        else setTimeout(function() { execMove(mv.tr, mv.tc, chain[0], false); }, botDelay * 1000);
+      var fromSq = sqName(fr, fc), toSq = sqName(mv.tr, mv.tc);
+      var pObj = getCell(board, fr, fc);
+      if (!fromNet && !promoPiece && pObj && pObj.t === 'p' && (mv.tr === 0 || mv.tr === 7)) {
+        pendingPromo = { fr:fr, fc:fc, mv:mv };
+        document.getElementById('m-promo').classList.add('show');
         return;
       }
-    }
-    var w = 0, b = 0;
-    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) { if (board[r][c] && board[r][c].c==='w') w++; if (board[r][c] && board[r][c].c==='b') b++; }
-    if (game === 'giv') {
-      if (w === 0) { draw(); finish('w', 'White cleared all pieces first!'); return; }
-      if (b === 0) { draw(); finish('b', 'Black cleared all pieces first!'); return; }
+      var res = chess.move({ from: fromSq, to: toSq, promotion: promoPiece || 'q' });
+      if (!res) return;
+      syncChessBoard();
+      moveLog.push(res.san);
+      playSnd(res.captured ? 'cap' : 'step');
+      lastMv = { fr:fr, fc:fc, tr:mv.tr, tc:mv.tc };
+      sel = null; moves = Array();
+      if (turnCtrl < 180) { wTime = turnCtrl; bTime = turnCtrl; }
+      if (isP2P && !fromNet && conn && conn.open) conn.send({ type:'move', fr:fr, fc:fc, mv:mv, promo:promoPiece || 'q', wt:wTime, bt:bTime });
+      if (chess.in_checkmate()) { draw(); finish(turn, 'Шах и мат!'); return; }
+      if (chess.in_stalemate() || chess.insufficient_material() || chess.in_draw()) { draw(); finish('draw', 'Ничья по правилам FIDE'); return; }
+      turn = turn === 'w' ? 'b' : 'w';
+      draw(); updTimers();
+      if (mode === 'bot' && turn === 'b' && !over) setTimeout(botStep, botDelay * 1000);
     } else {
-      if (b === 0) { draw(); finish('w', 'All Black pieces captured!'); return; }
-      if (w === 0) { draw(); finish('b', 'All White pieces captured!'); return; }
+      var p = getCell(board, fr, fc);
+      setCell(board, mv.tr, mv.tc, p); setCell(board, fr, fc, null);
+      moveLog.push(sqName(fr, fc) + '-' + sqName(mv.tr, mv.tc));
+      if (mv.cr !== null) { setCell(board, mv.cr, mv.cc, null); playSnd('cap'); } else playSnd('step');
+      if ((p.c === 'w' && mv.tr === 0) || (p.c === 'b' && mv.tr === 7)) p.k = true;
+      lastMv = { fr:fr, fc:fc, tr:mv.tr, tc:mv.tc };
+      if (mv.cr !== null) {
+        var nextCaps = getChkMovesForPiece(mv.tr, mv.tc, board).filter(function(m) { return m.cr !== null; });
+        if (nextCaps.length) {
+          sel = { r:mv.tr, c:mv.tc }; moves = nextCaps;
+          if (turnCtrl < 180) { if (turn === 'w') wTime += 5; else bTime += 5; }
+          draw();
+          if (isP2P && !fromNet && conn && conn.open) conn.send({ type:'move', fr:fr, fc:fc, mv:mv, wt:wTime, bt:bTime });
+          if (mode === 'bot' && turn === 'b') setTimeout(function() { execMove(mv.tr, mv.tc, nextCaps.at(0), false); }, 500);
+          return;
+        }
+      }
+      sel = null; moves = Array();
+      if (turnCtrl < 180) { wTime = turnCtrl; bTime = turnCtrl; }
+      if (isP2P && !fromNet && conn && conn.open) conn.send({ type:'move', fr:fr, fc:fc, mv:mv, wt:wTime, bt:bTime });
+      turn = turn === 'w' ? 'b' : 'w';
+      draw(); updTimers();
+      var cntW = 0, cntB = 0;
+      for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) { var x = getCell(board, r, c); if (x) { if (x.c === 'w') cntW++; else cntB++; } }
+      var nxt = getAllChkMoves(turn);
+      if (game === 'giv') {
+        if (cntW === 0 || (turn === 'w' && !nxt.length)) { finish('w', 'Победа в поддавки!'); return; }
+        if (cntB === 0 || (turn === 'b' && !nxt.length)) { finish('b', 'Победа в поддавки!'); return; }
+      } else {
+        if (cntB === 0 || (turn === 'b' && !nxt.length)) { finish('w', 'Все шашки соперника разбиты!'); return; }
+        if (cntW === 0 || (turn === 'w' && !nxt.length)) { finish('b', 'Не осталось ходов!'); return; }
+      }
+      if (mode === 'bot' && turn === 'b' && !over) setTimeout(botStep, botDelay * 1000);
     }
-    turn = turn === 'w' ? 'b' : 'w'; draw();
   }
-  updTimers();
-  if (!isP2P && mode !== 'frd' && turn === 'b' && !over) setTimeout(botPlay, botDelay * 1000);
-}
 
-function botPlay() {
-  if (over || isP2P) return;
-  if (game === 'chs') {
-    var ms = chess.moves({ verbose: true }); if (!ms.length) return;
-    ms.sort(function(a, b) { return (b.captured ? 10 : 0) - (a.captured ? 10 : 0); });
-    var pick = lvl === 1 ? ms[Math.floor(Math.random()*ms.length)] : ms[0];
-    var fr = rcFromSq(pick.from), to = rcFromSq(pick.to);
-    execMove(fr.r, fr.c, { tr:to.r, tc:to.c, promoPiece:'q' }, false);
-  } else {
-    var all = getAllChkMoves('b'); if (!all.length) { finish(game === 'giv' ? 'b' : 'w', 'No legal moves left!'); return; }
-    if (game === 'giv') all.sort(function(a, b) { return a.mv.score - b.mv.score; });
-    else all.sort(function(a, b) { return b.mv.score - a.mv.score; });
-    var item = lvl === 1 ? all[Math.floor(Math.random()*all.length)] : all[0];
-    execMove(item.fr, item.fc, item.mv, false);
+  function botStep() {
+    if (over || turn !== 'b') return;
+    if (game === 'chs') {
+      var ms = chess.moves({ verbose: true }); if (!ms.length) return;
+      ms.sort(function(a, b) { return (b.captured ? 10 : 0) - (a.captured ? 10 : 0); });
+      var pick = lvl === 1 ? ms.at(Math.floor(Math.random() * ms.length)) : ms.at(0);
+      var f = rcFromSq(pick.from), t = rcFromSq(pick.to);
+      execMove(f.r, f.c, { tr:t.r, tc:t.c, cr:pick.captured ? 1 : null }, false, 'q');
+    } else {
+      var all = getAllChkMoves('b'); if (!all.length) return;
+      all.sort(function(a, b) { return game === 'giv' ? (a.mv.score - b.mv.score) : (b.mv.score - a.mv.score); });
+      var ch = lvl === 1 ? all.at(Math.floor(Math.random() * all.length)) : all.at(0);
+      execMove(ch.fr, ch.fc, ch.mv, false);
+    }
+      }
+      function finish(win, reason) {
+    if (over) return; over = true; clearInterval(tmr);
+    var iWon = win === 'draw' ? false : (isP2P ? win === mySide : (mode === 'frd' ? true : win === 'w'));
+    var pot = stake * 2, fee = +(pot * (ST.rake / 100)).toFixed(2), prize = +(pot - fee).toFixed(2);
+    if (win === 'draw') {
+      if (stake > 0) {
+        var drawFee = +(pot * 0.05).toFixed(2), ret = +(stake - drawFee / 2).toFixed(2);
+        if (ST.cur === 'USDT') ST.bal += ret; else ST.demo += ret;
+        ST.treasury += drawFee; ST.ownLog.unshift('🤝 Ничья: +' + drawFee + ' комиссия');
+      }
+      document.getElementById('res-ico').innerText = '🤝';
+      document.getElementById('res-tit').innerText = 'НИЧЬЯ';
+      document.getElementById('res-rew').innerText = '0 ELO';
+    } else if (iWon) {
+      playSnd('win');
+      var gain = 15 + lvl * 4 + (ST.streak >= 3 ? 5 : 0);
+      ST.elo += gain; ST.streak++;
+      if (ST.qDate !== new Date().toDateString()) { ST.qDate = new Date().toDateString(); ST.qWins = 0; ST.qClaimed = false; }
+      ST.qWins++;
+      if (stake > 0) {
+        if (ST.cur === 'USDT') ST.bal += prize; else ST.demo += prize;
+        ST.treasury += fee; ST.paidMatches++;
+        ST.ownLog.unshift('💰 Матч ' + stake + ' ' + ST.cur + ': +' + fee + ' в казну');
+      }
+      if (tourMode) {
+        tourRound++;
+        var maxR = Math.log2(tourSize);
+        if (tourRound >= maxR) {
+          var tPrize = tourSize === 4 ? 34 : (tourSize === 8 ? 68 : 136);
+          var tFee = tourSize === 4 ? 6 : (tourSize === 8 ? 12 : 24);
+          ST.bal += tPrize; ST.treasury += tFee; ST.trophies.push('🏆 Кубок ' + tourSize + 'P');
+          ST.ownLog.unshift('🏆 Турнир ' + tourSize + 'P: +' + tFee + ' USDT в казну');
+          tourMode = false; tourRound = 0;
+        }
+      }
+      document.getElementById('res-ico').innerText = '🏆';
+      document.getElementById('res-tit').innerText = 'ПОБЕДА!';
+      document.getElementById('res-rew').innerText = '+' + gain + ' ELO' + (stake > 0 ? ' • +' + prize + ' ' + ST.cur : '');
+    } else {
+      ST.elo = Math.max(800, ST.elo - 12); ST.streak = 0;
+      if (tourMode) { tourMode = false; tourRound = 0; }
+      document.getElementById('res-ico').innerText = '💀';
+      document.getElementById('res-tit').innerText = 'ПОРАЖЕНИЕ';
+      document.getElementById('res-rew').innerText = '-12 ELO';
+    }
+    document.getElementById('res-sub').innerText = reason;
+    ST.hist.unshift({ g: game.toUpperCase(), res: win === 'draw' ? 'Ничья' : (iWon ? 'Победа' : 'Поражение'), d: new Date().toLocaleTimeString(), moves: moveLog.slice(0, 14).join(' ') });
+    if (ST.hist.length > 20) ST.hist.pop();
+    saveST();
+    document.getElementById('m-res').classList.add('show');
   }
-  }
-  function useHint() {
-  if (over) return;
-  if (game === 'chs') {
-    var ms = chess.moves({ verbose: true }); if (!ms.length) return;
-    sel = rcFromSq(ms.from); moves = [{ tr:rcFromSq(ms.to).r, tc:rcFromSq(ms.to).c }]; draw();
-  } else {
-    var all = getAllChkMoves(turn); if (!all.length) return;
-    sel = { r:all.fr, c:all.fc }; moves = [all.mv]; draw();
-  }
-}
 
-document.addEventListener('visibilitychange', function() {
-  if (document.hidden && isP2P && !over && document.getElementById('scr-game').classList.contains('act')) {
-    if (conn && conn.open) conn.send({ type:'resign' });
-    finish(mySide === 'w' ? 'b' : 'w', 'Anti-Cheat: You minimized or left the arena tab!');
+  var callGraceTmr = null, isTyping = false, isSharing = false;
+  function triggerAntiCheat() {
+    if (!document.getElementById('scr-game').classList.contains('act') || over || isTyping || isSharing) return;
+    if (callCount < 2 && !inActiveCallGrace) {
+      callCount++; inActiveCallGrace = true;
+      toast('📞 Пауза 12с (звонок/уведомление). Вернитесь в бой!');
+      callGraceTmr = setTimeout(function() {
+        if (document.hidden && !over) finish(isP2P ? (mySide === 'w' ? 'b' : 'w') : 'b', 'Античит: выход за пределы 12с');
+        inActiveCallGrace = false;
+      }, 12000);
+    } else if (!inActiveCallGrace) {
+      finish(isP2P ? (mySide === 'w' ? 'b' : 'w') : 'b', 'Античит: сворачивание экрана запрещено!');
+    }
   }
-});
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) triggerAntiCheat();
+    else if (inActiveCallGrace) { clearTimeout(callGraceTmr); inActiveCallGrace = false; toast('✅ Возврат на арену засчитан'); }
+  });
 
-function finish(win, reason) {
-  if (over) return; over = true; clearInterval(tmr);
-  var iWon = win === 'draw' ? false : (isP2P ? (win === mySide) : (win === 'w'));
-  document.getElementById('res-ico').innerText = win === 'draw' ? '🤝' : (iWon ? '🏆' : '💀');
-  document.getElementById('res-tit').innerText = win === 'draw' ? 'DRAW' : (iWon ? 'VICTORY!' : 'DEFEAT');
-  document.getElementById('res-sub').innerText = reason;
-  var delta = 0;
-  if (iWon) {
-    ST.elo += 18; ST.streak++; ST.qWins++;
-    delta = stake > 0 ? +(stake * 0.8).toFixed(2) : 0;
-    ST.bal = +(ST.bal + delta).toFixed(2);
-    document.getElementById('res-rew').innerText = '+18 ELO' + (delta > 0 ? ' • +' + delta + ' USDT' : '');
-    playWoodSound('win');
-  } else if (win !== 'draw') {
-    ST.elo = Math.max(800, ST.elo - 12); ST.streak = 0;
-    delta = stake > 0 ? -stake : 0;
-    ST.bal = Math.max(0, +(ST.bal + delta).toFixed(2));
-    document.getElementById('res-rew').innerText = '-12 ELO' + (delta < 0 ? ' • ' + delta + ' USDT' : '');
+  var CLOUD_KEY = 'ech64_global_dir_v3';
+  function getCloudDir() {
+    var d = JSON.parse(localStorage.getItem(CLOUD_KEY) || '[]');
+    if (!d.some(function(x) { return x.id === ST.id; })) d.push({ id:ST.id, nick:ST.nick, flag:ST.flag, elo:ST.elo, bal:ST.bal, ava:ST.ava, strk:ST.streak, ts:Date.now() });
+    return d;
   }
-  ST.hist.unshift({ g: game.toUpperCase(), res: iWon ? 'WIN' : 'LOSS', d: new Date().toLocaleDateString(), moves: moveLog.slice(0, 24).join(' ') });
-  if (ST.hist.length > 20) ST.hist.pop();
-  saveST();
-  if (tourMode && iWon) { tourRound++; renderTour(); }
-  tourMode = false;
-  document.getElementById('m-res').classList.add('show');
-}
-function closeRes() { document.getElementById('m-res').classList.remove('show'); exitGame(); }
+  function syncCloudDirectory() {
+    var d = getCloudDir().filter(function(x) { return x.id !== ST.id; });
+    d.push({ id:ST.id, nick:ST.nick, flag:ST.flag, elo:ST.elo, bal:ST.bal, ava:ST.ava, strk:ST.streak, ts:Date.now() });
+    localStorage.setItem(CLOUD_KEY, JSON.stringify(d));
+    var live = d.filter(function(x) { return Date.now() - x.ts < 60000; }).length;
+    document.getElementById('online-cnt').innerText = Math.max(1, live);
+  }
+  function renderTop200() {
+    var flt = document.getElementById('cnt-filter').value;
+    var list = getCloudDir().filter(function(x) { return flt === 'ALL' || x.flag === flt; });
+    list.sort(function(a, b) { return b.elo - a.elo; });
+    var box = document.getElementById('top200-list');
+    if (!list.length) { box.innerHTML = '<div style="color:var(--mut);text-align:center;padding:16px">В этой стране пока нет игроков — станьте #1!</div>'; return; }
+    box.innerHTML = list.slice(0, 200).map(function(u, idx) {
+      return '<div class="row" data-act="viewPlayer" data-arg="' + escHTML(u.id) + '" style="padding:8px 10px;border-radius:12px;background:' + (u.id === ST.id ? 'rgba(230,184,76,0.22)' : 'rgba(255,255,255,0.04)') + ';cursor:pointer">' +
+        '<div class="row" style="gap:8px;min-width:0"><b style="color:var(--gold)">#' + (idx + 1) + '</b><img src="' + u.ava + '" style="width:28px;height:28px;border-radius:8px;object-fit:cover"><span style="font-size:12px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escHTML(u.flag + ' ' + u.nick) + '</span></div>' +
+        '<div style="text-align:right;flex-shrink:0"><div style="font-size:11px;font-weight:900;color:var(--gold)">' + u.elo + ' ELO</div><div style="font-size:10px;color:var(--grn)">' + Number(u.bal).toFixed(2) + ' USDT</div></div></div>';
+    }).join('');
+  }
+var tourPlayers = Array(), viewedId = null, tapCnt = 0, tapTmr = null;
+  function buildTourWeb() {
+    var dir = getCloudDir();
+    tourPlayers = Array({ id:ST.id, nick:ST.nick, flag:ST.flag, elo:ST.elo, bal:ST.bal, ava:ST.ava, strk:ST.streak });
+    for (var i = 1; i < tourSize; i++) {
+      var u = dir.at(i);
+      tourPlayers.push(u || { id:'BOT-'+i, nick:'Player_'+i, flag:'🌍', elo:1150+i*15, bal:25+i*5, ava:AVAS.at(i%4), strk:i%3 });
+    }
+    var cols = Math.log2(tourSize), html = '';
+    for (var r = 0; r < cols; r++) {
+      var step = Math.pow(2, r + 1), cnt = tourSize / step;
+      html += '<div class="b-col"><div style="font-size:10px;color:var(--gold);text-align:center;font-weight:900">РАУНД ' + (r + 1) + '</div>';
+      for (var p = 0; p < cnt; p++) {
+        var p1 = r === 0 ? tourPlayers.at(p * 2) : (r <= tourRound && p === 0 ? tourPlayers.at(0) : { id:'', nick:'Ожидание...', flag:'⏳', ava:AVAS.at(1) });
+        var p2 = r === 0 ? tourPlayers.at(p * 2 + 1) : { id:'', nick:'Победитель пары', flag:'⚔️', ava:AVAS.at(2) };
+        html += '<div class="b-pair">' +
+          '<div class="b-ply" data-act="viewPlayer" data-arg="' + escHTML(p1.id) + '"><img src="' + p1.ava + '"><span>' + escHTML(p1.flag + ' ' + p1.nick) + '</span></div>' +
+          '<div class="b-ply" data-act="viewPlayer" data-arg="' + escHTML(p2.id) + '"><img src="' + p2.ava + '"><span>' + escHTML(p2.flag + ' ' + p2.nick) + '</span></div></div>';
+      }
+      html += '</div>';
+    }
+    document.getElementById('tour-web').innerHTML = html;
+  }
 
-function createRoom() {
-  var code = String(Math.floor(1000 + Math.random() * 9000));
-  document.getElementById('p2p-menu').classList.add('hide'); document.getElementById('p2p-wait').classList.remove('hide');
-  document.getElementById('room-code').innerText = code;
-  var link = location.origin + location.pathname + '?room=' + code;
-  if (navigator.clipboard) navigator.clipboard.writeText(link);
-  document.getElementById('p2p-stat').innerText = 'Invite link copied! Waiting for opponent...';
-  if (peer) peer.destroy();
-  peer = new Peer('echelon64-' + code);
-  peer.on('connection', function(c) {
-    conn = c; mySide = 'w'; isP2P = true; setupConn();
+  function renderSkinPreview() {
+    var box = document.getElementById('skin-preview'), html = '';
+    for (var r = 0; r < 4; r++) {
+      for (var c = 0; c < 4; c++) {
+        var cls = (r + c) % 2 === 0 ? 'lt' : 'dk', inner = '';
+        if (r === 0 && c === 1) inner = '<div class="pc pc-b king" style="width:76%;height:76%"></div>';
+        if (r === 1 && c === 2) inner = '<div class="pc pc-b" style="width:76%;height:76%"></div>';
+        if (r === 2 && c === 1) inner = '<div class="pc pc-w" style="width:76%;height:76%"></div>';
+        if (r === 3 && c === 2) inner = '<div class="pc pc-w king" style="width:76%;height:76%"></div>';
+        html += '<div class="sq ' + cls + '">' + inner + '</div>';
+      }
+    }
+    box.innerHTML = html;
+  }
+
+  var THEMES = { wood:Array('#f5deb3','#6e3b1e'), neon:Array('#334155','#090d16'), emr:Array('#e2e8f0','#065f46'), gld:Array('#fef3c7','#78350f') };
+  var PSKINS = { cls:Array('#fffdf7','#d6cbb5','#2b3544','#090d16'), gld:Array('#fef08a','#ca8a04','#991b1b','#450a0a'), cyn:Array('#bae6fd','#0284c7','#312e81','#0f172a'), jdc:Array('#d1fae5','#059669','#3f3f46','#18181b') };
+
+  function applySkins() {
+    var t = THEMES[ST.theme] || THEMES.wood, p = PSKINS[ST.pskin] || PSKINS.cls;
+    document.documentElement.style.setProperty('--sq-lt', t.at(0));
+    document.documentElement.style.setProperty('--sq-dk', t.at(1));
+    document.documentElement.style.setProperty('--pc-w1', p.at(0));
+    document.documentElement.style.setProperty('--pc-w2', p.at(1));
+    document.documentElement.style.setProperty('--pc-b1', p.at(2));
+    document.documentElement.style.setProperty('--pc-b2', p.at(3));
+    renderSkinPreview();
+  }
+
+  function updTimers() {
+    function fmt(s) { var m = Math.floor(Math.max(0, s)/60), sc = Math.max(0, s)%60; return (m<10?'0':'')+m+':'+(sc<10?'0':'')+sc; }
+    var topT = isP2P && mySide==='b' ? wTime : bTime, botT = isP2P && mySide==='b' ? bTime : wTime;
+    document.getElementById('t-top').innerText = fmt(topT);
+    document.getElementById('t-bot').innerText = fmt(botT);
+    var pTop = Math.min(100, (topT / turnCtrl) * 100), pBot = Math.min(100, (botT / turnCtrl) * 100);
+    var bTop = document.getElementById('bar-top'), bBot = document.getElementById('bar-bot');
+    bTop.style.width = pTop + '%'; bTop.style.background = pTop < 25 ? 'var(--red)' : 'var(--gold)';
+    bBot.style.width = pBot + '%'; bBot.style.background = pBot < 25 ? 'var(--red)' : 'var(--gold)';
+  }
+
+  function setupConn(c) {
+    conn = c;
     conn.on('open', function() {
-      conn.send({ type:'init', game:game, nick:ST.nick });
-      document.getElementById('m-p2p').classList.remove('show');
-      document.getElementById('opp-name').innerText = 'Rival #' + code;
-      launchArena();
+      conn.send({ type:'hello', nick:ST.nick, flag:ST.flag, elo:ST.elo, ava:ST.ava, game:game, tc:turnCtrl, stk:stake, cur:ST.cur, dir:getCloudDir() });
     });
-  });
-}
-function joinRoom(autoCode) {
-  var code = autoCode || document.getElementById('room-in').value.trim();
-  if (code.length !== 4) return;
-  document.getElementById('m-p2p').classList.add('show'); document.getElementById('p2p-menu').classList.add('hide');
-  document.getElementById('p2p-wait').classList.remove('hide'); document.getElementById('room-code').innerText = code;
-  if (peer) peer.destroy();
-  peer = new Peer();
-  peer.on('open', function() { conn = peer.connect('echelon64-' + code); mySide = 'b'; isP2P = true; setupConn(); });
-}
-function setupConn() {
-  conn.on('data', function(d) {
-    if (d.type === 'init') { game = d.game; document.getElementById('m-p2p').classList.remove('show'); document.getElementById('opp-name').innerText = d.nick || 'Host'; launchArena(); }
-    else if (d.type === 'move') execMove(d.fr, d.fc, d.mv, true);
-    else if (d.type === 'chat') addChat(d.u, d.t);
-    else if (d.type === 'stk') popSticker(d.s);
-    else if (d.type === 'resign') finish(mySide, 'Opponent resigned or left tab!');
-  });
-}
-function closeP2P() { document.getElementById('m-p2p').classList.remove('show'); if (peer) peer.destroy(); isP2P = false; }
-function sendMsg() { var inp = document.getElementById('chat-in'), t = inp.value.trim(); if (!t) return; inp.value = ''; addChat(ST.nick, t); if (isP2P && conn && conn.open) conn.send({ type:'chat', u:ST.nick, t:t }); }
-function addChat(u, t) { var box = document.getElementById('chat-log'); box.innerHTML += '<div><b style="color:var(--cyan)">' + u + ':</b> ' + t + '</div>'; box.scrollTop = box.scrollHeight; }
-function sendStk(s) { popSticker(s); if (isP2P && conn && conn.open) conn.send({ type:'stk', s:s }); }
-function popSticker(s) { var el = document.getElementById('stk-anim'); el.innerText = s; el.classList.add('pop'); setTimeout(function() { el.classList.remove('pop'); }, 1100); }
-
-function nav(id) {
-  document.querySelectorAll('.scr').forEach(function(s) { s.classList.remove('act'); });
-  document.querySelectorAll('.nav-i').forEach(function(n) { n.classList.remove('on'); });
-  document.getElementById('scr-' + id).classList.add('act');
-  if (document.getElementById('n-' + id)) document.getElementById('n-' + id).classList.add('on');
-  if (id === 'top') renderTop200();
-  if (id === 'tour') { renderTour(); renderClub(); }
-  if (id === 'prof') renderHist();
-}
-  function setGame(g) { game = g; Array('int','rus','giv','chs').forEach(function(x){ document.getElementById('g-'+x).classList.toggle('on', x===g); }); }
-function setMode(m) { mode = m; Array('bot','frd','onl').forEach(function(x){ document.getElementById('m-'+x).classList.toggle('on', x===m); }); document.getElementById('bot-cfg').classList.toggle('hide', m !== 'bot'); document.getElementById('stk-cfg').classList.toggle('hide', m !== 'onl'); }
-function setLvl(l) { lvl = l; Array(1,2,3).forEach(function(x){ document.getElementById('l-'+x).classList.toggle('on', x===l); }); }
-function setSpd(s) { botDelay = s; Array(1,2,3,4,5).forEach(function(x){ document.getElementById('spd-'+x).classList.toggle('on', x===s); }); }
-function setStk(s) { if (s > ST.bal) { alert('Insufficient USDT!'); return; } stake = s; Array(0,5,25).forEach(function(x){ document.getElementById('s-'+x).classList.toggle('on', x===s); }); }
-function startMatch() {
-  if (mode === 'onl') { document.getElementById('p2p-menu').classList.remove('hide'); document.getElementById('p2p-wait').classList.add('hide'); document.getElementById('m-p2p').classList.add('show'); return; }
-  isP2P = false; mySide = 'w'; document.getElementById('opp-name').innerText = mode === 'frd' ? 'Player 2 (Local)' : 'Echelon AI (' + botDelay + 's)'; launchArena();
-}
-function launchArena() { document.querySelectorAll('.scr').forEach(function(s) { s.classList.remove('act'); }); document.getElementById('scr-game').classList.add('act'); document.getElementById('g-title').innerText = game.toUpperCase() + ' ARENA'; initBoard(); draw(); }
-function exitGame() { clearInterval(tmr); if (isP2P && conn && conn.open) conn.send({ type:'resign' }); if (peer) peer.destroy(); isP2P = false; nav('home'); }
-function updTimers() {
-  function fmt(s) { var m = Math.floor(s/60), sc = s%60; return (m<10?'0':'')+m+':'+(sc<10?'0':'')+sc; }
-  document.getElementById('t-bot').innerText = fmt(isP2P && mySide==='b' ? bTime : wTime);
-  document.getElementById('t-top').innerText = fmt(isP2P && mySide==='b' ? wTime : bTime);
-}
-function setTheme(id, lt, dk) { document.documentElement.style.setProperty('--sq-lt', lt); document.documentElement.style.setProperty('--sq-dk', dk); Array('wood','neon','emr','gld').forEach(function(x){ document.getElementById('th-'+x).classList.toggle('on', x===id); }); }
-function setPieceSkin(id, w1, w2, b1, b2) { document.documentElement.style.setProperty('--pc-w1', w1); document.documentElement.style.setProperty('--pc-w2', w2); document.documentElement.style.setProperty('--pc-b1', b1); document.documentElement.style.setProperty('--pc-b2', b2); Array('cls','gld','cyn','jdc').forEach(function(x){ document.getElementById('ps-'+x).classList.toggle('on', x===id); }); }
-function selTour(n) { tourSize = n; tourRound = 0; Array(4,8,16).forEach(function(x){ document.getElementById('tr-'+x).classList.toggle('on', x===n); }); renderTour(); }
-function renderTour() {
-  var rounds = tourSize === 4 ? ['Semifinal', 'Grand Final'] : (tourSize === 8 ? ['Quarterfinal', 'Semifinal', 'Grand Final'] : ['Round of 16', 'Quarterfinal', 'Semifinal', 'Grand Final']);
-  document.getElementById('tour-bracket').innerHTML = tourRound >= rounds.length ? '🏆 CHAMPION! +50 USDT Added!' : ('Current Stage: <b style="color:var(--cyan)">' + rounds[tourRound] + '</b> (' + tourSize + '-Player Bracket)');
-}
-function playTourRound() { tourMode = true; mode = 'bot'; lvl = 2; launchArena(); }
-function renderClub() { document.getElementById('club-feed').innerHTML = ST.club.map(function(m) { return '<div><b style="color:var(--gold)">' + m.u + ':</b> ' + m.t + '</div>'; }).join(''); }
-function postClub() { var inp = document.getElementById('club-in'), t = inp.value.trim(); if (!t) return; inp.value = ''; ST.club.push({ u: ST.nick + ' ' + ST.flag, t: t }); saveST(); renderClub(); }
-function shareLastBattleToClub() { if (!ST.hist.length) { alert('Play a match first!'); return; } var h = ST.hist; ST.club.push({ u: ST.nick + ' ' + ST.flag, t: '⚔️ [' + h.g + ' ' + h.res + '] Moves: ' + h.moves }); saveST(); renderClub(); }
-function renderTop200() {
-  var flt = document.getElementById('cnt-filter').value, flags = ['🇺🇸','🇷🇺','🇩🇪','🇧🇷','🇹🇷','🇮🇳','🇫🇷','🇰🇿'], html = '';
-  for (var i = 1; i <= 200; i++) {
-    var f = i === 15 ? ST.flag : flags[i % flags.length];
-    if (flt !== 'ALL' && f !== flt) continue;
-    var nm = i === 15 ? (ST.nick + ' (YOU)') : ('GrandMaster_' + (900 - i)), el = i === 15 ? ST.elo : (2450 - i * 6);
-    html += '<div class="row" style="padding:7px 10px;border-radius:10px;background:' + (i===15?'rgba(16,185,129,0.22)':'rgba(255,255,255,0.03)') + ';font-size:11px"><span><b>#' + i + '</b> ' + f + ' ' + nm + '</span><span style="color:var(--gold);font-weight:800">' + el + ' ELO</span></div>';
+    conn.on('data', function(d) {
+      if (d.type === 'hello') {
+        if (d.dir) { var merged = getCloudDir(); d.dir.forEach(function(u) { if (!merged.some(function(x){return x.id===u.id;})) merged.push(u); }); localStorage.setItem(CLOUD_KEY, JSON.stringify(merged)); }
+        game = d.game; turnCtrl = d.tc; stake = d.stk;
+        document.getElementById('opp-name').innerText = d.flag + ' ' + d.nick + ' (' + d.elo + ')';
+        document.getElementById('opp-ava').src = d.ava || AVAS.at(1);
+        document.getElementById('m-p2p').classList.remove('show');
+        launchArena();
+      } else if (d.type === 'move') { wTime = d.wt; bTime = d.bt; execMove(d.fr, d.fc, d.mv, true, d.promo); }
+      else if (d.type === 'chat') { var box = document.getElementById('chat-log'); box.innerHTML += '<div><b>Соперник:</b> ' + escHTML(d.txt) + '</div>'; box.scrollTop = box.scrollHeight; }
+      else if (d.type === 'stk') { showStk(d.val); }
+      else if (d.type === 'resign') { finish(mySide, 'Соперник сдался'); }
+    });
   }
-  document.getElementById('top200-list').innerHTML = html;
-}
-function renderHist() {
-  document.getElementById('hist-list').innerHTML = ST.hist.length ? ST.hist.map(function(h) {
-    return '<div style="padding:7px;border-radius:10px;background:rgba(255,255,255,0.04)"><b>' + h.g + ' • ' + h.res + '</b> (' + h.d + ')<div style="color:var(--mut);font-size:10px;margin-top:2px">' + h.moves + '</div></div>';
-  }).join('') : '<div style="color:var(--mut)">No saved battles yet.</div>';
-}
-function claimQuest() { if (ST.qWins >= 2 && !ST.qClaimed) { ST.qClaimed = true; ST.bal += 10; ST.elo += 25; saveST(); playWoodSound('win'); } }
-function inviteFriend() {
-  var u = location.href.split('?')[0];
-  if (navigator.share) navigator.share({ title:'ECHELON 64', text:'Challenge me in Chess & Checkers on ECHELON 64!', url:u });
-  else { if (navigator.clipboard) navigator.clipboard.writeText(u); alert('Invite link copied: ' + u); }
-}
-function openWallet() { document.getElementById('wal-bal').innerText = ST.bal.toFixed(2); document.getElementById('m-wal').classList.add('show'); }
-function closeM(id) { document.getElementById(id).classList.remove('show'); }
-function walTx(type) { var v = parseFloat(document.getElementById('wal-amt').value); if (!v || v <= 0) return; if (type === 'dep') ST.bal = +(ST.bal + v).toFixed(2); else if (v <= ST.bal) ST.bal = +(ST.bal - v).toFixed(2); saveST(); document.getElementById('wal-bal').innerText = ST.bal.toFixed(2); }
-function submitAuth() { var n = document.getElementById('auth-nick').value.trim(); if (n) ST.nick = n; ST.logged = true; saveST(); closeM('m-auth'); }
-function logoutAcc() { ST.logged = false; saveST(); document.getElementById('m-auth').classList.add('show'); }
-function saveProfile() { var n = document.getElementById('edit-nick').value.trim(); if (n) ST.nick = n; ST.flag = document.getElementById('edit-flag').value; saveST(); alert('Profile Saved!'); }
-function setAva(u) { ST.ava = u; saveST(); }
-function setVol(v) { ST.vol = v / 100; saveST(); }
-function setLang(l) { ST.lang = l; saveST(); }
-function syncUI() {
-  document.getElementById('bal-hdr').innerText = ST.bal.toFixed(2); document.getElementById('u-nick').innerText = ST.nick; document.getElementById('u-flag').innerText = ST.flag;
-  document.getElementById('u-elo').innerText = ST.elo; document.getElementById('u-strk').innerText = ST.streak; document.getElementById('hdr-ava').src = ST.ava;
-  document.getElementById('home-ava').src = ST.ava; document.getElementById('prof-ava').src = ST.ava; document.getElementById('edit-nick').value = ST.nick;
-  document.getElementById('lang-sel').value = ST.lang; document.getElementById('vol-rng').value = Math.round(ST.vol * 100);
-  document.getElementById('q-btn').innerText = ST.qClaimed ? 'DONE ✓' : (Math.min(2, ST.qWins) + '/2');
-  var d = I18N[ST.lang] || I18N.en;
-  document.querySelectorAll('[data-i18n]').forEach(function(el) { var k = el.getAttribute('data-i18n'); if (d[k]) el.innerText = d[k]; });
-}
-setInterval(function() { var el = document.getElementById('online-cnt'); var cur = parseInt(el.innerText.replace(',','')) || 1428; el.innerText = (cur + Math.floor(Math.random()*5) - 2).toLocaleString(); }, 4000);
-window.onload = function() {
-  syncUI();
+
+  function showStk(s) { var el = document.getElementById('stk-anim'); el.innerText = s; el.classList.add('pop'); setTimeout(function() { el.classList.remove('pop'); }, 950); }
+  function launchArena() {
+    callCount = 0; inActiveCallGrace = false;
+    document.querySelectorAll('.scr').forEach(function(s) { s.classList.remove('act'); });
+    document.getElementById('scr-game').classList.add('act');
+    document.getElementById('g-title').innerText = game.toUpperCase() + ' • ' + turnCtrl + 'S';
+    document.getElementById('p-bot').innerText = ST.flag + ' ' + ST.nick + (isP2P && mySide==='b' ? ' (ЧЁРНЫЕ)' : ' (БЕЛЫЕ)');
+    document.getElementById('b-wrap').classList.toggle('on-fire', ST.streak >= 3);
+    initBoard(); draw();
+  }
+
+  function syncUI() {
+    document.getElementById('bal-hdr').innerText = (ST.cur === 'USDT' ? ST.bal : ST.demo).toFixed(2);
+    document.getElementById('cur-hdr').innerText = ST.cur;
+    document.getElementById('wal-bal').innerText = ST.bal.toFixed(2);
+    document.getElementById('wal-demo').innerText = ST.demo.toFixed(2);
+    document.getElementById('u-nick').innerText = ST.nick;
+    document.getElementById('u-flag').innerText = ST.flag;
+    document.getElementById('u-elo').innerText = ST.elo;
+    document.getElementById('u-rank').innerText = getRank(ST.elo);
+    document.getElementById('u-strk').innerText = ST.streak;
+    document.getElementById('home-ava').src = ST.ava;
+    document.getElementById('prof-ava').src = ST.ava;
+    document.getElementById('opp-ava').src = AVAS.at(1);
+    document.getElementById('edit-nick').value = ST.nick;
+    document.getElementById('edit-flag').value = ST.flag;
+    document.getElementById('lang-sel').value = ST.lang;
+    document.getElementById('vol-rng').value = Math.round(ST.vol * 100);
+    document.getElementById('trophies-box').innerText = ST.trophies.length ? ST.trophies.join(' ') : 'Пока нет кубков';
+    var qb = document.getElementById('q-btn');
+    if (ST.qDate !== new Date().toDateString()) { ST.qDate = new Date().toDateString(); ST.qWins = 0; ST.qClaimed = false; }
+    qb.innerText = ST.qClaimed ? 'ЗАБРАНО ✅' : (ST.qWins >= 2 ? 'ЗАБРАТЬ +15 ELO' : ST.qWins + '/2');
+    var dict = I18N[ST.lang] || I18N.ru;
+    document.querySelectorAll('[data-i18n]').forEach(function(el) { var k = el.getAttribute('data-i18n'); if (dict[k]) el.innerText = dict[k]; });
+    document.getElementById('club-feed').innerHTML = ST.club.map(function(m) { return '<div><b>' + escHTML(m.u) + ':</b> ' + escHTML(m.t) + '</div>'; }).join('');
+    document.getElementById('hist-list').innerHTML = ST.hist.length ? ST.hist.map(function(h) { return '<div class="row" style="padding:6px 8px;background:rgba(255,255,255,0.04);border-radius:9px"><b>' + escHTML(h.g + ' • ' + h.res) + '</b><span style="color:var(--mut)">' + escHTML(h.d) + '</span></div>'; }).join('') : '<div style="color:var(--mut)">Сыграйте первую партию!</div>';
+    document.getElementById('friends-list').innerHTML = ST.friends.length ? ST.friends.map(function(f) { return '<div class="row" style="padding:6px 8px;background:rgba(255,255,255,0.04);border-radius:9px"><span>🟢 ' + escHTML(f) + '</span><button class="btn btn-gold" style="padding:4px 9px;font-size:10px" data-act="startMatch">⚔️ Вызов</button></div>'; }).join('') : '<div style="color:var(--mut)">Список друзей пуст</div>';
+    document.getElementById('own-profit').innerText = ST.treasury.toFixed(2) + ' USDT';
+    document.getElementById('own-rake').innerText = ST.rake + '%';
+    document.getElementById('own-cnt').innerText = ST.paidMatches;
+    document.getElementById('own-log').innerHTML = ST.ownLog.map(function(x) { return '<div>' + escHTML(x) + '</div>'; }).join('');
+    renderTop200();
+  }
+
+  document.addEventListener('click', function(e) {
+    var el = e.target.closest('[data-act]'); if (!el) return;
+    var act = el.getAttribute('data-act'), arg = el.getAttribute('data-arg');
+    if (act === 'recheckNet') { checkRealInternet(); toast('Проверка связи...'); }
+    else if (act === 'logoTap') {
+      tapCnt++; clearTimeout(tapTmr); tapTmr = setTimeout(function() { tapCnt = 0; }, 2000);
+      if (tapCnt >= 5) { tapCnt = 0; var pin = prompt('PIN Владельца (по умолчанию 6464):'); if (pin === '6464') document.getElementById('m-owner').classList.add('show'); }
+      else { document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('act');}); document.getElementById('scr-home').classList.add('act'); }
+    }
+    else if (act === 'nav') {
+      document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('act');});
+      document.querySelectorAll('.nav-i').forEach(function(n){n.classList.remove('on');});
+                                                                    document.getElementById('scr-' + arg).classList.add('act');
+      document.getElementById('n-' + arg).classList.add('on');
+      if (arg === 'tour') buildTourWeb();
+      if (arg === 'top') renderTop200();
+    }
+    else if (act === 'openModal') document.getElementById(arg).classList.add('show');
+    else if (act === 'closeModal') document.getElementById(arg).classList.remove('show');
+    else if (act === 'openWallet') document.getElementById('m-wal').classList.add('show');
+    else if (act === 'setGame') { game = arg; Array('int','rus','giv','chs').forEach(function(x){ document.getElementById('g-'+x).classList.toggle('on', x===arg); }); }
+    else if (act === 'setMode') { mode = arg; Array('bot','frd','onl').forEach(function(x){ document.getElementById('m-'+x).classList.toggle('on', x===arg); }); document.getElementById('bot-cfg').classList.toggle('hide', arg!=='bot'); document.getElementById('stk-cfg').classList.toggle('hide', arg!=='onl'); }
+    else if (act === 'setTC') { turnCtrl = parseInt(arg); Array('15','30','180').forEach(function(x){ document.getElementById('tc-'+x).classList.toggle('on', x===arg); }); }
+    else if (act === 'setLvl') { lvl = parseInt(arg); Array('1','2','3').forEach(function(x){ document.getElementById('l-'+x).classList.toggle('on', x===arg); }); }
+    else if (act === 'setSpd') { botDelay = parseInt(arg); Array('1','2','3','4','5').forEach(function(x){ document.getElementById('spd-'+x).classList.toggle('on', x===arg); }); }
+    else if (act === 'setStk') { stake = parseInt(arg); Array('0','5','25').forEach(function(x){ document.getElementById('s-'+x).classList.toggle('on', x===arg); }); }
+    else if (act === 'startMatch') {
+      if (mode === 'onl') { document.getElementById('p2p-menu').classList.remove('hide'); document.getElementById('p2p-wait').classList.add('hide'); document.getElementById('m-p2p').classList.add('show'); return; }
+      isP2P = false; mySide = 'w'; document.getElementById('opp-name').innerText = mode === 'frd' ? 'Игрок 2 (Экран)' : 'Echelon AI (' + botDelay + 'с)'; launchArena();
+    }
+    else if (act === 'askExit') { if (over || confirm('Точно сдаться и выйти с арены?')) { clearInterval(tmr); if (isP2P && conn && conn.open) conn.send({type:'resign'}); if (peer) peer.destroy(); isP2P = false; document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('act');}); document.getElementById('scr-home').classList.add('act'); } }
+    else if (act === 'offerDraw') { if (mode === 'bot') { toast('🤖 ИИ отклонил ничью — сражайтесь до конца!'); } else { finish('draw', 'Ничья по соглашению сторон'); } }
+    else if (act === 'toggleZen') { zenMode = !zenMode; document.getElementById('battle-chat').classList.toggle('hide', zenMode); }
+    else if (act === 'useHint') {
+      if (hintsLeft <= 0) { toast('Подсказки на этот бой закончились'); return; }
+      hintsLeft--; document.getElementById('hint-cnt').innerText = hintsLeft;
+      if (game === 'chs') { var ms = chess.moves(); if (ms.length) toast('💡 Рекомендуемый ход: ' + ms.at(0)); }
+      else { var al = getAllChkMoves(turn); if (al.length) toast('💡 Ходите: ' + sqName(al.at(0).fr, al.at(0).fc) + ' → ' + sqName(al.at(0).mv.tr, al.at(0).mv.tc)); }
+    }
+    else if (act === 'sendStk') { showStk(arg); if (isP2P && conn && conn.open) conn.send({type:'stk', val:arg}); }
+    else if (act === 'sendMsg') { var inp = document.getElementById('chat-in'); if (!inp.value.trim()) return; var bx = document.getElementById('chat-log'); bx.innerHTML += '<div><b>Вы:</b> ' + escHTML(inp.value) + '</div>'; bx.scrollTop = bx.scrollHeight; if (isP2P && conn && conn.open) conn.send({type:'chat', txt:inp.value}); inp.value = ''; }
+    else if (act === 'setTheme') { ST.theme = arg; Array('wood','neon','emr','gld').forEach(function(x){ document.getElementById('th-'+x).classList.toggle('on', x===arg); }); applySkins(); saveST(); }
+    else if (act === 'setPieceSkin') { ST.pskin = arg; Array('cls','gld','cyn','jdc').forEach(function(x){ document.getElementById('ps-'+x).classList.toggle('on', x===arg); }); applySkins(); saveST(); }
+    else if (act === 'selTour') { tourSize = parseInt(arg); tourRound = 0; Array('4','8','16').forEach(function(x){ document.getElementById('tr-'+x).classList.toggle('on', x===arg); }); buildTourWeb(); }
+    else if (act === 'playTourRound') { tourMode = true; mode = 'bot'; lvl = Math.min(3, tourRound + 1); isP2P = false; mySide = 'w'; document.getElementById('opp-name').innerText = 'Турнир Раунд ' + (tourRound + 1); launchArena(); }
+    else if (act === 'viewPlayer') {
+      if (!arg) return;
+      var u = getCloudDir().find(function(x) { return x.id === arg; }) || tourPlayers.find(function(x) { return x.id === arg; });
+      if (!u) return;
+      viewedId = u.nick;
+      document.getElementById('pv-ava').src = u.ava;
+      document.getElementById('pv-nick').innerText = u.flag + ' ' + u.nick;
+      document.getElementById('pv-rank').innerText = getRank(u.elo) + ' • ' + u.elo + ' ELO';
+      document.getElementById('pv-bal').innerText = Number(u.bal).toFixed(2) + ' USDT';
+      document.getElementById('pv-strk').innerText = u.strk || 0;
+      document.getElementById('m-pview').classList.add('show');
+    }
+    else if (act === 'addViewedFriend') { if (viewedId && ST.friends.indexOf(viewedId) === -1) { ST.friends.push(viewedId); saveST(); toast('➕ Игрок добавлен в друзья!'); } document.getElementById('m-pview').classList.remove('show'); }
+    else if (act === 'addFriendByNick') { var fn = document.getElementById('frd-search').value.trim(); if (fn.length >= 2) { ST.friends.push(fn); document.getElementById('frd-search').value = ''; saveST(); toast('➕ Друг добавлен!'); } }
+    else if (act === 'postClub') { var ci = document.getElementById('club-in'); if (ci.value.trim()) { ST.club.push({ u: ST.flag + ' ' + ST.nick, t: ci.value.trim() }); ci.value = ''; saveST(); } }
+    else if (act === 'shareLastBattleToClub') { if (ST.hist.length) { var h = ST.hist.at(0); ST.club.push({ u: ST.flag + ' ' + ST.nick, t: '⚔️ Бой [' + h.g + ']: ' + h.res + ' (' + h.moves + ')' }); saveST(); toast('📤 Бой опубликован в клубе!'); } }
+    else if (act === 'setAva') { ST.ava = AVAS.at(parseInt(arg)); saveST(); toast('✅ Аватар обновлён'); }
+    else if (act === 'saveProfile') { var nn = document.getElementById('edit-nick').value.trim(); if (nn.length >= 3) { ST.nick = nn; ST.flag = document.getElementById('edit-flag').value; saveST(); toast('✅ Профиль сохранён'); } else toast('Ник минимум 3 символа'); }
+    else if (act === 'submitAuth') {
+      var nk = document.getElementById('auth-nick').value.trim(), ct = document.getElementById('auth-contact').value.trim(), pw = document.getElementById('auth-pass').value;
+      var err = document.getElementById('auth-err');
+      if (nk.length < 3) { err.innerText = 'Никнейм должен быть от 3 символов'; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ct) && !/^\+?\d{10,15}$/.test(ct.replace(/[\s-]/g,''))) { err.innerText = 'Введите корректный Email или телефон (+7...)'; return; }
+      if (pw.length < 6) { err.innerText = 'Пароль должен быть минимум 6 символов'; return; }
+      ST.nick = nk; ST.logged = true; ST.passHash = hashSign(pw);
+      document.getElementById('m-auth').classList.remove('show');
+      saveST(); toast('🎉 Добро пожаловать на арену, ' + nk + '!');
+    }
+    else if (act === 'logoutAcc') { ST.logged = false; saveST(); document.getElementById('m-auth').classList.add('show'); }
+    else if (act === 'setCur') { ST.cur = arg; saveST(); toast('Валюта игры: ' + arg); }
+    else if (act === 'walTx') {
+      var amt = parseFloat(document.getElementById('wal-amt').value); if (!amt || amt <= 0) return;
+      if (arg === 'dep') { ST.bal += amt; toast('✅ Пополнено +' + amt.toFixed(2) + ' USDT'); }
+      else { if (amt > ST.bal) { toast('Недостаточно выводных USDT'); return; } var wf = +(amt * 0.02).toFixed(2); ST.bal -= amt; ST.treasury += wf; ST.ownLog.unshift('↗ Вывод: +' + wf + ' USDT комиссия'); toast('↗ Выведено ' + (amt - wf).toFixed(2) + ' USDT'); }
+      document.getElementById('wal-amt').value = ''; saveST();
+    }
+    else if (act === 'createRoom') {
+      var code = Math.floor(1000 + Math.random() * 8999);
+      document.getElementById('p2p-menu').classList.add('hide'); document.getElementById('p2p-wait').classList.remove('hide');
+      document.getElementById('room-code').innerText = code;
+      peer = new Peer('ech64-' + code, { config: { iceServers: Array({ urls: 'stun:://google.com' }) } });
+      peer.on('open', function() { isSharing = true; setTimeout(function(){isSharing=false;}, 4000); var lnk = location.origin + location.pathname + '?room=' + code + '&ref=' + ST.id; if (navigator.clipboard) navigator.clipboard.writeText(lnk); toast('📋 Ссылка с кодом ' + code + ' скопирована!'); });
+      peer.on('connection', function(c) { isP2P = true; mySide = 'w'; setupConn(c); });
+    }
+    else if (act === 'joinRoom') {
+      var cd = document.getElementById('room-in').value.trim(); if (cd.length !== 4) return;
+      peer = new Peer({ config: { iceServers: Array({ urls: 'stun:://google.com' }) } });
+      peer.on('open', function() { isP2P = true; mySide = 'b'; setupConn(peer.connect('ech64-' + cd)); });
+    }
+    else if (act === 'closeP2P') { if (peer) peer.destroy(); document.getElementById('m-p2p').classList.remove('show'); }
+    else if (act === 'pickPromo') { document.getElementById('m-promo').classList.remove('show'); if (pendingPromo) { execMove(pendingPromo.fr, pendingPromo.fc, pendingPromo.mv, false, arg); pendingPromo = null; } }
+    else if (act === 'claimQuest') { if (ST.qWins >= 2 && !ST.qClaimed) { ST.qClaimed = true; ST.elo += 15; ST.demo += 20; saveST(); toast('🎉 Квест выполнен: +15 ELO и +20 DEMO!'); } }
+                                                                         else if (act === 'inviteFriend' || act === 'copyLink') { isSharing = true; setTimeout(function(){isSharing=false;}, 4000); var u = location.origin + location.pathname + '?ref=' + ST.id; if (navigator.share) navigator.share({ title:'ECHELON 64', url:u }); else if (navigator.clipboard) { navigator.clipboard.writeText(u); toast('🔗 Реферальная ссылка скопирована!'); } }
+    else if (act === 'askAI' || act === 'sendAI') {
+      var q = arg || document.getElementById('sup-in').value.trim(); if (!q) return;
+      document.getElementById('sup-in').value = '';
+      var ans = '🛡️ Служба заботы ECHELON 64: Все партии защищены античитом (запрет сворачивания + 12с буфер звонка). Комиссия арены 10%. Вывод USDT от 10 монет с комиссией сети 2%.';
+      if (q === 'rules') ans = '📖 Правила: Шахматы по 100% стандарту FIDE (рокировка, взятие на проходе, выбор фигуры). Шашки: обязательное взятие и летающая дамка на всю диагональ.';
+      if (q === 'anticheat') ans = '🛡️ Античит: Сворачивание приложения или переход во вкладки запрещены. При входящем звонке даётся 12 секунд мягкой паузы.';
+      var sl = document.getElementById('sup-log');
+      sl.innerHTML += '<div><b>Вы:</b> ' + escHTML(q) + '</div><div style="color:var(--gold)"><b>AI:</b> ' + ans + '</div>';
+      sl.scrollTop = sl.scrollHeight;
+    }
+    else if (act === 'doSpin') {
+      if (ST.spinDate === new Date().toDateString()) { toast('Вы уже крутили колесо сегодня!'); return; }
+      ST.spinDate = new Date().toDateString();
+      document.getElementById('spin-wheel').style.transform = 'rotate(1080deg)';
+      setTimeout(function() { ST.demo += 25; ST.elo += 10; saveST(); document.getElementById('spin-stat').innerText = '🎉 Выигрыш: +25 DEMO и +10 ELO!'; }, 1500);
+    }
+    else if (act === 'shareVictoryCard') {
+      var cv = document.createElement('canvas'); cv.width = 600; cv.height = 400; var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#070b14'; ctx.fillRect(0,0,600,400); ctx.strokeStyle = '#e6b84c'; ctx.lineWidth = 8; ctx.strokeRect(12,12,576,376);
+      ctx.fillStyle = '#e6b84c'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('ECHELON 64 • VICTORY', 40, 70);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 26px sans-serif'; ctx.fillText(ST.flag + ' ' + ST.nick + ' (' + ST.elo + ' ELO)', 40, 140);
+      ctx.fillStyle = '#10b981'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('Дисциплина: ' + game.toUpperCase() + ' • Серия: ' + ST.streak, 40, 200);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '18px sans-serif'; ctx.fillText('echelon64.github.io/echelon64-game', 40, 340);
+      var a = document.createElement('a'); a.download = 'echelon64-win.png'; a.href = cv.toDataURL(); a.click(); toast('📸 Карточка чемпиона сохранена!');
+    }
+    else if (act === 'rematch') { document.getElementById('m-res').classList.remove('show'); launchArena(); }
+    else if (act === 'closeRes') { document.getElementById('m-res').classList.remove('show'); document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('act');}); document.getElementById('scr-home').classList.add('act'); }
+  });
+
+  document.addEventListener('change', function(e) {
+    var el = e.target.closest('[data-act]'); if (!el) return;
+    var act = el.getAttribute('data-act');
+    if (act === 'setLang') { ST.lang = el.value; saveST(); }
+    else if (act === 'renderTop200') renderTop200();
+    else if (act === 'toggleOpt') { var k = el.getAttribute('data-arg'); ST[k] = el.checked; saveST(); if (document.getElementById('scr-game').classList.contains('act')) draw(); }
+  });
+  document.addEventListener('input', function(e) { if (e.target.id === 'vol-rng') { ST.vol = e.target.value / 100; saveST(); } });
+
+  var PUZZLES = Array(
+    { q:'Шахматы: Белые: Крg1, Лd1. Чёрные: Крg8, п.f7, g7, h7. Какой ход ставит мат в 1 ход?', opts:Array('Лd8#','Лd7','Крf1','Лd6'), ok:0 },
+    { q:'Шашки: Ваша дамка на a1, шашка соперника на d4, поле e5 свободно. Обязаны ли вы бить?', opts:Array('Да, через всю диагональ','Нет, только на 1 клетку','Только если дамка белая','По желанию'), ok:0 }
+  );
+  var curPuz = PUZZLES.at(0);
+  document.querySelector('[data-arg="m-puz"]').addEventListener('click', function() {
+    curPuz = PUZZLES.at(Math.floor(Math.random() * PUZZLES.length));
+    document.getElementById('puz-q').innerText = curPuz.q;
+    document.getElementById('puz-opts').innerHTML = curPuz.opts.map(function(o, i) {
+      return '<button class="btn btn-sub" onclick="if(' + i + '===' + curPuz.ok + '){alert(\'✅ Верно! +5 ELO\');}else{alert(\'❌ Попробуйте ещё раз\');}">' + o + '</button>';
+    }).join('');
+  });
+
+  if (/Telegram|WhatsApp/i.test(navigator.userAgent)) document.getElementById('tg-warn').classList.remove('hide');
+  buildAvaGrid(); applySkins(); saveST(); checkRealInternet();
   if (!ST.logged) document.getElementById('m-auth').classList.add('show');
-  var rm = new URLSearchParams(location.search).get('room');
-  if (rm && rm.length === 4) joinRoom(rm);
-};
+  var rParam = new URLSearchParams(location.search).get('room');
+  if (rParam && ST.logged) { document.getElementById('room-in').value = rParam; document.getElementById('m-p2p').classList.add('show'); }
+                            })();
 </script>
 </body>
 </html>
+
+                                                                                   
+                                                                         
+
+     
