@@ -1182,7 +1182,6 @@
     }
     else if (act === 'closeP2P') document.getElementById('m-p2p').classList.remove('show');
     else if (act === 'pickPromo') { document.getElementById('m-promo').classList.remove('show'); if (pendingPromo) { execMove(pendingPromo.fr, pendingPromo.fc, pendingPromo.mv, false, arg); pendingPromo = null; } }
-    else if (act === 'pickPromo') { document.getElementById('m-promo').classList.remove('show'); if (pendingPromo) { execMove(pendingPromo.fr, pendingPromo.fc, pendingPromo.mv, false, arg); pendingPromo = null; } }
     else if (act === 'inviteFriend') { toast('🔗 Ссылка приглашения скопирована!'); }
     else if (act === 'doSpin') { if (ST.spinDate === new Date().toDateString()) { toast('Уже крутили сегодня!'); return; } ST.spinDate = new Date().toDateString(); document.getElementById('spin-wheel').style.transform = 'rotate(1080deg)'; setTimeout(function(){ ST.demo += 25; ST.elo += 10; saveST(); document.getElementById('spin-stat').innerText = '🎉 +25 DEMO и +10 ELO!'; }, 1500); }
     else if (act === 'shareVictoryCard') toast('📸 Карточка победы готова!');
@@ -1208,8 +1207,9 @@
   buildAvaGrid(); applySkins(); saveST();
     if (!ST.logged) document.getElementById('m-auth').classList.add('show');
   }
+}
 })();
 </script>
 </body>
 </html>
-          }
+          
