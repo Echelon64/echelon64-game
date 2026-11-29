@@ -1182,23 +1182,29 @@
     else if (act === 'doSpin') { if (ST.spinDate === new Date().toDateString()) { toast('Уже крутили сегодня!'); return; } ST.spinDate = new Date().toDateString(); document.getElementById('spin-wheel').style.transform = 'rotate(1080deg)'; setTimeout(function(){ ST.demo += 25; ST.elo += 10; saveST(); document.getElementById('spin-stat').innerText = '🎉 +25 DEMO и +10 ELO!'; }, 1500); }
     else if (act === 'shareVictoryCard') toast('📸 Карточка победы готова!');
     else if (act === 'rematch') { document.getElementById('m-res').classList.remove('show'); launchArena(); }
-    else if (act === 'closeRes') { document.getElementById('m-res').classList.remove('show'); document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('act');}); document.getElementById('scr-home').classList.add('act'); }
+    else if (act === 'closeRes') {
+      document.getElementById('m-res').classList.remove('show');
+      document.querySelectorAll('.scr').forEach(function(s) { s.classList.remove('act'); });
+      document.getElementById('scr-home').classList.add('act');
+    }
   });
   document.addEventListener('change', function(e) {
     var el = e.target.closest('[data-act]'); if (!el) return;
-    if (el.getAttribute('data-act') === 'renderTop200') renderTop200();
-    else if (el.getAttribute('data-act') === 'toggleOpt') { ST[el.getAttribute('data-arg')] = el.checked; saveST(); }
-  });
-  document.addEventListener('input', function(e) { if (e.target.id === 'vol-rng') { ST.vol = e.target.value / 100; saveST(); } });
-  document.querySelector('[data-arg="m-puz"]').addEventListener('click', function() {
-    document.getElementById('puz-q').innerText = 'Мат в 1 ход: Белые Крg1, Лd1. Чёрные Крg8, п.f7,g7,h7.';
-    document.getElementById('puz-opts').innerHTML = '<button class="btn btn-sub" onclick="alert(\'✅ Верно! Лd8#\')">Лd8#</button><button class="btn btn-sub" onclick="alert(\'❌ Неверно\')">Лd7</button>';
-  });
+    });
+    var puzBtn = document.querySelector('[data-arg="m-puz"]');
+  if (puzBtn) {
+    puzBtn.onclick = function() {
+      document.getElementById('puz-q').innerText = 'Мат в 1 ход: Белые Крg1, Лd1. Чёрные Крg8.';
+      document.getElementById('puz-opts').innerHTML =
+        '<button class="btn btn-sub" data-act="closeModal" data-arg="m-puz">Лd8# ✅</button>';
+    };
+  }
+  
   buildAvaGrid(); applySkins(); saveST();
     if (!ST.logged) document.getElementById('m-auth').classList.add('show');
     
                                                                                    
-})();3
+})();
 </script>
 </body>
 </html>
