@@ -83,6 +83,9 @@
   .modal.show { display: flex; }
   .mbox { width: 100%; max-width: 400px; background: linear-gradient(170deg, #141d31, #0b101d); border: 1.5px solid var(--brd); border-radius: 22px; padding: 18px; max-height: 88dvh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,0.9); }
   .inp { width: 100%; padding: 11px 13px; border-radius: 13px; border: 1px solid var(--brd-soft); background: rgba(255,255,255,0.07); color: #fff; font-size: 14px; outline: none; margin-bottom: 8px; }
+  .gate { position: fixed !important; inset: 0; background: #070b14; z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 14px; }
+  .gate.show { display: flex !important; }
+  .bracket-scroll { display: flex !important; gap: 14px; overflow-x: auto; padding: 8px 4px; }
   </style>
 </head>
 <body>
@@ -480,11 +483,15 @@
     clearTimeout(el._t); el._t = setTimeout(function() { el.style.display = 'none'; }, 2800);
   }
 
+function mkAva(bg, fg, ico) {
+    var s = '<svg xmlns="http://w3.org" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="' + bg + '"/><circle cx="40" cy="40" r="26" fill="none" stroke="' + fg + '" stroke-width="3"/><text x="40" y="49" font-size="30" text-anchor="middle" fill="' + fg + '">' + ico + '</text></svg>';
+    return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(s)));
+  }
   var AVAS = Array(
-    'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="%2315223d"/><path d="M40 14l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="%23e6b84c"/><rect x="22" y="56" width="36" height="8" rx="4" fill="%2338bdf8"/></svg>',
-    'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="%230f172a"/><circle cx="40" cy="36" r="18" fill="%2338bdf8"/><rect x="28" y="31" width="24" height="8" rx="4" fill="%23050811"/><path d="M22 66c0-10 36-10 36 0" fill="%23e6b84c"/></svg>',
-    'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="%231e1b4b"/><polygon points="40,14 60,34 40,66 20,34" fill="%23e6b84c"/><circle cx="40" cy="36" r="8" fill="%23fff"/></svg>',
-    'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="%23064e3b"/><circle cx="40" cy="40" r="22" fill="%2310b981" stroke="%23e6b84c" stroke-width="4"/><text x="40" y="47" font-size="22" text-anchor="middle" fill="%23fff">♞</text></svg>'
+    mkAva('#15223d', '#e6b84c', '👑'),
+    mkAva('#0f172a', '#38bdf8', '♞'),
+    mkAva('#1e1b4b', '#f59e0b', '💎'),
+    mkAva('#064e3b', '#10b981', '♚')
   );
 
   var defST = {
@@ -508,6 +515,7 @@
     }
   }
   verifyST();
+  if (!ST.ava || (ST.ava.indexOf('base64') === -1 && ST.ava.indexOf('image/jpeg') === -1)) ST.ava = AVAS.at(0);
   function saveST() {
     ST.bal = +Number(ST.bal).toFixed(2);
     ST.demo = +Number(ST.demo).toFixed(2);
@@ -519,20 +527,13 @@
     syncUI();
   }
 
-  var netOk = true, okPings = 0;
+  var netOk = true;
   function checkRealInternet() {
-    if (!navigator.onLine) { netOk = false; okPings = 0; document.getElementById('net-gate').classList.add('show'); return; }
-    fetch('https://cloudflare.com', { mode: 'no-cors', cache: 'no-store' })
-      .then(function() {
-        okPings++;
-        if (okPings >= 1) { netOk = true; document.getElementById('net-gate').classList.remove('show'); }
-      })
-      .catch(function() {
-        okPings = 0; netOk = false;
-        if (!inActiveCallGrace) document.getElementById('net-gate').classList.add('show');
-      });
+    if (!navigator.onLine) { netOk = false; document.getElementById('net-gate').classList.add('show'); }
+    else { netOk = true; document.getElementById('net-gate').classList.remove('show'); }
   }
-  setInterval(checkRealInternet, 5000);
+  window.addEventListener('online', checkRealInternet);
+  window.addEventListener('offline', checkRealInternet);
     var I18N = {
     ru: { quest:'КВЕСТ ДНЯ:', questSub:'Выиграй 2 матча сегодня', disc:'1. ВЫБЕРИТЕ ДИСЦИПЛИНУ', mode:'2. РЕЖИМ, ВРЕМЯ И СТАВКА', play:'⚔️ В БОЙ НА АРЕНУ', you:'ВЫ (БЕЛЫЕ)', opp:'СОПЕРНИК' },
     en: { quest:'DAILY QUEST:', questSub:'Win 2 matches today', disc:'1. SELECT DISCIPLINE', mode:'2. MODE, TIME & STAKE', play:'⚔️ ENTER ARENA', you:'YOU (WHITE)', opp:'OPPONENT' },
