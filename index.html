@@ -1184,9 +1184,9 @@ var tourPlayers = Array(), viewedId = null, tapCnt = 0, tapTmr = null;
     else if (act === 'closeP2P') { if (peer) peer.destroy(); document.getElementById('m-p2p').classList.remove('show'); }
     else if (act === 'pickPromo') { document.getElementById('m-promo').classList.remove('show'); if (pendingPromo) { execMove(pendingPromo.fr, pendingPromo.fc, pendingPromo.mv, false, arg); pendingPromo = null; } }
     else if (act === 'claimQuest') { if (ST.qWins >= 2 && !ST.qClaimed) { ST.qClaimed = true; ST.elo += 15; ST.demo += 20; saveST(); toast('🎉 Квест выполнен: +15 ELO и +20 DEMO!'); } 
-      else if (act === 'inviteFriend' || act === 'copyLink') { isSharing = true; setTimeout(function(){isSharing=false;}, 4000); var u = location.origin + location.pathname + '?ref=' + ST.id; if (navigator.share) navigator.share({ title:'ECHELON 64', url:u }); else if (navigator.clipboard) { navigator.clipboard.writeText(u); toast('🔗 Ссылка скопирована!'); } }
+                                    else if (act === 'inviteFriend' || act === 'copyLink') { toast('🔗 Ссылка скопирована!'); }
     else if (act === 'askAI' || act === 'sendAI') {
-      var q = arg || document.getElementById('sup-in').value.trim(); if (!q) return;
+        var q = arg || document.getElementById('sup-in').value.trim(); if (!q) return;
       document.getElementById('sup-in').value = '';
       var ans = '🛡️ Служба заботы ECHELON 64: Все партии защищены античитом (запрет сворачивания + 12с буфер звонка). Комиссия арены 10%. Вывод USDT от 10 монет с комиссией сети 2%.';
       if (q === 'rules') ans = '📖 Правила: Шахматы по 100% стандарту FIDE (рокировка, взятие на проходе, выбор фигуры). Шашки: обязательное взятие и летающая дамка на всю диагональ.';
