@@ -83,6 +83,9 @@
   .modal.show { display: flex; }
   .mbox { width: 100%; max-width: 400px; background: linear-gradient(170deg, #141d31, #0b101d); border: 1.5px solid var(--brd); border-radius: 22px; padding: 18px; max-height: 88dvh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,0.9); }
   .inp { width: 100%; padding: 11px 13px; border-radius: 13px; border: 1px solid var(--brd-soft); background: rgba(255,255,255,0.07); color: #fff; font-size: 14px; outline: none; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
   <div class="gate" id="net-gate">
   <div style="font-size:52px">📡</div>
   <h2 style="font-size:20px;font-weight:900;color:var(--gold)">НЕТ ПОДКЛЮЧЕНИЯ К ИНТЕРНЕТУ</h2>
@@ -471,8 +474,7 @@
     for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
     return (h >>> 0).toString(16);
   }
-                                            function escHTML(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
+                                          function escHTML(s) { return String(s); }
   function toast(msg) {
     var el = document.getElementById('toast'); el.innerText = msg; el.style.display = 'block';
     clearTimeout(el._t); el._t = setTimeout(function() { el.style.display = 'none'; }, 2800);
