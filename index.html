@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ECHELON 64</title>
+<title>ECHELON 64 — Arena</title>
 <script src="https://cloudflare.com"></script>
 <style>
 :root{
-  --bg:#0b0f19;--card:#131b2e;--brd:#24304a;
+  --bg:#090d16;--card:#121929;--brd:#232f48;
   --gold:#f5c542;--txt:#f8fafc;--mut:#94a3b8;
   --sqL:#e2e8f0;--sqD:#334155;
   --pW1:#ffffff;--pW2:#cbd5e1;--pWB:#64748b;
@@ -21,51 +21,53 @@ body{
 }
 .top{
   display:flex;justify-content:space-between;align-items:center;
-  padding:12px 16px;background:#090d16;border-bottom:1px solid var(--brd);
+  padding:10px 14px;background:#070a11;border-bottom:1px solid var(--brd);
   position:sticky;top:0;z-index:40;
 }
-.logo{font-weight:900;font-size:18px;letter-spacing:1px;color:var(--gold)}
+.logo{font-weight:900;font-size:17px;letter-spacing:1px;color:var(--gold)}
 .pill{
   background:var(--card);border:1px solid var(--brd);
-  padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700;
+  padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800;
+  cursor:pointer;
 }
-.scr{display:none;padding:14px;max-width:520px;margin:0 auto}
+.scr{display:none;padding:12px;max-width:520px;margin:0 auto}
 .scr.act{display:block}
 .card{
   background:var(--card);border:1px solid var(--brd);
-  border-radius:16px;padding:14px;margin-bottom:12px;
+  border-radius:16px;padding:13px;margin-bottom:11px;
 }
-.lbl{font-size:11px;font-weight:800;color:var(--mut);margin-bottom:8px}
+.lbl{font-size:10px;font-weight:800;color:var(--mut);margin-bottom:8px;letter-spacing:.5px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .g5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .opt{
-  background:#0d1322;border:1.5px solid var(--brd);color:var(--txt);
-  padding:10px 8px;border-radius:12px;text-align:center;
-  font-size:13px;font-weight:700;cursor:pointer;
+  background:#0b101d;border:1.5px solid var(--brd);color:var(--txt);
+  padding:9px 6px;border-radius:12px;text-align:center;
+  font-size:12px;font-weight:700;cursor:pointer;
 }
 .opt small{display:block;font-size:10px;color:var(--mut);margin-top:2px}
-.opt.on{border-color:var(--gold);background:rgba(245,197,66,.12);color:var(--gold)}
+.opt.on{border-color:var(--gold);background:rgba(245,197,66,.13);color:var(--gold)}
 .btn{
-  width:100%;padding:14px;border:none;border-radius:14px;
-  font-size:15px;font-weight:900;cursor:pointer;
+  width:100%;padding:13px;border:none;border-radius:14px;
+  font-size:14px;font-weight:900;cursor:pointer;
 }
-.btn-go{background:linear-gradient(135deg,#f5c542,#d97706);color:#090d16}
+.btn-go{background:linear-gradient(135deg,#f5c542,#d97706);color:#070a11}
 .btn-sub{background:#1e293b;color:#fff;border:1px solid var(--brd)}
 .nav{
-  position:fixed;bottom:0;left:0;right:0;height:66px;
-  background:#090d16;border-top:1px solid var(--brd);
+  position:fixed;bottom:0;left:0;right:0;height:64px;
+  background:#070a11;border-top:1px solid var(--brd);
   display:flex;justify-content:space-around;align-items:center;z-index:50;
 }
 .nav-i{
   display:flex;flex-direction:column;align-items:center;
   font-size:10px;font-weight:800;color:var(--mut);cursor:pointer;
 }
-.nav-i span{font-size:20px;margin-bottom:2px}
+.nav-i span{font-size:19px;margin-bottom:2px}
 .nav-i.on{color:var(--gold)}
 .board{
   display:grid;grid-template-columns:repeat(8,1fr);
-  aspect-ratio:1/1;width:100%;max-width:440px;margin:10px auto;
+  aspect-ratio:1/1;width:100%;max-width:440px;margin:8px auto;
   border:3px solid var(--gold);border-radius:10px;overflow:hidden;
 }
 .sq{display:flex;align-items:center;justify-content:center;position:relative}
@@ -73,41 +75,53 @@ body{
 .sq.sel{box-shadow:inset 0 0 0 3px #f5c542}
 .sq.mov::after{
   content:'';width:14px;height:14px;border-radius:50%;
-  background:rgba(245,197,66,.85);
+  background:rgba(245,197,66,.9);
 }
 .pc{
   width:78%;height:78%;border-radius:50%;
   display:flex;align-items:center;justify-content:center;
-  font-weight:900;font-size:15px;box-shadow:0 4px 6px rgba(0,0,0,.5);
+  font-weight:900;font-size:15px;box-shadow:0 4px 7px rgba(0,0,0,.55);
 }
-.pc.w{background:radial-gradient(circle at 30% 30%,var(--pW1),var(--pW2));border:2px solid var(--pWB);color:#0f172a}
-.pc.b{background:radial-gradient(circle at 30% 30%,var(--pB1),var(--pB2));border:2px solid var(--pBB);color:#f8fafc}
+.pc.w{
+  background:radial-gradient(circle at 30% 30%,var(--pW1),var(--pW2));
+  border:2px solid var(--pWB);color:#0f172a;
+}
+.pc.b{
+  background:radial-gradient(circle at 30% 30%,var(--pB1),var(--pB2));
+  border:2px solid var(--pBB);color:#f8fafc;
+}
 .pc.k::after{content:'👑';font-size:16px}
 .chs-pc{font-size:30px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
 .mod{
-  display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);
-  z-index:90;align-items:center;justify-content:center;padding:16px;
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);
+  z-index:90;align-items:center;justify-content:center;padding:14px;
 }
 .mod.show{display:flex}
 .mod-box{
   background:var(--card);border:1px solid var(--gold);
-  border-radius:18px;padding:18px;width:100%;max-width:400px;
+  border-radius:18px;padding:16px;width:100%;max-width:400px;
+  max-height:85vh;overflow-y:auto;
 }
 .hide{display:none!important}
 .toast{
-  position:fixed;top:64px;left:50%;transform:translateX(-50%);
+  position:fixed;top:60px;left:50%;transform:translateX(-50%);
   background:#1e293b;border:1px solid var(--gold);color:#fff;
-  padding:8px 16px;border-radius:20px;font-size:13px;font-weight:700;
+  padding:8px 16px;border-radius:20px;font-size:12px;font-weight:800;
   z-index:120;opacity:0;pointer-events:none;transition:.25s;
 }
 .toast.show{opacity:1}
+.row-top{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:1px solid #1e293b;font-size:13px;
+}
 </style>
 </head>
 <body>
 <div class="toast" id="toast"></div>
 <div class="top">
   <div class="logo" data-act="nav" data-arg="home">♟ ECHELON 64</div>
-  <div style="display:flex;gap:8px;align-items:center">
+  <div style="display:flex;gap:6px;align-items:center">
+    <div class="pill" data-act="openModal" data-arg="m-spin">🎡 Бонус</div>
     <div class="pill" id="top-elo">1200 ELO</div>
     <div class="pill" data-act="openModal" data-arg="m-wal" id="top-bal">100 DEMO</div>
   </div>
@@ -117,7 +131,7 @@ body{
     <div style="display:flex;justify-content:space-between;align-items:center">
       <div>
         <div style="font-weight:900;font-size:16px" id="home-nick">Игрок 🇷🇺</div>
-        <div style="font-size:12px;color:var(--mut)" id="home-stat">Побед: 0 • Серия: 0</div>
+        <div style="font-size:11px;color:var(--mut)" id="home-stat">Побед: 0 • Серия: 0 • Ранг: Новичок</div>
       </div>
       <button class="opt on" data-act="openModal" data-arg="m-quest">🎯 Квесты</button>
     </div>
@@ -132,9 +146,9 @@ body{
     </div>
   </div>
   <div class="card">
-    <div class="lbl">2. РЕЖИМ И ВРЕМЯ</div>
+    <div class="lbl">2. РЕЖИМ И КОНТРОЛЬ ВРЕМЕНИ</div>
     <div class="g2" style="margin-bottom:8px">
-      <div class="opt on" id="m-bot" data-act="setMode" data-arg="bot">🤖 Против ИИ<small>Умный бот</small></div>
+      <div class="opt on" id="m-bot" data-act="setMode" data-arg="bot">🤖 Против ИИ<small>Адаптивный бот</small></div>
       <div class="opt" id="m-frd" data-act="setMode" data-arg="frd">👥 2 Игрока<small>На 1 экране</small></div>
     </div>
     <div class="g3" style="margin-bottom:8px">
@@ -143,7 +157,12 @@ body{
       <div class="opt" id="tc-180" data-act="setTC" data-arg="180">⏳ 3 мин</div>
     </div>
     <div id="bot-cfg">
-      <div class="lbl">СКОРОСТЬ ОТВЕТА ИИ</div>
+      <div class="lbl">УРОВЕНЬ И СКОРОСТЬ ИИ</div>
+      <div class="g3" style="margin-bottom:6px">
+        <div class="opt on" id="lv-1" data-act="setLvl" data-arg="1">Новичок</div>
+        <div class="opt" id="lv-2" data-act="setLvl" data-arg="2">Мастер</div>
+        <div class="opt" id="lv-3" data-act="setLvl" data-arg="3">Гроссмейстер</div>
+      </div>
       <div class="g5">
         <div class="opt on" id="spd-1" data-act="setSpd" data-arg="1">1с</div>
         <div class="opt" id="spd-2" data-act="setSpd" data-arg="2">2с</div>
@@ -157,17 +176,20 @@ body{
 </div>
 
 <div class="scr" id="scr-arena">
-  <div class="card" style="padding:10px">
+  <div class="card" style="padding:9px 12px">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <div style="font-weight:800;font-size:14px" id="opp-title">🤖 Echelon AI</div>
-      <div class="pill" id="tmr-box">00:15</div>
+      <div style="font-weight:800;font-size:13px" id="opp-title">🤖 Echelon AI</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="opt" style="padding:4px 8px" data-act="toggleZen">🧘 Дзен</button>
+        <div class="pill" id="tmr-box">00:15</div>
+      </div>
     </div>
   </div>
   <div class="board" id="board"></div>
-  <div class="card" style="padding:10px">
+  <div class="card" id="arena-panel" style="padding:10px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <div style="font-size:13px;font-weight:700" id="turn-lbl">Ваш ход (Белые)</div>
-      <div style="font-size:12px;color:var(--gold)" id="score-lbl">12 : 12</div>
+      <div style="font-size:13px;font-weight:800" id="turn-lbl">Ход Белых</div>
+      <div style="font-size:12px;color:var(--gold);font-weight:800" id="score-lbl">12 : 12</div>
     </div>
     <div class="g3">
       <button class="opt" data-act="useHint">💡 Подсказка</button>
@@ -201,27 +223,48 @@ body{
 <div class="scr" id="scr-tour">
   <div class="card">
     <div style="font-weight:900;font-size:16px;margin-bottom:6px">🏆 КУБОК ECHELON 64</div>
-    <div style="font-size:13px;color:var(--mut);margin-bottom:12px" id="tour-info">
+    <div style="font-size:12px;color:var(--mut);margin-bottom:10px">
       Победите 3 соперников подряд и заберите +150 DEMO и +40 ELO!
     </div>
-    <div class="g3" style="margin-bottom:12px">
+    <div class="g3" style="margin-bottom:10px">
       <div class="opt on" id="tr-1">1/4 Финала</div>
       <div class="opt" id="tr-2">Полуфинал</div>
       <div class="opt" id="tr-3">Финал 🏆</div>
     </div>
-    <button class="btn btn-go" data-act="startTour">⚔️ ИГРАТЬ РАУНД ТУРНИРА</button>
+    <button class="btn btn-go" data-act="startTour">⚔️ ИГРАТЬ РАУНД КУБКА</button>
+  </div>
+  <div class="card">
+    <div class="lbl">🌍 МИРОВОЙ РЕЙТИНГ ТОП-10</div>
+    <div id="top-list"></div>
   </div>
 </div>
 
 <div class="scr" id="scr-prof">
   <div class="card">
-    <div class="lbl">ВАШ НИКНЕЙМ</div>
-    <input id="in-nick" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--brd);background:#090d16;color:#fff;margin-bottom:10px" placeholder="Введите ник">
+    <div class="lbl">ВАШ НИКНЕЙМ И ФЛАГ</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <select id="in-flag" style="padding:10px;border-radius:10px;border:1px solid var(--brd);background:#070a11;color:#fff">
+        <option value="🇷🇺">🇷🇺</option>
+        <option value="🇰🇿">🇰🇿</option>
+        <option value="🇧🇾">🇧🇾</option>
+        <option value="🇺🇸">🇺🇸</option>
+        <option value="🇩🇪">🇩🇪</option>
+      </select>
+      <input id="in-nick" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--brd);background:#070a11;color:#fff" placeholder="Введите ник">
+    </div>
     <button class="btn btn-go" data-act="saveNick">💾 СОХРАНИТЬ ПРОФИЛЬ</button>
   </div>
   <div class="card">
-    <div class="lbl">ИСТОРИЯ ПОСЛЕДНИХ МАТЧЕЙ</div>
-    <div id="hist-list" style="font-size:13px;color:var(--mut)">Матчей пока нет</div>
+    <div class="lbl">💬 ЧАТ КЛУБА</div>
+    <div id="club-log" style="max-height:110px;overflow-y:auto;font-size:12px;margin-bottom:8px"></div>
+    <div style="display:flex;gap:6px">
+      <input id="club-in" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--brd);background:#070a11;color:#fff" placeholder="Сообщение в клуб...">
+      <button class="opt on" data-act="sendClub">Отпр.</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="lbl">📜 ИСТОРИЯ МАТЧЕЙ</div>
+    <div id="hist-list" style="font-size:12px;color:var(--mut)">Матчей пока нет</div>
   </div>
 </div>
 
@@ -233,20 +276,30 @@ body{
   </div>
 </div>
 
+<div class="mod" id="m-spin">
+  <div class="mod-box" style="text-align:center">
+    <div style="font-weight:900;font-size:16px;margin-bottom:8px">🎡 КОЛЕСО ФОРТУНЫ</div>
+    <div style="font-size:46px;margin:12px 0" id="wheel-ico">🎡</div>
+    <div style="font-size:12px;color:var(--mut);margin-bottom:12px" id="spin-msg">Крутите раз в день и выигрывайте DEMO!</div>
+    <button class="btn btn-go" style="margin-bottom:8px" data-act="doSpin">🎰 КРУТИТЬ КОЛЕСО</button>
+    <button class="btn btn-sub" data-act="closeModal" data-arg="m-spin">Закрыть</button>
+  </div>
+</div>
+
 <div class="mod" id="m-wal">
   <div class="mod-box">
-    <div style="font-weight:900;font-size:16px;margin-bottom:10px">💰 БАЛАНС И БОНУС</div>
-    <div style="font-size:13px;color:var(--mut);margin-bottom:12px">
-      Получите ежедневный бонус +50 DEMO для игры и турниров.
+    <div style="font-weight:900;font-size:16px;margin-bottom:8px">💰 КОШЕЛЁК ECHELON</div>
+    <div style="font-size:12px;color:var(--mut);margin-bottom:12px">
+      Пополните игровой баланс DEMO для участия в турнирах и покупки бонусов.
     </div>
-    <button class="btn btn-go" style="margin-bottom:8px" data-act="claimBonus">🎁 ЗАБРАТЬ +50 DEMO</button>
+    <button class="btn btn-go" style="margin-bottom:8px" data-act="addDemo">➕ ПОПОЛНИТЬ +100 DEMO</button>
     <button class="btn btn-sub" data-act="closeModal" data-arg="m-wal">Закрыть</button>
   </div>
 </div>
 
 <div class="mod" id="m-res">
   <div class="mod-box" style="text-align:center">
-    <div style="font-size:36px;margin-bottom:6px" id="res-ico">🏆</div>
+    <div style="font-size:38px;margin-bottom:6px" id="res-ico">🏆</div>
     <div style="font-weight:900;font-size:20px;margin-bottom:6px" id="res-ttl">ПОБЕДА!</div>
     <div style="font-size:13px;color:var(--gold);margin-bottom:14px" id="res-sub">+15 ELO • +20 DEMO</div>
     <button class="btn btn-go" style="margin-bottom:8px" data-act="rematch">🔄 РЕВАНШ</button>
@@ -257,36 +310,69 @@ body{
 <div class="nav">
   <div class="nav-i on" id="n-home" data-act="nav" data-arg="home"><span>⚔️</span>АРЕНА</div>
   <div class="nav-i" id="n-skins" data-act="nav" data-arg="skins"><span>🎨</span>СКИНЫ</div>
-  <div class="nav-i" id="n-tour" data-act="nav" data-arg="tour"><span>🏆</span>ТУРНИР</div>
+  <div class="nav-i" id="n-tour" data-act="nav" data-arg="tour"><span>🏆</span>КУБОК</div>
   <div class="nav-i" id="n-prof" data-act="nav" data-arg="prof"><span>👤</span>ПРОФИЛЬ</div>
 </div>
 <script>
 (function(){
-  var ST = JSON.parse(localStorage.getItem('ech64_v2') || 'null') || {
-    nick: 'Игрок 🇷🇺', elo: 1200, demo: 100, wins: 0, streak: 0,
-    games: 0, theme: 'cls', skin: 'cls', tourStep: 1,
-    claimed: [], hist: [], bonusDate: ''
+  var ST = JSON.parse(localStorage.getItem('ech64_v3') || 'null') || {
+    nick: 'Игрок', flag: '🇷🇺', elo: 1200, demo: 100,
+    wins: 0, streak: 0, games: 0, theme: 'cls', skin: 'cls',
+    tourStep: 1, claimed: [], hist: [], spinDate: '',
+    club: ['👑 GM_Volkov: Добро пожаловать в клуб ECHELON 64!']
   };
-  var game = 'int', mode = 'bot', tc = 15, spd = 1;
+  var game = 'int', mode = 'bot', tc = 15, spd = 1, lvl = 1;
   var board = [], turn = 'w', sel = null, moves = [];
   var chs = null, over = false, tourRun = false, tmr = null, sec = 15;
 
+  function getRank(e) {
+    if (e >= 1600) return 'Гроссмейстер';
+    if (e >= 1400) return 'Мастер';
+    if (e >= 1250) return 'Кандидат';
+    return 'Новичок';
+  }
+
   function save() {
-    localStorage.setItem('ech64_v2', JSON.stringify(ST));
+    localStorage.setItem('ech64_v3', JSON.stringify(ST));
     document.getElementById('top-elo').innerText = ST.elo + ' ELO';
     document.getElementById('top-bal').innerText = ST.demo + ' DEMO';
-    document.getElementById('home-nick').innerText = ST.nick;
+    document.getElementById('home-nick').innerText = ST.nick + ' ' + ST.flag;
     document.getElementById('home-stat').innerText =
-      'Побед: ' + ST.wins + ' • Серия: ' + ST.streak;
+      'Побед: ' + ST.wins + ' • Серия: ' + ST.streak + ' • ' + getRank(ST.elo);
     document.getElementById('in-nick').value = ST.nick;
+    document.getElementById('in-flag').value = ST.flag;
+
     var hl = document.getElementById('hist-list');
     hl.innerHTML = ST.hist.length ? ST.hist.map(function(x) {
-      return '<div style="padding:4px 0;border-bottom:1px solid #1e293b">' + x + '</div>';
+      return '<div class="row-top">' + x + '</div>';
     }).join('') : 'Матчей пока нет';
+
+    var cl = document.getElementById('club-log');
+    cl.innerHTML = ST.club.map(function(m) {
+      return '<div style="padding:4px 0;border-bottom:1px solid #1e293b">' + m + '</div>';
+    }).join('');
+
     for (var i = 1; i <= 3; i++) {
       var el = document.getElementById('tr-' + i);
       if (el) el.classList.toggle('on', i === ST.tourStep);
     }
+    renderTop();
+  }
+
+  function renderTop() {
+    var bots = [
+      { n: '🇷🇺 GM_Volkov', e: 1840 },
+      { n: '🇺🇸 BlitzKing', e: 1710 },
+      { n: '🇩🇪 BerlinWall', e: 1620 },
+      { n: '🇰🇿 SteppeWolf', e: 1510 },
+      { n: '🇧🇾 MinskTact', e: 1390 },
+      { n: ST.flag + ' ' + ST.nick + ' (Вы)', e: ST.elo }
+    ];
+    bots.sort(function(a, b) { return b.e - a.e; });
+    document.getElementById('top-list').innerHTML = bots.map(function(p, idx) {
+      return '<div class="row-top"><b>#' + (idx + 1) + ' ' + p.n +
+        '</b><span style="color:var(--gold)">' + p.e + ' ELO</span></div>';
+    }).join('');
   }
 
   function toast(txt) {
@@ -297,32 +383,36 @@ body{
 
   function applyLook() {
     var r = document.documentElement.style;
-    var th = {
-      cls: ['#e2e8f0','#334155'], wood: ['#deb887','#8b4513'],
-      emr: ['#a7f3d0','#065f46'], gld: ['#fef08a','#78350f']
-    }[ST.theme] || ['#e2e8f0','#334155'];
-    r.setProperty('--sqL', th[0]); r.setProperty('--sqD', th[1]);
-    var sk = {
-      cls: ['#ffffff','#cbd5e1','#334155','#0f172a'],
-      gld: ['#fef08a','#eab308','#451a03','#1c1917'],
-      cyn: ['#bae6fd','#0284c7','#1e1b4b','#090d16'],
-      rb:  ['#fecdd3','#e11d48','#4c0519','#1f040b']
-    }[ST.skin] || ['#ffffff','#cbd5e1','#334155','#0f172a'];
-    r.setProperty('--pW1', sk[0]); r.setProperty('--pW2', sk[1]);
-    r.setProperty('--pB1', sk[2]); r.setProperty('--pB2', sk[3]);
+    if (ST.theme === 'wood') { r.setProperty('--sqL', '#deb887'); r.setProperty('--sqD', '#8b4513'); }
+    else if (ST.theme === 'emr') { r.setProperty('--sqL', '#a7f3d0'); r.setProperty('--sqD', '#065f46'); }
+    else if (ST.theme === 'gld') { r.setProperty('--sqL', '#fef08a'); r.setProperty('--sqD', '#78350f'); }
+    else { r.setProperty('--sqL', '#e2e8f0'); r.setProperty('--sqD', '#334155'); }
+
+    if (ST.skin === 'gld') {
+      r.setProperty('--pW1', '#fef08a'); r.setProperty('--pW2', '#eab308');
+      r.setProperty('--pB1', '#451a03'); r.setProperty('--pB2', '#1c1917');
+    } else if (ST.skin === 'cyn') {
+      r.setProperty('--pW1', '#bae6fd'); r.setProperty('--pW2', '#0284c7');
+      r.setProperty('--pB1', '#1e1b4b'); r.setProperty('--pB2', '#090d16');
+    } else if (ST.skin === 'rb') {
+      r.setProperty('--pW1', '#fecdd3'); r.setProperty('--pW2', '#e11d48');
+      r.setProperty('--pB1', '#4c0519'); r.setProperty('--pB2', '#1f040b');
+    } else {
+      r.setProperty('--pW1', '#ffffff'); r.setProperty('--pW2', '#cbd5e1');
+      r.setProperty('--pB1', '#334155'); r.setProperty('--pB2', '#0f172a');
+    }
   }
 
   function renderQuests() {
     var qs = [
       { id: 'q1', t: 'Сыграть 1 партию', cur: ST.games, g: 1, rew: 25 },
       { id: 'q2', t: 'Одержать 1 победу', cur: ST.wins, g: 1, rew: 40 },
-      { id: 'q3', t: 'Набрать 1220 ELO', cur: ST.elo, g: 1220, rew: 60 }
+      { id: 'q3', t: 'Набрать 1230 ELO', cur: ST.elo, g: 1230, rew: 60 }
     ];
     document.getElementById('quest-list').innerHTML = qs.map(function(q) {
       var ok = q.cur >= q.g && ST.claimed.indexOf(q.id) === -1;
       var dn = ST.claimed.indexOf(q.id) !== -1;
-      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #24304a">' +
-        '<div><div style="font-size:13px;font-weight:700">' + q.t + '</div>' +
+      return '<div class="row-top"><div><b>' + q.t + '</b>' +
         '<div style="font-size:11px;color:var(--gold)">+' + q.rew + ' DEMO</div></div>' +
         '<button class="opt ' + (ok ? 'on' : '') + '" data-act="claimQ" data-arg="' + q.id + '">' +
         (dn ? 'Готово ✅' : (ok ? 'Забрать' : q.cur + '/' + q.g)) + '</button></div>';
@@ -362,11 +452,13 @@ body{
   function getPieceMoves(r, c) {
     var p = board[r][c]; if (!p) return [];
     var caps = [], steps = [];
-    var dirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
+    var drs = [-1, -1, 1, 1];
+    var dcs = [-1, 1, -1, 1];
     var fly = p.k && (game === 'int' || game === 'rus');
-    dirs.forEach(function(d) {
+    for (var i = 0; i < 4; i++) {
+      var dr = drs[i], dc = dcs[i];
       if (fly) {
-        var nr = r + d[0], nc = c + d[1], met = null;
+        var nr = r + dr, nc = c + dc, met = null;
         while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
           var cell = board[nr][nc];
           if (!cell) {
@@ -375,26 +467,26 @@ body{
           } else if (cell.s !== p.s && !met) {
             met = { r: nr, c: nc };
           } else break;
-          nr += d[0]; nc += d[1];
+          nr += dr; nc += dc;
         }
       } else {
-        var r1 = r + d[0], c1 = c + d[1];
+        var r1 = r + dr, c1 = c + dc;
         if (r1 >= 0 && r1 < 8 && c1 >= 0 && c1 < 8) {
           if (!board[r1][c1]) {
-            if (p.k || (p.s === 'w' && d[0] < 0) || (p.s === 'b' && d[0] > 0)) {
+            if (p.k || (p.s === 'w' && dr < 0) || (p.s === 'b' && dr > 0)) {
               steps.push({ r: r1, c: c1 });
             }
           } else if (board[r1][c1].s !== p.s) {
-            var r2 = r1 + d[0], c2 = c1 + d[1];
+            var r2 = r1 + dr, c2 = c1 + dc;
             if (r2 >= 0 && r2 < 8 && c2 >= 0 && c2 < 8 && !board[r2][c2]) {
-              if (p.k || game === 'rus' || game === 'int' || (p.s === 'w' && d[0] < 0) || (p.s === 'b' && d[0] > 0)) {
+              if (p.k || game === 'rus' || game === 'int' || (p.s === 'w' && dr < 0) || (p.s === 'b' && dr > 0)) {
                 caps.push({ r: r2, c: c2, cap: { r: r1, c: c1 } });
               }
             }
           }
         }
       }
-    });
+    }
     return caps.length ? caps : steps;
   }
 
@@ -445,16 +537,15 @@ body{
         el.appendChild(sq);
       }
     }
-    document.getElementById('turn-lbl').innerText =
-      turn === 'w' ? 'Ход Белых' : 'Ход Чёрных';
-    document.getElementById('score-lbl').innerText =
-      game === 'chs' ? 'FIDE' : (wc + ' : ' + bc);
+    document.getElementById('turn-lbl').innerText = turn === 'w' ? 'Ход Белых' : 'Ход Чёрных';
+    document.getElementById('score-lbl').innerText = game === 'chs' ? 'FIDE' : (wc + ' : ' + bc);
   }
 
   function doMove(fr, fc, mv) {
     if (game === 'chs') {
-      var sqF = 'abcdefgh'[fc] + (8 - fr);
-      var sqT = 'abcdefgh'[mv.c] + (8 - mv.r);
+      var cols = 'abcdefgh';
+      var sqF = cols.charAt(fc) + (8 - fr);
+      var sqT = cols.charAt(mv.c) + (8 - mv.r);
       chs.move({ from: sqF, to: sqT, promotion: 'q' });
       sel = null; moves = [];
       if (chs.game_over()) {
@@ -471,50 +562,3 @@ body{
       sel = null; moves = [];
       if (mv.cap) {
         var next = getPieceMoves(mv.r, mv.c).filter(function(x) { return !!x.cap; });
-        if (next.length) {
-          sel = { r: mv.r, c: mv.c }; moves = next;
-          draw();
-          if (mode === 'bot' && turn === 'b') {
-            setTimeout(function() { doMove(mv.r, mv.c, next[0]); }, 350);
-          }
-          return;
-        }
-      }
-      turn = turn === 'w' ? 'b' : 'w';
-      var rem = getAllMoves(turn);
-      if (!rem.length) {
-        draw();
-        var winSide = game === 'giv' ? turn : (turn === 'w' ? 'b' : 'w');
-        finish(winSide, 'Партия окончена!');
-        return;
-      }
-    }
-    sec = tc; draw();
-    if (mode === 'bot' && turn === 'b' && !over) {
-      setTimeout(botStep, spd * 1000);
-    }
-  }
-
-  function botStep() {
-    if (over || turn !== 'b') return;
-    if (game === 'chs') {
-      var ms = chs.moves({ verbose: true });
-      if (!ms.length) return;
-      var m = ms[Math.floor(Math.random() * ms.length)];
-      var fc = 'abcdefgh'.indexOf(m.from[0]), fr = 8 - parseInt(m.from[1]);
-      var tc2 = 'abcdefgh'.indexOf(m.to[0]), tr = 8 - parseInt(m.to[1]);
-      doMove(fr, fc, { r: tr, c: tc2 });
-    } else {
-      var all = getAllMoves('b');
-      if (!all.length) return;
-      var pick = all[Math.floor(Math.random() * all.length)];
-      doMove(pick.fr, pick.fc, pick.to);
-    }
-  }
-
-  function finish(win, reason) {
-    over = true; clearInterval(tmr); ST.games++;
-    var isWin = win === 'w';
-    if (isWin) {
-      ST.wins++; ST.streak++; ST.elo += 15; ST.demo += 20;
-      if (tourRun) {
