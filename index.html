@@ -589,10 +589,11 @@ function mkAva(bg, fg, ico) {
   function buildAvaGrid() {
     var box = document.getElementById('ava-grid');
     var html = '<label class="opt" style="border-color:var(--gold);color:var(--gold);font-weight:900;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center">📷<span>Фото</span><input type="file" id="gal-in" accept="image/*" style="display:none"></label>';
-    AVAS.forEach(function(u, idx) {
-      html += '<div class="opt" data-act="setAva" data-arg="' + idx + '" style="padding:4px"><img src="' + u + '" style="width:36px;height:36px;border-radius:9px"></div>';
-    });
+        for (var i = 0; i < AVAS.length; i++) {
+      html += '<div class="opt" data-act="setAva" data-arg="' + i + '" style="padding:4px"><img src="' + AVAS.at(i) + '" style="width:36px;height:36px;border-radius:9px"></div>';
+    }
     box.innerHTML = html;
+
     document.getElementById('gal-in').onchange = function(ev) {
       var f = ev.target.files.item(0); if (!f) return;
       var rd = new FileReader();
@@ -615,19 +616,20 @@ function mkAva(bg, fg, ico) {
   var isP2P = false, mySide = 'w', peer = null, conn = null, lastMoveTs = 0, hintsLeft = 2;
   var zenMode = false, tourMode = false, tourSize = 4, tourRound = 0, inActiveCallGrace = false, callCount = 0;
 
+  function mkChs(col, sym) {
+    var c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    var x = c.getContext('2d');
+    x.beginPath(); x.arc(32, 34, 24, 0, Math.PI * 2);
+    x.fillStyle = col === 'w' ? '#fffdf7' : '#182030'; x.fill();
+    x.lineWidth = 3; x.strokeStyle = col === 'w' ? '#92400e' : '#e6b84c'; x.stroke();
+    x.fillStyle = col === 'w' ? '#1e293b' : '#fde68a';
+    x.font = 'bold 34px serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(sym, 32, 36);
+    return c.toDataURL('image/png');
+  }
   var CHS_SVG = {
-    wp: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><circle cx="22.5" cy="14" r="5" fill="%23fff" stroke="%23000" stroke-width="2"/><path d="M15 36h15l-3-14h-9z" fill="%23fff" stroke="%23000" stroke-width="2"/></svg>',
-    wr: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M12 36h21v-4H12zm2-4l2-15h13l2 15zm-2-15V11h4v3h4v-3h5v3h4v-3h4v6z" fill="%23fff" stroke="%23000" stroke-width="2"/></svg>',
-    wn: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M14 36h18v-4H14zm2-4c0-8 4-14 10-16l-2-5-6 3c-4 2-6 8-6 18z" fill="%23fff" stroke="%23000" stroke-width="2"/></svg>',
-    wb: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><circle cx="22.5" cy="9" r="3" fill="%23fff" stroke="%23000" stroke-width="2"/><path d="M14 36h17l-3-16c-3-5-8-5-11 0z" fill="%23fff" stroke="%23000" stroke-width="2"/></svg>',
-    wq: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M13 36h19l3-19-7 7-5.5-11-5.5 11-7-7z" fill="%23fff" stroke="%23000" stroke-width="2"/></svg>',
-    wk: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M21 6h3v6h-3zm-3 3h9v3h-9zM14 36h17l2-18-10.5 4L12 18z" fill="%23fff" stroke="%23000" stroke-width="2"/></svg>',
-    bp: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><circle cx="22.5" cy="14" r="5" fill="%231e293b" stroke="%23e6b84c" stroke-width="2"/><path d="M15 36h15l-3-14h-9z" fill="%231e293b" stroke="%23e6b84c" stroke-width="2"/></svg>',
-    br: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M12 36h21v-4H12zm2-4l2-15h13l2 15zm-2-15V11h4v3h4v-3h5v3h4v-3h4v6z" fill="%231e293b" stroke="%23e6b84c" stroke-width="2"/></svg>',
-    bn: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M14 36h18v-4H14zm2-4c0-8 4-14 10-16l-2-5-6 3c-4 2-6 8-6 18z" fill="%231e293b" stroke="%23e6b84c" stroke-width="2"/></svg>',
-    bb: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><circle cx="22.5" cy="9" r="3" fill="%231e293b" stroke="%23e6b84c" stroke-width="2"/><path d="M14 36h17l-3-16c-3-5-8-5-11 0z" fill="%231e293b" stroke="%23e6b84c" stroke-width="2"/></svg>',
-    bq: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M13 36h19l3-19-7 7-5.5-11-5.5 11-7-7z" fill="%231e293b" stroke="%23e6b84c" stroke-width="2"/></svg>',
-    bk: 'data:image/svg+xml;utf8,<svg xmlns="http://w3.org" viewBox="0 0 45 45"><path d="M21 6h3v6h-3zm-3 3h9v3h-9zM14 36h17l2-18-10.5 4L12 18z" fill="%231e293b" stroke="%23e6b84c" stroke-width="2"/></svg>'
+    wp: mkChs('w','♟'), wr: mkChs('w','♜'), wn: mkChs('w','♞'), wb: mkChs('w','♝'), wq: mkChs('w','♛'), wk: mkChs('w','♚'),
+    bp: mkChs('b','♟'), br: mkChs('b','♜'), bn: mkChs('b','♞'), bb: mkChs('b','♝'), bq: mkChs('b','♛'), bk: mkChs('b','♚')
   };
 
   function sqName(r, c) { return 'abcdefgh'.charAt(c) + (8 - r); }
