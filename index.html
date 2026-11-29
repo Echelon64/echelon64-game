@@ -460,6 +460,9 @@
   <button class="btn btn-main" data-act="closeRes">ПРОДОЛЖИТЬ</button>
 </div></div>
   <script>
+    window.onerror = function(msg, src, line) {
+  alert('ОШИБКА НА СТРОКЕ ' + line + ': ' + msg);
+};
 (function(){
   'use strict';
   var SALT = 'ECH64_VIP_2026';
