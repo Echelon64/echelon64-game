@@ -562,3 +562,217 @@ body{
       sel = null; moves = [];
       if (mv.cap) {
         var next = getPieceMoves(mv.r, mv.c).filter(function(x) { return !!x.cap; });
+        if (next.length) {
+          sel = { r: mv.r, c: mv.c }; moves = next;
+          draw();
+          if (mode === 'bot' && turn === 'b') {
+            setTimeout(function() { doMove(mv.r, mv.c, next); }, 350);
+          }
+          return;
+        }
+      }
+      turn = turn === 'w' ? 'b' : 'w';
+      var rem = getAllMoves(turn);
+      if (!rem.length) {
+        draw();
+        var winSide = game === 'giv' ? turn : (turn === 'w' ? 'b' : 'w');
+        finish(winSide, 'Партия окончена!');
+        return;
+      }
+    }
+    sec = tc; draw();
+    if (mode === 'bot' && turn === 'b' && !over) {
+      setTimeout(botStep, spd * 1000);
+    }
+  }
+
+  function botStep() {
+    if (over || turn !== 'b') return;
+    var cols = 'abcdefgh';
+    if (game === 'chs') {
+      var ms = chs.moves({ verbose: true });
+      if (!ms.length) return;
+      var caps = ms.filter(function(x) { return !!x.captured; });
+      var pool = (lvl > 1 && caps.length) ? caps : ms;
+      var m = pool[Math.floor(Math.random() * pool.length)];
+      var fc = cols.indexOf(m.from.charAt(0)), fr = 8 - parseInt(m.from.charAt(1));
+      var tc2 = cols.indexOf(m.to.charAt(0)), tr = 8 - parseInt(m.to.charAt(1));
+      doMove(fr, fc, { r: tr, c: tc2 });
+    } else {
+      var all = getAllMoves('b');
+      if (!all.length) return;
+      var pick = all[Math.floor(Math.random() * all.length)];
+      doMove(pick.fr, pick.fc, pick.to);
+    }
+  }
+
+  function finish(win, reason) {
+    over = true; clearInterval(tmr); ST.games++;
+    var isWin = win === 'w';
+    if (isWin) {
+      ST.wins++; ST.streak++; ST.elo += 15; ST.demo += 20;
+      if (tourRun) {
+        ST.tourStep++;
+        if (ST.tourStep > 3) {
+          ST.tourStep = 1; ST.demo += 150; ST.elo += 40;
+          reason = 'КУБОК ВАШ! +150 DEMO';
+        }
+      }
+    } else if (win === 'b') {
+      ST.streak = 0; ST.elo = Math.max(800, ST.elo - 10);
+      if (tourRun) ST.tourStep = 1;
+    }
+    ST.hist.unshift((isWin ? '🏆 Победа' : '❌ Поражение') + ' • ' + reason);
+    if (ST.hist.length > 10) ST.hist.pop();
+    save();
+    document.getElementById('res-ico').innerText = isWin ? '🏆' : '⚔️';
+    document.getElementById('res-ttl').innerText = isWin ? 'ПОБЕДА!' : 'МАТЧ ЗАВЕРШЁН';
+    document.getElementById('res-sub').innerText = reason;
+    document.getElementById('m-res').classList.add('show');
+  }
+
+  document.getElementById('board').addEventListener('click', function(e) {
+    if (over || (mode === 'bot' && turn === 'b')) return;
+    var sq = e.target.closest('.sq'); if (!sq) return;
+    var r = parseInt(sq.getAttribute('data-r'));
+    var c = parseInt(sq.getAttribute('data-c'));
+    var hit = moves.find(function(m) { return m.r === r && m.c === c; });
+    if (sel && hit) { doMove(sel.r, sel.c, hit); return; }
+    var cols = 'abcdefgh';
+    if (game === 'chs') {
+      var f = cols.charAt(c) + (8 - r);
+      var p = chs.get(f);
+      if (p && p.color === turn) {
+        sel = { r: r, c: c };
+        moves = chs.moves({ square: f, verbose: true }).map(function(m) {
+          return { r: 8 - parseInt(m.to.charAt(1)), c: cols.indexOf(m.to.charAt(0)) };
+        });
+        draw();
+      }
+    } else {
+      var all = getAllMoves(turn);
+      var my = all.filter(function(x) { return x.fr === r && x.fc === c; });
+      if (my.length) {
+        sel = { r: r, c: c };
+        moves = my.map(function(x) { return x.to; });
+        draw();
+      }
+    }
+  });
+
+  document.addEventListener('click', function(e) {
+    var el = e.target.closest('[data-act]'); if (!el) return;
+    var act = el.getAttribute('data-act');
+    var arg = el.getAttribute('data-arg');
+    if (act === 'nav') {
+      document.querySelectorAll('.scr').forEach(function(s) { s.classList.remove('act'); });
+      document.querySelectorAll('.nav-i').forEach(function(n) { n.classList.remove('on'); });
+      document.getElementById('scr-' + arg).classList.add('act');
+      var ni = document.getElementById('n-' + arg); if (ni) ni.classList.add('on');
+    } else if (act === 'openModal') {
+      if (arg === 'm-quest') renderQuests();
+      document.getElementById(arg).classList.add('show');
+    } else if (act === 'closeModal') {
+      document.getElementById(arg).classList.remove('show');
+    } else if (act === 'setGame') {
+      game = arg;
+      ['int','rus','giv','chs'].forEach(function(x) {
+        document.getElementById('g-' + x).classList.toggle('on', x === arg);
+      });
+    } else if (act === 'setMode') {
+      mode = arg;
+      ['bot','frd'].forEach(function(x) {
+        document.getElementById('m-' + x).classList.toggle('on', x === arg);
+      });
+      document.getElementById('bot-cfg').classList.toggle('hide', arg !== 'bot');
+    } else if (act === 'setTC') {
+      tc = parseInt(arg);
+      ['15','30','180'].forEach(function(x) {
+        document.getElementById('tc-' + x).classList.toggle('on', x === arg);
+      });
+    } else if (act === 'setLvl') {
+      lvl = parseInt(arg);
+      ['1','2','3'].forEach(function(x) {
+        document.getElementById('lv-' + x).classList.toggle('on', x === arg);
+      });
+    } else if (act === 'setSpd') {
+      spd = parseInt(arg);
+      ['1','2','3','4','5'].forEach(function(x) {
+        document.getElementById('spd-' + x).classList.toggle('on', x === arg);
+      });
+    } else if (act === 'startMatch' || act === 'startTour') {
+      tourRun = (act === 'startTour');
+      document.getElementById('opp-title').innerText =
+        tourRun ? '🏆 Соперник Кубка' : (mode === 'frd' ? '👥 Игрок 2' : '🤖 Echelon AI');
+      document.querySelectorAll('.scr').forEach(function(s) { s.classList.remove('act'); });
+      document.getElementById('scr-arena').classList.add('act');
+      initBoard();
+    } else if (act === 'toggleZen') {
+      document.getElementById('arena-panel').classList.toggle('hide');
+    } else if (act === 'useHint') {
+      var all = getAllMoves(turn);
+      if (all.length) toast('💡 Выберите подсвеченную фигуру!');
+    } else if (act === 'offerDraw') {
+      if (mode === 'bot') toast('🤖 ИИ отклонил ничью!');
+      else finish('draw', 'Ничья по соглашению');
+    } else if (act === 'exitArena') {
+      clearInterval(tmr);
+      document.querySelectorAll('.scr').forEach(function(s) { s.classList.remove('act'); });
+      document.getElementById('scr-home').classList.add('act');
+    } else if (act === 'setTheme') {
+      ST.theme = arg;
+      ['cls','wood','emr','gld'].forEach(function(x) {
+        document.getElementById('th-' + x).classList.toggle('on', x === arg);
+      });
+      applyLook(); save();
+    } else if (act === 'setSkin') {
+      ST.skin = arg;
+      ['cls','gld','cyn','rb'].forEach(function(x) {
+        document.getElementById('ps-' + x).classList.toggle('on', x === arg);
+      });
+      applyLook(); save();
+    } else if (act === 'saveNick') {
+      var v = document.getElementById('in-nick').value.trim();
+      if (v.length >= 2) {
+        ST.nick = v;
+        ST.flag = document.getElementById('in-flag').value;
+        save(); toast('✅ Профиль сохранён!');
+      }
+    } else if (act === 'sendClub') {
+      var ci = document.getElementById('club-in');
+      if (ci.value.trim()) {
+        ST.club.unshift(ST.flag + ' ' + ST.nick + ': ' + ci.value.trim());
+        if (ST.club.length > 15) ST.club.pop();
+        ci.value = ''; save();
+      }
+    } else if (act === 'doSpin') {
+      var d = new Date().toDateString();
+      if (ST.spinDate === d) { toast('Вы уже крутили сегодня!'); return; }
+      ST.spinDate = d; ST.demo += 50; ST.elo += 10; save();
+      document.getElementById('spin-msg').innerText = '🎉 Выигрыш: +50 DEMO и +10 ELO!';
+      toast('🎡 +50 DEMO!');
+    } else if (act === 'addDemo') {
+      ST.demo += 100; save(); toast('💰 +100 DEMO зачислено!');
+    } else if (act === 'claimQ') {
+      if (ST.claimed.indexOf(arg) === -1) {
+        ST.claimed.push(arg); ST.demo += 35; save(); renderQuests(); toast('🎉 +35 DEMO получено!');
+      }
+    } else if (act === 'rematch') {
+      document.getElementById('m-res').classList.remove('show');
+      initBoard();
+    } else if (act === 'closeRes') {
+      document.getElementById('m-res').classList.remove('show');
+      document.querySelectorAll('.scr').forEach(function(s) { s.classList.remove('act'); });
+      document.getElementById('scr-home').classList.add('act');
+    }
+  });
+
+  document.querySelectorAll('[data-act]').forEach(function(el) {
+    el.onclick = function() {};
+  });
+
+  applyLook(); save();
+})();
+</script>
+</body>
+</html>
