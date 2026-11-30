@@ -3162,7 +3162,8 @@ ProfileTerminal.bindView = function () {
    Section 24: Quantitative Equity & ELO Performance Chart (SVG Engine)
    ========================================================================== */
 var PerformanceChart = {
-  history:,
+  history: '1120|1134|1128|1145|1151|1163'.split('|').map(Number),
+
 
   pushPoint: function (newElo) {
     this.history.push(Number(newElo) || st.elo.all);
