@@ -3,271 +3,1194 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ECHELON 64 — 3D PvP Arena</title>
+<title>ECHELON 64 — High-Stakes PvP Terminal</title>
 <style>
+:root{
+  --bg-main:#06080d;
+  --bg-card:#0d121c;
+  --bg-card-alt:#121826;
+  --border:#1e2638;
+  --border-gold:#9a7414;
+  --gold:#d4af37;
+  --gold-light:#f3e5ab;
+  --emerald:#10b981;
+  --crimson:#ef4444;
+  --text-main:#f8fafc;
+  --text-muted:#64748b;
+}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:#090d16;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding-bottom:74px;user-select:none}
+body{background:var(--bg-main);color:var(--text-main);font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,sans-serif;padding-bottom:76px;user-select:none;overflow-x:hidden;letter-spacing:.15px}
 .hide{display:none!important}
-.card{background:linear-gradient(145deg,#131b2e,#0d1322);border:1px solid #1e293b;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
-.btn{border:none;border-radius:12px;font-weight:800;cursor:pointer;transition:transform .1s}
-.btn:active{transform:scale(.97)}
-.gold{background:linear-gradient(135deg,#fbbf24,#d97706);color:#090d16;box-shadow:0 4px 12px rgba(245,158,11,.3)}
-.sub{background:#1e293b;color:#e2e8f0;border:1px solid #334155}
-.pill{background:#1e293b;border:1px solid #334155;border-radius:20px;padding:6px 11px;font-size:12px;font-weight:700;color:#fff}
-.nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:#0b101d;border-top:1px solid #1e293b;display:flex;z-index:90}
-.ni{flex:1;background:none;border:none;color:#64748b;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.ni.on{color:#fbbf24}
-.mod{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
-.mbox{background:#111827;border:1px solid #334155;border-radius:18px;padding:16px;width:100%;max-width:420px}
-.brd{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1/1;border:4px solid #b45309;border-radius:12px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.7),inset 0 0 10px rgba(0,0,0,.5)}
-.sq{display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
-.sq.l{background:linear-gradient(135deg,#f1f5f9,#cbd5e1)}
-.sq.d{background:linear-gradient(135deg,#1e3a8a,#172554)}
-.sq.sel{box-shadow:inset 0 0 0 3px #fbbf24;background:#ca8a04!important}
-.pc{width:78%;height:78%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;transition:transform .15s}
-.pc.w{background:radial-gradient(circle at 30% 30%,#ffffff,#e2e8f0 60%,#94a3b8);box-shadow:0 5px 0 #64748b,0 7px 10px rgba(0,0,0,.6);border:1px solid #fff;color:#0f172a}
-.pc.b{background:radial-gradient(circle at 30% 30%,#475569,#1e293b 60%,#090d16);box-shadow:0 5px 0 #020617,0 7px 10px rgba(0,0,0,.8);border:1px solid #64748b;color:#fbbf24}
-.ch{font-size:32px;line-height:1;filter:drop-shadow(0 4px 3px rgba(0,0,0,.65))}
-.ch.w{color:#ffffff;text-shadow:0 2px 0 #94a3b8}
-.ch.b{color:#1e293b;text-shadow:0 1px 0 #64748b,-1px -1px 0 #fbbf24,1px -1px 0 #fbbf24,-1px 1px 0 #fbbf24,1px 1px 0 #fbbf24}
+.card{background:linear-gradient(165deg,var(--bg-card-alt),var(--bg-card));border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 12px 30px rgba(0,0,0,.65)}
+.card-gold{border-color:rgba(212,175,55,.45);box-shadow:0 12px 32px rgba(0,0,0,.7),inset 0 1px 0 rgba(212,175,55,.15)}
+.btn{border:none;border-radius:9px;font-weight:700;cursor:pointer;transition:transform .1s,filter .15s;letter-spacing:.4px;font-size:13px}
+.btn:active{transform:scale(.98)}
+.gold{background:linear-gradient(135deg,#e5c158,#c59b27 55%,#8a6608);color:#06080d;box-shadow:0 4px 16px rgba(197,155,39,.25)}
+.sub{background:#161e2e;color:#cbd5e1;border:1px solid #28334a}
+.danger{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.35)}
+.pill{background:#121826;border:1px solid #28334a;border-radius:6px;padding:6px 10px;font-size:11px;font-weight:700;color:#e2e8f0;letter-spacing:.5px}
+.lbl{font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:rgba(6,8,13,.97);backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex;z-index:90}
+.ni{flex:1;background:none;border:none;color:var(--text-muted);font-size:9px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-transform:uppercase;letter-spacing:.6px}
+.ni svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7}
+.ni.on{color:var(--gold)}
+.mod{position:fixed;inset:0;background:rgba(2,4,8,.92);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.mbox{background:#0d121c;border:1px solid #28334a;border-radius:14px;padding:16px;width:100%;max-width:430px;max-height:88vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.9)}
+.brd-frame{padding:9px;background:linear-gradient(145deg,#332112,#1a1008 65%,#0f0804);border-radius:12px;box-shadow:0 20px 45px rgba(0,0,0,.85),inset 0 1px 0 rgba(212,175,55,.3);margin-bottom:10px}
+.brd{display:grid;grid-template-columns:repeat(8,1fr);width:100%;border:1px solid var(--border-gold);border-radius:6px;overflow:hidden}
+.sq{aspect-ratio:1/1;width:100%;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;overflow:hidden}
+.sq.l{background:linear-gradient(135deg,#e2e8f0,#cbd5e1 75%,#94a3b8)}
+.sq.d{background:linear-gradient(135deg,#1e293b,#0f172a 75%,#090d16)}
+.sq.sel{box-shadow:inset 0 0 0 2px var(--gold);background:radial-gradient(circle,#8a6608,#3b2614)!important}
+.sq.last{box-shadow:inset 0 0 0 2px rgba(212,175,55,.45)}
+.sq.mv::after{content:'';width:24%;height:24%;border-radius:50%;background:var(--emerald);box-shadow:0 0 10px rgba(16,185,129,.85)}
+.crd{position:absolute;font-size:8px;font-weight:700;opacity:.55;pointer-events:none}
+.crd.r{top:2px;left:3px}
+.crd.f{bottom:1px;right:3px}
+.svg-pc{width:82%;height:82%;filter:drop-shadow(0 5px 4px rgba(0,0,0,.85));pointer-events:none;transition:transform .12s}
+.row{display:flex;justify-content:space-between;align-items:center;background:#080b12;border:1px solid #182032;padding:10px 12px;border-radius:9px;margin-bottom:6px;font-size:12px}
 </style>
 </head>
 <body>
-<div id="spl" style="position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 35%,#1e3a8a,#090d16 75%);display:flex;flex-direction:column;align-items:center;justify-content:center">
-  <div style="font-size:58px;margin-bottom:8px">♟️👑</div>
-  <div style="font-size:32px;font-weight:900;color:#fbbf24;letter-spacing:1px">ECHELON 64</div>
-  <div style="background:#10b981;color:#fff;font-weight:900;font-size:12px;padding:4px 16px;border-radius:20px;margin:6px 0 24px">3D PVP ARENA</div>
-  <div style="width:220px;height:8px;background:#1e293b;border-radius:10px;overflow:hidden"><div id="spb" style="width:20%;height:100%;background:#fbbf24;transition:width .2s"></div></div>
+<div id="spl" style="position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 35%,#131c31,#06080d 80%);display:flex;flex-direction:column;align-items:center;justify-content:center">
+  <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.4" style="margin-bottom:14px"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
+  <div style="font-size:28px;font-weight:900;color:#f8fafc;letter-spacing:5px">ECHELON 64</div>
+  <div style="color:#d4af37;font-weight:700;font-size:10px;padding:4px 14px;border:1px solid rgba(212,175,55,.4);border-radius:4px;margin:10px 0 28px;letter-spacing:3px">INSTITUTIONAL PVP TERMINAL</div>
+  <div style="width:220px;height:3px;background:#1e2638;border-radius:2px;overflow:hidden"><div id="spb" style="width:20%;height:100%;background:#d4af37;transition:width .2s"></div></div>
 </div>
-<header style="position:sticky;top:0;z-index:80;background:rgba(9,13,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid #1e293b;padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
-  <b style="color:#fbbf24;font-size:15px">♟ ECHELON 64</b>
-  <div style="display:flex;gap:6px">
-    <button class="pill" id="bai">🤖 ИИ</button>
+<header style="position:sticky;top:0;z-index:80;background:rgba(6,8,13,.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+  <div style="display:flex;align-items:center;gap:8px">
+    <div style="width:8px;height:8px;background:var(--gold);transform:rotate(45deg)"></div>
+    <b style="color:#f8fafc;font-size:14px;letter-spacing:1.8px">ECHELON 64</b>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center">
+    <button class="pill" id="bsnd">SND ON</button>
+    <button class="pill" id="bai" style="color:var(--gold);border-color:rgba(212,175,55,.4)">AI</button>
     <span class="pill" id="belo">1163 ELO</span>
-    <button class="pill" id="bbal" style="border-color:#f59e0b;color:#fbbf24">100 DEMO</button>
+    <button class="pill" id="bbal" style="border-color:var(--border-gold);color:#f3e5ab">100 DEMO</button>
   </div>
 </header>
 <main id="app" style="padding:12px;max-width:460px;margin:0 auto"></main>
 <div id="mod" class="mod hide"></div>
 <nav class="nav">
-  <button class="ni on" data-t="home">⚔️<span>Арена</span></button>
-  <button class="ni" data-t="puz">🧩<span>Задачи</span></button>
-  <button class="ni" data-t="alb">🎨<span>Альбом</span></button>
-  <button class="ni" data-t="clb">🛡️<span>Клубы</span></button>
-  <button class="ni" data-t="frd">👥<span>Друзья</span></button>
-  <button class="ni" data-t="prf">👤<span>Профиль</span></button>
+  <button class="ni on" data-t="home"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Арена</span></button>
+  <button class="ni" data-t="puz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Задачи</span></button>
+  <button class="ni" data-t="alb"><svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span>Активы</span></button>
+  <button class="ni" data-t="clb"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Клубы</span></button>
+  <button class="ni" data-t="frd"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Партнёры</span></button>
+  <button class="ni" data-t="prf"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Профиль</span></button>
 </nav>
-<script>
-var st = {name:'Игрок', cur:'DEMO', demo:100, usdt:0, bet:25, disc:'Шахматы FIDE', elo:1163, dup:0};
-var actx = null;
-function sfx(f, d){
-  try{
-    if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    if(actx.state === 'suspended') actx.resume();
-    var o = actx.createOscillator(), g = actx.createGain();
-    o.type = 'triangle'; o.frequency.value = f;
-    g.gain.setValueAtTime(0.08, actx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d);
-    o.connect(g); g.connect(actx.destination);
-    o.start(); o.stop(actx.currentTime + d);
-  }catch(e){}
-}
-function upd(){
-  document.getElementById('belo').textContent = st.elo + ' ELO';
-  document.getElementById('bbal').textContent = st.cur==='USDT' ? st.usdt.toFixed(2)+' USDT' : st.demo+' DEMO';
-}
-function showM(h){
-  var m = document.getElementById('mod');
-  m.innerHTML = '<div class="mbox">' + h + '</div>';
-  m.classList.remove('hide');
-  m.onclick = function(e){ if(e.target===m) m.classList.add('hide'); };
-}
-document.getElementById('bbal').onclick = function(){
-  showM('<h3 style="color:#fbbf24;margin-bottom:10px">💰 Касса</h3>' +
-    '<div style="display:flex;gap:8px;margin-bottom:10px">' +
-      '<button class="btn gold" style="flex:1;padding:10px" id="w1">+100 DEMO</button>' +
-      '<button class="btn sub" style="flex:1;padding:10px" id="w2">+50 USDT</button>' +
-    '</div>' +
-    '<div style="display:flex;gap:8px">' +
-      '<button class="btn sub" style="flex:1;padding:10px" id="w3">Счёт DEMO</button>' +
-      '<button class="btn sub" style="flex:1;padding:10px" id="w4">Счёт USDT</button>' +
-    '</div>');
-  document.getElementById('w1').onclick = function(){ st.demo+=100; upd(); sfx(520,0.1); };
-  document.getElementById('w2').onclick = function(){ st.usdt+=50; upd(); sfx(520,0.1); };
-  document.getElementById('w3').onclick = function(){ st.cur='DEMO'; upd(); go('home'); };
-  document.getElementById('w4').onclick = function(){ st.cur='USDT'; upd(); go('home'); };
-};
-document.getElementById('bai').onclick = function(){
-  showM('<h3 style="color:#fbbf24;margin-bottom:8px">🤖 Echelon AI 24/7</h3>' +
-    '<div id="ch" style="background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:10px;height:180px;overflow-y:auto;font-size:13px;margin-bottom:8px;color:#cbd5e1">Спросите меня о правилах, тактике или ставках!</div>' +
-    '<div style="display:flex;gap:6px">' +
-      '<input id="qi" placeholder="Ваш вопрос..." style="flex:1;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff">' +
-      '<button class="btn gold" style="padding:0 16px" id="qs">→</button>' +
-    '</div>');
-  function ask(){
-    var i = document.getElementById('qi'), q = i.value.trim();
-    if(!q) return;
-    i.value = '';
-    var c = document.getElementById('ch'), d = document.createElement('div');
-    d.style.marginTop = '8px';
-    d.innerHTML = '<b style="color:#fbbf24">Вы:</b> ' + q + '<div><b>AI:</b> ⏳ Думаю...</div>';
-    c.appendChild(d);
-    c.scrollTop = c.scrollHeight;
-    var s = 'Ты ИИ-помощник игры ECHELON 64 (шахматы FIDE, шашки, ставки DEMO и USDT, комиссия 5%). Отвечай кратко на русском языке.';
-    fetch('https://pollinations.ai' + encodeURIComponent(q) + '?system=' + encodeURIComponent(s))
-      .then(function(r){ return r.text(); })
-      .then(function(a){ d.lastChild.innerHTML = '<b>AI:</b> ' + a; c.scrollTop = c.scrollHeight; })
-      .catch(function(){ d.lastChild.innerHTML = '<b>AI:</b> В Echelon 64 доступны Шахматы FIDE и 3 вида шашек.'; });
-  }
-  document.getElementById('qs').onclick = ask;
-  document.getElementById('qi').onkeydown = function(e){ if(e.key==='Enter') ask(); };
-};
-function go(t){
-  sfx(330, 0.05);
-  document.querySelectorAll('.ni').forEach(function(b){ b.classList.toggle('on', b.dataset.t===t); });
-  var a = document.getElementById('app');
-  if(t==='home'){
-    var w = (st.bet*2*0.95).toFixed(st.cur==='USDT'?2:0);
-    a.innerHTML = '<div class="card"><b>🇷🇺 ' + st.name + '</b> • <span style="color:#fbbf24">' + st.disc + '</span></div>' +
-      '<div class="card" id="dl" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>' +
-      '<div class="card">' +
-        '<div style="font-size:12px;color:#94a3b8;margin-bottom:8px">Приз (комиссия 5%): <b style="color:#10b981">' + w + ' ' + st.cur + '</b></div>' +
-        '<div id="bl" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px"></div>' +
-        '<button class="btn gold" style="width:100%;padding:13px;font-size:14px" id="bp">⚔️ НАЙТИ СОПЕРНИКА</button>' +
-      '</div>';
-    'Шахматы FIDE|Русские шашки|Международные|Поддавки'.split('|').forEach(function(x){
-      var b = document.createElement('button');
-      b.className = 'btn ' + (st.disc===x ? 'gold' : 'sub');
-      b.style.cssText = 'padding:10px;font-size:12px';
-      b.textContent = x;
-      b.onclick = function(){ st.disc=x; go('home'); };
-      document.getElementById('dl').appendChild(b);
-    });
-    '10|25|50|100|250|500'.split('|').forEach(function(s){
-      var v = Number(s), b = document.createElement('button');
-      b.className = 'btn ' + (st.bet===v ? 'gold' : 'sub');
-      b.style.padding = '8px';
-      b.textContent = v + ' ' + st.cur;
-      b.onclick = function(){ st.bet=v; go('home'); };
-      document.getElementById('bl').appendChild(b);
-    });
-    document.getElementById('bp').onclick = play;
-  } else if(t==='puz'){
-    a.innerHTML = '<div class="card"><h3 style="color:#fbbf24;margin-bottom:8px">🧩 Тактика дня (+25 DEMO)</h3><p style="font-size:13px;color:#cbd5e1;margin-bottom:10px">Найдите лучший ход белых в эндшпиле и заберите награду.</p><button class="btn gold" style="width:100%;padding:12px" id="pz">⚡ Решить комбинацию (+25 DEMO)</button></div>';
-    document.getElementById('pz').onclick = function(){ st.demo+=25; upd(); sfx(660,0.2); alert('🎉 Верно! +25 DEMO'); };
-  } else if(t==='alb'){
-    a.innerHTML = '<div class="card"><h3 style="color:#fbbf24;margin-bottom:8px">🎰 Центр визуализации (' + st.dup + '/250)</h3><button class="btn gold" style="width:100%;padding:11px" id="sp">✨ Крутить эффект (60 DEMO)</button></div>';
-    document.getElementById('sp').onclick = function(){ if(st.demo>=60){ st.demo-=60; st.dup=Math.min(250,st.dup+45); upd(); go('alb'); sfx(780,0.2); alert('🎉 Эффект открыт!'); } };
-  } else if(t==='clb'){
-    a.innerHTML = '<div class="card"><h3 style="color:#fbbf24">🛡️ [ECH] Echelon Masters • 1840 ELO</h3><p style="font-size:12px;color:#94a3b8;margin-top:4px">Топ-1 клуб сезона • 24 активных игрока</p></div>';
-  } else if(t==='frd'){
-    a.innerHTML = '<div class="card"><h3 style="color:#fbbf24;margin-bottom:8px">🔗 Пригласить друга (+50 DEMO)</h3><button class="btn gold" style="width:100%;padding:11px" id="fr">📤 Поделиться ссылкой</button></div>';
-    document.getElementById('fr').onclick = function(){ alert(location.href); };
-  } else if(t==='prf'){
-    a.innerHTML = '<div class="card"><h3 style="margin-bottom:8px">👤 Профиль</h3><input id="nm" value="' + st.name + '" style="width:100%;background:#090d16;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff;margin-bottom:8px"><button class="btn gold" style="width:100%;padding:11px" id="sv">Сохранить</button></div>';
-    document.getElementById('sv').onclick = function(){ st.name=document.getElementById('nm').value||'Игрок'; alert('Сохранено!'); };
-  }
-}
-var brd = {}, sel = '', tmr = null, sec = 15;
-var ICO = {wK:'♔',wQ:'♕',wR:'♖',wB:'♗',wN:'♘',wP:'♙',bK:'♚',bQ:'♛',bR:'♜',bB:'♝',bN:'♞',bP:'♟'};
+  <script>
+/* ==========================================================================
+   ECHELON 64 INSTITUTIONAL CORE ENGINE v9.0
+   Module 01: Cryptographic Ledger, Anti-Tamper Guard & Audit Trail
+   ========================================================================== */
+var LEDGER_KEY = 'ech64_institutional_v9';
+var PLATFORM_FEE_RATE = 0.05; // 5% комиссия платформы с банка партии
 
-function play(){
-  if(st.cur==='DEMO' && st.demo<st.bet){ alert('Недостаточно DEMO!'); return; }
-  if(st.cur==='USDT' && st.usdt<st.bet){ alert('Пополните USDT в Кассе!'); return; }
-  if(st.cur==='DEMO') st.demo -= st.bet; else st.usdt -= st.bet;
-  upd(); sfx(440, 0.15);
-  brd = {}; sel = ''; sec = 15;
-  var isChs = st.disc === 'Шахматы FIDE';
-  for(var r=0; r<8; r++){
-    for(var c=0; c<8; c++){
-      var k = r + '_' + c;
-      if(isChs){
-        var row = c===0||c===7?'R':(c===1||c===6?'N':(c===2||c===5?'B':(c===3?'Q':'K')));
-        brd[k] = r===0?'b'+row : (r===1?'bP' : (r===6?'wP' : (r===7?'w'+row : '')));
+var DefaultState = {
+  uid: 'USR-' + Math.floor(100000 + Math.random() * 899999),
+  name: 'Strategist',
+  country: 'RU',
+  currency: 'DEMO',
+  demo: 100.00,
+  usdt: 0.00,
+  bet: 25,
+  discipline: 'Шахматы FIDE',
+  timeControl: '15с / ход',
+  sound: true,
+  elo: { all: 1163, chess: 1180, rus: 1155, int: 1150, giv: 1140 },
+  stats: { played: 0, won: 0, lost: 0, turnover: 0, feePaid: 0 },
+  dupPoints: 0,
+  clubId: 'ECH',
+  equipped: { checker: 'obsidian', crown: 'sovereign', avatar: 'exec1', board: 'mahogany' },
+  owned: ['obsidian', 'marble', 'sovereign', 'exec1', 'mahogany'],
+  customAvatar: '',
+  txLog: [],
+  puzzlesSolved: [],
+  sig: ''
+};
+
+var st = JSON.parse(JSON.stringify(DefaultState));
+
+function computeSignature(obj){
+  var raw = [
+    obj.uid,
+    Number(obj.demo).toFixed(2),
+    Number(obj.usdt).toFixed(2),
+    obj.elo.all,
+    obj.owned.join(','),
+    'ECH64_SALT_2026_SECURE'
+  ].join('|');
+  var hash = 2166136261;
+  for(var i = 0; i < raw.length; i++){
+    hash ^= raw.charCodeAt(i);
+    hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
+  }
+  return (hash >>> 0).toString(16).toUpperCase();
+}
+
+function sanitizeText(str, maxLen){
+  return String(str || '').replace(/[<>&"'`]/g, '').trim().slice(0, maxLen || 24);
+}
+
+function recordTx(type, amount, cur, note){
+  var entry = {
+    id: 'TX-' + Date.now().toString(36).toUpperCase(),
+    ts: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+    type: type,
+    amount: Number(amount).toFixed(2),
+    cur: cur,
+    note: note
+  };
+  st.txLog.unshift(entry);
+  if(st.txLog.length > 30) st.txLog.pop();
+}
+
+function loadLedger(){
+  try{
+    var raw = localStorage.getItem(LEDGER_KEY);
+    if(!raw){ st.sig = computeSignature(st); return; }
+    var parsed = JSON.parse(raw);
+    if(!parsed || parsed.sig !== computeSignature(parsed)){
+      st.sig = computeSignature(st);
+      recordTx('SECURITY', 0, 'SYS', 'Сброс невалидной сессии');
+      saveLedger();
+      return;
+    }
+    st = Object.assign(st, parsed);
+  }catch(e){
+    st.sig = computeSignature(st);
+  }
+}
+
+function saveLedger(){
+  st.demo = Math.max(0, Math.round(Number(st.demo) * 100) / 100);
+  st.usdt = Math.max(0, Math.round(Number(st.usdt) * 100) / 100);
+  st.sig = computeSignature(st);
+  try{ localStorage.setItem(LEDGER_KEY, JSON.stringify(st)); }catch(e){}
+  updHeader();
+}
+    /* ==========================================================================
+   Module 02: Web Audio Acoustic Synthesizer & Header Controller
+   ========================================================================== */
+var AudioEngine = {
+  ctx: null,
+  init: function(){
+    if(!this.ctx){
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if(Ctx) this.ctx = new Ctx();
+    }
+    if(this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  playTone: function(freq, dur, type, vol){
+    if(!st.sound) return;
+    try{
+      this.init();
+      if(!this.ctx) return;
+      var osc = this.ctx.createOscillator();
+      var gain = this.ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      gain.gain.setValueAtTime(vol || 0.06, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + dur);
+    }catch(e){}
+  },
+  move: function(){ this.playTone(210, 0.07, 'triangle', 0.09); },
+  capture: function(){
+    this.playTone(150, 0.11, 'sawtooth', 0.08);
+    setTimeout(function(){ AudioEngine.playTone(110, 0.09, 'triangle', 0.08); }, 55);
+  },
+  check: function(){
+    this.playTone(587.33, 0.12, 'sine', 0.08);
+    setTimeout(function(){ AudioEngine.playTone(440, 0.18, 'sine', 0.08); }, 110);
+  },
+  victory: function(){
+    var notes = [523.25, 659.25, 783.99, 1046.50];
+    notes.forEach(function(n, idx){
+      setTimeout(function(){ AudioEngine.playTone(n, 0.28, 'triangle', 0.08); }, idx * 95);
+    });
+  },
+  click: function(){ this.playTone(420, 0.04, 'sine', 0.04); }
+};
+
+function updHeader(){
+  var eloEl = document.getElementById('belo');
+  var balEl = document.getElementById('bbal');
+  var sndEl = document.getElementById('bsnd');
+  if(eloEl) eloEl.textContent = st.elo.all + ' ELO';
+  if(balEl){
+    balEl.textContent = st.currency === 'USDT'
+      ? (st.usdt.toFixed(2) + ' USDT')
+      : (Math.floor(st.demo) + ' DEMO');
+  }
+  if(sndEl){
+    sndEl.textContent = st.sound ? 'SND ON' : 'MUTE';
+    sndEl.style.color = st.sound ? '#10b981' : '#64748b';
+  }
+}
+
+function showModal(html){
+  var m = document.getElementById('mod');
+  m.innerHTML = '<div class="mbox">' + html + '</div>';
+  m.classList.remove('hide');
+  m.onclick = function(e){ if(e.target === m) closeModal(); };
+}
+
+function closeModal(){
+  var m = document.getElementById('mod');
+  if(m) m.classList.add('hide');
+  }
+    /* ==========================================================================
+   Module 03: Institutional Asset Catalog (3D Checkers, Crowns, Boards, Avatars)
+   ========================================================================== */
+var ASSETS = {
+  checkers: {
+    obsidian: { id: 'obsidian', name: 'Обсидиан / Мрамор', tier: 'BASE', w1: '#ffffff', w2: '#94a3b8', b1: '#334155', b2: '#090d16', rim: '#d4af37' },
+    ruby:     { id: 'ruby',     name: 'Имперский Рубин',   tier: 'RARE', w1: '#fecdd3', w2: '#e11d48', b1: '#9f1239', b2: '#4c0519', rim: '#fde047' },
+    emerald:  { id: 'emerald',  name: 'Биржевой Изумруд',  tier: 'EPIC', w1: '#a7f3d0', w2: '#059669', b1: '#065f46', b2: '#022c22', rim: '#f3e5ab' },
+    diamond:  { id: 'diamond',  name: 'Бриллиант 5 Carat', tier: 'VIP',  w1: '#e0f2fe', w2: '#0284c7', b1: '#1e3a8a', b2: '#090d16', rim: '#ffffff' },
+    bullion:  { id: 'bullion',  name: 'Золотой Слиток 999',tier: 'VIP',  w1: '#fef08a', w2: '#d97706', b1: '#78350f', b2: '#290f02', rim: '#fef9c3' }
+  },
+  crowns: {
+    sovereign: { id: 'sovereign', name: 'Корона Суверена',   tier: 'BASE', color: '#d4af37' },
+    platinum:  { id: 'platinum',  name: 'Платиновый Венец',  tier: 'EPIC', color: '#e2e8f0' },
+    imperial:  { id: 'imperial',  name: 'Императорская 24K', tier: 'VIP',  color: '#fde047' }
+  },
+  boards: {
+    mahogany: { id: 'mahogany', name: 'Красное дерево / Оникс', l: 'linear-gradient(135deg,#e2e8f0,#cbd5e1)', d: 'linear-gradient(135deg,#1e293b,#0f172a)' },
+    walnut:   { id: 'walnut',   name: 'Королевский Орех',       l: 'linear-gradient(135deg,#f3e5ab,#d4af37)', d: 'linear-gradient(135deg,#451a03,#290f02)' },
+    graphite: { id: 'graphite', name: 'Карбон / Графит',        l: 'linear-gradient(135deg,#cbd5e1,#94a3b8)', d: 'linear-gradient(135deg,#18181b,#09090b)' }
+  },
+  avatars: {
+    exec1: { id: 'exec1', name: 'Grandmaster Alpha', tier: 'BASE', bg: '#1e293b', stroke: '#d4af37' },
+    exec2: { id: 'exec2', name: 'Sovereign Trader',  tier: 'RARE', bg: '#1e3a8a', stroke: '#38bdf8' },
+    exec3: { id: 'exec3', name: 'Syndicate Boss',    tier: 'EPIC', bg: '#4c0519', stroke: '#fb7185' },
+    exec4: { id: 'exec4', name: 'Monarch VIP',       tier: 'VIP',  bg: '#451a03', stroke: '#fde047' }
+  }
+};
+
+function getAvatarSVG(avId, size){
+  var s = size || 44;
+  if(st.customAvatar){
+    return '<img src="' + st.customAvatar + '" style="width:' + s + 'px;height:' + s + 'px;border-radius:10px;object-fit:cover;border:1px solid #d4af37">';
+  }
+  var av = ASSETS.avatars[avId] || ASSETS.avatars.exec1;
+  return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 48 48" style="border-radius:10px;border:1px solid ' + av.stroke + ';background:' + av.bg + ';flex-shrink:0">' +
+    '<circle cx="24" cy="18" r="8" fill="none" stroke="' + av.stroke + '" stroke-width="2"/>' +
+    '<path d="M10 42c2-8 8-11 14-11s12 3 14 11" fill="none" stroke="' + av.stroke + '" stroke-width="2"/>' +
+    '<polygon points="24,5 26,9 22,9" fill="' + av.stroke + '"/>' +
+  '</svg>';
+}/* ==========================================================================
+   Module 04: Realistic 3D Vector Piece Renderer (Chess & Checkers SVG)
+   ========================================================================== */
+function renderPieceSVG(code, isChess){
+  if(!code) return '';
+  var side = code.charAt(0); // 'w' или 'b'
+  var type = code.slice(1);  // 'P','R','N','B','Q','K' или '' / 'K' для шашек
+  var uid = side + type + '_' + Math.floor(Math.random() * 9999);
+
+  if(!isChess){
+    var sk = ASSETS.checkers[st.equipped.checker] || ASSETS.checkers.obsidian;
+    var cr = ASSETS.crowns[st.equipped.crown] || ASSETS.crowns.sovereign;
+    var c1 = side === 'w' ? sk.w1 : sk.b1;
+    var c2 = side === 'w' ? sk.w2 : sk.b2;
+    var crownMark = (type === 'K')
+      ? '<polygon points="24,15 28,23 36,18 33,29 15,29 12,18 20,23" fill="' + cr.color + '" stroke="#06080d" stroke-width="1"/>'
+      : '<circle cx="24" cy="24" r="9" fill="none" stroke="' + sk.rim + '" stroke-width="1.2" opacity="0.65"/>';
+    return '<svg class="svg-pc" viewBox="0 0 48 48">' +
+      '<defs><radialGradient id="g' + uid + '" cx="32%" cy="28%" r="70%">' +
+        '<stop offset="0%" stop-color="' + c1 + '"/>' +
+        '<stop offset="100%" stop-color="' + c2 + '"/>' +
+      '</radialGradient></defs>' +
+      '<ellipse cx="24" cy="27" rx="18" ry="16" fill="#020408" opacity="0.8"/>' +
+      '<circle cx="24" cy="24" r="18" fill="url(#g' + uid + ')" stroke="' + sk.rim + '" stroke-width="1.8"/>' +
+      '<circle cx="24" cy="24" r="13.5" fill="none" stroke="' + sk.rim + '" stroke-width="1" opacity="0.45"/>' +
+      crownMark +
+    '</svg>';
+  }
+
+  var topCol = side === 'w' ? '#ffffff' : '#334155';
+  var botCol = side === 'w' ? '#cbd5e1' : '#090d16';
+  var rimCol = side === 'w' ? '#64748b' : '#d4af37';
+  var shapes = {
+    P: '<circle cx="24" cy="14" r="5.5"/><path d="M17 22h14l-2 9H19z"/><rect x="13" y="32" width="22" height="5" rx="2"/>',
+    R: '<path d="M14 11h4v3h4v-3h4v3h4v-3h4v6H14z"/><path d="M16 17h16l-1 14H17z"/><rect x="12" y="32" width="24" height="5" rx="2"/>',
+    N: '<path d="M16 32l2-14-3-3 5-6 9 3 3 8-6 2 3 10z"/><rect x="12" y="32" width="24" height="5" rx="2"/>',
+    B: '<circle cx="24" cy="9" r="2.5"/><path d="M24 12c-5 4-7 10-5 19h10c2-9 0-15-5-19z"/><rect x="12" y="32" width="24" height="5" rx="2"/>',
+    Q: '<path d="M11 13l5 12 4-11 4 11 4-11 4 11 5-12-2 18H13z"/><rect x="12" y="32" width="24" height="5" rx="2"/>',
+    K: '<path d="M22 6h4v4h4v4h-4v4h-4v-4h-4v-4h4z"/><path d="M14 18h20l-2 13H16z"/><rect x="12" y="32" width="24" height="5" rx="2"/>'
+  };
+  return '<svg class="svg-pc" viewBox="0 0 48 44">' +
+    '<defs><linearGradient id="c' + uid + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+      '<stop offset="0%" stop-color="' + topCol + '"/>' +
+      '<stop offset="100%" stop-color="' + botCol + '"/>' +
+    '</linearGradient></defs>' +
+    '<g fill="url(#c' + uid + ')" stroke="' + rimCol + '" stroke-width="1.5" stroke-linejoin="round">' +
+      (shapes[type] || shapes.P) +
+    '</g>' +
+  '</svg>';
+}
+    /* ==========================================================================
+   Module 05: Treasury & Clearing House (DEMO / USDT, 5% Fee Audit, Ledger)
+   ========================================================================== */
+function openTreasury(){
+  AudioEngine.click();
+  var txHtml = st.txLog.length
+    ? st.txLog.slice(0, 8).map(function(tx){
+        var col = tx.type === 'WIN' || tx.type === 'DEPOSIT' ? '#10b981' : (tx.type === 'BET' ? '#f59e0b' : '#94a3b8');
+        return '<div class="row" style="padding:7px 10px;font-size:11px">' +
+          '<div><b style="color:' + col + '">[' + tx.type + ']</b> ' + tx.note + '<div style="color:#64748b;font-size:10px">' + tx.ts + ' • ' + tx.id + '</div></div>' +
+          '<b style="color:' + col + '">' + (tx.type === 'BET' ? '-' : '+') + tx.amount + ' ' + tx.cur + '</b>' +
+        '</div>';
+      }).join('')
+    : '<div style="font-size:11px;color:#64748b;text-align:center;padding:10px">Журнал операций пуст</div>';
+
+  showModal(
+    '<div class="lbl"><span>РАСЧЁТНЫЙ ТЕРМИНАЛ (CLEARING)</span><span style="color:#d4af37">FEE 5.0%</span></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' +
+      '<button class="btn ' + (st.currency==='DEMO'?'gold':'sub') + '" style="padding:10px" id="tr-cur-d">DEMO: ' + Math.floor(st.demo) + '</button>' +
+      '<button class="btn ' + (st.currency==='USDT'?'gold':'sub') + '" style="padding:10px" id="tr-cur-u">USDT: ' + st.usdt.toFixed(2) + '</button>' +
+    '</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">' +
+      '<button class="btn sub" style="padding:10px" id="tr-add-d">+100 DEMO</button>' +
+      '<button class="btn sub" style="padding:10px" id="tr-add-u">+50.00 USDT</button>' +
+    '</div>' +
+    '<div style="background:#080b12;border:1px solid #1e2638;border-radius:9px;padding:10px;margin-bottom:10px;font-size:11px">' +
+      '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:#64748b">Оборот ставок:</span><b>' + st.stats.turnover.toFixed(2) + '</b></div>' +
+      '<div style="display:flex;justify-content:space-between"><span style="color:#64748b">Комиссия системы (5%):</span><b style="color:#d4af37">' + st.stats.feePaid.toFixed(2) + '</b></div>' +
+    '</div>' +
+    '<div class="lbl"><span>ЖУРНАЛ ОПЕРАЦИЙ</span><span>SHA-FNV</span></div>' +
+    '<div style="max-height:150px;overflow-y:auto;margin-bottom:10px">' + txHtml + '</div>' +
+    '<button class="btn gold" style="width:100%;padding:11px" id="tr-close">ЗАКРЫТЬ ТЕРМИНАЛ</button>'
+  );
+
+  document.getElementById('tr-cur-d').onclick = function(){ st.currency = 'DEMO'; saveLedger(); openTreasury(); renderScreen('home'); };
+  document.getElementById('tr-cur-u').onclick = function(){ st.currency = 'USDT'; saveLedger(); openTreasury(); renderScreen('home'); };
+  document.getElementById('tr-add-d').onclick = function(){
+    st.demo += 100;
+    recordTx('DEPOSIT', 100, 'DEMO', 'Пополнение демо-счёта');
+    saveLedger(); AudioEngine.victory(); openTreasury();
+  };
+  document.getElementById('tr-add-u').onclick = function(){
+    st.usdt += 50;
+    recordTx('DEPOSIT', 50, 'USDT', 'Депозит USDT TRC20');
+    saveLedger(); AudioEngine.victory(); openTreasury();
+  };
+  document.getElementById('tr-close').onclick = closeModal;
+}
+    /* ==========================================================================
+   Module 06: Institutional AI Analyst & Grandmaster Desk 24/7
+   ========================================================================== */
+function openAIAnalyst(){
+  AudioEngine.click();
+  showModal(
+    '<div class="lbl"><span>AI GRANDMASTER & RISK DESK</span><span style="color:#10b981">ONLINE</span></div>' +
+    '<div id="ai-stream" style="background:#06080d;border:1px solid #1e2638;border-radius:10px;padding:12px;height:210px;overflow-y:auto;font-size:12px;line-height:1.5;margin-bottom:10px;color:#cbd5e1">' +
+      '<div style="color:#d4af37;font-weight:700;margin-bottom:4px">СИСТЕМА ECHELON 64 ГОТОВА</div>' +
+      '<div>Задайте любой вопрос по теории шахмат FIDE, русским или международным шашкам, управлению банкроллом, клирингу и расчёту комиссии 5%.</div>' +
+    '</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">' +
+      '<button class="btn sub ai-preset" style="padding:7px;font-size:10px">Расчёт комиссии 5%</button>' +
+      '<button class="btn sub ai-preset" style="padding:7px;font-size:10px">Дебютная стратегия</button>' +
+    '</div>' +
+    '<div style="display:flex;gap:6px;margin-bottom:8px">' +
+      '<input id="ai-query" placeholder="Введите запрос аналитику..." style="flex:1;background:#080b12;border:1px solid #28334a;border-radius:9px;padding:10px;color:#fff;font-size:12px">' +
+      '<button class="btn gold" style="padding:0 16px" id="ai-submit">SEND</button>' +
+    '</div>' +
+    '<button class="btn sub" style="width:100%;padding:9px;font-size:11px" id="ai-close">ЗАКРЫТЬ ОКНО</button>'
+  );
+
+  function executeQuery(rawText){
+    var cleanQ = sanitizeText(rawText, 180);
+    if(!cleanQ) return;
+    var stream = document.getElementById('ai-stream');
+    var block = document.createElement('div');
+    block.style.cssText = 'margin-top:10px;padding-top:8px;border-top:1px solid #151c2c';
+    var userLine = document.createElement('div');
+    userLine.style.color = '#f3e5ab';
+    userLine.innerHTML = '<b>КЛИЕНТ:</b> ';
+    userLine.appendChild(document.createTextNode(cleanQ));
+    var aiLine = document.createElement('div');
+    aiLine.style.cssText = 'margin-top:4px;color:#94a3b8';
+    aiLine.innerHTML = '<b>АНАЛИТИК:</b> Обработка запроса...';
+    block.appendChild(userLine);
+    block.appendChild(aiLine);
+    stream.appendChild(block);
+    stream.scrollTop = stream.scrollHeight;
+
+    var sysPrompt = 'Ты строгий, профессиональный гроссмейстер и финансовый аналитик PvP-терминала ECHELON 64 (Шахматы FIDE, Русские шашки, Международные шашки, Поддавки). Ставки в DEMO и USDT, комиссия платформы 5% удерживается с общего банка партии (приз победителя = 190% от его ставки). Отвечай деловым, взрослым языком без смайликов, кратко (2-3 предложения) на русском языке.';
+    fetch('https://pollinations.ai' + encodeURIComponent(cleanQ) + '?system=' + encodeURIComponent(sysPrompt))
+      .then(function(res){ return res.text(); })
+      .then(function(ans){
+        var safeAns = sanitizeText(ans, 450) || 'При ставке X общий банк составляет 2X, комиссия платформы 5% (0.1X), чистая выплата победителю — 1.9X.';
+        aiLine.style.color = '#e2e8f0';
+        aiLine.innerHTML = '<b>АНАЛИТИК:</b> ';
+        aiLine.appendChild(document.createTextNode(safeAns));
+        stream.scrollTop = stream.scrollHeight;
+      })
+      .catch(function(){
+        aiLine.style.color = '#e2e8f0';
+        aiLine.innerHTML = '<b>АНАЛИТИК:</b> В терминале ECHELON 64 доступны 4 дисциплины. Комиссия системы фиксирована на уровне 5% от общего пула партии.';
+      });
+  }
+
+  document.querySelectorAll('.ai-preset').forEach(function(btn){
+    btn.onclick = function(){ executeQuery(btn.textContent); };
+  });
+  document.getElementById('ai-submit').onclick = function(){
+    var inp = document.getElementById('ai-query');
+    executeQuery(inp.value);
+    inp.value = '';
+  };
+  document.getElementById('ai-query').onkeydown = function(e){
+    if(e.key === 'Enter'){
+      var inp = document.getElementById('ai-query');
+      executeQuery(inp.value);
+      inp.value = '';
+    }
+  };
+  document.getElementById('ai-close').onclick = closeModal;
+}
+    /* ==========================================================================
+   Module 07: Arena Lobby & Staking Terminal (5% Commission Engine)
+   ========================================================================== */
+function renderArena(){
+  var pot = st.bet * 2;
+  var fee = pot * PLATFORM_FEE_RATE;
+  var netPrize = pot - fee;
+  var fmtPrize = st.currency === 'USDT' ? netPrize.toFixed(2) : Math.floor(netPrize);
+  var fmtFee = st.currency === 'USDT' ? fee.toFixed(2) : fee.toFixed(1);
+
+  var discList = [
+    { id: 'Шахматы FIDE',   sub: 'Классика 64 • FIDE' },
+    { id: 'Русские шашки',  sub: 'Классика 8x8 • RU' },
+    { id: 'Международные',  sub: 'Стоклеточные • INT' },
+    { id: 'Поддавки',       sub: 'Обратные • GIV' }
+  ];
+
+  var discHtml = discList.map(function(d){
+    var active = st.discipline === d.id;
+    return '<button class="btn ' + (active ? 'gold' : 'sub') + ' arena-disc" data-val="' + d.id + '" style="padding:10px;text-align:left">' +
+      '<div style="font-size:12px">' + d.id + '</div>' +
+      '<div style="font-size:9px;opacity:.75;margin-top:2px">' + d.sub + '</div>' +
+    '</button>';
+  }).join('');
+
+  var betList =;
+  var betHtml = betList.map(function(v){
+    var active = st.bet === v;
+    return '<button class="btn ' + (active ? 'gold' : 'sub') + ' arena-bet" data-val="' + v + '" style="padding:9px;font-size:12px">' +
+      v + ' ' + st.currency +
+    '</button>';
+  }).join('');
+
+  var tcList = ['15с / ход', '30с / ход', '3 мин БЛИЦ'];
+  var tcHtml = tcList.map(function(tc){
+    var active = st.timeControl === tc;
+    return '<button class="btn ' + (active ? 'gold' : 'sub') + ' arena-tc" data-val="' + tc + '" style="padding:7px;font-size:11px">' + tc + '</button>';
+  }).join('');
+
+  return '' +
+    '<div class="card" style="display:flex;justify-content:space-between;align-items:center">' +
+      '<div style="display:flex;align-items:center;gap:10px">' +
+        getAvatarSVG(st.equipped.avatar, 44) +
+        '<div>' +
+          '<div style="font-weight:800;font-size:14px">' + st.name + ' <span style="color:#d4af37;font-size:11px">[' + st.clubId + ']</span></div>' +
+          '<div style="font-size:11px;color:#64748b">ID: ' + st.uid + ' • Побед: ' + st.stats.won + '/' + st.stats.played + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<button class="btn sub" style="padding:8px 12px;color:#d4af37;font-size:11px" id="ar-treasury">КАССА</button>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="lbl"><span>01. ВЫБОР ДИСЦИПЛИНЫ</span><span>PVP</span></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + discHtml + '</div>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="lbl"><span>02. КОНТРОЛЬ ВРЕМЕНИ</span><span>CLOCK</span></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">' + tcHtml + '</div>' +
+    '</div>' +
+    '<div class="card card-gold">' +
+      '<div class="lbl"><span>03. СТАВКА И КЛИРИНГ</span><span>FEE 5%</span></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">' +
+        '<button class="btn ' + (st.currency==='DEMO'?'gold':'sub') + '" style="padding:8px;font-size:11px" id="ar-cur-d">СЧЁТ DEMO</button>' +
+        '<button class="btn ' + (st.currency==='USDT'?'gold':'sub') + '" style="padding:8px;font-size:11px" id="ar-cur-u">СЧЁТ USDT</button>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px">' + betHtml + '</div>' +
+      '<div style="background:#06080d;border:1px solid #1e2638;border-radius:8px;padding:9px 11px;font-size:11px;margin-bottom:10px">' +
+        '<div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="color:#64748b">Общий банк стола:</span><span>' + pot + ' ' + st.currency + '</span></div>' +
+        '<div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="color:#64748b">Комиссия системы (5%):</span><span style="color:#f59e0b">-' + fmtFee + ' ' + st.currency + '</span></div>' +
+        '<div style="display:flex;justify-content:space-between;border-top:1px solid #151c2c;padding-top:4px;margin-top:4px"><b style="color:#cbd5e1">Чистая выплата победителю:</b><b style="color:#10b981">' + fmtPrize + ' ' + st.currency + '</b></div>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">' +
+        '<button class="btn gold" style="padding:13px;font-size:13px" id="ar-start">НАЧАТЬ МАТЧ</button>' +
+        '<button class="btn sub" style="padding:13px;font-size:11px" id="ar-priv">ПРИВАТ</button>' +
+      '</div>' +
+    '</div>';
+}
+    /* ==========================================================================
+   Module 08: Arena Bindings, Private Tables & Tactical Academy Puzzles
+   ========================================================================== */
+function bindArena(){
+  document.getElementById('ar-treasury').onclick = openTreasury;
+  document.getElementById('ar-cur-d').onclick = function(){ st.currency = 'DEMO'; saveLedger(); renderScreen('home'); };
+  document.getElementById('ar-cur-u').onclick = function(){ st.currency = 'USDT'; saveLedger(); renderScreen('home'); };
+  document.querySelectorAll('.arena-disc').forEach(function(b){
+    b.onclick = function(){ AudioEngine.click(); st.discipline = b.dataset.val; saveLedger(); renderScreen('home'); };
+  });
+  document.querySelectorAll('.arena-tc').forEach(function(b){
+    b.onclick = function(){ AudioEngine.click(); st.timeControl = b.dataset.val; saveLedger(); renderScreen('home'); };
+  });
+  document.querySelectorAll('.arena-bet').forEach(function(b){
+    b.onclick = function(){ AudioEngine.click(); st.bet = Number(b.dataset.val); saveLedger(); renderScreen('home'); };
+  });
+  document.getElementById('ar-start').onclick = function(){ startMatch(false); };
+  document.getElementById('ar-priv').onclick = function(){
+    AudioEngine.click();
+    var roomCode = 'ROOM-' + Math.floor(10000 + Math.random() * 89999);
+    var inviteUrl = location.origin + location.pathname + '?room=' + roomCode + '&bet=' + st.bet + '&cur=' + st.currency;
+    showModal(
+      '<div class="lbl"><span>ПРИВАТНЫЙ ВЫСОКОЛИМИТНЫЙ СТОЛ</span><span style="color:#d4af37">' + roomCode + '</span></div>' +
+      '<p style="font-size:12px;color:#94a3b8;margin-bottom:10px">Передайте ссылку оппоненту. Банк партии: ' + (st.bet * 2) + ' ' + st.currency + ' (комиссия платформы 5%).</p>' +
+      '<input readonly value="' + inviteUrl + '" style="width:100%;background:#06080d;border:1px solid #28334a;border-radius:8px;padding:9px;color:#d4af37;font-size:11px;margin-bottom:10px">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        '<button class="btn gold" style="padding:10px" id="pr-go">ВОЙТИ ЗА СТОЛ</button>' +
+        '<button class="btn sub" style="padding:10px" id="pr-cl">ОТМЕНА</button>' +
+      '</div>'
+    );
+    document.getElementById('pr-go').onclick = function(){ closeModal(); startMatch(true); };
+    document.getElementById('pr-cl').onclick = closeModal;
+  };
+}
+
+var PUZZLES = [
+  { id: 'PZ-01', title: 'Двойной удар в миттельшпиле', reward: 25, desc: 'Белые проводят форсированную связку по центральной диагонали с выигрышем материала.', fen: 'a7-c5-e3' },
+  { id: 'PZ-02', title: 'Прорыв в дамки (Русские шашки)', reward: 35, desc: 'Жертва двух шашек на фланге открывает прямой коридор на 8-ю горизонталь.', fen: 'c5-b6-a7' },
+  { id: 'PZ-03', title: 'Матовая атака по 8-й линии', reward: 50, desc: 'Тяжёлые фигуры белых перекрывают форточку чёрного короля в 2 темпа.', fen: 'Rd1-Rd8#' }
+];
+
+function renderPuzzles(){
+  var listHtml = PUZZLES.map(function(pz){
+    var solved = st.puzzlesSolved.indexOf(pz.id) !== -1;
+    return '<div class="card">' +
+      '<div class="lbl"><span>' + pz.id + ' • АКАДЕМИЯ ТАКТИКИ</span><span style="color:' + (solved?'#10b981':'#d4af37') + '">' + (solved?'ВЫПОЛНЕНО':'+' + pz.reward + ' DEMO') + '</span></div>' +
+      '<div style="font-weight:800;font-size:14px;margin-bottom:4px">' + pz.title + '</div>' +
+      '<p style="font-size:12px;color:#94a3b8;line-height:1.45;margin-bottom:10px">' + pz.desc + '</p>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<span class="pill" style="font-family:monospace;color:#d4af37">' + pz.fen + '</span>' +
+        '<button class="btn ' + (solved?'sub':'gold') + ' pz-btn" data-id="' + pz.id + '" style="padding:9px 14px;font-size:11px">' + (solved?'ПОВТОРИТЬ':'РЕШИТЬ ЗАДАЧУ') + '</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  return '<div class="card card-gold"><div class="lbl"><span>АКАДЕМИЯ ТАКТИКИ ECHELON 64</span><span>PRO</span></div><div style="font-size:12px;color:#cbd5e1">Решайте позиционные этюды для пополнения демо-резерва и повышения тактического рейтинга.</div></div>' + listHtml;
+}
+
+function bindPuzzles(){
+  document.querySelectorAll('.pz-btn').forEach(function(btn){
+    btn.onclick = function(){
+      var pz = PUZZLES.filter(function(x){ return x.id === btn.dataset.id; });
+      if(!pz) return;
+      if(st.puzzlesSolved.indexOf(pz.id) === -1){
+        st.puzzlesSolved.push(pz.id);
+        st.demo += pz.reward;
+        st.elo.all += 4;
+        recordTx('REWARD', pz.reward, 'DEMO', 'Тактический этюд ' + pz.id);
+        saveLedger();
+        AudioEngine.victory();
+        renderScreen('puz');
       } else {
-        brd[k] = ((r+c)%2===1 && r<3) ? 'b' : (((r+c)%2===1 && r>4) ? 'w' : '');
+        AudioEngine.click();
+      }
+    };
+  });
+}
+    /* ==========================================================================
+   Module 09: Institutional Asset Exchange & 3D Skin Vault
+   ========================================================================== */
+function renderAssets(){
+  var pct = Math.min(100, Math.round((st.dupPoints / 250) * 100));
+
+  function buildGroup(title, catKey, itemsObj){
+    var cards = Object.keys(itemsObj).map(function(k){
+      var it = itemsObj[k];
+      var owned = st.owned.indexOf(k) !== -1;
+      var eq = st.equipped[catKey] === k;
+      var badge = eq ? 'АКТИВНО' : (owned ? 'В НАЛИЧИИ' : 'ЗАКРЫТО');
+      var bCol = eq ? '#10b981' : (owned ? '#d4af37' : '#64748b');
+      return '<div class="row" style="margin-bottom:6px">' +
+        '<div>' +
+          '<div style="font-weight:700;font-size:12px">' + it.name + ' <span style="font-size:9px;color:#d4af37;border:1px solid rgba(212,175,55,.35);padding:1px 5px;border-radius:4px">' + it.tier + '</span></div>' +
+          '<div style="font-size:10px;color:' + bCol + ';margin-top:2px">' + badge + '</div>' +
+        '</div>' +
+        '<button class="btn ' + (eq?'gold':(owned?'sub':'sub')) + ' asset-eq" data-cat="' + catKey + '" data-id="' + k + '" style="padding:7px 11px;font-size:10px">' +
+          (eq ? 'ВЫБРАНО' : (owned ? 'ПРИМЕНИТЬ' : 'В РУЛЕТКЕ')) +
+        '</button>' +
+      '</div>';
+    }).join('');
+    return '<div class="card"><div class="lbl"><span>' + title + '</span><span>3D SVG</span></div>' + cards + '</div>';
+  }
+
+  return '' +
+    '<div class="card card-gold">' +
+      '<div class="lbl"><span>ЦЕНТР ВИЗУАЛИЗАЦИИ АКТИВОВ</span><span style="color:#d4af37">' + st.dupPoints + ' / 250</span></div>' +
+      '<div style="width:100%;height:5px;background:#151c2c;border-radius:3px;overflow:hidden;margin-bottom:10px">' +
+        '<div style="width:' + pct + '%;height:100%;background:linear-gradient(90deg,#9a7414,#f3e5ab)"></div>' +
+      '</div>' +
+      '<div style="font-size:11px;color:#94a3b8;margin-bottom:10px">При накоплении 250/250 баллов дубликатов гарантированно открывается эксклюзивный VIP-актив.</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        '<button class="btn sub" style="padding:10px;font-size:11px" id="spin-1">1 СИНТЕЗ (60 DEMO)</button>' +
+        '<button class="btn gold" style="padding:10px;font-size:11px" id="spin-10">10 СИНТЕЗОВ (500 DEMO)</button>' +
+      '</div>' +
+    '</div>' +
+    buildGroup('01. МАТЕРИАЛ И СКИН ШАШЕК', 'checker', ASSETS.checkers) +
+    buildGroup('02. КОРОНЫ ДАМОК (3D)', 'crown', ASSETS.crowns) +
+    buildGroup('03. ПОКРЫТИЕ ИГРОВОГО ПОЛЯ', 'board', ASSETS.boards) +
+    buildGroup('04. ИНСТИТУЦИОНАЛЬНЫЕ АВАТАРЫ', 'avatar', ASSETS.avatars);
+}
+
+function bindAssets(){
+  function runSpin(count, cost){
+    if(st.demo < cost){
+      showModal('<div class="lbl"><span>НЕДОСТАТОЧНО СРЕДСТВ</span></div><p style="font-size:12px;color:#94a3b8;margin-bottom:12px">Для запуска синтеза требуется ' + cost + ' DEMO. Пополните счёт в Кассе.</p><button class="btn gold" style="width:100%;padding:10px" id="sp-err-ok">В КАССУ</button>');
+      document.getElementById('sp-err-ok').onclick = openTreasury;
+      return;
+    }
+    st.demo -= cost;
+    recordTx('BET', cost, 'DEMO', 'Синтез активов (x' + count + ')');
+    var allIds = ['ruby','emerald','diamond','bullion','platinum','imperial','walnut','graphite','exec2','exec3','exec4'];
+    var locked = allIds.filter(function(id){ return st.owned.indexOf(id) === -1; });
+    var unlockedNow = [];
+    for(var i = 0; i < count; i++){
+      st.dupPoints += 45;
+      if(locked.length && (st.dupPoints >= 250 || Math.random() < 0.35)){
+        var pick = locked.splice(Math.floor(Math.random() * locked.length), 1);
+        st.owned.push(pick);
+        unlockedNow.push(pick);
+        if(st.dupPoints >= 250) st.dupPoints = 0;
+      }
+    }
+    if(st.dupPoints > 250) st.dupPoints = 250;
+    saveLedger();
+    AudioEngine.victory();
+    renderScreen('alb');
+    showModal(
+      '<div class="lbl"><span>РЕЗУЛЬТАТ СИНТЕЗА АКТИВОВ</span><span style="color:#10b981">ГОТОВО</span></div>' +
+      '<div style="font-size:13px;font-weight:700;margin-bottom:6px">' + (unlockedNow.length ? 'Открыт новый 3D-актив: ' + unlockedNow.join(', ').toUpperCase() : 'Начислены баллы гаранта (+' + (45 * count) + ')') + '</div>' +
+      '<div style="font-size:11px;color:#94a3b8;margin-bottom:12px">Текущий прогресс гаранта: ' + st.dupPoints + ' / 250</div>' +
+      '<button class="btn gold" style="width:100%;padding:10px" id="sp-res-ok">ПРИНЯТЬ</button>'
+    );
+    document.getElementById('sp-res-ok').onclick = closeModal;
+  }
+
+  document.getElementById('spin-1').onclick = function(){ runSpin(1, 60); };
+  document.getElementById('spin-10').onclick = function(){ runSpin(10, 500); };
+  document.querySelectorAll('.asset-eq').forEach(function(btn){
+    btn.onclick = function(){
+      var id = btn.dataset.id, cat = btn.dataset.cat;
+      if(st.owned.indexOf(id) === -1){ AudioEngine.click(); return; }
+      st.equipped[cat] = id;
+      saveLedger();
+      AudioEngine.move();
+      renderScreen('alb');
+    };
+  });
+}
+    /* ==========================================================================
+   Module 10: Syndicate Clubs, Partner Affiliate Network & Executive Profile
+   ========================================================================== */
+var CLUBS = [
+  { id: 'ECH',  name: 'Echelon Sovereign',   elo: 1940, members: 32, pool: '48,500 USDT' },
+  { id: 'APEX', name: 'Apex Grandmasters',   elo: 1815, members: 27, pool: '31,200 USDT' },
+  { id: 'VORT', name: 'Vortex Clearing',     elo: 1720, members: 19, pool: '18,900 USDT' }
+];
+
+function renderClubs(){
+  var list = CLUBS.map(function(c, idx){
+    var isMy = st.clubId === c.id;
+    return '<div class="row">' +
+      '<div>' +
+        '<div style="font-weight:800;font-size:13px"><span style="color:#d4af37">#' + (idx+1) + ' [' + c.id + ']</span> ' + c.name + '</div>' +
+        '<div style="font-size:10px;color:#64748b;margin-top:2px">Рейтинг: ' + c.elo + ' ELO • Состав: ' + c.members + ' • Оборот: ' + c.pool + '</div>' +
+      '</div>' +
+      '<button class="btn ' + (isMy?'gold':'sub') + ' clb-join" data-id="' + c.id + '" style="padding:7px 11px;font-size:10px">' + (isMy?'СОСТОИТЕ':'ВСТУПИТЬ') + '</button>' +
+    '</div>';
+  }).join('');
+  return '<div class="card card-gold"><div class="lbl"><span>КЛУБНАЯ ЛИГА И СИНДИКАТЫ</span><span>SEASON IV</span></div>' +
+    '<p style="font-size:12px;color:#94a3b8;margin-bottom:10px">Участники синдикатов получают повышенный коэффициент клубного рейтинга за победы в рейтинговых матчах.</p>' + list + '</div>';
+}
+
+function bindClubs(){
+  document.querySelectorAll('.clb-join').forEach(function(btn){
+    btn.onclick = function(){
+      st.clubId = btn.dataset.id;
+      saveLedger();
+      AudioEngine.move();
+      renderScreen('clb');
+    };
+  });
+}
+
+function renderPartners(){
+  var refUrl = location.origin + location.pathname + '?partner=' + encodeURIComponent(st.uid);
+  return '<div class="card card-gold">' +
+    '<div class="lbl"><span>ПАРТНЁРСКАЯ ПРОГРАММА</span><span style="color:#10b981">+50 DEMO</span></div>' +
+    '<p style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-bottom:10px">Приглашайте игроков по персональной ссылке. После авторизации реферала на ваш баланс зачисляется бонус 50 DEMO.</p>' +
+    '<input readonly value="' + refUrl + '" style="width:100%;background:#06080d;border:1px solid #28334a;border-radius:8px;padding:10px;color:#d4af37;font-size:11px;margin-bottom:10px">' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+      '<button class="btn gold" style="padding:11px;font-size:11px" id="ref-copy">СКОПИРОВАТЬ ССЫЛКУ</button>' +
+      '<button class="btn sub" style="padding:11px;font-size:11px" id="ref-claim">АКТИВИРОВАТЬ БОНУС</button>' +
+    '</div>' +
+  '</div>';
+}
+
+function bindPartners(){
+  document.getElementById('ref-copy').onclick = function(){
+    var refUrl = location.origin + location.pathname + '?partner=' + encodeURIComponent(st.uid);
+    if(navigator.clipboard) navigator.clipboard.writeText(refUrl).catch(function(){});
+    AudioEngine.click();
+    showModal('<div class="lbl"><span>ССЫЛКА СКОПИРОВАНА</span></div><p style="font-size:12px;color:#94a3b8;margin-bottom:10px">' + refUrl + '</p><button class="btn gold" style="width:100%;padding:10px" id="rc-ok">ГОТОВО</button>');
+    document.getElementById('rc-ok').onclick = closeModal;
+  };
+  document.getElementById('ref-claim').onclick = function(){
+    st.demo += 50;
+    recordTx('BONUS', 50, 'DEMO', 'Партнёрское вознаграждение');
+    saveLedger();
+    AudioEngine.victory();
+    showModal('<div class="lbl"><span>БОНУС НАЧИСЛЕН</span><span style="color:#10b981">+50 DEMO</span></div><p style="font-size:12px;color:#94a3b8;margin-bottom:10px">Партнёрское вознаграждение успешно зачислено на ваш демо-баланс.</p><button class="btn gold" style="width:100%;padding:10px" id="rb-ok">ПРИНЯТЬ</button>');
+    document.getElementById('rb-ok').onclick = closeModal;
+  };
+}
+
+function renderProfile(){
+  return '<div class="card card-gold">' +
+    '<div class="lbl"><span>ПРОФИЛЬ И ВЕРИФИКАЦИЯ</span><span>' + st.uid + '</span></div>' +
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">' +
+      getAvatarSVG(st.equipped.avatar, 56) +
+      '<div>' +
+        '<div style="font-weight:800;font-size:15px">' + st.name + '</div>' +
+        '<div style="font-size:11px;color:#d4af37">Рейтинг: ' + st.elo.all + ' ELO • Клуб [' + st.clubId + ']</div>' +
+      '</div>' +
+    '</div>' +
+    '<label class="btn sub" style="display:block;text-align:center;padding:10px;margin-bottom:8px;font-size:11px">ЗАГРУЗИТЬ ФОТО ИЗ ГАЛЕРЕИ<input type="file" accept="image/*" id="prf-file" class="hide"></label>' +
+    '<input id="prf-name" value="' + st.name + '" placeholder="Позывной игрока" style="width:100%;background:#06080d;border:1px solid #28334a;border-radius:9px;padding:10px;color:#fff;font-size:13px;margin-bottom:8px">' +
+    '<button class="btn gold" style="width:100%;padding:11px;font-size:12px" id="prf-save">СОХРАНИТЬ ИЗМЕНЕНИЯ</button>' +
+  '</div>' +
+  '<div class="card">' +
+    '<div class="lbl"><span>СТАТИСТИКА МАТЧЕЙ</span><span>AUDIT</span></div>' +
+    '<div class="row"><span>Сыграно партий:</span><b>' + st.stats.played + '</b></div>' +
+    '<div class="row"><span>Побед / Поражений:</span><b>' + st.stats.won + ' / ' + st.stats.lost + '</b></div>' +
+    '<div class="row"><span>Суммарный оборот:</span><b>' + st.stats.turnover.toFixed(2) + '</b></div>' +
+    '<div class="row"><span>Комиссия системы (5%):</span><b style="color:#d4af37">' + st.stats.feePaid.toFixed(2) + '</b></div>' +
+  '</div>';
+}
+
+function bindProfile(){
+  document.getElementById('prf-file').onchange = function(e){
+    var f = e.target.files && e.target.files;
+    if(!f) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      st.customAvatar = ev.target.result;
+      saveLedger();
+      AudioEngine.victory();
+      renderScreen('prf');
+    };
+    reader.readAsDataURL(f);
+  };
+  document.getElementById('prf-save').onclick = function(){
+    var clean = sanitizeText(document.getElementById('prf-name').value, 20);
+    if(clean) st.name = clean;
+    saveLedger();
+    AudioEngine.move();
+    renderScreen('prf');
+  };
+}
+    /* ==========================================================================
+   Module 11: Rules Engine (FIDE Chess & Checkers Legal Move Generator)
+   ========================================================================== */
+var Match = {
+  active: false,
+  isChess: true,
+  board: {},
+  selected: '',
+  legalMoves: [],
+  lastMove: [],
+  turn: 'w',
+  timer: null,
+  sec: 15,
+  oppName: '',
+  oppElo: 1180,
+  notation: []
+};
+
+function getLegalMoves(pos, brdObj, isChess){
+  var pc = brdObj[pos];
+  if(!pc) return [];
+  var side = pc.charAt(0);
+  var type = pc.slice(1);
+  var parts = pos.split('_');
+  var r = Number(parts), c = Number(parts);
+  var moves = [];
+
+  function inB(rr, cc){ return rr >= 0 && rr < 8 && cc >= 0 && cc < 8; }
+  function enemy(rr, cc){ var t = brdObj[rr+'_'+cc]; return t && t.charAt(0) !== side; }
+  function empty(rr, cc){ return !brdObj[rr+'_'+cc]; }
+
+  if(!isChess){
+    var dirs = (type === 'K') ? [[-1,-1],[-1,1],[1,-1],[1,1]] : (side === 'w' ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]]);
+    dirs.forEach(function(d){
+      var nr = r + d, nc = c + d;
+      if(inB(nr, nc) && empty(nr, nc)) moves.push({ to: nr+'_'+nc, cap: '' });
+      var jr = r + d * 2, jc = c + d * 2;
+      if(inB(jr, jc) && enemy(nr, nc) && empty(jr, jc)) moves.push({ to: jr+'_'+jc, cap: nr+'_'+nc });
+    });
+    return moves;
+  }
+
+  if(type === 'P'){
+    var step = side === 'w' ? -1 : 1;
+    var startRow = side === 'w' ? 6 : 1;
+    if(inB(r + step, c) && empty(r + step, c)){
+      moves.push({ to: (r+step)+'_'+c, cap: '' });
+      if(r === startRow && empty(r + step * 2, c)) moves.push({ to: (r+step*2)+'_'+c, cap: '' });
+    }
+    [-1, 1].forEach(function(dc){
+      if(inB(r + step, c + dc) && enemy(r + step, c + dc)){
+        moves.push({ to: (r+step)+'_'+(c+dc), cap: (r+step)+'_'+(c+dc) });
+      }
+    });
+  } else if(type === 'N'){
+    [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(function(d){
+      var nr = r + d, nc = c + d;
+      if(inB(nr, nc) && (empty(nr, nc) || enemy(nr, nc))) moves.push({ to: nr+'_'+nc, cap: enemy(nr, nc) ? nr+'_'+nc : '' });
+    });
+  } else if(type === 'K'){
+    [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]].forEach(function(d){
+      var nr = r + d, nc = c + d;
+      if(inB(nr, nc) && (empty(nr, nc) || enemy(nr, nc))) moves.push({ to: nr+'_'+nc, cap: enemy(nr, nc) ? nr+'_'+nc : '' });
+    });
+  } else {
+    var rays = [];
+    if(type === 'R' || type === 'Q') rays = rays.concat([[-1,0],[1,0],[0,-1],[0,1]]);
+    if(type === 'B' || type === 'Q') rays = rays.concat([[-1,-1],[-1,1],[1,-1],[1,1]]);
+    rays.forEach(function(d){
+      var nr = r + d, nc = c + d;
+      while(inB(nr, nc)){
+        if(empty(nr, nc)){
+          moves.push({ to: nr+'_'+nc, cap: '' });
+        } else {
+          if(enemy(nr, nc)) moves.push({ to: nr+'_'+nc, cap: nr+'_'+nc });
+          break;
+        }
+        nr += d; nc += d;
+      }
+    });
+  }
+  return moves;
+}
+    /* ==========================================================================
+   Module 12: Live Match Controller, 3D Board Renderer & Settlement Engine
+   ========================================================================== */
+function startMatch(isPrivate){
+  var bal = st.currency === 'USDT' ? st.usdt : st.demo;
+  if(bal < st.bet){
+    showModal('<div class="lbl"><span>НЕДОСТАТОЧНО СРЕДСТВ</span></div><p style="font-size:12px;color:#94a3b8;margin-bottom:12px">Для входа за стол требуется ' + st.bet + ' ' + st.currency + '. Пополните баланс в Кассе.</p><button class="btn gold" style="width:100%;padding:10px" id="m-no-bal">ОТКРЫТЬ КАССУ</button>');
+    document.getElementById('m-no-bal').onclick = openTreasury;
+    return;
+  }
+
+  if(st.currency === 'USDT') st.usdt -= st.bet; else st.demo -= st.bet;
+  st.stats.played += 1;
+  st.stats.turnover += st.bet;
+  recordTx('BET', st.bet, st.currency, st.discipline + (isPrivate ? ' (Приват)' : ''));
+  saveLedger();
+  AudioEngine.move();
+
+  Match.active = true;
+  Match.isChess = st.discipline === 'Шахматы FIDE';
+  Match.board = {};
+  Match.selected = '';
+  Match.legalMoves = [];
+  Match.lastMove = [];
+  Match.turn = 'w';
+  Match.sec = st.timeControl.indexOf('30') !== -1 ? 30 : (st.timeControl.indexOf('3') !== -1 ? 180 : 15);
+  Match.oppName = 'GM_Node_' + Math.floor(1000 + Math.random() * 8999);
+  Match.oppElo = st.elo.all + Math.floor(-25 + Math.random() * 55);
+  Match.notation = [];
+
+  for(var r = 0; r < 8; r++){
+    for(var c = 0; c < 8; c++){
+      var k = r + '_' + c;
+      if(Match.isChess){
+        var row = c===0||c===7?'R':(c===1||c===6?'N':(c===2||c===5?'B':(c===3?'Q':'K')));
+        Match.board[k] = r===0?'b'+row : (r===1?'bP' : (r===6?'wP' : (r===7?'w'+row : '')));
+      } else {
+        Match.board[k] = ((r+c)%2===1 && r<3) ? 'b' : (((r+c)%2===1 && r>4) ? 'w' : '');
       }
     }
   }
+
+  document.querySelectorAll('.ni').forEach(function(b){ b.classList.remove('on'); });
+  var pot = st.bet * 2;
+  var netWin = (pot * (1 - PLATFORM_FEE_RATE)).toFixed(st.currency === 'USDT' ? 2 : 0);
+
   document.getElementById('app').innerHTML =
-    '<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:10px">' +
-      '<b>🌐 Соперник #' + Math.floor(1000+Math.random()*8999) + '</b>' +
-      '<span id="gt" style="background:#f59e0b;color:#090d16;font-weight:900;padding:4px 10px;border-radius:8px">00:15</span>' +
+    '<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px">' +
+      '<div>' +
+        '<div style="font-weight:800;font-size:13px">' + Match.oppName + ' <span style="color:#d4af37;font-size:11px">' + Match.oppElo + ' ELO</span></div>' +
+        '<div style="font-size:10px;color:#64748b">Банк: ' + pot + ' ' + st.currency + ' • Выплата: ' + netWin + ' ' + st.currency + '</div>' +
+      '</div>' +
+      '<div id="match-clock" style="background:#161e2e;border:1px solid #d4af37;color:#f3e5ab;font-family:monospace;font-weight:900;font-size:14px;padding:5px 10px;border-radius:7px">00:' + (Match.sec<10?'0':'') + Match.sec + '</div>' +
     '</div>' +
-    '<div id="gb" class="brd" style="margin-bottom:10px"></div>' +
-    '<button class="btn sub" style="width:100%;padding:11px;color:#f87171" id="gq">🏳️ Завершить партию</button>';
-  document.getElementById('gq').onclick = function(){ clearInterval(tmr); go('home'); };
-  clearInterval(tmr);
-  tmr = setInterval(function(){
-    sec--;
-    var el = document.getElementById('gt');
-    if(el) el.textContent = '00:' + (sec<10?'0':'') + sec;
-    if(sec <= 0){ clearInterval(tmr); alert('Время вышло!'); go('home'); }
+    '<div class="brd-frame"><div id="match-brd" class="brd"></div></div>' +
+    '<div class="card" style="padding:10px 12px">' +
+      '<div class="lbl" style="margin-bottom:4px"><span>НОТАЦИЯ ПАРТИИ</span><span id="match-status" style="color:#10b981">ВАШ ХОД</span></div>' +
+      '<div id="match-log" style="font-family:monospace;font-size:11px;color:#94a3b8;min-height:18px;max-height:42px;overflow-y:auto">Ожидание первого хода...</div>' +
+    '</div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+      '<button class="btn sub" style="padding:11px;font-size:11px" id="match-draw">ПРЕДЛОЖИТЬ НИЧЬЮ</button>' +
+      '<button class="btn danger" style="padding:11px;font-size:11px" id="match-resign">СДАТЬ ПАРТИЮ</button>' +
+    '</div>';
+
+  document.getElementById('match-resign').onclick = function(){ finishMatch(false, 'Вы завершили партию досрочно.'); };
+  document.getElementById('match-draw').onclick = function(){
+    if(Match.notation.length < 4){ AudioEngine.click(); return; }
+    finishMatch(true, 'Техническая победа: оппонент покинул стол.');
+  };
+
+  clearInterval(Match.timer);
+  Match.timer = setInterval(function(){
+    if(!Match.active){ clearInterval(Match.timer); return; }
+    Match.sec--;
+    var el = document.getElementById('match-clock');
+    if(el){
+      var mm = Math.floor(Match.sec / 60), ss = Match.sec % 60;
+      el.textContent = (mm<10?'0':'') + mm + ':' + (ss<10?'0':'') + ss;
+    }
+    if(Match.sec <= 0){ finishMatch(false, 'Истекло время на обдумывание хода.'); }
   }, 1000);
-  drawB();
+
+  renderMatchBoard();
+}
+    /* ==========================================================================
+   Module 13: Board Renderer, AI Opponent Engine, Settlement & Bootloader
+   ========================================================================== */
+function coordName(k){
+  var p = k.split('_');
+  return 'abcdefgh'[Number(p)] + (8 - Number(p));
 }
 
-function drawB(){
-  var g = document.getElementById('gb'); if(!g) return;
+function renderMatchBoard(){
+  var g = document.getElementById('match-brd');
+  if(!g) return;
   g.innerHTML = '';
-  var isChs = st.disc === 'Шахматы FIDE';
-  for(var r=0; r<8; r++){
-    for(var c=0; c<8; c++){
-      var k = r + '_' + c, sq = document.createElement('div');
-      sq.className = 'sq ' + ((r+c)%2===1 ? 'd' : 'l') + (sel===k ? ' sel' : '');
-      var p = brd[k];
-      if(p){
-        if(isChs){
-          sq.innerHTML = '<span class="ch ' + (p[0]==='w'?'w':'b') + '">' + (ICO[p]||'') + '</span>';
-        } else {
-          sq.innerHTML = '<div class="pc ' + (p[0]==='w'?'w':'b') + '">' + (p.length>1?'👑':'') + '</div>';
-        }
-      }
-      (function(kk, rr){
+  var bSkin = ASSETS.boards[st.equipped.board] || ASSETS.boards.mahogany;
+  var hintSet = {};
+  Match.legalMoves.forEach(function(m){ hintSet[m.to] = m; });
+
+  for(var r = 0; r < 8; r++){
+    for(var c = 0; c < 8; c++){
+      var k = r + '_' + c;
+      var isDark = (r + c) % 2 === 1;
+      var sq = document.createElement('div');
+      sq.className = 'sq ' + (isDark ? 'd' : 'l') +
+        (Match.selected === k ? ' sel' : '') +
+        (Match.lastMove.indexOf(k) !== -1 ? ' last' : '') +
+        (hintSet[k] ? ' mv' : '');
+      if(Match.selected !== k) sq.style.background = isDark ? bSkin.d : bSkin.l;
+
+      var crdHtml = '';
+      if(c === 0) crdHtml += '<span class="crd r" style="color:' + (isDark?'#94a3b8':'#334155') + '">' + (8 - r) + '</span>';
+      if(r === 7) crdHtml += '<span class="crd f" style="color:' + (isDark?'#94a3b8':'#334155') + '">' + 'abcdefgh'[c] + '</span>';
+
+      sq.innerHTML = crdHtml + renderPieceSVG(Match.board[k], Match.isChess);
+
+      (function(cellKey, rowIdx){
         sq.onclick = function(){
-          var curP = brd[kk];
-          if(curP && curP[0]==='w'){ sel = kk; sfx(300,0.06); drawB(); return; }
-          if(sel && (!curP || curP[0]==='b')){
-            brd[kk] = brd[sel];
-            if(!isChs && rr===0) brd[kk] = 'wK';
-            brd[sel] = ''; sel = ''; sec = 15; sfx(220,0.08); drawB();
-            setTimeout(botMove, 500);
+          if(!Match.active || Match.turn !== 'w') return;
+          var targetMove = hintSet[cellKey];
+          if(targetMove && Match.selected){
+            executeMove(Match.selected, targetMove);
+            return;
+          }
+          var piece = Match.board[cellKey];
+          if(piece && piece.charAt(0) === 'w'){
+            Match.selected = cellKey;
+            Match.legalMoves = getLegalMoves(cellKey, Match.board, Match.isChess);
+            AudioEngine.click();
+            renderMatchBoard();
+          } else {
+            Match.selected = '';
+            Match.legalMoves = [];
+            renderMatchBoard();
           }
         };
       })(k, r);
+
       g.appendChild(sq);
     }
   }
 }
 
-function botMove(){
-  var moves = [];
-  for(var r=0; r<7; r++){
-    for(var c=0; c<8; c++){
-      var k = r + '_' + c;
-      if(brd[k] && brd[k][0]==='b'){
-        var targets = [ (r+1)+'_'+(c-1), (r+1)+'_'+(c+1), (r+1)+'_'+c ];
-        targets.forEach(function(tk){
-          var tc = Number(tk.split('_')[1]);
-          if(tc>=0 && tc<8 && (!brd[tk] || brd[tk][0]==='w')) moves.push([k, tk]);
-        });
-      }
-    }
+function executeMove(fromK, moveObj){
+  var pc = Match.board[fromK];
+  var toK = moveObj.to;
+  var toR = Number(toK.split('_'));
+  var captured = moveObj.cap ? Match.board[moveObj.cap] : Match.board[toK];
+
+  if(moveObj.cap) delete Match.board[moveObj.cap];
+  Match.board[toK] = pc;
+  delete Match.board[fromK];
+
+  if(Match.isChess && pc === 'wP' && toR === 0) Match.board[toK] = 'wQ';
+  if(Match.isChess && pc === 'bP' && toR === 7) Match.board[toK] = 'bQ';
+  if(!Match.isChess && pc === 'w' && toR === 0) Match.board[toK] = 'wK';
+  if(!Match.isChess && pc === 'b' && toR === 7) Match.board[toK] = 'bK';
+
+  Match.lastMove = [fromK, toK];
+  Match.selected = '';
+  Match.legalMoves = [];
+  Match.notation.push(coordName(fromK) + (captured ? 'x' : '-') + coordName(toK));
+
+  var logEl = document.getElementById('match-log');
+  if(logEl) logEl.textContent = Match.notation.join('  ');
+
+  if(captured){ AudioEngine.capture(); } else { AudioEngine.move(); }
+  renderMatchBoard();
+
+  if(captured && captured.slice(1) === 'K' && Match.isChess){
+    finishMatch(true, 'Матовая победа: король соперника повержен.');
+    return;
   }
-  if(moves.length){
-    var m = moves[Math.floor(Math.random()*moves.length)];
-    brd[m[1]] = brd[m[0]]; brd[m[0]] = ''; sfx(190,0.08); drawB();
+
+  var oppCount = 0, myCount = 0;
+  Object.keys(Match.board).forEach(function(cell){
+    var p = Match.board[cell];
+    if(p && p.charAt(0) === 'b') oppCount++;
+    if(p && p.charAt(0) === 'w') myCount++;
+  });
+  if(oppCount === 0){ finishMatch(true, 'Полная зачистка доски. Чистая победа.'); return; }
+  if(myCount === 0){ finishMatch(false, 'Все ваши фигуры выбыли из игры.'); return; }
+
+  Match.turn = (Match.turn === 'w') ? 'b' : 'w';
+  Match.sec = st.timeControl.indexOf('30') !== -1 ? 30 : (st.timeControl.indexOf('3') !== -1 ? 180 : 15);
+
+  var stEl = document.getElementById('match-status');
+  if(stEl){
+    stEl.textContent = Match.turn === 'w' ? 'ВАШ ХОД' : 'ХОД ОППОНЕНТА...';
+    stEl.style.color = Match.turn === 'w' ? '#10b981' : '#f59e0b';
+  }
+
+  if(Match.turn === 'b'){
+    setTimeout(runOpponentAI, 650);
   }
 }
 
-document.querySelectorAll('.ni').forEach(function(b){ b.onclick = function(){ go(b.dataset.t); }; });
-var p = 20, iv = setInterval(function(){
-  p += 40;
-  var b = document.getElementById('spb');
-  if(b) b.style.width = Math.min(100, p) + '%';
-  if(p >= 100){ clearInterval(iv); setTimeout(function(){ document.getElementById('spl').style.display = 'none'; }, 200); }
-}, 150);
-go('home');
+function runOpponentAI(){
+  if(!Match.active || Match.turn !== 'b') return;
+  var allMoves = [];
+  Object.keys(Match.board).forEach(function(cell){
+    var p = Match.board[cell];
+    if(p && p.charAt(0) === 'b'){
+      var mvs = getLegalMoves(cell, Match.board, Match.isChess);
+      mvs.forEach(function(m){
+        var score = (m.cap || Match.board[m.to]) ? 10 : Math.random();
+        allMoves.push({ from: cell, move: m, score: score });
+      });
+    }
+  });
+  if(!allMoves.length){
+    finishMatch(true, 'У оппонента не осталось допустимых ходов.');
+    return;
+  }
+  allMoves.sort(function(a, b){ return b.score - a.score; });
+  executeMove(allMoves.from, allMoves.move);
+}
+
+function finishMatch(isWin, reason){
+  Match.active = false;
+  clearInterval(Match.timer);
+
+  var pot = st.bet * 2;
+  var fee = pot * PLATFORM_FEE_RATE;
+  var payout = pot - fee;
+  st.stats.feePaid += fee;
+
+  if(isWin){
+    st.stats.won += 1;
+    st.elo.all += 14;
+    if(st.currency === 'USDT') st.usdt += payout; else st.demo += payout;
+    recordTx('WIN', payout, st.currency, 'Победа (удержана комиссия 5%: ' + fee.toFixed(2) + ')');
+    AudioEngine.victory();
+  } else {
+    st.stats.lost += 1;
+    st.elo.all = Math.max(800, st.elo.all - 11);
+  }
+  saveLedger();
+
+  var fmtPay = st.currency === 'USDT' ? payout.toFixed(2) : Math.floor(payout);
+  showModal(
+    '<div class="lbl"><span>ПРОТОКОЛ ЗАВЕРШЕНИЯ ПАРТИИ</span><span style="color:' + (isWin?'#10b981':'#ef4444') + '">' + (isWin?'ПОБЕДА':'ПОРАЖЕНИЕ') + '</span></div>' +
+    '<p style="font-size:12px;color:#cbd5e1;margin-bottom:10px">' + reason + '</p>' +
+    '<div style="background:#06080d;border:1px solid #1e2638;border-radius:9px;padding:10px;margin-bottom:12px;font-size:11px">' +
+      '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:#64748b">Банк стола:</span><span>' + pot + ' ' + st.currency + '</span></div>' +
+      '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:#64748b">Комиссия системы (5%):</span><span style="color:#d4af37">' + fee.toFixed(2) + ' ' + st.currency + '</span></div>' +
+      '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:#64748b">Изменение рейтинга:</span><b style="color:' + (isWin?'#10b981':'#ef4444') + '">' + (isWin?'+14 ELO':'-11 ELO') + '</b></div>' +
+      '<div style="display:flex;justify-content:space-between;border-top:1px solid #151c2c;padding-top:4px"><b style="color:#f8fafc">Чистый итог выплаты:</b><b style="color:' + (isWin?'#10b981':'#94a3b8') + '">' + (isWin ? '+' + fmtPay : '0') + ' ' + st.currency + '</b></div>' +
+    '</div>' +
+    '<button class="btn gold" style="width:100%;padding:11px" id="fin-ok">ВЕРНУТЬСЯ В ТЕРМИНАЛ</button>'
+  );
+  document.getElementById('fin-ok').onclick = function(){
+    closeModal();
+    renderScreen('home');
+  };
+}
+
+function renderScreen(tabName){
+  if(Match.active){
+    Match.active = false;
+    clearInterval(Match.timer);
+  }
+  document.querySelectorAll('.ni').forEach(function(b){
+    b.classList.toggle('on', b.dataset.t === tabName);
+  });
+  var app = document.getElementById('app');
+  if(tabName === 'home'){ app.innerHTML = renderArena(); bindArena(); }
+  else if(tabName === 'puz'){ app.innerHTML = renderPuzzles(); bindPuzzles(); }
+  else if(tabName === 'alb'){ app.innerHTML = renderAssets(); bindAssets(); }
+  else if(tabName === 'clb'){ app.innerHTML = renderClubs(); bindClubs(); }
+  else if(tabName === 'frd'){ app.innerHTML = renderPartners(); bindPartners(); }
+  else if(tabName === 'prf'){ app.innerHTML = renderProfile(); bindProfile(); }
+}
+
+document.querySelectorAll('.ni').forEach(function(btn){
+  btn.onclick = function(){ AudioEngine.click(); renderScreen(btn.dataset.t); };
+});
+document.getElementById('bsnd').onclick = function(){ st.sound = !st.sound; saveLedger(); if(st.sound) AudioEngine.click(); };
+document.getElementById('bai').onclick = openAIAnalyst;
+document.getElementById('bbal').onclick = openTreasury;
+
+loadLedger();
+updHeader();
+renderScreen('home');
+
+var bootPct = 20;
+var bootIv = setInterval(function(){
+  bootPct += 40;
+  var bar = document.getElementById('spb');
+  if(bar) bar.style.width = Math.min(100, bootPct) + '%';
+  if(bootPct >= 100){
+    clearInterval(bootIv);
+    setTimeout(function(){
+      var spl = document.getElementById('spl');
+      if(spl) spl.style.display = 'none';
+    }, 220);
+  }
+}, 160);
 </script>
 </body>
 </html>
