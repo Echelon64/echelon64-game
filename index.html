@@ -6,66 +6,96 @@
 <title>ECHELON 64 — PvP Arena</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:#090d16;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow-x:hidden;padding-bottom:78px}
-  button,select,input{font-family:inherit;outline:none}
+  body{background:#090d16;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding-bottom:74px}
   .hide{display:none!important}
   .card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:14px;margin-bottom:12px}
-  .btn{border:none;border-radius:12px;font-weight:800;cursor:pointer;transition:.15s}
-  .btn:active{transform:scale(.97)}
+  .btn{border:none;border-radius:12px;font-weight:800;cursor:pointer}
   .btn-gold{background:linear-gradient(135deg,#fbbf24,#d97706);color:#090d16}
   .btn-sub{background:#1e293b;color:#e2e8f0;border:1px solid #334155}
   .pill{background:#1e293b;border:1px solid #334155;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:700;color:#f8fafc}
-  .nav{position:fixed;bottom:0;left:0;right:0;height:66px;background:#0f172a;border-top:1px solid #1e293b;display:flex;z-index:90}
+  .nav{position:fixed;bottom:0;left:0;right:0;height:64px;background:#0f172a;border-top:1px solid #1e293b;display:flex;z-index:90}
   .nav-i{flex:1;background:none;border:none;color:#64748b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;gap:3px}
   .nav-i.on{color:#fbbf24}
-  .mod{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
-  .mod-box{background:#111827;border:1px solid #334155;border-radius:18px;padding:16px;width:100%;max-width:420px;max-height:86vh;overflow-y:auto}
+  .mod{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+  .mod-box{background:#111827;border:1px solid #334155;border-radius:18px;padding:16px;width:100%;max-width:420px}
 </style>
 </head>
 <body>
- <script>window.onerror = function(m, u, l){ alert('Строка ' + l + ': ' + m); };</script>
-<script>
-if('serviceWorker' in navigator){
-  navigator.serviceWorker.getRegistrations().then(function(r){for(var i=0;i<r.length;i++)r[i].unregister();});
-}
-if('caches' in window){
-  caches.keys().then(function(k){for(var i=0;i<k.length;i++)caches.delete(k[i]);});
-}
-</script>
-
-<div id="splash"></div>
-
-<header id="top-hdr" style="position:sticky;top:0;z-index:80;background:#090d16;border-bottom:1px solid #1e293b;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:6px">
-  <div style="font-weight:900;color:#fbbf24;font-size:15px;letter-spacing:.5px">♟ ECHELON 64</div>
-  <div style="display:flex;gap:6px;align-items:center">
-    <button class="pill" id="btn-ai">🤖 ИИ</button>
-    <button class="pill" id="btn-snd">🔊</button>
-    <button class="pill" id="hdr-elo">1163 ELO</button>
-    <button class="pill" id="hdr-bal" style="border-color:#f59e0b;color:#fbbf24">100 DEMO</button>
+<header style="position:sticky;top:0;z-index:80;background:#090d16;border-bottom:1px solid #1e293b;padding:10px 14px;display:flex;align-items:center;justify-content:space-between">
+  <div style="font-weight:900;color:#fbbf24;font-size:15px">♟ ECHELON 64</div>
+  <div style="display:flex;gap:6px">
+    <button class="pill" onclick="openAI()">🤖 ИИ</button>
+    <button class="pill" id="h-elo">1163 ELO</button>
+    <button class="pill" id="h-bal" style="border-color:#f59e0b;color:#fbbf24" onclick="openWal()">100 DEMO</button>
   </div>
 </header>
 
-<main style="padding:12px;max-width:480px;margin:0 auto">
-  <section id="scr-home" class="scr"></section>
-  <section id="scr-puz" class="scr hide"></section>
-  <section id="scr-skins" class="scr hide"></section>
-  <section id="scr-clubs" class="scr hide"></section>
-  <section id="scr-frd" class="scr hide"></section>
-  <section id="scr-prof" class="scr hide"></section>
-  <section id="scr-game" class="scr hide"></section>
-</main>
+<main id="app" style="padding:12px;max-width:480px;margin:0 auto"></main>
+<div id="mod" class="mod hide" onclick="if(event.target===this)this.classList.add('hide')"></div>
 
-<div id="modal-root" class="mod hide"></div>
-
-<nav class="nav" id="main-nav">
-  <button class="nav-i on" data-tab="home"><span style="font-size:18px">⚔️</span><span>Арена</span></button>
-  <button class="nav-i" data-tab="puz"><span style="font-size:18px">🧩</span><span>Задачи</span></button>
-  <button class="nav-i" data-tab="skins"><span style="font-size:18px">🎨</span><span>Альбом</span></button>
-  <button class="nav-i" data-tab="clubs"><span style="font-size:18px">🛡️</span><span>Клубы</span></button>
-  <button class="nav-i" data-tab="frd"><span style="font-size:18px">👥</span><span>Друзья</span></button>
-  <button class="nav-i" data-tab="prof"><span style="font-size:18px">👤</span><span>Профиль</span></button>
+<nav class="nav">
+  <button class="nav-i on" onclick="tab('home',this)"><span>⚔️</span><span>Арена</span></button>
+  <button class="nav-i" onclick="tab('puz',this)"><span>🧩</span><span>Задачи</span></button>
+  <button class="nav-i" onclick="tab('alb',this)"><span>🎨</span><span>Альбом</span></button>
+  <button class="nav-i" onclick="tab('clb',this)"><span>🛡️</span><span>Клубы</span></button>
+  <button class="nav-i" onclick="tab('frd',this)"><span>👥</span><span>Друзья</span></button>
+  <button class="nav-i" onclick="tab('prf',this)"><span>👤</span><span>Профиль</span></button>
 </nav>
 
-<script src="app_core.js?v=8"></script>
+<script>
+var st = {name:'Игрок', cur:'DEMO', demo:100, usdt:0, bet:25, disc:'Русские шашки', elo:1163, wins:0, dup:0};
+function upd(){ document.getElementById('h-elo').textContent = st.elo+' ELO'; document.getElementById('h-bal').textContent = st.cur==='USDT'?st.usdt.toFixed(2)+' USDT':st.demo+' DEMO'; }
+function openWal(){
+  var m = document.getElementById('mod'); m.classList.remove('hide');
+  m.innerHTML = '<div class="mod-box"><h3 style="color:#fbbf24;margin-bottom:10px">💰 Касса</h3><div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn btn-gold" style="flex:1;padding:10px" onclick="st.cur=\'DEMO\';upd();openWal();tab(\'home\')">DEMO: '+st.demo+'</button><button class="btn btn-sub" style="flex:1;padding:10px" onclick="st.cur=\'USDT\';upd();openWal();tab(\'home\')">USDT: '+st.usdt+'</button></div><div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn btn-sub" style="flex:1;padding:10px" onclick="st.demo+=100;upd();openWal()">+100 DEMO</button><button class="btn btn-sub" style="flex:1;padding:10px" onclick="st.usdt+=50;upd();openWal()">+50 USDT</button></div><button class="btn btn-gold" style="width:100%;padding:10px" onclick="document.getElementById(\'mod\').classList.add(\'hide\')">Готово</button></div>';
+}
+function openAI(){
+  var m = document.getElementById('mod'); m.classList.remove('hide');
+  m.innerHTML = '<div class="mod-box"><h3 style="color:#fbbf24;margin-bottom:8px">🤖 Echelon AI Поддержка 24/7</h3><div id="chat" style="background:#090d16;border:1px solid #1e293b;border-radius:12px;padding:10px;height:190px;overflow-y:auto;font-size:13px;margin-bottom:8px;color:#cbd5e1">Задайте любой вопрос о шашках, шахматах FIDE, ставках или тактике!</div><div style="display:flex;gap:6px;margin-bottom:8px"><input id="q" placeholder="Напишите любой вопрос..." onkeydown="if(event.key===\'Enter\')sendAI()" style="flex:1;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff"><button class="btn btn-gold" style="padding:0 16px" onclick="sendAI()">→</button></div><button class="btn btn-sub" style="width:100%;padding:9px" onclick="document.getElementById(\'mod\').classList.add(\'hide\')">Закрыть</button></div>';
+}
+function sendAI(){
+  var inp = document.getElementById('q'), txt = inp.value.trim(); if(!txt) return; inp.value = '';
+  var box = document.getElementById('chat'), d = document.createElement('div'); d.style.marginTop = '8px';
+  d.innerHTML = '<div style="color:#fbbf24"><b>Вы:</b> '+txt+'</div><div style="color:#94a3b8"><b>AI:</b> ⏳ Думаю над ответом...</div>';
+  box.appendChild(d); box.scrollTop = box.scrollHeight;
+  var sys = 'Ты официальный ИИ-помощник и гроссмейстер игровой платформы ECHELON 64 (русские, международные шашки, поддавки и шахматы FIDE на ставки DEMO и USDT, комиссия 5%). Отвечай кратко (2-3 предложения) на русском языке на любой игровой вопрос.';
+  fetch('https://pollinations.ai)
+    .then(function(r){ return r.text(); })
+    .then(function(a){ d.lastChild.style.color='#e2e8f0'; d.lastChild.innerHTML='<b>AI:</b> '+(a||'Готов помочь!').trim(); box.scrollTop=box.scrollHeight; })
+    .catch(function(){ d.lastChild.style.color='#e2e8f0'; d.lastChild.innerHTML='<b>AI:</b> В Echelon 64 доступны 4 дисциплины на ставки DEMO и USDT с комиссией 5%.'; });
+}
+function tab(t, btn){
+  if(btn){ document.querySelectorAll('.nav-i').forEach(function(b){ b.classList.remove('on'); }); btn.classList.add('on'); }
+  var a = document.getElementById('app');
+  if(t==='home'){
+    var win = (st.bet*2*0.95).toFixed(st.cur==='USDT'?2:0);
+    a.innerHTML = '<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>🇷🇺 '+st.name+'</b><div style="font-size:12px;color:#94a3b8">Дисциплина: '+st.disc+'</div></div><button class="btn btn-sub" style="padding:8px 12px;color:#fbbf24" onclick="openWal()">💰 Касса</button></div>'+
+      '<div class="card"><div style="font-size:11px;color:#94a3b8;margin-bottom:8px">ВЫБЕРИТЕ ДИСЦИПЛИНУ</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
+      ['Международные','Русские шашки','Поддавки','Шахматы FIDE'].map(function(x){ return '<button class="btn '+(st.disc===x?'btn-gold':'btn-sub')+'" style="padding:10px;font-size:12px" onclick="st.disc=\''+x+'\';tab(\'home\')">'+x+'</button>'; }).join('')+
+      '</div></div>'+
+      '<div class="card"><div style="font-size:11px;color:#94a3b8;margin-bottom:8px">СТАВКА PVP (КОМИССИЯ 5% • ПРИЗ: '+win+' '+st.cur+')</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px">'+
+      [10,25,50,100,250,500].map(function(v){ return '<button class="btn '+(st.bet===v?'btn-gold':'btn-sub')+'" style="padding:8px" onclick="st.bet='+v+';tab(\'home\')">'+v+' '+st.cur+'</button>'; }).join('')+
+      '</div><button class="btn btn-gold" style="width:100%;padding:13px;font-size:14px" onclick="play()">⚔️ НАЙТИ СОПЕРНИКА</button></div>';
+  } else if(t==='puz'){
+    a.innerHTML = '<div class="card"><h3 style="color:#fbbf24;margin-bottom:6px">🧩 Академия задач (+25 DEMO)</h3><p style="font-size:13px;color:#cbd5e1;margin-bottom:10px">Решите комбинацию в 1 ход и получите награду на баланс.</p><button class="btn btn-gold" style="width:100%;padding:12px" onclick="st.demo+=25;upd();alert(\'🎉 Верно! +25 DEMO\')">⚡ Решить задачу (+25 DEMO)</button></div>';
+  } else if(t==='alb'){
+    a.innerHTML = '<div class="card" style="border-color:#f59e0b"><h3 style="color:#fbbf24;margin-bottom:8px">🎰 Центр визуализации ('+st.dup+'/250)</h3><div style="display:flex;gap:8px"><button class="btn btn-sub" style="flex:1;padding:10px" onclick="if(st.demo>=60){st.demo-=60;st.dup=Math.min(250,st.dup+45);upd();tab(\'alb\');alert(\'🎉 Эффект открыт!\')}">1 Эффект (60)</button><button class="btn btn-gold" style="flex:1;padding:10px" onclick="if(st.demo>=500){st.demo-=500;st.dup=250;upd();tab(\'alb\');alert(\'🔥 10 Эффектов открыто!\')}">10 Эффектов (500)</button></div></div>';
+  } else if(t==='clb'){
+    a.innerHTML = '<div class="card"><h3 style="color:#fbbf24;margin-bottom:8px">🛡️ Клубы Echelon 64</h3><div style="background:#090d16;padding:10px;border-radius:10px"><b>#1 [ECH] Echelon Masters</b><div style="font-size:12px;color:#94a3b8">Рейтинг: 1840 ELO • 24 игрока</div></div></div>';
+  } else if(t==='frd'){
+    a.innerHTML = '<div class="card"><h3 style="color:#fbbf24;margin-bottom:6px">🔗 Пригласить друга (+50 DEMO)</h3><button class="btn btn-gold" style="width:100%;padding:11px" onclick="alert(\'Ссылка: \'+location.href)">📤 Поделиться ссылкой</button></div>';
+  } else if(t==='prf'){
+    a.innerHTML = '<div class="card"><h3 style="margin-bottom:8px">👤 Профиль</h3><input id="nm" value="'+st.name+'" style="width:100%;background:#090d16;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff;margin-bottom:8px"><button class="btn btn-gold" style="width:100%;padding:11px" onclick="st.name=document.getElementById(\'nm\').value||\'Игрок\';alert(\'✅ Сохранено\')">Сохранить</button></div>';
+  }
+}
+function play(){
+ if(st.cur==='DEMO'&&st.demo<st.bet){ alert('Недостаточно DEMO!'); return; }
+  if(st.cur==='DEMO') st.demo-=st.bet; else st.usdt-=st.bet; upd();
+  var h = '<div class="card" style="display:flex;justify-content:space-between"><b>🌐 Соперник #'+Math.floor(1000+Math.random()*8999)+'</b><span style="color:#fbbf24;font-weight:900">00:15</span></div><div style="display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1/1;border:3px solid #f59e0b;border-radius:12px;overflow:hidden;margin-bottom:10px">';
+  for(var i=0;i<64;i++){ var r=Math.floor(i/8),c=i%8,dk=(r+c)%2===1; h+='<div style="display:flex;align-items:center;justify-content:center;background:'+(dk?'#1e3a8a':'#dbeafe')+'">'+(dk&&r<3?'<div style="width:72%;height:72%;border-radius:50%;background:#0f172a;border:2px solid #fbbf24"></div>':(dk&&r>4?'<div style="width:72%;height:72%;border-radius:50%;background:#fff;border:2px solid #fbbf24"></div>':''))+'</div>'; }
+  document.getElementById('app').innerHTML = h + '</div><button class="btn btn-sub" style="width:100%;padding:10px;color:#f87171" onclick="tab(\'home\')">🏳️ Выйти из партии</button>';
+}
+tab('home');
+</script>
 </body>
 </html>
