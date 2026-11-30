@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#05070b">
 <title>ECHELON 64 — Institutional PvP Terminal</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 :root {
   --bg-obsidian: #05070b;
@@ -6181,7 +6183,73 @@ ExchangeTicker.renderStrip = function () {
 };
 
 RealOnlineTracker.init();
+/* ==========================================================================
+   Section 84: Native Telegram Mini Apps (TMA) SDK & Haptic Engine
+   ========================================================================== */
+var TelegramBridge = {
+  isTMA: false,
+  tg: null,
 
+  init: function () {
+    if (window.Telegram && window.Telegram.WebApp) {
+      this.tg = window.Telegram.WebApp;
+      this.isTMA = Boolean(this.tg.initData || this.tg.platform !== 'unknown');
+      try {
+        this.tg.ready();
+        this.tg.expand();
+        if (this.tg.setHeaderColor) this.tg.setHeaderColor('#05070b');
+        if (this.tg.setBackgroundColor) this.tg.setBackgroundColor('#05070b');
+        if (this.tg.enableClosingConfirmation) this.tg.enableClosingConfirmation();
+
+        var user = this.tg.initDataUnsafe && this.tg.initDataUnsafe.user;
+        if (user && user.first_name) {
+          var tgName = sanitizeInput(user.username || user.first_name, 18);
+          if (tgName && st.name === 'Strategist') {
+            st.name = tgName;
+            saveEnterpriseLedger();
+          }
+        }
+      } catch (e) {}
+    }
+  },
+
+  hapticImpact: function (style) {
+    if (this.tg && this.tg.HapticFeedback) {
+      try {
+        this.tg.HapticFeedback.impactOccurred(style || 'light');
+      } catch (e) {}
+    }
+  },
+
+  hapticNotify: function (type) {
+    if (this.tg && this.tg.HapticFeedback) {
+      try {
+        this.tg.HapticFeedback.notificationOccurred(type || 'success');
+      } catch (e) {}
+    }
+  }
+};
+
+var _origStepWithHaptic = SoundFX.pieceStep;
+SoundFX.pieceStep = function () {
+  _origStepWithHaptic.call(this);
+  TelegramBridge.hapticImpact('light');
+};
+
+var _origCapWithHaptic = SoundFX.pieceCapture;
+SoundFX.pieceCapture = function () {
+  _origCapWithHaptic.call(this);
+  TelegramBridge.hapticImpact('heavy');
+};
+
+var _origWinWithHaptic = SoundFX.fanfareWin;
+SoundFX.fanfareWin = function () {
+  _origWinWithHaptic.call(this);
+  TelegramBridge.hapticNotify('success');
+};
+
+TelegramBridge.init();
+  
 loadEnterpriseLedger();
 refreshTopHeader();
 navigateTo('arena');
