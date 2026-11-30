@@ -1,4 +1,4 @@
-(function(){
+
   var K = 'ech64_v3';
   var st = {
     name:'Игрок', flag:'🇷🇺', lang:'RU', cur:'DEMO', demo:100, usdt:0, bet:25,
