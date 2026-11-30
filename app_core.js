@@ -408,5 +408,4 @@ else { var isK = p.length > 1; sq.innerHTML = '<div style="width:76%;height:76%;
   document.getElementById('hdr-bal').onclick = showWallet;
   document.getElementById('btn-snd').onclick = function(){ st.snd = !st.snd; save(); if(st.snd) sfxMove(); };
   updHdr(); goTab('home'); showSplash();
-})();
   
