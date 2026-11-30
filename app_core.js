@@ -152,16 +152,11 @@ function showWallet(){
       d.innerHTML = '<div style="color:#fbbf24"><b>Вы:</b> ' + q + '</div><div><b>AI:</b> ⏳ Думаю...</div>';
       box.appendChild(d);
       box.scrollTop = box.scrollHeight;
-      var sys = 'Ты ИИ-помощник игры ECHELON 64 (шашки, шахматы, ставки DEMO и USDT, комиссия 5%). Отвечай кратко на русском языке.';
-      fetch('https://pollinations.ai' + encodeURIComponent(q) + '?system=' + encodeURIComponent(sys))
+      var s = 'Ты ИИ-помощник игры ECHELON 64. Отвечай кратко на русском языке.';
+      fetch('https://pollinations.ai' + encodeURIComponent(q) + '?system=' + encodeURIComponent(s))
         .then(function(r){ return r.text(); })
-        .then(function(ans){
-          d.lastChild.innerHTML = '<b>AI:</b> ' + ans;
-          box.scrollTop = box.scrollHeight;
-        })
-        .catch(function(){
-          d.lastChild.innerHTML = '<b>AI:</b> В Echelon 64 доступны 4 дисциплины на ставки DEMO и USDT с комиссией 5%.';
-        });
+        .then(function(ans){ d.lastChild.innerHTML = '<b>AI:</b> ' + ans; box.scrollTop = box.scrollHeight; })
+        .catch(function(){ d.lastChild.innerHTML = '<b>AI:</b> В Echelon 64 доступны 4 дисциплины на ставки DEMO и USDT.'; });
     }
     document.querySelectorAll('.ai-q').forEach(function(b){ b.onclick = function(){ ask(b.textContent); }; });
     document.getElementById('ai-send').onclick = function(){ var i = document.getElementById('ai-inp'); ask(i.value.trim()); i.value = ''; };
