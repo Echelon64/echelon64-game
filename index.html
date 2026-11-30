@@ -3,457 +3,68 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ECHELON 64 PRO</title>
+<title>ECHELON 64 — PvP Arena</title>
 <style>
-:root{
-  --bg:#080c15;--card:#111827;--card2:#0d1320;--brd:#1f2a40;
-  --gold:#f5c542;--txt:#f8fafc;--mut:#94a3b8;
-  --sqL:#e2e8f0;--sqD:#334155;
-  --pW1:#ffffff;--pW2:#cbd5e1;--pWB:#64748b;
-  --pB1:#334155;--pB2:#0f172a;--pBB:#94a3b8;
-}
-*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
-body{
-  background:var(--bg);color:var(--txt);
-  font-family:system-ui,-apple-system,sans-serif;
-  padding-bottom:78px;overflow-x:hidden;
-}
-button{font-family:inherit;cursor:pointer;border:none;outline:none;color:var(--txt);background:none}
-.top{
-  display:flex;justify-content:space-between;align-items:center;gap:6px;
-  padding:10px 12px;background:#060911;border-bottom:1px solid var(--brd);
-  position:sticky;top:0;z-index:40;flex-wrap:wrap;
-}
-.logo{font-weight:900;font-size:15px;letter-spacing:.8px;color:var(--gold);display:flex;align-items:center;gap:5px}
-.top-r{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-.pill{
-  background:var(--card);border:1px solid var(--brd);
-  padding:5px 9px;border-radius:20px;font-size:11px;font-weight:800;color:var(--txt);
-}
-.pill.gld{border-color:var(--gold);color:var(--gold)}
-.scr{display:none;padding:12px;max-width:500px;margin:0 auto}
-.scr.act{display:block}
-.card{
-  background:var(--card);border:1px solid var(--brd);
-  border-radius:16px;padding:13px;margin-bottom:11px;
-}
-.lbl{font-size:10px;font-weight:800;color:var(--mut);margin-bottom:8px;letter-spacing:.6px;text-transform:uppercase}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
-.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.opt{
-  background:var(--card2);border:1.5px solid var(--brd);color:var(--txt);
-  padding:9px 6px;border-radius:12px;text-align:center;
-  font-size:12px;font-weight:700;display:block;width:100%;
-}
-.opt small{display:block;font-size:10px;color:var(--mut);margin-top:2px;font-weight:600}
-.opt.on{border-color:var(--gold);background:rgba(245,197,66,.13);color:var(--gold)}
-.btn{
-  width:100%;padding:13px;border-radius:14px;
-  font-size:14px;font-weight:900;text-align:center;display:block;
-}
-.btn-go{background:linear-gradient(135deg,#f5c542,#d97706);color:#060911}
-.btn-sub{background:#1e293b;color:#f8fafc;border:1px solid var(--brd)}
-.nav{
-  position:fixed;bottom:0;left:0;right:0;height:66px;
-  background:#060911;border-top:1px solid var(--brd);
-  display:grid;grid-template-columns:repeat(6,1fr);align-items:center;z-index:50;
-}
-.nav-i{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-size:9px;font-weight:800;color:var(--mut);height:100%;gap:2px;
-}
-.nav-i span{font-size:18px;line-height:1}
-.nav-i.on{color:var(--gold);background:rgba(245,197,66,.06)}
-.board,.puz-board{
-  display:grid;grid-template-columns:repeat(8,1fr);
-  aspect-ratio:1/1;width:100%;max-width:440px;margin:8px auto;
-  border:3px solid var(--gold);border-radius:10px;overflow:hidden;
-  background:#1e293b;
-}
-.mini-board{
-  display:grid;grid-template-columns:repeat(4,1fr);
-  aspect-ratio:1/1;width:150px;margin:0 auto 10px;
-  border:2px solid var(--gold);border-radius:8px;overflow:hidden;
-}
-.sq{display:flex;align-items:center;justify-content:center;position:relative;aspect-ratio:1/1}
-.sq.l{background:var(--sqL)}.sq.d{background:var(--sqD)}
-.sq.sel{box-shadow:inset 0 0 0 3px #f5c542}
-.sq.mov::after{
-  content:'';width:13px;height:13px;border-radius:50%;
-  background:rgba(245,197,66,.92);box-shadow:0 0 6px #000;
-}
-.pc{
-  width:78%;height:78%;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  font-weight:900;font-size:14px;box-shadow:0 3px 6px rgba(0,0,0,.55);
-}
-.pc.w{background:radial-gradient(circle at 30% 30%,var(--pW1),var(--pW2));border:2px solid var(--pWB);color:#0f172a}
-.pc.b{background:radial-gradient(circle at 30% 30%,var(--pB1),var(--pB2));border:2px solid var(--pBB);color:#f8fafc}
-.pc.k::after{content:'👑';font-size:15px}
-.chs-pc{font-size:28px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.65))}
-.eval-wrap{height:7px;background:#1e293b;border-radius:6px;overflow:hidden;margin:6px 0}
-.eval-bar{height:100%;width:50%;background:linear-gradient(90deg,#f5c542,#fef08a);transition:.3s}
-.mod{
-  display:none;position:fixed;inset:0;background:rgba(0,0,0,.84);
-  z-index:90;align-items:center;justify-content:center;padding:14px;
-}
-.mod.show{display:flex}
-.mod-box{
-  background:var(--card);border:1px solid var(--gold);
-  border-radius:18px;padding:16px;width:100%;max-width:410px;
-  max-height:86vh;overflow-y:auto;
-}
-.hide{display:none!important}
-.toast{
-  position:fixed;top:60px;left:50%;transform:translateX(-50%);
-  background:#1e293b;border:1px solid var(--gold);color:#fff;
-  padding:8px 16px;border-radius:20px;font-size:12px;font-weight:800;
-  z-index:120;opacity:0;pointer-events:none;transition:.25s;
-}
-.toast.show{opacity:1}
-.av-img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:#0b101d;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
-.av-big{width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:#0b101d;display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 8px}
-.row-item{
-  display:flex;justify-content:space-between;align-items:center;gap:8px;
-  padding:9px 8px;border-bottom:1px solid var(--brd);width:100%;text-align:left;
-}
-.inp{
-  width:100%;padding:10px 12px;border-radius:10px;
-  border:1px solid var(--brd);background:#070a11;color:#fff;font-size:13px;
-}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#090d16;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow-x:hidden;padding-bottom:78px}
+  button,select,input{font-family:inherit;outline:none}
+  .hide{display:none!important}
+  .card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:14px;margin-bottom:12px}
+  .btn{border:none;border-radius:12px;font-weight:800;cursor:pointer;transition:.15s}
+  .btn:active{transform:scale(.97)}
+  .btn-gold{background:linear-gradient(135deg,#fbbf24,#d97706);color:#090d16}
+  .btn-sub{background:#1e293b;color:#e2e8f0;border:1px solid #334155}
+  .pill{background:#1e293b;border:1px solid #334155;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:700;color:#f8fafc}
+  .nav{position:fixed;bottom:0;left:0;right:0;height:66px;background:#0f172a;border-top:1px solid #1e293b;display:flex;z-index:90}
+  .nav-i{flex:1;background:none;border:none;color:#64748b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;gap:3px}
+  .nav-i.on{color:#fbbf24}
+  .mod{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+  .mod-box{background:#111827;border:1px solid #334155;border-radius:18px;padding:16px;width:100%;max-width:420px;max-height:86vh;overflow-y:auto}
 </style>
 </head>
 <body>
-<div class="toast" id="toast"></div>
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.getRegistrations().then(function(r){for(var i=0;i<r.length;i++)r[i].unregister();});
+}
+if('caches' in window){
+  caches.keys().then(function(k){for(var i=0;i<k.length;i++)caches.delete(k[i]);});
+}
+</script>
 
-<div class="top">
-  <button class="logo" data-act="nav" data-arg="home">♟ ECHELON 64</button>
-  <div class="top-r">
-    <button class="pill" data-act="openModal" data-arg="m-ai">🤖 ИИ</button>
-    <button class="pill" data-act="openModal" data-arg="m-spin">🎡 Бонус</button>
-    <button class="pill" id="top-elo" data-act="nav" data-arg="tour">1200 ELO</button>
-    <button class="pill gld" id="top-bal" data-act="openModal" data-arg="m-wal">100 DEMO</button>
+<div id="splash"></div>
+
+<header id="top-hdr" style="position:sticky;top:0;z-index:80;background:#090d16;border-bottom:1px solid #1e293b;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:6px">
+  <div style="font-weight:900;color:#fbbf24;font-size:15px;letter-spacing:.5px">♟ ECHELON 64</div>
+  <div style="display:flex;gap:6px;align-items:center">
+    <button class="pill" id="btn-ai">🤖 ИИ</button>
+    <button class="pill" id="btn-snd">🔊</button>
+    <button class="pill" id="hdr-elo">1163 ELO</button>
+    <button class="pill" id="hdr-bal" style="border-color:#f59e0b;color:#fbbf24">100 DEMO</button>
   </div>
-</div>
+</header>
 
-<div class="scr act" id="scr-home">
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-      <div style="display:flex;align-items:center;gap:10px">
-        <div class="av-img" id="home-av">👑</div>
-        <div>
-          <div style="font-weight:900;font-size:15px" id="home-nick">Игрок 🇷🇺</div>
-          <div style="font-size:11px;color:var(--mut)" id="home-stat">Побед: 0 • Кубков: 0 • Новичок</div>
-        </div>
-      </div>
-      <button class="opt on" style="width:auto;padding:8px 10px" data-act="openModal" data-arg="m-quest">🎯 Квесты</button>
-    </div>
-  </div>
+<main style="padding:12px;max-width:480px;margin:0 auto">
+  <section id="scr-home" class="scr"></section>
+  <section id="scr-puz" class="scr hide"></section>
+  <section id="scr-skins" class="scr hide"></section>
+  <section id="scr-clubs" class="scr hide"></section>
+  <section id="scr-frd" class="scr hide"></section>
+  <section id="scr-prof" class="scr hide"></section>
+  <section id="scr-game" class="scr hide"></section>
+</main>
 
-  <div class="card">
-    <div class="lbl" data-i18n="lbl_disc">1. ВЫБЕРИТЕ ДИСЦИПЛИНУ</div>
-    <div class="g2">
-      <button class="opt on" id="g-int" data-act="setGame" data-arg="int">🌐 Международные<small>Летающая дамка</small></button>
-      <button class="opt" id="g-rus" data-act="setGame" data-arg="rus">🇷🇺 Русские шашки<small>Бой назад + дамка</small></button>
-      <button class="opt" id="g-giv" data-act="setGame" data-arg="giv">🔄 Поддавки<small>Отдай все шашки</small></button>
-      <button class="opt" id="g-chs" data-act="setGame" data-arg="chs">♟ Шахматы FIDE<small>Полные правила</small></button>
-    </div>
-  </div>
+<div id="modal-root" class="mod hide"></div>
 
-  <div class="card">
-    <div class="lbl" data-i18n="lbl_mode">2. РЕЖИМ И КОНТРОЛЬ ВРЕМЕНИ</div>
-    <div class="g2" style="margin-bottom:8px">
-      <button class="opt on" id="m-bot" data-act="setMode" data-arg="bot">🤖 Против ИИ<small>Минимакс движок</small></button>
-      <button class="opt" id="m-frd" data-act="setMode" data-arg="frd">👥 2 Игрока<small>На одном экране</small></button>
-    </div>
-    <div class="g3" style="margin-bottom:8px">
-      <button class="opt on" id="tc-15" data-act="setTC" data-arg="15">⚡ 15с/ход</button>
-      <button class="opt" id="tc-30" data-act="setTC" data-arg="30">⏱ 30с/ход</button>
-      <button class="opt" id="tc-180" data-act="setTC" data-arg="180">⏳ 3 мин</button>
-    </div>
-    <div id="bot-cfg">
-      <div class="lbl" data-i18n="lbl_ai">УРОВЕНЬ И СКОРОСТЬ ОТВЕТА ИИ</div>
-      <div class="g3" style="margin-bottom:6px">
-        <button class="opt on" id="lv-1" data-act="setLvl" data-arg="1">Новичок</button>
-        <button class="opt" id="lv-2" data-act="setLvl" data-arg="2">Мастер</button>
-        <button class="opt" id="lv-3" data-act="setLvl" data-arg="3">Гроссмейстер</button>
-      </div>
-      <div class="g5">
-        <button class="opt on" id="spd-1" data-act="setSpd" data-arg="1">1с</button>
-        <button class="opt" id="spd-2" data-act="setSpd" data-arg="2">2с</button>
-        <button class="opt" id="spd-3" data-act="setSpd" data-arg="3">3с</button>
-        <button class="opt" id="spd-4" data-act="setSpd" data-arg="4">4с</button>
-        <button class="opt" id="spd-5" data-act="setSpd" data-arg="5">5с</button>
-      </div>
-    </div>
-  </div>
-  <button class="btn btn-go" data-act="startMatch" data-i18n="btn_play">⚔️ В БОЙ НА АРЕНУ</button>
-</div>
+<nav class="nav" id="main-nav">
+  <button class="nav-i on" data-tab="home"><span style="font-size:18px">⚔️</span><span>Арена</span></button>
+  <button class="nav-i" data-tab="puz"><span style="font-size:18px">🧩</span><span>Задачи</span></button>
+  <button class="nav-i" data-tab="skins"><span style="font-size:18px">🎨</span><span>Альбом</span></button>
+  <button class="nav-i" data-tab="clubs"><span style="font-size:18px">🛡️</span><span>Клубы</span></button>
+  <button class="nav-i" data-tab="frd"><span style="font-size:18px">👥</span><span>Друзья</span></button>
+  <button class="nav-i" data-tab="prof"><span style="font-size:18px">👤</span><span>Профиль</span></button>
+</nav>
 
-<div class="scr" id="scr-arena">
-  <div class="card" style="padding:9px 12px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-      <div style="font-weight:800;font-size:13px" id="opp-title">🤖 Echelon AI</div>
-      <div style="display:flex;gap:5px;align-items:center">
-        <button class="opt" style="width:auto;padding:4px 8px" id="snd-btn" data-act="toggleSnd">🔊 Звук</button>
-        <button class="opt" style="width:auto;padding:4px 8px" data-act="toggleZen">🧘 Дзен</button>
-        <div class="pill gld" id="tmr-box">00:15</div>
-      </div>
-    </div>
-    <div class="eval-wrap"><div class="eval-bar" id="eval-bar"></div></div>
-  </div>
-
-  <div class="board" id="board"></div>
-
-  <div class="card" id="arena-panel" style="padding:10px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <div style="font-size:13px;font-weight:800" id="turn-lbl">Ваш ход (Белые)</div>
-      <div style="font-size:12px;color:var(--gold);font-weight:800" id="score-lbl">12 : 12</div>
-    </div>
-    <div class="g3">
-      <button class="opt" data-act="useHint">💡 Подсказка</button>
-      <button class="opt" data-act="offerDraw">🤝 Ничья</button>
-      <button class="opt" data-act="exitArena">🏳 Сдаться</button>
-    </div>
-  </div>
-</div>
-
-<div class="scr" id="scr-puz">
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <div style="font-weight:900;font-size:15px">🧩 Академия задач</div>
-      <div class="pill gld" id="puz-num">Задача #1</div>
-    </div>
-    <div style="font-size:12px;color:var(--mut);margin-bottom:8px" id="puz-desc">
-      Найдите ударный ход за Белых и заберите +25 DEMO!
-    </div>
-    <div class="puz-board" id="puz-board"></div>
-    <button class="btn btn-sub" style="margin-top:8px" data-act="nextPuz">➡️ Следующая задача</button>
-  </div>
-</div>
-
-<div class="scr" id="scr-skins">
-  <div class="card" style="text-align:center">
-    <div class="lbl">ПРИМЕРКА СКИНА НА ДОСКЕ</div>
-    <div class="mini-board" id="skin-preview"></div>
-    <div style="font-size:12px;color:var(--gold);font-weight:800" id="preview-lbl">Классика • Мрамор</div>
-  </div>
-  <div class="card">
-    <div class="lbl">ТЕМА ИГРОВОЙ ДОСКИ</div>
-    <div class="g2" id="theme-grid"></div>
-  </div>
-  <div class="card">
-    <div class="lbl">СТИЛЬ ШАШЕК И ФИГУР</div>
-    <div class="g2" id="skin-grid"></div>
-  </div>
-</div>
-
-<div class="scr" id="scr-tour">
-  <div class="card">
-    <div style="font-weight:900;font-size:16px;margin-bottom:4px">🏆 Кубок Echelon 64</div>
-    <div style="font-size:12px;color:var(--mut);margin-bottom:10px">
-      Победите 3 соперников подряд: приз +150 DEMO, +40 ELO и Кубок в профиль!
-    </div>
-    <div class="g3" style="margin-bottom:10px">
-      <div class="opt on" id="tr-1">1/4 Финала</div>
-      <div class="opt" id="tr-2">Полуфинал</div>
-      <div class="opt" id="tr-3">Финал 🏆</div>
-    </div>
-    <button class="btn btn-go" data-act="startTour">⚔️ Играть раунд кубка</button>
-  </div>
-
-  <div class="card">
-    <div class="lbl">🌍 РЕЙТИНГ РЕАЛЬНЫХ ИГРОКОВ</div>
-    <div class="g4" style="margin-bottom:8px">
-      <button class="opt on" id="rf-all" data-act="setRankCat" data-arg="all">🏆 Общий</button>
-      <button class="opt" id="rf-int" data-act="setRankCat" data-arg="int">🌐 Межд.</button>
-      <button class="opt" id="rf-rus" data-act="setRankCat" data-arg="rus">🇷🇺 Русск.</button>
-      <button class="opt" id="rf-chs" data-act="setRankCat" data-arg="chs">♟ Шахм.</button>
-    </div>
-    <div id="top-list"></div>
-  </div>
-</div>
-
-<div class="scr" id="scr-frd">
-  <div class="card">
-    <div style="font-weight:900;font-size:15px;margin-bottom:6px">👥 Друзья и приглашения</div>
-    <div style="font-size:12px;color:var(--mut);margin-bottom:10px">
-      Приглашайте друзей по ссылке (+50 DEMO за каждого) или находите игроков по нику/ID.
-    </div>
-    <button class="btn btn-go" style="margin-bottom:10px" data-act="inviteFriend">🔗 Пригласить друга (+50 DEMO)</button>
-    <div style="display:flex;gap:6px">
-      <input class="inp" id="frd-search" placeholder="Ник или ID игрока (напр. #1042)...">
-      <button class="opt on" style="width:auto;padding:0 14px" data-act="addFriend">Найти</button>
-    </div>
-  </div>
-  <div class="card">
-    <div class="lbl">СПИСОК ДРУЗЕЙ (НАЖМИТЕ ДЛЯ ПРОСМОТРА ПРОФИЛЯ)</div>
-    <div id="frd-list"></div>
-  </div>
-</div>
-
-<div class="scr" id="scr-prof">
-  <div class="card">
-    <div class="lbl">АВАТАР ИГРОКА (ИГРОВОЙ ИЛИ ИЗ ГАЛЕРЕИ)</div>
-    <div class="av-big" id="prof-av">👑</div>
-    <div class="g6" style="margin-bottom:8px" id="av-presets"></div>
-    <label class="btn btn-sub" style="display:block;cursor:pointer;margin-bottom:4px">
-      📷 Загрузить фото из галереи
-      <input type="file" id="av-file" accept="image/*" style="display:none">
-    </label>
-  </div>
-
-  <div class="card">
-    <div class="lbl">ЯЗЫК ИНТЕРФЕЙСА</div>
-    <div class="g6" style="margin-bottom:10px">
-      <button class="opt on" id="lg-ru" data-act="setLang" data-arg="ru">RU</button>
-      <button class="opt" id="lg-en" data-act="setLang" data-arg="en">EN</button>
-      <button class="opt" id="lg-es" data-act="setLang" data-arg="es">ES</button>
-      <button class="opt" id="lg-de" data-act="setLang" data-arg="de">DE</button>
-      <button class="opt" id="lg-tr" data-act="setLang" data-arg="tr">TR</button>
-      <button class="opt" id="lg-kz" data-act="setLang" data-arg="kz">KZ</button>
-    </div>
-
-    <div class="lbl">ВАШЕ ИМЯ И СТРАНА (115 СТРАН)</div>
-    <select class="inp" id="in-flag" style="margin-bottom:8px"></select>
-    <input class="inp" id="in-nick" style="margin-bottom:10px" placeholder="Введите ваш никнейм">
-    <button class="btn btn-go" data-act="saveNick">💾 Сохранить профиль</button>
-  </div>
-
-  <div class="card">
-    <div class="lbl">📊 ВАШИ РЕЙТИНГИ ПО КАТЕГОРИЯМ</div>
-    <div class="g2" id="my-elos"></div>
-  </div>
-
-  <div class="card">
-    <div class="lbl">💬 ЧАТ КЛУБА (РЕАЛЬНЫЕ ИГРОКИ)</div>
-    <div id="club-log" style="max-height:120px;overflow-y:auto;font-size:12px;margin-bottom:8px"></div>
-    <div style="display:flex;gap:6px">
-      <input class="inp" id="club-in" placeholder="Написать сообщение...">
-      <button class="opt on" style="width:auto;padding:0 14px" data-act="sendClub">Отпр.</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="lbl">📜 ИСТОРИЯ МАТЧЕЙ</div>
-    <div id="hist-list" style="font-size:12px;color:var(--mut)">Матчей пока нет</div>
-  </div>
-</div>
-
-<div class="mod" id="m-ai">
-  <div class="mod-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <div style="font-weight:900;font-size:15px;color:var(--gold)">🤖 Echelon AI Поддержка 24/7</div>
-      <button class="opt" style="width:auto;padding:4px 10px" data-act="closeModal" data-arg="m-ai">✕</button>
-    </div>
-    <div class="g2" style="margin-bottom:8px">
-      <button class="opt" data-act="aiAsk" data-arg="rules">Правила шашек</button>
-      <button class="opt" data-act="aiAsk" data-arg="chess">Шахматы FIDE</button>
-      <button class="opt" data-act="aiAsk" data-arg="elo">Как поднять ELO</button>
-      <button class="opt" data-act="aiAsk" data-arg="cup">Кубок и призы</button>
-    </div>
-    <div id="ai-chat" style="background:#070a11;border:1px solid var(--brd);border-radius:12px;padding:10px;height:150px;overflow-y:auto;font-size:12px;margin-bottom:8px">
-      <div style="color:var(--txt)">Привет! Я ИИ-помощник ECHELON 64. Подскажу правила игр, тактику или как получить бонусы DEMO.</div>
-    </div>
-    <div style="display:flex;gap:6px">
-      <input class="inp" id="ai-in" placeholder="Задайте вопрос ИИ...">
-      <button class="opt on" style="width:auto;padding:0 14px" data-act="aiSend">Спросить</button>
-    </div>
-  </div>
-</div>
-
-<div class="mod" id="m-buy">
-  <div class="mod-box" style="text-align:center">
-    <div style="font-size:32px;margin-bottom:6px">🎨</div>
-    <div style="font-weight:900;font-size:17px;margin-bottom:6px" id="buy-ttl">Подтверждение покупки</div>
-    <div style="font-size:13px;color:var(--mut);margin-bottom:14px" id="buy-desc">Разблокировать скин за 150 DEMO?</div>
-    <div class="g2">
-      <button class="btn btn-go" data-act="confirmBuy">✅ Купить</button>
-      <button class="btn btn-sub" data-act="closeModal" data-arg="m-buy">Отмена</button>
-    </div>
-  </div>
-</div>
-
-<div class="mod" id="m-plr">
-  <div class="mod-box" style="text-align:center">
-    <div class="av-big" id="plr-av">👑</div>
-    <div style="font-weight:900;font-size:18px" id="plr-nick">Игрок</div>
-    <div style="font-size:12px;color:var(--mut);margin-bottom:10px" id="plr-sub">ID #1001 • 🏆 Кубков: 0 • 100 DEMO</div>
-    <div class="g2" style="margin-bottom:12px" id="plr-elos"></div>
-    <div class="g2">
-      <button class="btn btn-go" data-act="challengePlr">⚔️ Вызвать на бой</button>
-      <button class="btn btn-sub" data-act="closeModal" data-arg="m-plr">Закрыть</button>
-    </div>
-  </div>
-</div>
-
-<div class="mod" id="m-promo">
-  <div class="mod-box" style="text-align:center">
-    <div style="font-weight:900;font-size:16px;margin-bottom:10px">♟ ПРЕВРАЩЕНИЕ ПЕШКИ</div>
-    <div class="g4">
-      <button class="opt on" data-act="pickPromo" data-arg="q">♛<small>Ферзь</small></button>
-      <button class="opt" data-act="pickPromo" data-arg="r">♜<small>Ладья</small></button>
-      <button class="opt" data-act="pickPromo" data-arg="b">♝<small>Слон</small></button>
-      <button class="opt" data-act="pickPromo" data-arg="n">♞<small>Конь</small></button>
-    </div>
-  </div>
-</div>
-
-<div class="mod" id="m-quest">
-  <div class="mod-box">
-    <div style="font-weight:900;font-size:16px;margin-bottom:10px">🎯 Ежедневные квесты</div>
-    <div id="quest-list" style="margin-bottom:12px"></div>
-    <button class="btn btn-sub" data-act="closeModal" data-arg="m-quest">Закрыть</button>
-  </div>
-</div>
-
-<div class="mod" id="m-spin">
-  <div class="mod-box" style="text-align:center">
-    <div style="font-weight:900;font-size:16px;margin-bottom:8px">🎡 Колесо фортуны</div>
-    <div style="font-size:44px;margin:10px 0">🎡</div>
-    <div style="font-size:12px;color:var(--mut);margin-bottom:12px" id="spin-msg">Крутите раз в день и выигрывайте DEMO и ELO!</div>
-    <button class="btn btn-go" style="margin-bottom:8px" data-act="doSpin">🎰 Крутить колесо</button>
-    <button class="btn btn-sub" data-act="closeModal" data-arg="m-spin">Закрыть</button>
-  </div>
-</div>
-
-<div class="mod" id="m-wal">
-  <div class="mod-box">
-    <div style="font-weight:900;font-size:16px;margin-bottom:8px">💰 Кошелёк Echelon</div>
-    <div style="font-size:12px;color:var(--mut);margin-bottom:12px">Пополните баланс DEMO для участия в турнирах и покупки скинов.</div>
-    <button class="btn btn-go" style="margin-bottom:8px" data-act="addDemo">➕ Пополнить +100 DEMO</button>
-    <button class="btn btn-sub" data-act="closeModal" data-arg="m-wal">Закрыть</button>
-  </div>
-</div>
-
-<div class="mod" id="m-res">
-  <div class="mod-box" style="text-align:center">
-    <div style="font-size:38px;margin-bottom:6px" id="res-ico">🏆</div>
-    <div style="font-weight:900;font-size:20px;margin-bottom:6px" id="res-ttl">ПОБЕДА!</div>
-    <div style="font-size:13px;color:var(--gold);margin-bottom:14px" id="res-sub">+15 ELO • +20 DEMO</div>
-    <button class="btn btn-go" style="margin-bottom:8px" data-act="rematch">🔄 Реванш</button>
-    <button class="btn btn-sub" data-act="closeRes">В главное меню</button>
-  </div>
-</div>
-
-<div class="nav">
-  <button class="nav-i on" id="n-home" data-act="nav" data-arg="home"><span>⚔️</span><i style="font-style:normal" data-i18n="nav_arena">Арена</i></button>
-  <button class="nav-i" id="n-puz" data-act="nav" data-arg="puz"><span>🧩</span><i style="font-style:normal" data-i18n="nav_puz">Задачи</i></button>
-  <button class="nav-i" id="n-skins" data-act="nav" data-arg="skins"><span>🎨</span><i style="font-style:normal" data-i18n="nav_skins">Скины</i></button>
-  <button class="nav-i" id="n-tour" data-act="nav" data-arg="tour"><span>🏆</span><i style="font-style:normal" data-i18n="nav_cup">Кубок</i></button>
-  <button class="nav-i" id="n-frd" data-act="nav" data-arg="frd"><span>👥</span><i style="font-style:normal" data-i18n="nav_frd">Друзья</i></button>
-  <button class="nav-i" id="n-prof" data-act="nav" data-arg="prof"><span>👤</span><i style="font-style:normal" data-i18n="nav_prof">Профиль</i></button>
-</div>
-
-<script src="core_data.js?v=1"></script>
-<script src="engine.js?v=1"></script>
- <script src="pvp_lobby.js?v=3"></script>
-<script src="pvp_board.js?v=3"></script> 
-  <script src="echelon_pro_1.js?v=1"></script>
-  <script src="echelon_album.js?v=1"></script>
-  <script src="echelon_pro_2.js?v=2"></script>
+<script src="app_core.js?v=1"></script>
 </body>
 </html>
