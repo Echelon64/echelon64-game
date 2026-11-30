@@ -36,73 +36,118 @@ body{background:#090d16;color:#f8fafc;font-family:sans-serif;padding-bottom:68px
 <button class="ni" data-t="prf">👤<span>Профиль</span></button>
 </nav>
 <script>
-var st={name:'Игрок',cur:'DEMO',demo:100,usdt:0,bet:25,disc:'Русские шашки',dup:0};
-function upd(){document.getElementById('bbal').textContent=st.cur==='USDT'?st.usdt.toFixed(2)+' USDT':st.demo+' DEMO';}
-function showM(h){var m=document.getElementById('mod');m.innerHTML='<div class="mbox">'+h+'</div>';m.classList.remove('hide');m.onclick=function(e){if(e.target===m)m.classList.add('hide');};}
-document.getElementById('bbal').onclick=function(){
-  showM('<h3 style="color:#fbbf24;margin-bottom:10px">💰 Касса</h3><div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn gold" style="flex:1;padding:10px" id="w1">+100 DEMO</button><button class="btn sub" style="flex:1;padding:10px" id="w2">+50 USDT</button></div><div style="display:flex;gap:8px"><button class="btn sub" style="flex:1;padding:10px" id="w3">Счёт DEMO</button><button class="btn sub" style="flex:1;padding:10px" id="w4">Счёт USDT</button></div>');
-  document.getElementById('w1').onclick=function(){st.demo+=100;upd();};
-  document.getElementById('w2').onclick=function(){st.usdt+=50;upd();};
-  document.getElementById('w3').onclick=function(){st.cur='DEMO';upd();go('home');};
-  document.getElementById('w4').onclick=function(){st.cur='USDT';upd();go('home');};
+var st = {name:'Игрок', cur:'DEMO', demo:100, usdt:0, bet:25, disc:'Русские шашки', dup:0};
+function upd(){
+  document.getElementById('bbal').textContent = st.cur==='USDT' ? st.usdt.toFixed(2)+' USDT' : st.demo+' DEMO';
+}
+function showM(h){
+  var m = document.getElementById('mod');
+  m.innerHTML = '<div class="mbox">' + h + '</div>';
+  m.classList.remove('hide');
+  m.onclick = function(e){ if(e.target===m) m.classList.add('hide'); };
+}
+document.getElementById('bbal').onclick = function(){
+  showM('<h3 style="color:#fbbf24;margin-bottom:10px">💰 Касса</h3>' +
+    '<div style="display:flex;gap:8px;margin-bottom:10px">' +
+      '<button class="btn gold" style="flex:1;padding:10px" id="w1">+100 DEMO</button>' +
+      '<button class="btn sub" style="flex:1;padding:10px" id="w2">+50 USDT</button>' +
+    '</div>' +
+    '<div style="display:flex;gap:8px">' +
+      '<button class="btn sub" style="flex:1;padding:10px" id="w3">Счёт DEMO</button>' +
+      '<button class="btn sub" style="flex:1;padding:10px" id="w4">Счёт USDT</button>' +
+    '</div>');
+  document.getElementById('w1').onclick = function(){ st.demo+=100; upd(); };
+  document.getElementById('w2').onclick = function(){ st.usdt+=50; upd(); };
+  document.getElementById('w3').onclick = function(){ st.cur='DEMO'; upd(); go('home'); };
+  document.getElementById('w4').onclick = function(){ st.cur='USDT'; upd(); go('home'); };
 };
-document.getElementById('bai').onclick=function(){
-  showM('<h3 style="color:#fbbf24;margin-bottom:8px">🤖 Echelon AI 24/7</h3><div id="ch" style="background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:10px;height:180px;overflow-y:auto;font-size:13px;margin-bottom:8px;color:#cbd5e1">Задайте любой игровой вопрос!</div><div style="display:flex;gap:6px"><input id="qi" placeholder="Ваш вопрос..." style="flex:1;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff"><button class="btn gold" style="padding:0 16px" id="qs">→</button></div>');
+document.getElementById('bai').onclick = function(){
+  showM('<h3 style="color:#fbbf24;margin-bottom:8px">🤖 Echelon AI 24/7</h3>' +
+    '<div id="ch" style="background:#090d16;border:1px solid #1e293b;border-radius:10px;padding:10px;height:180px;overflow-y:auto;font-size:13px;margin-bottom:8px;color:#cbd5e1">Задайте любой игровой вопрос!</div>' +
+    '<div style="display:flex;gap:6px">' +
+      '<input id="qi" placeholder="Ваш вопрос..." style="flex:1;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff">' +
+      '<button class="btn gold" style="padding:0 16px" id="qs">→</button>' +
+    '</div>');
   function ask(){
-    var i=document.getElementById('qi'),q=i.value.trim();if(!q)return;i.value='';
-    var c=document.getElementById('ch'),d=document.createElement('div');d.style.marginTop='8px';
-    d.innerHTML='<b style="color:#fbbf24">Вы:</b> '+q+'<div><b>AI:</b> ⏳ Думаю...</div>';
-    c.appendChild(d);c.scrollTop=c.scrollHeight;
-    var s='Ты ИИ-помощник игры ECHELON 64 (шашки, шахматы FIDE, ставки DEMO и USDT, комиссия 5%). Отвечай кратко на русском языке.';
-    fetch('https://pollinations.ai)
-      .then(function(r){return r.text();})
-      .then(function(a){d.lastChild.innerHTML='<b>AI:</b> '+a;c.scrollTop=c.scrollHeight;})
-      .catch(function(){d.lastChild.innerHTML='<b>AI:</b> В Echelon 64 доступны 4 дисциплины на DEMO и USDT.';});
+    var i = document.getElementById('qi'), q = i.value.trim();
+    if(!q) return;
+    i.value = '';
+    var c = document.getElementById('ch'), d = document.createElement('div');
+    d.style.marginTop = '8px';
+    d.innerHTML = '<b style="color:#fbbf24">Вы:</b> ' + q + '<div><b>AI:</b> ⏳ Думаю...</div>';
+    c.appendChild(d);
+    c.scrollTop = c.scrollHeight;
+    var s = 'Ты ИИ-помощник игры ECHELON 64 (шашки, шахматы FIDE, ставки DEMO и USDT, комиссия 5%). Отвечай кратко на русском языке.';
+    fetch('https://pollinations.ai' + encodeURIComponent(q) + '?system=' + encodeURIComponent(s))
+      .then(function(r){ return r.text(); })
+      .then(function(a){ d.lastChild.innerHTML = '<b>AI:</b> ' + a; c.scrollTop = c.scrollHeight; })
+      .catch(function(){ d.lastChild.innerHTML = '<b>AI:</b> В Echelon 64 доступны 4 дисциплины на DEMO и USDT.'; });
   }
-  document.getElementById('qs').onclick=ask;
-  document.getElementById('qi').onkeydown=function(e){if(e.key==='Enter')ask();};
+  document.getElementById('qs').onclick = ask;
+  document.getElementById('qi').onkeydown = function(e){ if(e.key==='Enter') ask(); };
 };
 function go(t){
-  document.querySelectorAll('.ni').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});
-  var a=document.getElementById('app');
+  document.querySelectorAll('.ni').forEach(function(b){ b.classList.toggle('on', b.dataset.t===t); });
+  var a = document.getElementById('app');
   if(t==='home'){
-    var w=(st.bet*2*0.95).toFixed(st.cur==='USDT'?2:0);
-    a.innerHTML='<div class="card"><b>🇷🇺 '+st.name+'</b> • '+st.disc+'</div><div class="card" id="dl" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div><div class="card"><div style="font-size:12px;color:#94a3b8;margin-bottom:8px">Приз (5% комиссия): <b style="color:#10b981">'+w+' '+st.cur+'</b></div><div id="bl" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px"></div><button class="btn gold" style="width:100%;padding:12px" id="bp">⚔️ НАЙТИ СОПЕРНИКА</button></div>';
+    var w = (st.bet*2*0.95).toFixed(st.cur==='USDT'?2:0);
+    a.innerHTML = '<div class="card"><b>🇷🇺 ' + st.name + '</b> • ' + st.disc + '</div>' +
+      '<div class="card" id="dl" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>' +
+      '<div class="card">' +
+        '<div style="font-size:12px;color:#94a3b8;margin-bottom:8px">Приз (5% комиссия): <b style="color:#10b981">' + w + ' ' + st.cur + '</b></div>' +
+        '<div id="bl" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px"></div>' +
+        '<button class="btn gold" style="width:100%;padding:12px" id="bp">⚔️ НАЙТИ СОПЕРНИКА</button>' +
+      '</div>';
     'Международные|Русские шашки|Поддавки|Шахматы FIDE'.split('|').forEach(function(x){
-      var b=document.createElement('button');b.className='btn '+(st.disc===x?'gold':'sub');b.style.cssText='padding:10px;font-size:12px';b.textContent=x;
-      b.onclick=function(){st.disc=x;go('home');};document.getElementById('dl').appendChild(b);
+      var b = document.createElement('button');
+      b.className = 'btn ' + (st.disc===x ? 'gold' : 'sub');
+      b.style.cssText = 'padding:10px;font-size:12px';
+      b.textContent = x;
+      b.onclick = function(){ st.disc=x; go('home'); };
+      document.getElementById('dl').appendChild(b);
     });
     '10|25|50|100|250|500'.split('|').forEach(function(s){
-      var v=Number(s),b=document.createElement('button');b.className='btn '+(st.bet===v?'gold':'sub');b.style.padding='8px';b.textContent=v+' '+st.cur;
-      b.onclick=function(){st.bet=v;go('home');};document.getElementById('bl').appendChild(b);
+      var v = Number(s), b = document.createElement('button');
+      b.className = 'btn ' + (st.bet===v ? 'gold' : 'sub');
+      b.style.padding = '8px';
+      b.textContent = v + ' ' + st.cur;
+      b.onclick = function(){ st.bet=v; go('home'); };
+      document.getElementById('bl').appendChild(b);
     });
-    document.getElementById('bp').onclick=play;
+    document.getElementById('bp').onclick = play;
   } else if(t==='puz'){
-    a.innerHTML='<div class="card"><h3 style="color:#fbbf24;margin-bottom:8px">🧩 Задачи (+25 DEMO)</h3><button class="btn gold" style="width:100%;padding:12px" id="pz">⚡ Решить задачу</button></div>';
-    document.getElementById('pz').onclick=function(){st.demo+=25;upd();alert('+25 DEMO!');};
+    a.innerHTML = '<div class="card"><h3 style="color:#fbbf24;margin-bottom:8px">🧩 Задачи (+25 DEMO)</h3><button class="btn gold" style="width:100%;padding:12px" id="pz">⚡ Решить задачу</button></div>';
+    document.getElementById('pz').onclick = function(){ st.demo+=25; upd(); alert('+25 DEMO!'); };
   } else if(t==='alb'){
-    a.innerHTML='<div class="card"><h3 style="color:#fbbf24;margin-bottom:8px">🎰 Центр визуализации ('+st.dup+'/250)</h3><button class="btn gold" style="width:100%;padding:11px" id="sp">✨ Крутить (60 DEMO)</button></div>';
-    document.getElementById('sp').onclick=function(){if(st.demo>=60){st.demo-=60;st.dup=Math.min(250,st.dup+45);upd();go('alb');alert('Эффект открыт!');}};
+    a.innerHTML = '<div class="card"><h3 style="color:#fbbf24;margin-bottom:8px">🎰 Центр визуализации (' + st.dup + '/250)</h3><button class="btn gold" style="width:100%;padding:11px" id="sp">✨ Крутить (60 DEMO)</button></div>';
+    document.getElementById('sp').onclick = function(){ if(st.demo>=60){ st.demo-=60; st.dup=Math.min(250,st.dup+45); upd(); go('alb'); alert('Эффект открыт!'); } };
   } else if(t==='clb'){
-    a.innerHTML='<div class="card"><h3 style="color:#fbbf24">🛡️ [ECH] Echelon Masters • 1840 ELO</h3></div>';
+    a.innerHTML = '<div class="card"><h3 style="color:#fbbf24">🛡️ [ECH] Echelon Masters • 1840 ELO</h3></div>';
   } else if(t==='frd'){
-    a.innerHTML='<div class="card"><h3 style="color:#fbbf24;margin-bottom:8px">🔗 Пригласить друга (+50 DEMO)</h3><button class="btn gold" style="width:100%;padding:11px" id="fr">Поделиться ссылкой</button></div>';
-    document.getElementById('fr').onclick=function(){alert(location.href);};
+    a.innerHTML = '<div class="card"><h3 style="color:#fbbf24;margin-bottom:8px">🔗 Пригласить друга (+50 DEMO)</h3><button class="btn gold" style="width:100%;padding:11px" id="fr">Поделиться ссылкой</button></div>';
+    document.getElementById('fr').onclick = function(){ alert(location.href); };
   } else if(t==='prf'){
-    a.innerHTML='<div class="card"><input id="nm" value="'+st.name+'" style="width:100%;background:#090d16;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff;margin-bottom:8px"><button class="btn gold" style="width:100%;padding:11px" id="sv">Сохранить</button></div>';
-    document.getElementById('sv').onclick=function(){st.name=document.getElementById('nm').value||'Игрок';alert('Сохранено!');};
+    a.innerHTML = '<div class="card"><input id="nm" value="' + st.name + '" style="width:100%;background:#090d16;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff;margin-bottom:8px"><button class="btn gold" style="width:100%;padding:11px" id="sv">Сохранить</button></div>';
+    document.getElementById('sv').onclick = function(){ st.name=document.getElementById('nm').value||'Игрок'; alert('Сохранено!'); };
   }
 }
 function play(){
-  if(st.cur==='DEMO'&&st.demo<st.bet)return;
-  if(st.cur==='DEMO')st.demo-=st.bet;else st.usdt-=st.bet;upd();
-  var h='<div style="display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1/1;border:2px solid #f59e0b;margin-bottom:10px">';
-  for(var i=0;i<64;i++){var r=Math.floor(i/8),c=i%8,dk=(r+c)%2===1;h+='<div style="display:flex;align-items:center;justify-content:center;background:'+(dk?'#1e3a8a':'#dbeafe')+'">'+(dk&&r<3?'<div style="width:70%;height:70%;border-radius:50%;background:#000"></div>':(dk&&r>4?'<div style="width:70%;height:70%;border-radius:50%;background:#fff"></div>':''))+'</div>';}
-  document.getElementById('app').innerHTML=h+'</div><button class="btn sub" style="width:100%;padding:10px" id="qt">Выйти</button>';
-  document.getElementById('qt').onclick=function(){go('home');};
+  if(st.cur==='DEMO' && st.demo<st.bet) return;
+  if(st.cur==='DEMO') st.demo-=st.bet; else st.usdt-=st.bet;
+  upd();
+  var h = '<div style="display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1/1;border:2px solid #f59e0b;margin-bottom:10px">';
+  for(var i=0;i<64;i++){
+    var r = Math.floor(i/8), c = i%8, dk = (r+c)%2===1;
+    h += '<div style="display:flex;align-items:center;justify-content:center;background:' + (dk?'#1e3a8a':'#dbeafe') + '">' +
+      (dk&&r<3 ? '<div style="width:70%;height:70%;border-radius:50%;background:#000"></div>' : (dk&&r>4 ? '<div style="width:70%;height:70%;border-radius:50%;background:#fff"></div>' : '')) +
+    '</div>';
+  }
+  document.getElementById('app').innerHTML = h + '</div><button class="btn sub" style="width:100%;padding:10px" id="qt">Выйти</button>';
+  document.getElementById('qt').onclick = function(){ go('home'); };
 }
-document.querySelectorAll('.ni').forEach(function(b){b.onclick=function(){go(b.dataset.t);};});
+document.querySelectorAll('.ni').forEach(function(b){ b.onclick = function(){ go(b.dataset.t); }; });
 go('home');
 </script>
 </body>
 </html>
+
