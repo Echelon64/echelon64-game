@@ -227,7 +227,7 @@ function showWallet(){
     document.getElementById('h-priv').onclick = function(){
       var u = location.origin + location.pathname + '?table=' + Math.floor(1000+Math.random()*9000);
       if(navigator.share) navigator.share({title:'Echelon 64 PvP', text:'Вызов на ставку '+st.bet+' '+st.cur, url:u}).catch(function(){});
-      else alert('Ссылка на приватный стол:\n' + u);
+      else alert('Ссылка на стол: ' + u);
     };
     document.getElementById('h-play').onclick = startMatch;
   }
