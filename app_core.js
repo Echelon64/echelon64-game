@@ -147,17 +147,27 @@ function showWallet(){
     function ask(q){
       if(!q) return;
       var box = document.getElementById('ai-chat');
-      var a = 'Комиссия платформы в PvP-матчах составляет 5% от банка. Выигрыш зачисляется сразу после победы.';
-      if(/шашк/i.test(q)) a = 'В Русских шашках бой обязателен в любую сторону, дамка летает на любое поле. В Международных — правило большинства.';
-      else if(/шахмат/i.test(q)) a = 'Шахматы FIDE: цель — поставить мат королю соперника. Таймер сбрасывается после каждого хода в режимах 15с/ход и 30с/ход.';
-      else if(/5★|скин/i.test(q)) a = 'В разделе «Альбом» крутите паки в Центре визуализации: дубликаты заполняют шкалу 250/250 и гарантируют новый редкий скин!';
-      box.innerHTML += '<div style="margin-top:6px;color:#fbbf24"><b>Вы:</b> '+q+'</div><div style="margin-top:4px;color:#e2e8f0"><b>AI:</b> '+a+'</div>';
+      var uid = 'ai_' + Date.now();
+      box.innerHTML += '<div style="margin-top:6px;color:#fbbf24"><b>Вы:</b> '+q+'</div>' +
+        '<div id="'+uid+'" style="margin-top:4px;color:#94a3b8"><b>AI:</b> ⏳ Думаю над ответом...</div>';
       box.scrollTop = box.scrollHeight;
+
+      var sys = 'Ты — официальный ИИ-помощник и эксперт-гроссмейстер игровой PvP-платформы ECHELON 64 (шашки русские, международные, поддавки и шахматы FIDE на ставки DEMO и USDT, комиссия платформы 5%, есть Альбом скинов и крутки, Клубы, Задачи +25 DEMO, Друзья +50 DEMO). Отвечай кратко, дружелюбно, точно и по делу на русском языке (2-4 предложения) на любой игровой вопрос пользователя.';
+      fetch('https://pollinations.ai' + encodeURIComponent(q) + '?system=' + encodeURIComponent(sys))
+        .then(function(r){ return r.text(); })
+        .then(function(ans){
+          var el = document.getElementById(uid);
+          if(el){ el.style.color = '#e2e8f0'; el.innerHTML = '<b>AI:</b> ' + (ans || '').trim(); box.scrollTop = box.scrollHeight; }
+        })
+        .catch(function(){
+          var el = document.getElementById(uid);
+          if(el){ el.style.color = '#e2e8f0'; el.innerHTML = '<b>AI:</b> В Echelon 64 доступны 4 дисциплины (Международные и Русские шашки, Поддавки, Шахматы FIDE) в режиме PvP на DEMO и USDT с комиссией 5%. Уточните ваш вопрос!'; }
+        });
     }
     document.querySelectorAll('.ai-q').forEach(function(b){ b.onclick = function(){ ask(b.textContent); }; });
     document.getElementById('ai-send').onclick = function(){ var i=document.getElementById('ai-inp'); ask(i.value.trim()); i.value=''; };
+    document.getElementById('ai-inp').onkeydown = function(e){ if(e.key==='Enter'){ var i=document.getElementById('ai-inp'); ask(i.value.trim()); i.value=''; } };
     document.getElementById('ai-x').onclick = closeModal;
-  }
 
   function renderHome(){
     var win = (st.bet * 2 * 0.95).toFixed(st.cur === 'USDT' ? 2 : 0);
