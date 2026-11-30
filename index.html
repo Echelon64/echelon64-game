@@ -6104,6 +6104,83 @@ var ReleaseCertifier = {
 };
 
 ReleaseCertifier.verifyAndBoot();
+/* ==========================================================================
+   Section 83: Real Active Session Presence & Live Turnover Telemetry
+   ========================================================================== */
+var RealOnlineTracker = {
+  sessionId: 'SES-' + Math.random().toString(36).slice(2, 9),
+  activeSessions: {},
+  channel: null,
+
+  init: function () {
+    this.activeSessions[this.sessionId] = Date.now();
+    if (typeof BroadcastChannel !== 'undefined') {
+      try {
+        this.channel = new BroadcastChannel('ECHELON64_REAL_PRESENCE');
+        this.channel.onmessage = function (ev) {
+          if (ev && ev.data && ev.data.sid) {
+            if (ev.data.type === 'BYE') {
+              delete RealOnlineTracker.activeSessions[ev.data.sid];
+            } else {
+              RealOnlineTracker.activeSessions[ev.data.sid] = Date.now();
+            }
+            RealOnlineTracker.refreshUI();
+          }
+        };
+      } catch (e) {}
+    }
+
+    setInterval(function () {
+      RealOnlineTracker.heartbeat();
+    }, 2000);
+
+    window.addEventListener('beforeunload', function () {
+      if (RealOnlineTracker.channel) {
+        try {
+          RealOnlineTracker.channel.postMessage({ type: 'BYE', sid: RealOnlineTracker.sessionId });
+        } catch (e) {}
+      }
+    });
+  },
+
+  heartbeat: function () {
+    var now = Date.now();
+    this.activeSessions[this.sessionId] = now;
+    if (this.channel) {
+      try {
+        this.channel.postMessage({ type: 'PING', sid: this.sessionId });
+      } catch (e) {}
+    }
+    Object.keys(this.activeSessions).forEach(function (k) {
+      if (now - RealOnlineTracker.activeSessions[k] > 6000) {
+        delete RealOnlineTracker.activeSessions[k];
+      }
+    });
+    this.refreshUI();
+  },
+
+  getRealCount: function () {
+    return Math.max(1, Object.keys(this.activeSessions).length);
+  },
+
+  refreshUI: function () {
+    var countEl = document.getElementById('real-online-cnt');
+    var volEl = document.getElementById('real-vol-cnt');
+    if (countEl) countEl.textContent = String(this.getRealCount());
+    if (volEl) volEl.textContent = (Number(st.stats.turnover) || 0).toFixed(2) + ' ' + st.currency;
+  }
+};
+
+ExchangeTicker.renderStrip = function () {
+  var cnt = RealOnlineTracker.getRealCount();
+  var realVol = (Number(st.stats.turnover) || 0).toFixed(2) + ' ' + st.currency;
+  return '<div style="background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:9px;padding:7px 11px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:10px">' +
+    '<div><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#10b981;margin-right:5px"></span><span class="muted-txt">РЕАЛЬНЫЙ ОНЛАЙН:</span> <b class="mono" id="real-online-cnt">' + cnt + '</b></div>' +
+    '<div><span class="muted-txt">ВАШ ОБОРОТ:</span> <b class="mono gold-txt" id="real-vol-cnt">' + realVol + '</b></div>' +
+  '</div>';
+};
+
+RealOnlineTracker.init();
 
 loadEnterpriseLedger();
 refreshTopHeader();
