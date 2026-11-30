@@ -6250,79 +6250,75 @@ SoundFX.fanfareWin = function () {
 
 TelegramBridge.init();
 
-/* ==========================================================================
-   Section 85: Global Cloud PvP Server & Live Multiplayer Engine
-   ========================================================================== */
+/* Section 85A: Live Firebase Server Core */
 var CloudServer = {
   dbUrl: 'https://echelon-64-default-rtdb.firebaseio.com',
-  nodeId: 'NODE_' + Math.random().toString(36).slice(2, 10),
+  nodeId: 'N_' + Math.random().toString(36).slice(2, 9),
   activeRoomId: '',
-  myColor: 'w',
 
   init: function () {
     setInterval(function () {
-      var bodyStr = JSON.stringify({ uid: st.uid, name: st.name, elo: st.elo.all, ts: Date.now() });
-      fetch(CloudServer.dbUrl + '/presence/' + CloudServer.nodeId + '.json', { method: 'PUT', body: bodyStr });
-      fetch(CloudServer.dbUrl + '/presence.json').then(function (res) { return res.json(); }).then(function (data) {
-        if (!data) return;
-        var alive = 0;
-        var now = Date.now();
-        Object.keys(data).forEach(function (k) {
-          if (data[k] && (now - data[k].ts < 15000)) alive += 1;
+      var p = JSON.stringify({ name: st.name, ts: Date.now() });
+      fetch(CloudServer.dbUrl + '/presence/' + CloudServer.nodeId + '.json', { method: 'PUT', body: p });
+      fetch(CloudServer.dbUrl + '/presence.json')
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d) return;
+          var n = 0;
+          var now = Date.now();
+          Object.keys(d).forEach(function (k) {
+            if (d[k] && (now - d[k].ts < 15000)) n += 1;
+          });
+          var el = document.getElementById('real-online-cnt');
+          if (el) el.textContent = String(Math.max(1, n));
         });
-        var el = document.getElementById('real-online-cnt');
-        if (el) el.textContent = String(Math.max(1, alive));
-      });
     }, 3000);
-  },
-
-  createRoom: function () {
-    var rid = 'ROOM_' + Date.now().toString(36).toUpperCase();
-    this.activeRoomId = rid;
-    this.myColor = 'w';
-    MatchEngine.launch(true, 'Ожидание соперника...', st.elo.all);
-    var rm = { id: rid, hostId: this.nodeId, hostName: st.name, hostElo: st.elo.all, disc: st.discipline, bet: st.bet, cur: st.currency, status: 'OPEN', ts: Date.now() };
-    fetch(this.dbUrl + '/rooms/' + rid + '.json', { method: 'PUT', body: JSON.stringify(rm) });
-    AlertBus.notify('СТОЛ ОПУБЛИКОВАН', 'Комната ' + rid + ' открыта в облаке.', '#10b981');
-  },
-
-  openLobby: function () {
-    SoundFX.uiTap();
-    fetch(this.dbUrl + '/rooms.json').then(function (res) { return res.json(); }).then(function (rooms) {
-      var rows = '';
+  }
+};
+/* Section 85B: Live Cloud Lobby & Boot */
+CloudServer.openLobby = function () {
+  SoundFX.uiTap();
+  fetch(CloudServer.dbUrl + '/rooms.json')
+    .then(function (r) { return r.json(); })
+    .then(function (rooms) {
+      var list = '';
       if (rooms) {
         Object.keys(rooms).forEach(function (k) {
-          var r = rooms[k];
-          if (r && r.status === 'OPEN' && r.hostId !== CloudServer.nodeId) {
-            rows += '<div class="row-item"><div><b>' + sanitizeInput(r.hostName, 18) + '</b><div class="muted-txt" style="font-size:10px">' + r.disc + ' • ' + r.bet + ' ' + r.cur + '</div></div><button class="btn btn-gold cld-go" data-rid="' + k + '" style="padding:7px 10px;font-size:10px">ИГРАТЬ</button></div>';
+          var rm = rooms[k];
+          if (rm && rm.status === 'OPEN' && rm.hostId !== CloudServer.nodeId) {
+            list += '<div class="row-item"><div><b>' + sanitizeInput(rm.hostName, 18) + '</b><div class="muted-txt" style="font-size:10px">' + rm.disc + ' • ' + rm.bet + ' ' + rm.cur + '</div></div><button class="btn btn-gold cld-go" data-rid="' + k + '" style="padding:7px 10px;font-size:10px">ИГРАТЬ</button></div>';
           }
         });
       }
-      if (!rows) rows = '<div class="muted-txt" style="font-size:11px;padding:12px;text-align:center">Пока нет открытых столов. Создайте свой!</div>';
-      openTerminalModal('<div class="sec-hdr"><span>ЖИВЫЕ СТОЛЫ PVP</span><span class="profit-txt">CLOUD</span></div>' + rows + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn btn-gold" id="cld-new" style="padding:10px;font-size:11px">СОЗДАТЬ СТОЛ</button><button class="btn btn-dark" id="cld-cls" style="padding:10px;font-size:11px">ЗАКРЫТЬ</button></div>');
+      if (!list) list = '<div class="muted-txt" style="font-size:11px;padding:12px;text-align:center">Пока нет открытых столов. Создайте свой стол!</div>';
+      openTerminalModal('<div class="sec-hdr"><span>ЖИВЫЕ СТОЛЫ PVP</span><span class="profit-txt">CLOUD</span></div>' + list + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn btn-gold" id="cld-new" style="padding:10px;font-size:11px">СОЗДАТЬ СТОЛ</button><button class="btn btn-dark" id="cld-cls" style="padding:10px;font-size:11px">ЗАКРЫТЬ</button></div>');
       document.getElementById('cld-cls').onclick = closeTerminalModal;
-      document.getElementById('cld-new').onclick = function () { closeTerminalModal(); CloudServer.createRoom(); };
+      document.getElementById('cld-new').onclick = function () {
+        closeTerminalModal();
+        var rid = 'ROOM_' + Date.now().toString(36).toUpperCase();
+        var obj = { id: rid, hostId: CloudServer.nodeId, hostName: st.name, hostElo: st.elo.all, disc: st.discipline, bet: st.bet, cur: st.currency, status: 'OPEN', ts: Date.now() };
+        fetch(CloudServer.dbUrl + '/rooms/' + rid + '.json', { method: 'PUT', body: JSON.stringify(obj) });
+        MatchEngine.launch(true, 'Ожидание соперника...', st.elo.all);
+      };
       document.querySelectorAll('.cld-go').forEach(function (b) {
         b.onclick = function () {
-          var r = rooms[b.dataset.rid];
-          if (!r) return;
+          var rm = rooms[b.dataset.rid];
+          if (!rm) return;
           closeTerminalModal();
-          CloudServer.activeRoomId = b.dataset.rid;
-          MatchEngine.launch(true, sanitizeInput(r.hostName, 18), Number(r.hostElo) || 1180);
+          MatchEngine.launch(true, sanitizeInput(rm.hostName, 18), Number(rm.hostElo) || 1180);
         };
       });
     });
-  }
 };
 
-var _arCloudPrev = renderArenaView;
+var _arPrev85 = renderArenaView;
 renderArenaView = function () {
-  return '<div class="card card-vip" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px"><div><div style="font-weight:800;font-size:12px;color:#10b981">ОБЛАЧНАЯ АРЕНА PVP</div><div class="muted-txt" style="font-size:10px">Живой онлайн и столы игроков</div></div><button class="btn btn-gold" style="padding:8px 12px;font-size:10px" id="ar-cloud-btn">ЖИВЫЕ СТОЛЫ</button></div>' + _arCloudPrev();
+  return '<div class="card card-vip" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px"><div><div style="font-weight:800;font-size:12px;color:#10b981">ОБЛАЧНАЯ АРЕНА PVP</div><div class="muted-txt" style="font-size:10px">Сервер: echelon-64 • Живой онлайн</div></div><button class="btn btn-gold" style="padding:8px 12px;font-size:10px" id="ar-cloud-btn">ЖИВЫЕ СТОЛЫ</button></div>' + _arPrev85();
 };
 
-var _bindCloudPrev = bindArenaView;
+var _bindPrev85 = bindArenaView;
 bindArenaView = function () {
-  _bindCloudPrev();
+  _bindPrev85();
   var btn = document.getElementById('ar-cloud-btn');
   if (btn) btn.onclick = function () { CloudServer.openLobby(); };
 };
