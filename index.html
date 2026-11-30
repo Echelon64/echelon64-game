@@ -6249,6 +6249,247 @@ SoundFX.fanfareWin = function () {
 };
 
 TelegramBridge.init();
+  /* ==========================================================================
+   Section 85: Global Cloud PvP Server & Live Multiplayer Engine (Firebase REST)
+   ========================================================================== */
+var CloudServer = {
+  dbUrl: 'https://firebaseio.com',
+  nodeId: 'NODE-' + Math.random().toString(36).slice(2, 10),
+  globalOnlineCount: 1,
+  liveRooms: {},
+  activeRoomId: '',
+  myColor: 'w',
+  pollTimer: null,
+
+  init: function () {
+    this.pingPresence();
+    this.pollServer();
+    this.pollTimer = setInterval(function () {
+      CloudServer.pingPresence();
+      CloudServer.pollServer();
+    }, 2500);
+
+    window.addEventListener('beforeunload', function () {
+      try {
+        fetch(CloudServer.dbUrl + '/presence/' + CloudServer.nodeId + '.json', { method: 'DELETE', keepalive: true });
+      } catch (e) {}
+    });
+  },
+
+  pingPresence: function () {
+    var payload = JSON.stringify({
+      uid: st.uid,
+      name: st.name,
+      elo: st.elo.all,
+      ts: Date.now()
+    });
+    fetch(this.dbUrl + '/presence/' + this.nodeId + '.json', {
+      method: 'PUT',
+      body: payload
+    }).catch(function () {});
+  },
+
+  pollServer: function () {
+    fetch(this.dbUrl + '/presence.json')
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data) {
+          CloudServer.globalOnlineCount = 1;
+        } else {
+          var now = Date.now();
+          var alive = 0;
+          Object.keys(data).forEach(function (k) {
+            if (data[k] && (now - data[k].ts < 12000)) {
+              alive += 1;
+            }
+          });
+          CloudServer.globalOnlineCount = Math.max(1, alive);
+        }
+        var cntEl = document.getElementById('real-online-cnt');
+        if (cntEl) cntEl.textContent = String(CloudServer.globalOnlineCount);
+      })
+      .catch(function () {});
+
+    if (this.activeRoomId && MatchEngine.active) {
+      fetch(this.dbUrl + '/rooms/' + this.activeRoomId + '.json')
+        .then(function (r) { return r.json(); })
+        .then(function (room) {
+          if (!room || !MatchEngine.active) return;
+          if (room.guestName && MatchEngine.oppName === 'Ожидание соперника...') {
+            MatchEngine.oppName = sanitizeInput(room.guestName, 18);
+            AlertBus.notify('СОПЕРНИК ВОШЁЛ ЗА СТОЛ!', MatchEngine.oppName + ' принял вашу ставку!', '#10b981');
+            MatchEngine.draw();
+          }
+          if (room.turn === CloudServer.myColor && MatchEngine.turn !== 'w' && room.board) {
+            MatchEngine.board = room.board;
+            MatchEngine.lastMove = room.lastMove || '';
+            MatchEngine.turn = 'w';
+            SoundFX.pieceStep();
+            var banner = document.getElementById('live-turn');
+            if (banner) {
+              banner.textContent = 'ВАШ ХОД (ЖИВОЙ СОПЕРНИК)';
+              banner.style.color = '#10b981';
+            }
+            MatchEngine.draw();
+          }
+        })
+        .catch(function () {});
+    }
+  },
+
+  createLiveRoom: function () {
+    var rid = 'ROOM_' + Date.now().toString(36).toUpperCase();
+    this.activeRoomId = rid;
+    this.myColor = 'w';
+    MatchEngine.launch(true, 'Ожидание соперника...', st.elo.all);
+
+    var roomData = {
+      id: rid,
+      hostId: this.nodeId,
+      hostName: st.name,
+      hostElo: st.elo.all,
+      disc: st.discipline,
+      bet: st.bet,
+      cur: st.currency,
+      turn: 'w',
+      board: MatchEngine.board,
+      lastMove: '',
+      status: 'OPEN',
+      ts: Date.now()
+    };
+
+    fetch(this.dbUrl + '/rooms/' + rid + '.json', {
+      method: 'PUT',
+      body: JSON.stringify(roomData)
+    }).catch(function () {});
+
+    AlertBus.notify('СТОЛ ОПУБЛИКОВАН В ОБЛАКЕ', 'Код комнаты: ' + rid + '. Ожидаем подключения соперника...', '#d4af37');
+  },
+
+  joinLiveRoom: function (rid, roomObj) {
+    this.activeRoomId = rid;
+    this.myColor = 'b';
+    st.discipline = roomObj.disc || 'Шахматы FIDE';
+    st.bet = Number(roomObj.bet) || 25;
+    st.currency = roomObj.cur || 'DEMO';
+
+    MatchEngine.launch(true, sanitizeInput(roomObj.hostName, 18), Number(roomObj.hostElo) || 1180);
+    MatchEngine.turn = 'opp';
+    var banner = document.getElementById('live-turn');
+    if (banner) banner.textContent = 'ХОД ОРГАНИЗАТОРА СТОЛА (ОЖИДАНИЕ)...';
+
+    fetch(this.dbUrl + '/rooms/' + rid + '.json', {
+      method: 'PATCH',
+      body: JSON.stringify({
+        guestId: this.nodeId,
+        guestName: st.name,
+        status: 'ACTIVE'
+      })
+    }).catch(function () {});
+  },
+
+  openCloudRoomsModal: function () {
+    SoundFX.uiTap();
+    fetch(this.dbUrl + '/rooms.json')
+      .then(function (r) { return r.json(); })
+      .then(function (rooms) {
+        var listHtml = '';
+        var now = Date.now();
+        if (rooms) {
+          Object.keys(rooms).forEach(function (k) {
+            var rm = rooms[k];
+            if (rm && rm.status === 'OPEN' && rm.hostId !== CloudServer.nodeId && (now - rm.ts < 600000)) {
+              listHtml += '<div class="row-item">' +
+                '<div><div style="font-weight:800;font-size:12px">' + sanitizeInput(rm.hostName, 18) + ' <span class="gold-txt">(' + rm.hostElo + ')</span></div>' +
+                '<div class="muted-txt" style="font-size:10px">' + sanitizeInput(rm.disc, 24) + ' • ' + rm.bet + ' ' + rm.cur + '</div></div>' +
+                '<button class="btn btn-gold cld-join-btn" data-rid="' + k + '" style="padding:8px 11px;font-size:10px">ИГРАТЬ</button>' +
+              '</div>';
+            }
+          });
+        }
+
+        if (!listHtml) {
+          listHtml = '<div class="muted-txt" style="font-size:11px;text-align:center;padding:14px">Открытых столов от других игроков пока нет. Создайте свой стол первым!</div>';
+        }
+
+        openTerminalModal(
+          '<div class="sec-hdr"><span>ОБЛАЧНЫЙ СТАКАН СТОЛОВ 1v1</span><span class="mono profit-txt">LIVE SERVER</span></div>' +
+          '<div style="max-height:50vh;overflow-y:auto;margin-bottom:10px">' + listHtml + '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+            '<button class="btn btn-gold" style="padding:10px;font-size:10px" id="cld-create-btn">СОЗДАТЬ СТОЛ</button>' +
+            '<button class="btn btn-dark" style="padding:10px;font-size:10px" id="cld-close-btn">ЗАКРЫТЬ</button>' +
+          '</div>'
+        );
+
+        document.getElementById('cld-close-btn').onclick = closeTerminalModal;
+        document.getElementById('cld-create-btn').onclick = function () {
+          closeTerminalModal();
+          CloudServer.createLiveRoom();
+        };
+        document.querySelectorAll('.cld-join-btn').forEach(function (b) {
+          b.onclick = function () {
+            var rid = b.dataset.rid;
+            if (rooms && rooms[rid]) {
+              closeTerminalModal();
+              CloudServer.joinLiveRoom(rid, rooms[rid]);
+            }
+          };
+        });
+      })
+      .catch(function () {
+        AlertBus.notify('ОШИБКА ПОДКЛЮЧЕНИЯ', 'Проверьте правила доступа Test Mode в Firebase.', '#ef4444');
+      });
+  }
+};
+
+var _origCommitWithCloud = MatchEngine.commitMove;
+MatchEngine.commitMove = function (fromK, moveObj) {
+  _origCommitWithCloud.call(this, fromK, moveObj);
+  if (CloudServer.activeRoomId && this.active) {
+    var nextTurn = CloudServer.myColor === 'w' ? 'b' : 'w';
+    this.turn = 'opp';
+    var banner = document.getElementById('live-turn');
+    if (banner) {
+      banner.textContent = 'ХОД ОТПРАВЛЕН НА СЕРВЕР (ОЖИДАНИЕ)...';
+      banner.style.color = '#94a3b8';
+    }
+    fetch(CloudServer.dbUrl + '/rooms/' + CloudServer.activeRoomId + '.json', {
+      method: 'PATCH',
+      body: JSON.stringify({
+        board: this.board,
+        lastMove: this.lastMove,
+        turn: nextTurn
+      })
+    }).catch(function () {});
+  }
+};
+
+var _origSettleWithCloud = MatchEngine.settle;
+MatchEngine.settle = function (isVictory, reasonText) {
+  if (CloudServer.activeRoomId) {
+    fetch(CloudServer.dbUrl + '/rooms/' + CloudServer.activeRoomId + '.json', { method: 'DELETE' }).catch(function () {});
+    CloudServer.activeRoomId = '';
+  }
+  _origSettleWithCloud.call(this, isVictory, reasonText);
+};
+
+var _origArenaWithCloud = renderArenaView;
+renderArenaView = function () {
+  var cloudBar = '<div class="card card-vip" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px">' +
+    '<div><div style="font-weight:800;font-size:12px;color:#10b981">ОБЛАЧНАЯ АРЕНА PVP (ЖИВЫЕ ЛЮДИ)</div><div class="muted-txt" style="font-size:10px">Сервер: echelon-64 • Общий стакан и онлайн</div></div>' +
+    '<button class="btn btn-gold" style="padding:8px 12px;font-size:10px" id="ar-cloud-btn">ЖИВЫЕ СТОЛЫ</button>' +
+  '</div>';
+  return cloudBar + _origArenaWithCloud();
+};
+
+var _origBindArenaWithCloud = bindArenaView;
+bindArenaView = function () {
+  _origBindArenaWithCloud();
+  var btn = document.getElementById('ar-cloud-btn');
+  if (btn) btn.onclick = function () { CloudServer.openCloudRoomsModal(); };
+};
+
+CloudServer.init();
   
 loadEnterpriseLedger();
 refreshTopHeader();
