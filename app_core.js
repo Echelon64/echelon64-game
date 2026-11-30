@@ -147,26 +147,24 @@ function showWallet(){
     function ask(q){
       if(!q) return;
       var box = document.getElementById('ai-chat');
-      var uid = 'ai_' + Date.now();
-      box.innerHTML += '<div style="margin-top:6px;color:#fbbf24"><b>Вы:</b> '+q+'</div>' +
-        '<div id="'+uid+'" style="margin-top:4px;color:#94a3b8"><b>AI:</b> ⏳ Думаю над ответом...</div>';
+      var d = document.createElement('div');
+      d.style.cssText = 'margin-top:6px;color:#e2e8f0';
+      d.innerHTML = '<div style="color:#fbbf24"><b>Вы:</b> ' + q + '</div><div><b>AI:</b> ⏳ Думаю...</div>';
+      box.appendChild(d);
       box.scrollTop = box.scrollHeight;
-
-      var sys = 'Ты — официальный ИИ-помощник и эксперт-гроссмейстер игровой PvP-платформы ECHELON 64 (шашки русские, международные, поддавки и шахматы FIDE на ставки DEMO и USDT, комиссия платформы 5%, есть Альбом скинов и крутки, Клубы, Задачи +25 DEMO, Друзья +50 DEMO). Отвечай кратко, дружелюбно, точно и по делу на русском языке (2-4 предложения) на любой игровой вопрос пользователя.';
+      var sys = 'Ты ИИ-помощник игры ECHELON 64 (шашки, шахматы, ставки DEMO и USDT, комиссия 5%). Отвечай кратко на русском языке.';
       fetch('https://pollinations.ai' + encodeURIComponent(q) + '?system=' + encodeURIComponent(sys))
         .then(function(r){ return r.text(); })
         .then(function(ans){
-          var el = document.getElementById(uid);
-          if(el){ el.style.color = '#e2e8f0'; el.innerHTML = '<b>AI:</b> ' + (ans || '').trim(); box.scrollTop = box.scrollHeight; }
+          d.lastChild.innerHTML = '<b>AI:</b> ' + ans;
+          box.scrollTop = box.scrollHeight;
         })
         .catch(function(){
-          var el = document.getElementById(uid);
-          if(el){ el.style.color = '#e2e8f0'; el.innerHTML = '<b>AI:</b> В Echelon 64 доступны 4 дисциплины (Международные и Русские шашки, Поддавки, Шахматы FIDE) в режиме PvP на DEMO и USDT с комиссией 5%. Уточните ваш вопрос!'; }
+          d.lastChild.innerHTML = '<b>AI:</b> В Echelon 64 доступны 4 дисциплины на ставки DEMO и USDT с комиссией 5%.';
         });
     }
     document.querySelectorAll('.ai-q').forEach(function(b){ b.onclick = function(){ ask(b.textContent); }; });
-    document.getElementById('ai-send').onclick = function(){ var i=document.getElementById('ai-inp'); ask(i.value.trim()); i.value=''; };
-    document.getElementById('ai-inp').onkeydown = function(e){ if(e.key==='Enter'){ var i=document.getElementById('ai-inp'); ask(i.value.trim()); i.value=''; } };
+    document.getElementById('ai-send').onclick = function(){ var i = document.getElementById('ai-inp'); ask(i.value.trim()); i.value = ''; };
     document.getElementById('ai-x').onclick = closeModal;
 
   function renderHome(){
