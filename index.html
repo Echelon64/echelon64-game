@@ -23,6 +23,7 @@
 </style>
 </head>
 <body>
+ <script>window.onerror = function(m, u, l){ alert('Строка ' + l + ': ' + m); };</script>
 <script>
 if('serviceWorker' in navigator){
   navigator.serviceWorker.getRegistrations().then(function(r){for(var i=0;i<r.length;i++)r[i].unregister();});
