@@ -44,58 +44,97 @@
 
 <script>
 var st = {name:'Игрок', cur:'DEMO', demo:100, usdt:0, bet:25, disc:'Русские шашки', elo:1163, wins:0, dup:0};
-function upd(){ document.getElementById('h-elo').textContent = st.elo+' ELO'; document.getElementById('h-bal').textContent = st.cur==='USDT'?st.usdt.toFixed(2)+' USDT':st.demo+' DEMO'; }
+function upd(){
+  document.getElementById('h-elo').textContent = st.elo + ' ELO';
+  document.getElementById('h-bal').textContent = st.cur==='USDT' ? st.usdt.toFixed(2)+' USDT' : st.demo+' DEMO';
+}
+function closeM(){ document.getElementById('mod').classList.add('hide'); }
 function openWal(){
   var m = document.getElementById('mod'); m.classList.remove('hide');
-  m.innerHTML = '<div class="mod-box"><h3 style="color:#fbbf24;margin-bottom:10px">💰 Касса</h3><div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn btn-gold" style="flex:1;padding:10px" onclick="st.cur=\'DEMO\';upd();openWal();tab(\'home\')">DEMO: '+st.demo+'</button><button class="btn btn-sub" style="flex:1;padding:10px" onclick="st.cur=\'USDT\';upd();openWal();tab(\'home\')">USDT: '+st.usdt+'</button></div><div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn btn-sub" style="flex:1;padding:10px" onclick="st.demo+=100;upd();openWal()">+100 DEMO</button><button class="btn btn-sub" style="flex:1;padding:10px" onclick="st.usdt+=50;upd();openWal()">+50 USDT</button></div><button class="btn btn-gold" style="width:100%;padding:10px" onclick="document.getElementById(\'mod\').classList.add(\'hide\')">Готово</button></div>';
+  m.innerHTML = '<div class="mod-box"><h3 style="color:#fbbf24;margin-bottom:10px">💰 Касса</h3>' +
+    '<div style="display:flex;gap:8px;margin-bottom:10px">' +
+      '<button class="btn btn-gold" style="flex:1;padding:10px" id="w1">DEMO: '+st.demo+'</button>' +
+      '<button class="btn btn-sub" style="flex:1;padding:10px" id="w2">USDT: '+st.usdt+'</button>' +
+    '</div>' +
+    '<div style="display:flex;gap:8px;margin-bottom:10px">' +
+      '<button class="btn btn-sub" style="flex:1;padding:10px" id="w3">+100 DEMO</button>' +
+      '<button class="btn btn-sub" style="flex:1;padding:10px" id="w4">+50 USDT</button>' +
+    '</div>' +
+    '<button class="btn btn-gold" style="width:100%;padding:10px" id="w5">Готово</button></div>';
+  document.getElementById('w1').onclick = function(){ st.cur='DEMO'; upd(); openWal(); tab('home'); };
+  document.getElementById('w2').onclick = function(){ st.cur='USDT'; upd(); openWal(); tab('home'); };
+  document.getElementById('w3').onclick = function(){ st.demo+=100; upd(); openWal(); };
+  document.getElementById('w4').onclick = function(){ st.usdt+=50; upd(); openWal(); };
+  document.getElementById('w5').onclick = closeM;
 }
 function openAI(){
   var m = document.getElementById('mod'); m.classList.remove('hide');
-  m.innerHTML = '<div class="mod-box"><h3 style="color:#fbbf24;margin-bottom:8px">🤖 Echelon AI Поддержка 24/7</h3><div id="chat" style="background:#090d16;border:1px solid #1e293b;border-radius:12px;padding:10px;height:190px;overflow-y:auto;font-size:13px;margin-bottom:8px;color:#cbd5e1">Задайте любой вопрос о шашках, шахматах FIDE, ставках или тактике!</div><div style="display:flex;gap:6px;margin-bottom:8px"><input id="q" placeholder="Напишите любой вопрос..." onkeydown="if(event.key===\'Enter\')sendAI()" style="flex:1;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff"><button class="btn btn-gold" style="padding:0 16px" onclick="sendAI()">→</button></div><button class="btn btn-sub" style="width:100%;padding:9px" onclick="document.getElementById(\'mod\').classList.add(\'hide\')">Закрыть</button></div>';
+  m.innerHTML = '<div class="mod-box"><h3 style="color:#fbbf24;margin-bottom:8px">🤖 Echelon AI Поддержка 24/7</h3>' +
+    '<div id="chat" style="background:#090d16;border:1px solid #1e293b;border-radius:12px;padding:10px;height:190px;overflow-y:auto;font-size:13px;margin-bottom:8px;color:#cbd5e1">Задайте любой игровой вопрос о шашках, шахматах FIDE, тактике или ставках!</div>' +
+    '<div style="display:flex;gap:6px;margin-bottom:8px">' +
+      '<input id="q" placeholder="Напишите любой вопрос..." style="flex:1;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff">' +
+      '<button class="btn btn-gold" style="padding:0 16px" id="go">→</button>' +
+    '</div>' +
+    '<button class="btn btn-sub" style="width:100%;padding:9px" id="cx">Закрыть</button></div>';
+  document.getElementById('go').onclick = sendAI;
+  document.getElementById('q').onkeydown = function(e){ if(e.key==='Enter') sendAI(); };
+  document.getElementById('cx').onclick = closeM;
 }
 function sendAI(){
   var inp = document.getElementById('q'), txt = inp.value.trim(); if(!txt) return; inp.value = '';
   var box = document.getElementById('chat'), d = document.createElement('div'); d.style.marginTop = '8px';
   d.innerHTML = '<div style="color:#fbbf24"><b>Вы:</b> '+txt+'</div><div style="color:#94a3b8"><b>AI:</b> ⏳ Думаю над ответом...</div>';
   box.appendChild(d); box.scrollTop = box.scrollHeight;
-  var sys = 'Ты официальный ИИ-помощник и гроссмейстер игровой платформы ECHELON 64 (русские, международные шашки, поддавки и шахматы FIDE на ставки DEMO и USDT, комиссия 5%). Отвечай кратко (2-3 предложения) на русском языке на любой игровой вопрос.';
+  var sys = 'Ты официальный ИИ-помощник и гроссмейстер игровой PvP-платформы ECHELON 64 (русские, международные шашки, поддавки и шахматы FIDE на ставки DEMO и USDT, комиссия 5%). Отвечай кратко (2-3 предложения) и по делу на русском языке на любой игровой вопрос.';
   fetch('https://pollinations.ai)
     .then(function(r){ return r.text(); })
     .then(function(a){ d.lastChild.style.color='#e2e8f0'; d.lastChild.innerHTML='<b>AI:</b> '+(a||'Готов помочь!').trim(); box.scrollTop=box.scrollHeight; })
-    .catch(function(){ d.lastChild.style.color='#e2e8f0'; d.lastChild.innerHTML='<b>AI:</b> В Echelon 64 доступны 4 дисциплины на ставки DEMO и USDT с комиссией 5%.'; });
+    .catch(function(){ d.lastChild.style.color='#e2e8f0'; d.lastChild.innerHTML='<b>AI:</b> В Echelon 64 доступны 4 дисциплины (шашки и шахматы FIDE) на ставки DEMO и USDT с комиссией 5%.'; });
 }
 function tab(t, btn){
   if(btn){ document.querySelectorAll('.nav-i').forEach(function(b){ b.classList.remove('on'); }); btn.classList.add('on'); }
   var a = document.getElementById('app');
   if(t==='home'){
     var win = (st.bet*2*0.95).toFixed(st.cur==='USDT'?2:0);
-    a.innerHTML = '<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>🇷🇺 '+st.name+'</b><div style="font-size:12px;color:#94a3b8">Дисциплина: '+st.disc+'</div></div><button class="btn btn-sub" style="padding:8px 12px;color:#fbbf24" onclick="openWal()">💰 Касса</button></div>'+
-      '<div class="card"><div style="font-size:11px;color:#94a3b8;margin-bottom:8px">ВЫБЕРИТЕ ДИСЦИПЛИНУ</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
-      ['Международные','Русские шашки','Поддавки','Шахматы FIDE'].map(function(x){ return '<button class="btn '+(st.disc===x?'btn-gold':'btn-sub')+'" style="padding:10px;font-size:12px" onclick="st.disc=\''+x+'\';tab(\'home\')">'+x+'</button>'; }).join('')+
-      '</div></div>'+
-      '<div class="card"><div style="font-size:11px;color:#94a3b8;margin-bottom:8px">СТАВКА PVP (КОМИССИЯ 5% • ПРИЗ: '+win+' '+st.cur+')</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px">'+
-      [10,25,50,100,250,500].map(function(v){ return '<button class="btn '+(st.bet===v?'btn-gold':'btn-sub')+'" style="padding:8px" onclick="st.bet='+v+';tab(\'home\')">'+v+' '+st.cur+'</button>'; }).join('')+
-      '</div><button class="btn btn-gold" style="width:100%;padding:13px;font-size:14px" onclick="play()">⚔️ НАЙТИ СОПЕРНИКА</button></div>';
+    a.innerHTML = '<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>🇷🇺 '+st.name+'</b><div style="font-size:12px;color:#94a3b8">Дисциплина: '+st.disc+'</div></div><button class="btn btn-sub" style="padding:8px 12px;color:#fbbf24" id="bw">💰 Касса</button></div>' +
+      '<div class="card"><div style="font-size:11px;color:#94a3b8;margin-bottom:8px">ВЫБЕРИТЕ ДИСЦИПЛИНУ</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="dlist"></div></div>' +
+      '<div class="card"><div style="font-size:11px;color:#94a3b8;margin-bottom:8px">СТАВКА PVP (КОМИССИЯ 5% • ПРИЗ: '+win+' '+st.cur+')</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px" id="blist"></div><button class="btn btn-gold" style="width:100%;padding:13px;font-size:14px" id="bp">⚔️ НАЙТИ СОПЕРНИКА</button></div>';
+    document.getElementById('bw').onclick = openWal;
+    document.getElementById('bp').onclick = play;
+    ['Международные','Русские шашки','Поддавки','Шахматы FIDE'].forEach(function(x){
+      var b = document.createElement('button'); b.className = 'btn '+(st.disc===x?'btn-gold':'btn-sub'); b.style.cssText = 'padding:10px;font-size:12px'; b.textContent = x;
+      b.onclick = function(){ st.disc = x; tab('home'); }; document.getElementById('dlist').appendChild(b);
+    });
+   [10,25,50,100,250,500].forEach(function(v){
+      var b = document.createElement('button'); b.className = 'btn '+(st.bet===v?'btn-gold':'btn-sub'); b.style.padding = '8px'; b.textContent = v+' '+st.cur;
+      b.onclick = function(){ st.bet = v; tab('home'); }; document.getElementById('blist').appendChild(b);
+    });
   } else if(t==='puz'){
-    a.innerHTML = '<div class="card"><h3 style="color:#fbbf24;margin-bottom:6px">🧩 Академия задач (+25 DEMO)</h3><p style="font-size:13px;color:#cbd5e1;margin-bottom:10px">Решите комбинацию в 1 ход и получите награду на баланс.</p><button class="btn btn-gold" style="width:100%;padding:12px" onclick="st.demo+=25;upd();alert(\'🎉 Верно! +25 DEMO\')">⚡ Решить задачу (+25 DEMO)</button></div>';
+    a.innerHTML = '<div class="card"><h3 style="color:#fbbf24;margin-bottom:6px">🧩 Академия задач (+25 DEMO)</h3><p style="font-size:13px;color:#cbd5e1;margin-bottom:10px">Решите комбинацию в 1 ход и получите награду на баланс.</p><button class="btn btn-gold" style="width:100%;padding:12px" id="pz">⚡ Решить задачу (+25 DEMO)</button></div>';
+    document.getElementById('pz').onclick = function(){ st.demo+=25; upd(); alert('🎉 Верно! +25 DEMO'); };
   } else if(t==='alb'){
-    a.innerHTML = '<div class="card" style="border-color:#f59e0b"><h3 style="color:#fbbf24;margin-bottom:8px">🎰 Центр визуализации ('+st.dup+'/250)</h3><div style="display:flex;gap:8px"><button class="btn btn-sub" style="flex:1;padding:10px" onclick="if(st.demo>=60){st.demo-=60;st.dup=Math.min(250,st.dup+45);upd();tab(\'alb\');alert(\'🎉 Эффект открыт!\')}">1 Эффект (60)</button><button class="btn btn-gold" style="flex:1;padding:10px" onclick="if(st.demo>=500){st.demo-=500;st.dup=250;upd();tab(\'alb\');alert(\'🔥 10 Эффектов открыто!\')}">10 Эффектов (500)</button></div></div>';
+    a.innerHTML = '<div class="card" style="border-color:#f59e0b"><h3 style="color:#fbbf24;margin-bottom:8px">🎰 Центр визуализации ('+st.dup+'/250)</h3><div style="display:flex;gap:8px"><button class="btn btn-sub" style="flex:1;padding:10px" id="s1">1 Эффект (60)</button><button class="btn btn-gold" style="flex:1;padding:10px" id="s10">10 Эффектов (500)</button></div></div>';
+    document.getElementById('s1').onclick = function(){ if(st.demo>=60){ st.demo-=60; st.dup=Math.min(250,st.dup+45); upd(); tab('alb'); alert('🎉 Эффект открыт!'); } };
+    document.getElementById('s10').onclick = function(){ if(st.demo>=500){ st.demo-=500; st.dup=250; upd(); tab('alb'); alert('🔥 10 Эффектов открыто!'); } };
   } else if(t==='clb'){
     a.innerHTML = '<div class="card"><h3 style="color:#fbbf24;margin-bottom:8px">🛡️ Клубы Echelon 64</h3><div style="background:#090d16;padding:10px;border-radius:10px"><b>#1 [ECH] Echelon Masters</b><div style="font-size:12px;color:#94a3b8">Рейтинг: 1840 ELO • 24 игрока</div></div></div>';
   } else if(t==='frd'){
-    a.innerHTML = '<div class="card"><h3 style="color:#fbbf24;margin-bottom:6px">🔗 Пригласить друга (+50 DEMO)</h3><button class="btn btn-gold" style="width:100%;padding:11px" onclick="alert(\'Ссылка: \'+location.href)">📤 Поделиться ссылкой</button></div>';
+    a.innerHTML = '<div class="card"><h3 style="color:#fbbf24;margin-bottom:6px">🔗 Пригласить друга (+50 DEMO)</h3><button class="btn btn-gold" style="width:100%;padding:11px" id="f1">📤 Поделиться ссылкой</button></div>';
+    document.getElementById('f1').onclick = function(){ alert('Ссылка: ' + location.href); };
   } else if(t==='prf'){
-    a.innerHTML = '<div class="card"><h3 style="margin-bottom:8px">👤 Профиль</h3><input id="nm" value="'+st.name+'" style="width:100%;background:#090d16;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff;margin-bottom:8px"><button class="btn btn-gold" style="width:100%;padding:11px" onclick="st.name=document.getElementById(\'nm\').value||\'Игрок\';alert(\'✅ Сохранено\')">Сохранить</button></div>';
+    a.innerHTML = '<div class="card"><h3 style="margin-bottom:8px">👤 Профиль</h3><input id="nm" value="'+st.name+'" style="width:100%;background:#090d16;border:1px solid #334155;border-radius:10px;padding:10px;color:#fff;margin-bottom:8px"><button class="btn btn-gold" style="width:100%;padding:11px" id="sv">Сохранить</button></div>';
+    document.getElementById('sv').onclick = function(){ st.name = document.getElementById('nm').value || 'Игрок'; alert('✅ Сохранено'); };
   }
 }
 function play(){
- if(st.cur==='DEMO'&&st.demo<st.bet){ alert('Недостаточно DEMO!'); return; }
+  if(st.cur==='DEMO'&&st.demo<st.bet){ alert('Недостаточно DEMO!'); return; }
   if(st.cur==='DEMO') st.demo-=st.bet; else st.usdt-=st.bet; upd();
   var h = '<div class="card" style="display:flex;justify-content:space-between"><b>🌐 Соперник #'+Math.floor(1000+Math.random()*8999)+'</b><span style="color:#fbbf24;font-weight:900">00:15</span></div><div style="display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1/1;border:3px solid #f59e0b;border-radius:12px;overflow:hidden;margin-bottom:10px">';
   for(var i=0;i<64;i++){ var r=Math.floor(i/8),c=i%8,dk=(r+c)%2===1; h+='<div style="display:flex;align-items:center;justify-content:center;background:'+(dk?'#1e3a8a':'#dbeafe')+'">'+(dk&&r<3?'<div style="width:72%;height:72%;border-radius:50%;background:#0f172a;border:2px solid #fbbf24"></div>':(dk&&r>4?'<div style="width:72%;height:72%;border-radius:50%;background:#fff;border:2px solid #fbbf24"></div>':''))+'</div>'; }
-  document.getElementById('app').innerHTML = h + '</div><button class="btn btn-sub" style="width:100%;padding:10px;color:#f87171" onclick="tab(\'home\')">🏳️ Выйти из партии</button>';
+  document.getElementById('app').innerHTML = h + '</div><button class="btn btn-sub" style="width:100%;padding:10px;color:#f87171" id="qt">🏳️ Выйти из партии</button>';
+  document.getElementById('qt').onclick = function(){ tab('home'); };
 }
 tab('home');
-</script>
+                                                                        </script>
 </body>
 </html>
