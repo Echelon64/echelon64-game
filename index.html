@@ -10446,6 +10446,21 @@ window.setInterval(function () {
     };
   }
 })();
+  /* Section 151: Sync Selected Discipline Across All Engine State Keys */
+document.addEventListener('click', function (e) {
+  var el = e.target && e.target.closest ? e.target.closest('button, .card, div') : null;
+  if (!el || typeof st === 'undefined') return;
+  var t = (el.textContent || '').trim();
+  if (t.indexOf('Русские шашки') !== -1 && t.length < 45) {
+    st.game = 'checkers'; st.discipline = 'checkers'; st.mode = 'checkers';
+  } else if (t.indexOf('Международные') !== -1 && t.length < 45) {
+    st.game = 'int100'; st.discipline = 'int100'; st.mode = 'int100';
+  } else if (t.indexOf('Поддавки') !== -1 && t.length < 45) {
+    st.game = 'giveaway'; st.discipline = 'giveaway'; st.mode = 'giveaway';
+  } else if (t.indexOf('Шахматы FIDE') !== -1 && t.length < 45) {
+    st.game = 'chess'; st.discipline = 'chess'; st.mode = 'chess';
+  }
+}, true);
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
