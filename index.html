@@ -10036,6 +10036,78 @@ window.setInterval(function () {
     }
   }, 250);
 })();
+  /* Section 141: Purge Extra Arena Cards, Force 1-50 USDT Stakes & Direct Cloud Room Creation */
+(function () {
+  var stakesUsdt = Array.of(1, 2, 5, 10, 25, 50);
+
+  window.setInterval(function () {
+    try {
+      document.querySelectorAll('.card').forEach(function (c) {
+        var t = c.textContent || '';
+        if (
+          t.indexOf('Калькулятор риск-менеджмента') !== -1 ||
+          t.indexOf('Выставить свой стол в стакан') !== -1 ||
+          t.indexOf('РЕЖИМ ПУЛЯ') !== -1 ||
+          t.indexOf('ФИЛЬТР РЕЙТИНГА СОПЕРНИКОВ') !== -1
+        ) {
+          c.style.display = 'none';
+        }
+      });
+
+      var betBtns = Array.of();
+      document.querySelectorAll('button').forEach(function (b) {
+        var txt = (b.textContent || '').trim();
+        if (txt === 'ПРИВАТ') b.style.display = 'none';
+        if (/^\d+\s*(DEMO|USDT)$/i.test(txt)) betBtns.push(b);
+      });
+
+      if (betBtns.length >= 6) {
+        betBtns.slice(0, 6).forEach(function (b, idx) {
+          var v = stakesUsdt.at(idx);
+          var label = v + ' USDT';
+          if (b.textContent.trim() !== label) b.textContent = label;
+          if (!b.dataset.usdtBound) {
+            b.dataset.usdtBound = '1';
+            b.onclick = function (e) {
+              e.stopImmediatePropagation();
+              if (typeof st !== 'undefined') {
+                st.stake = v;
+                st.currency = 'USDT';
+              }
+              betBtns.slice(0, 6).forEach(function (x) { x.className = 'btn btn-dark'; });
+              b.className = 'btn btn-gold';
+            };
+          }
+        });
+      }
+
+      document.querySelectorAll('button').forEach(function (b) {
+        var txt = (b.textContent || '').trim();
+        if (txt === 'НАЙТИ СОПЕРНИКА') {
+          b.style.width = '100%';
+          b.style.gridColumn = '1 / -1';
+          if (!b.dataset.roomFix) {
+            b.dataset.roomFix = '1';
+            b.onclick = function (e) {
+              e.stopImmediatePropagation();
+              var bet = Number(typeof st !== 'undefined' && st.stake) || 1;
+              var bal = Number(typeof st !== 'undefined' && st.usdt) || 0;
+              if (bal < bet) {
+                if (typeof AlertBus !== 'undefined') {
+                  AlertBus.notify('НЕДОСТАТОЧНО USDT', 'Нужно ' + bet + '.00 USDT на балансе. Пополните счёт в разделе КАССА.', '#ef4444');
+                }
+                return;
+              }
+              if (typeof CloudServer !== 'undefined' && CloudServer.openLobby) {
+                CloudServer.openLobby();
+              }
+            };
+          }
+        }
+      });
+    } catch (e) {}
+  }, 250);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
