@@ -6453,7 +6453,138 @@ navigateTo = function (tabId) {
   _origNavGuard(tabId);
   PartnerGuard.enforceLock();
 };
+/* Section 88: Real-Time Cloud Move Sync & Turn Arbiter */
+var CloudSync = {
+  roomId: '',
+  side: 'w',
+  timer: null,
 
+  bindRoom: function (rid, mySide) {
+    this.roomId = rid;
+    this.side = mySide;
+    if (this.timer) clearInterval(this.timer);
+    this.timer = setInterval(function () {
+      CloudSync.pullState();
+    }, 1500);
+  },
+
+  pullState: function () {
+    if (!this.roomId || !MatchEngine.active) return;
+    fetch(CloudServer.dbUrl + '/rooms/' + this.roomId + '.json')
+      .then(function (r) { return r.json(); })
+      .then(function (rm) {
+        if (!rm || !MatchEngine.active) return;
+        if (rm.guestName && MatchEngine.oppName === 'Ожидание соперника...') {
+          MatchEngine.oppName = sanitizeInput(rm.guestName, 18);
+          AlertBus.notify('СОПЕРНИК ПОДКЛЮЧИЛСЯ!', MatchEngine.oppName + ' вошёл за стол!', '#10b981');
+          MatchEngine.draw();
+        }
+        if (rm.turn === CloudSync.side && MatchEngine.turn !== 'w' && rm.board) {
+          MatchEngine.board = rm.board;
+          MatchEngine.lastMove = rm.lastMove || '';
+          MatchEngine.turn = 'w';
+          SoundFX.pieceStep();
+          var banner = document.getElementById('live-turn');
+          if (banner) {
+            banner.textContent = 'ВАШ ХОД (ЖИВОЙ СОПЕРНИК)';
+            banner.style.color = '#10b981';
+          }
+          MatchEngine.draw();
+        }
+      });
+  },
+
+  pushMove: function () {
+    if (!this.roomId || !MatchEngine.active) return;
+    var nextSide = this.side === 'w' ? 'b' : 'w';
+    MatchEngine.turn = 'opp';
+    var banner = document.getElementById('live-turn');
+    if (banner) {
+      banner.textContent = 'ХОД ОТПРАВЛЕН (ОЖИДАНИЕ СОПЕРНИКА)...';
+      banner.style.color = '#94a3b8';
+    }
+    fetch(CloudServer.dbUrl + '/rooms/' + this.roomId + '.json', {
+      method: 'PATCH',
+      body: JSON.stringify({
+        board: MatchEngine.board,
+        lastMove: MatchEngine.lastMove,
+        turn: nextSide
+      })
+    });
+  },
+
+  stop: function () {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    if (this.roomId) {
+      fetch(CloudServer.dbUrl + '/rooms/' + this.roomId + '.json', { method: 'DELETE' });
+      this.roomId = '';
+    }
+  }
+};
+
+CloudServer.openLobby = function () {
+  SoundFX.uiTap();
+  fetch(CloudServer.dbUrl + '/rooms.json')
+    .then(function (r) { return r.json(); })
+    .then(function (rooms) {
+      var list = '';
+      if (rooms) {
+        Object.values(rooms).forEach(function (rm) {
+          if (rm && rm.status === 'OPEN' && rm.hostId !== CloudServer.nodeId) {
+            list += '<div class="row-item"><div><b>' + sanitizeInput(rm.hostName, 18) + '</b><div class="muted-txt" style="font-size:10px">' + rm.disc + ' • ' + rm.bet + ' ' + rm.cur + '</div></div><button class="btn btn-gold cld-go" data-rid="' + rm.id + '" style="padding:7px 10px;font-size:10px">ИГРАТЬ</button></div>';
+          }
+        });
+      }
+      if (!list) list = '<div class="muted-txt" style="font-size:11px;padding:12px;text-align:center">Пока нет открытых столов. Создайте свой стол!</div>';
+      openTerminalModal('<div class="sec-hdr"><span>ЖИВЫЕ СТОЛЫ PVP</span><span class="profit-txt">LIVE SYNC</span></div>' + list + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn btn-gold" id="cld-new" style="padding:10px;font-size:11px">СОЗДАТЬ СТОЛ</button><button class="btn btn-dark" id="cld-cls" style="padding:10px;font-size:11px">ЗАКРЫТЬ</button></div>');
+      document.getElementById('cld-cls').onclick = closeTerminalModal;
+      document.getElementById('cld-new').onclick = function () {
+        closeTerminalModal();
+        var rid = 'ROOM_' + Date.now().toString(36).toUpperCase();
+        MatchEngine.launch(true, 'Ожидание соперника...', st.elo.all);
+        var obj = { id: rid, hostId: CloudServer.nodeId, hostName: st.name, hostElo: st.elo.all, disc: st.discipline, bet: st.bet, cur: st.currency, turn: 'w', board: MatchEngine.board, status: 'OPEN', ts: Date.now() };
+        fetch(CloudServer.dbUrl + '/rooms/' + rid + '.json', { method: 'PUT', body: JSON.stringify(obj) });
+        CloudSync.bindRoom(rid, 'w');
+      };
+      document.querySelectorAll('.cld-go').forEach(function (b) {
+        b.onclick = function () {
+          var rid = b.dataset.rid;
+          closeTerminalModal();
+          fetch(CloudServer.dbUrl + '/rooms/' + rid + '.json')
+            .then(function (r) { return r.json(); })
+            .then(function (rm) {
+              if (!rm) return;
+              st.discipline = rm.disc || 'Шахматы FIDE';
+              MatchEngine.launch(true, sanitizeInput(rm.hostName, 18), Number(rm.hostElo) || 1180);
+              MatchEngine.turn = 'opp';
+              var banner = document.getElementById('live-turn');
+              if (banner) banner.textContent = 'ХОД ОРГАНИЗАТОРА СТОЛА (ОЖИДАНИЕ)...';
+              fetch(CloudServer.dbUrl + '/rooms/' + rid + '.json', {
+                method: 'PATCH',
+                body: JSON.stringify({ guestName: st.name, status: 'ACTIVE' })
+              });
+              CloudSync.bindRoom(rid, 'b');
+            });
+        };
+      });
+    });
+};
+
+var _origCommitSync = MatchEngine.commitMove;
+MatchEngine.commitMove = function (fromK, moveObj) {
+  _origCommitSync.call(this, fromK, moveObj);
+  if (CloudSync.roomId && this.active) {
+    CloudSync.pushMove();
+  }
+};
+
+var _origSettleSync = MatchEngine.settle;
+MatchEngine.settle = function (isVictory, reasonText) {
+  CloudSync.stop();
+  _origSettleSync.call(this, isVictory, reasonText);
+};
+  
 loadEnterpriseLedger();
 refreshTopHeader();
 navigateTo('arena');
