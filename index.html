@@ -7722,6 +7722,53 @@ if (typeof MultiLangEngine !== 'undefined') {
     'КАЗНАЧЕЙСТВО И АДМИН-ПАНЕЛЬ (PIN)': { EN: 'TREASURY & ADMIN CONSOLE (PIN)', ES: 'TESORERÍA Y PANEL ADMIN (PIN)', TR: 'HAZİNE VE YÖNETİCİ PANELİ (PIN)', DE: 'TREASURY & ADMIN-KONSOLE (PIN)', AR: 'الخزينة ولوحة الإدارة (PIN)' }
   });
 }
+/* Section 107: Substring-Aware Full 6-Language Screen Translator */
+var FullPhraseBook = {
+  'Сервер: echelon-64 • Живой онлайн': { EN: 'Server: echelon-64 • Live Online', ES: 'Servidor: echelon-64 • En vivo', TR: 'Sunucu: echelon-64 • Canlı Çevrimiçi', DE: 'Server: echelon-64 • Live Online', AR: 'الخادم: echelon-64 • متصل' },
+  'РЕАЛЬНЫЙ ОНЛАЙН:': { EN: 'LIVE ONLINE:', ES: 'EN LÍNEA:', TR: 'CANLI ÇEVRİMİÇİ:', DE: 'LIVE ONLINE:', AR: 'متصل الآن:' },
+  'ВАШ ОБОРОТ:': { EN: 'YOUR VOLUME:', ES: 'TU VOLUMEN:', TR: 'HACMİNİZ:', DE: 'IHR UMSATZ:', AR: 'حجم تداولك:' },
+  'Ежедневные контракты ликвидности': { EN: 'Daily Liquidity Contracts', ES: 'Contratos diarios de liquidez', TR: 'Günlük Likidite Sözleşmeleri', DE: 'Tägliche Liquiditätsverträge', AR: 'عقود السيولة اليومية' },
+  'Выполняйте нормативы и получайте DEMO': { EN: 'Complete targets and earn DEMO', ES: 'Cumple objetivos y gana DEMO', TR: 'Hedefleri tamamla ve DEMO kazan', DE: 'Ziele erfüllen und DEMO erhalten', AR: 'أكمل الأهداف واحصل على DEMO' },
+  'КОНТРАКТЫ': { EN: 'CONTRACTS', ES: 'CONTRATOS', TR: 'SÖZLEŞMELER', DE: 'VERTRÄGE', AR: 'العقود' },
+  '01. ВЫБОР ДИСЦИПЛИНЫ': { EN: '01. SELECT DISCIPLINE', ES: '01. ELEGIR DISCIPLINA', TR: '01. DİSİPLİN SEÇİN', DE: '01. DISZIPLIN WÄHLEN', AR: '01. اختر اللعبة' },
+  'Шахматы FIDE': { EN: 'FIDE Chess', ES: 'Ajedrez FIDE', TR: 'FIDE Satranç', DE: 'FIDE-Schach', AR: 'شطرنج FIDE' },
+  'Русские шашки': { EN: 'Russian Draughts', ES: 'Damas Rusas', TR: 'Rus Daması', DE: 'Russische Dame', AR: 'الداما الروسية' },
+  'Международные': { EN: 'International 100', ES: 'Internacional 100', TR: 'Uluslararası 100', DE: 'International 100', AR: 'الدولية 100' },
+  'Поддавки': { EN: 'Giveaway', ES: 'Pierde-Gana', TR: 'Ters Dama', DE: 'Schlagdame', AR: 'داما عكسية' },
+  '02. РЕГЛАМЕНТ ВРЕМЕНИ': { EN: '02. TIME CONTROL', ES: '02. CONTROL DE TIEMPO', TR: '02. SÜRE KONTROLÜ', DE: '02. ZEITKONTROLLE', AR: '02. نظام الوقت' },
+  '15с / ход': { EN: '15s / move', ES: '15s / jug.', TR: '15sn / hamle', DE: '15s / Zug', AR: '15ث / نقلة' },
+  '30с / ход': { EN: '30s / move', ES: '30s / jug.', TR: '30sn / hamle', DE: '30s / Zug', AR: '30ث / نقلة' },
+  '3 мин БЛИЦ': { EN: '3 min BLITZ', ES: '3 min BLITZ', TR: '3 dk BLITZ', DE: '3 Min BLITZ', AR: '3 د بليتز' },
+  '03. ОРДЕР НА МАТЧ И КЛИРИНГ': { EN: '03. MATCH ORDER & CLEARING', ES: '03. ORDEN DE PARTIDA', TR: '03. MAÇ EMRİ VE TAKAS', DE: '03. MATCH-ORDER & CLEARING', AR: '03. أمر المباراة' },
+  'СУММА СТАВКИ': { EN: 'STAKE AMOUNT', ES: 'MONTO DE APUESTA', TR: 'BAHİS TUTARI', DE: 'EINSATZBETRAG', AR: 'قيمة الرهان' },
+  'АРЕНА': { EN: 'ARENA', ES: 'ARENA', TR: 'ARENA', DE: 'ARENA', AR: 'الساحة' },
+  'ТУРНИРЫ': { EN: 'TOURNAMENTS', ES: 'TORNEOS', TR: 'TURNUVALAR', DE: 'TURNIERE', AR: 'البطولات' },
+  'ЗАДАЧИ': { EN: 'PUZZLES', ES: 'TÁCTICAS', TR: 'BULMACALAR', DE: 'AUFGABEN', AR: 'الألغاز' },
+  'АКТИВЫ': { EN: 'ASSETS', ES: 'ACTIVOS', TR: 'VARLIKLAR', DE: 'ASSETS', AR: 'الأصول' },
+  'КЛУБЫ': { EN: 'CLUBS', ES: 'CLUBES', TR: 'KULÜPLER', DE: 'CLUBS', AR: 'الأندية' },
+  'ПРОФИЛЬ': { EN: 'PROFILE', ES: 'PERFIL', TR: 'PROFİL', DE: 'PROFIL', AR: 'الملف' }
+};
+
+function runDeepTranslator() {
+  if (typeof MultiLangEngine === 'undefined' || MultiLangEngine.current === 'RU') return;
+  var lang = MultiLangEngine.current;
+  var keys = Object.keys(FullPhraseBook);
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  var node;
+  while ((node = walker.nextNode())) {
+    var val = node.nodeValue;
+    if (!val || val.trim().length < 2) continue;
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys.at(i);
+      if (val.indexOf(k) !== -1 && FullPhraseBook[k][lang]) {
+        val = val.split(k).join(FullPhraseBook[k][lang]);
+      }
+    }
+    if (val !== node.nodeValue) node.nodeValue = val;
+  }
+}
+
+setInterval(runDeepTranslator, 600);
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
