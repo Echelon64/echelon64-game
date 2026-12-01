@@ -10539,6 +10539,17 @@ document.addEventListener('click', function (e) {
     setTimeout(scrubDemoNow, 40);
   }, true);
 })();
+  /* Section 154: Remove ELO Box from Header & Clean Header Layout */
+window.setInterval(function () {
+  var hdr = document.querySelector('header') || document.querySelector('.top-hdr') || document.body.firstElementChild;
+  if (!hdr) return;
+  hdr.querySelectorAll('div, button, span').forEach(function (el) {
+    if (el.children.length === 0 && (el.textContent || '').indexOf('ELO') !== -1) {
+      var box = el.parentElement && el.parentElement !== hdr ? el.parentElement : el;
+      if (box && box !== hdr) box.style.display = 'none';
+    }
+  });
+}, 250);
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
