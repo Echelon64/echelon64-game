@@ -7216,6 +7216,23 @@ navigateTo('arena');
   };
   renderDualHeader();
 })();
+/* Section 99: Exact Header & Cashier USDT Badge */
+(function () {
+  function syncUsdtBadge() {
+    var val = Number(st.usdt || 0).toFixed(2) + ' USDT';
+    document.querySelectorAll('button, div, span').forEach(function (el) {
+      if (el.textContent && el.textContent.trim() === 'DEMO' && el.parentElement) {
+        el.innerHTML = 'DEMO<br><span style="color:#10b981;font-size:9px;font-weight:800">' + val + '</span>';
+      }
+    });
+  }
+  var _origRef99 = refreshTopHeader;
+  refreshTopHeader = function () {
+    _origRef99();
+    syncUsdtBadge();
+  };
+  setTimeout(syncUsdtBadge, 300);
+})();
 
 var bootStep = 15;
 var bootTimer = setInterval(function () {
