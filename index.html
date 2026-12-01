@@ -10412,6 +10412,40 @@ window.setInterval(function () {
     };
   }
 })();
+  /* Section 150: Zero-Flash Direct Override for Sets & Tables Tabs */
+(function () {
+  var hideLegacyCss = document.createElement('style');
+  hideLegacyCss.textContent =
+    '.legacy-contract-card, [data-legacy="1"] { display: none !important; }';
+  document.head.appendChild(hideLegacyCss);
+
+  var origRender = window.renderViewport || window.renderApp || window.navigateTo;
+  if (typeof origRender === 'function') {
+    var prevNav = window.navigateTo;
+    window.navigateTo = function (t) {
+      if (t === 'assets') {
+        if (typeof st !== 'undefined') st.tab = 'assets';
+        document.querySelectorAll('nav button').forEach(function (b, i) {
+          b.classList.toggle('active', i === 3);
+        });
+        var vp = document.getElementById('viewport') || (document.querySelector('.card') && document.querySelector('.card').parentElement);
+        if (vp) {
+          vp.innerHTML = '<div class="card card-vip"><div class="sec-hdr"><span>КЛУБНЫЕ БОКСЫ</span><span style="color:#d4af37">3D COLLECTION</span></div></div>';
+        }
+        return;
+      }
+      prevNav.apply(this, arguments);
+      if (t === 'arena') {
+        document.querySelectorAll('.card').forEach(function (c) {
+          var ct = c.textContent || '';
+          if (ct.indexOf('Ежедневные контракты') !== -1 || ct.indexOf('Strategist') !== -1 || ct.indexOf('Калькулятор') !== -1 || ct.indexOf('РЕЖИМ ПУЛЯ') !== -1 || ct.indexOf('ФИЛЬТР РЕЙТИНГА') !== -1) {
+            c.style.display = 'none';
+          }
+        });
+      }
+    };
+  }
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
