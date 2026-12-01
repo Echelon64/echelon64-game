@@ -8246,6 +8246,71 @@ setInterval(function () {
     });
   }, 200);
 })();
+/* Section 118: Pure USDT-Only Economy (Zero DEMO) & Hard Waiting Freeze */
+(function () {
+  if (typeof st !== 'undefined') {
+    st.currency = 'USDT';
+    st.demo = 0;
+  }
+
+  refreshTopHeader = function () {
+    var hdr = document.querySelector('header') || document.querySelector('.top-hdr') || document.body.firstElementChild;
+    if (!hdr || typeof st === 'undefined') return;
+    var lastBtn = hdr.querySelector('button:last-child');
+    if (lastBtn) {
+      lastBtn.innerHTML = '<div style="color:#10b981;font-weight:800;font-size:12px">' + Number(st.usdt || 0).toFixed(2) + ' USDT</div>';
+    }
+  };
+
+  setInterval(function () {
+    if (typeof st !== 'undefined') {
+      st.currency = 'USDT';
+    }
+    refreshTopHeader();
+
+    document.querySelectorAll('button, div, span').forEach(function (el) {
+      var t = (el.textContent || '').trim();
+      if (el.tagName === 'BUTTON' && (t === 'СЧЁТ DEMO' || t.indexOf('DEMO') !== -1)) {
+        if (t.indexOf('1 КЕЙС') !== -1) {
+          el.textContent = '1 КЕЙС (1 USDT)';
+          el.onclick = function () {
+            if (Number(st.usdt || 0) < 1) { AlertBus.notify('ПОПОЛНИТЕ USDT', 'Нужен 1.00 USDT для открытия кейса.', '#ef4444'); return; }
+            st.usdt = Number((st.usdt - 1).toFixed(2));
+            saveEnterpriseLedger();
+            refreshTopHeader();
+            AlertBus.notify('КЕЙС ОТКРЫТ', 'Новый скин добавлен в коллекцию!', '#10b981');
+          };
+        } else if (t.indexOf('10 КЕЙСОВ') !== -1) {
+          el.textContent = '5 КЕЙСОВ (4 USDT)';
+          el.onclick = function () {
+            if (Number(st.usdt || 0) < 4) { AlertBus.notify('ПОПОЛНИТЕ USDT', 'Нужно 4.00 USDT для 5 кейсов.', '#ef4444'); return; }
+            st.usdt = Number((st.usdt - 4).toFixed(2));
+            saveEnterpriseLedger();
+            refreshTopHeader();
+            AlertBus.notify('5 КЕЙСОВ ОТКРЫТО', 'Редкие скины добавлены в коллекцию!', '#10b981');
+          };
+        } else {
+          el.style.display = 'none';
+        }
+      }
+      if (el.children.length === 0 && t.indexOf('DEMO') !== -1) {
+        el.textContent = t.split('DEMO').join('USDT');
+      }
+    });
+
+    var bodyTxt = document.body.innerText || '';
+    if (bodyTxt.indexOf('Ожидание соперника') !== -1) {
+      document.querySelectorAll('button').forEach(function (b) {
+        if ((b.textContent || '').trim() === 'ПРЕДЛОЖИТЬ НИЧЬЮ') b.style.display = 'none';
+      });
+      document.querySelectorAll('div, span').forEach(function (el) {
+        if (el.children.length === 0 && /^00:\d\d$/.test((el.textContent || '').trim())) {
+          el.textContent = 'ЖДЁМ';
+        }
+      });
+    }
+  }, 250);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
