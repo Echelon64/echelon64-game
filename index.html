@@ -7795,6 +7795,28 @@ setInterval(function () {
     }
   }
 }, 500);
+/* Section 109: Complete Clubs, Tabs & Navigation 6-Lang Pack */
+(function () {
+  var pack = {
+    'СИНДИКАТЫ И КЛУБНАЯ ЛИГА': { EN: 'SYNDICATES & CLUB LEAGUE', ES: 'SINDICATOS Y LIGA', TR: 'SENDİKALAR VE KULÜP LİGİ', DE: 'SYNDIKATE & CLUB-LIGA', AR: 'النقابات ودوري الأندية' },
+    'Только реальные клубы игроков:': { EN: 'Only real player-created clubs:', ES: 'Solo clubes reales:', TR: 'Sadece gerçek oyuncu kulüpleri:', DE: 'Nur echte Spieler-Clubs:', AR: 'أندية اللاعبين الحقيقية فقط:' },
+    'СОЗДАТЬ НОВЫЙ КЛУБ': { EN: 'CREATE NEW CLUB', ES: 'CREAR NUEVO CLUB', TR: 'YENİ KULÜP OLUŞTUR', DE: 'NEUEN CLUB ERSTELLEN', AR: 'إنشاء نادٍ جديد' },
+    'Пока нет созданных клубов. Станьте первым основателем!': { EN: 'No clubs yet. Become the first founder!', ES: 'Aún no hay clubes. ¡Sé el primero!', TR: 'Henüz kulüp yok. İlk kurucu sen ol!', DE: 'Noch keine Clubs. Werde der erste Gründer!', AR: 'لا توجد أندية بعد. كن المؤسس الأول!' },
+    'ЗАЛ СЛАВЫ (РЕАЛЬНЫЕ ИГРОКИ)': { EN: 'HALL OF FAME (REAL PLAYERS)', ES: 'SALÓN DE LA FAMA', TR: 'ŞÖHRET SALONU (GERÇEK OYUNCULAR)', DE: 'RUHMESHALLE (ECHTE SPIELER)', AR: 'قاعة المشاهير' },
+    'АРЕНА': { EN: 'ARENA', ES: 'ARENA', TR: 'ARENA', DE: 'ARENA', AR: 'الساحة' },
+    'ТУРНИРЫ': { EN: 'TOURNAMENTS', ES: 'TORNEOS', TR: 'TURNUVALAR', DE: 'TURNIERE', AR: 'البطولات' },
+    'ЗАДАЧИ': { EN: 'PUZZLES', ES: 'TÁCTICAS', TR: 'BULMACALAR', DE: 'AUFGABEN', AR: 'الألغاز' },
+    'АКТИВЫ': { EN: 'ASSETS', ES: 'ACTIVOS', TR: 'VARLIKLAR', DE: 'ASSETS', AR: 'الأصول' },
+    'КЛУБЫ': { EN: 'CLUBS', ES: 'CLUBES', TR: 'KULÜPLER', DE: 'CLUBS', AR: 'الأندية' },
+    'ПРОФИЛЬ': { EN: 'PROFILE', ES: 'PERFIL', TR: 'PROFİL', DE: 'PROFIL', AR: 'الملف' },
+    'ВСТУПИТЬ': { EN: 'JOIN', ES: 'UNIRSE', TR: 'KATIL', DE: 'BEITRETEN', AR: 'انضمام' },
+    'СОСТОИТЕ': { EN: 'MEMBER', ES: 'MIEMBRO', TR: 'ÜYE', DE: 'MITGLIED', AR: 'عضو' },
+    'ВЫВЕСТИ': { EN: 'WITHDRAW', ES: 'RETIRAR', TR: 'ÇEK', DE: 'AUSZAHLEN', AR: 'سحب' },
+    'КАССА': { EN: 'CASHIER', ES: 'CAJA', TR: 'KASA', DE: 'KASSE', AR: 'الخزينة' }
+  };
+  if (typeof FullPhraseBook !== 'undefined') Object.assign(FullPhraseBook, pack);
+  if (typeof MultiLangEngine !== 'undefined') Object.assign(MultiLangEngine.phrases, pack);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
