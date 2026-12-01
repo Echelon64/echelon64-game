@@ -9494,7 +9494,7 @@ setInterval(function () {
 })();
 /* Section 133: Live Cloud Matchmaking Button, Micro-Stakes (1-50 USDT) & Clean Arena */
 (function () {
-  var lowStakes =;
+  var lowStakes = Array.of(1, 2, 5, 10, 25, 50);
 
   window.setInterval(function () {
     try {
@@ -9511,7 +9511,7 @@ setInterval(function () {
         if ((c.textContent || '').indexOf('БИРЖЕВОЙ СТАКАН СТОЛОВ') !== -1) c.style.display = 'none';
       });
 
-      var stakeBtns = [];
+      var stakeBtns = Array.of();
       document.querySelectorAll('button').forEach(function (b) {
         if (/^\d+\s*USDT$/.test((b.textContent || '').trim())) stakeBtns.push(b);
       });
