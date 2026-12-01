@@ -8152,6 +8152,46 @@ setInterval(function () {
     });
   }, 300);
 })();
+/* Section 115: Pure PvP Cash Arena (3-Tab Minimalist Business Focus) */
+(function () {
+  var cleanCss = document.createElement('style');
+  cleanCss.textContent =
+    'nav { grid-template-columns: repeat(3, 1fr) !important; }' +
+    'nav button:nth-child(2), nav button:nth-child(3), nav button:nth-child(5) { display: none !important; }' +
+    '#eval-bar-card, .eval-box, #notation-card { display: none !important; }';
+  document.head.appendChild(cleanCss);
+
+  setInterval(function () {
+    var navBtns = document.querySelectorAll('nav button');
+    if (navBtns.length >= 6) {
+      navBtns.item(1).style.display = 'none';
+      navBtns.item(2).style.display = 'none';
+      navBtns.item(4).style.display = 'none';
+      if (navBtns.item(0).lastElementChild) navBtns.item(0).lastElementChild.textContent = 'СТОЛЫ';
+      if (navBtns.item(3).lastElementChild) navBtns.item(3).lastElementChild.textContent = 'КЕЙСЫ';
+      if (navBtns.item(5).lastElementChild) navBtns.item(5).lastElementChild.textContent = 'КАССА';
+    }
+
+    document.querySelectorAll('.card').forEach(function (c) {
+      var txt = c.textContent || '';
+      if (txt.indexOf('EVALUATION') !== -1 || txt.indexOf('НОТАЦИЯ ПАРТИИ') !== -1 || txt.indexOf('Ежедневные бонусы') !== -1 || txt.indexOf('Ежедневные контракты') !== -1) {
+        c.style.display = 'none';
+      }
+      if (txt.indexOf('CLOUD PVP ARENA') !== -1 && c.dataset.cashTop !== '1') {
+        c.dataset.cashTop = '1';
+        c.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+            '<div><div style="font-weight:800;font-size:13px;color:#fbbf24">ЖИВЫЕ СТОЛЫ НА ДЕНЬГИ</div>' +
+            '<div class="muted-txt" style="font-size:10px">Игра 1 на 1 с реальными людьми</div></div>' +
+            '<button class="btn btn-gold" id="fast-pvp-lobby" style="padding:10px 14px;font-size:11px">НАЙТИ СТОЛ</button>' +
+          '</div>';
+        document.getElementById('fast-pvp-lobby').onclick = function () {
+          if (typeof CloudServer !== 'undefined') CloudServer.openLobby();
+        };
+      }
+    });
+  }, 250);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
