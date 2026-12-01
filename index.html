@@ -10550,6 +10550,33 @@ window.setInterval(function () {
     }
   });
 }, 250);
+/* Section 155: Zero-Frame MutationObserver DEMO Blocker */
+(function () {
+  var obs = new MutationObserver(function (mutations) {
+    for (var i = 0; i < mutations.length; i++) {
+      var nodes = mutations[i].addedNodes;
+      for (var j = 0; j < nodes.length; j++) {
+        var n = nodes[j];
+        if (n.nodeType !== 1) continue;
+        var btns = n.tagName === 'BUTTON' ? [n] : n.querySelectorAll('button');
+        for (var k = 0; k < btns.length; k++) {
+          var b = btns[k];
+          var txt = (b.textContent || '').trim();
+          if (txt === 'СЧЁТ DEMO' || txt.indexOf('% БАНКА') !== -1) {
+            b.style.setProperty('display', 'none', 'important');
+          } else if (txt === 'СЧЁТ USDT') {
+            b.className = 'btn btn-gold';
+            b.style.width = '100%';
+            b.style.gridColumn = '1 / -1';
+          } else if (txt.indexOf('DEMO') !== -1) {
+            b.textContent = txt.split('DEMO').join('USDT');
+          }
+        }
+      }
+    }
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
