@@ -10279,6 +10279,26 @@ window.setInterval(function () {
     });
   }
 }, 120);
+  /* Section 145: Clean Row Background (No Platform), Instant Collection Refresh & Always-Visible Box Card */
+(function () {
+  var rowCss = document.createElement('style');
+  rowCss.textContent =
+    '#qc-sets-root { display: block !important; }' +
+    '.row-item { background: rgba(15, 23, 42, 0.55) !important; border: 1px solid rgba(255, 255, 255, 0.06) !important; }';
+  document.head.appendChild(rowCss);
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    if (b.id === 'ex-claim') {
+      setTimeout(function () {
+        var r = document.getElementById('qc-sets-root');
+        if (r && r.parentElement) r.parentElement.innerHTML = '';
+        if (typeof navigateTo === 'function') navigateTo('assets');
+      }, 60);
+    }
+  }, true);
+})();
 
 var bootStep = 15;
 var bootTimer = setInterval(function () {
