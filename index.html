@@ -7312,7 +7312,154 @@ AdminConsole.openAuth = function () {
     if (prev) prev.call(this);
   };
 };
+/* Section 102: USDT Withdrawal System, Admin Payouts & Profile Cleanup */
+var WithdrawSystem = {
+  openModal: function () {
+    SoundFX.uiTap();
+    var maxBal = Number(st.usdt || 0).toFixed(2);
+    openTerminalModal(
+      '<div class="sec-hdr"><span>ВЫВОД СРЕДСТВ USDT</span><span class="mono gold-txt">БАЛАНС: ' + maxBal + ' $</span></div>' +
+      '<div class="muted-txt" style="font-size:11px;margin-bottom:8px">Минимальная сумма вывода — <b>5.00 USDT</b>. Укажите сеть/кошелёк TON, TRC-20 или @username в Telegram:</div>' +
+      '<input class="inp-dark mono" id="wd-amt-inp" type="number" placeholder="Сумма USDT (мин. 5)" min="5" max="5000" style="margin-bottom:8px">' +
+      '<input class="inp-dark mono" id="wd-wallet-inp" type="text" placeholder="Ваш кошелёк TON / TRC-20 или @username" style="margin-bottom:10px">' +
+      '<button class="btn btn-gold" id="wd-submit-btn" style="width:100%;padding:10px;font-size:11px;margin-bottom:6px">ОФОРМИТЬ ЗАЯВКУ НА ВЫВОД</button>' +
+      '<button class="btn btn-dark" id="wd-close-btn" style="width:100%;padding:9px;font-size:11px">ЗАКРЫТЬ</button>'
+    );
 
+    document.getElementById('wd-close-btn').onclick = closeTerminalModal;
+    document.getElementById('wd-submit-btn').onclick = function () {
+      var amt = Number(document.getElementById('wd-amt-inp').value) || 0;
+      var wallet = sanitizeInput(document.getElementById('wd-wallet-inp').value, 64);
+      if (amt < 5) {
+        AlertBus.notify('ОШИБКА СУММЫ', 'Минимальная сумма вывода — 5.00 USDT.', '#ef4444');
+        return;
+      }
+      if (amt > Number(st.usdt || 0)) {
+        AlertBus.notify('НЕДОСТАТОЧНО СРЕДСТВ', 'На вашем балансе только ' + Number(st.usdt || 0).toFixed(2) + ' USDT.', '#ef4444');
+        return;
+      }
+      if (wallet.length < 4) {
+        AlertBus.notify('УКАЖИТЕ РЕКВИЗИТЫ', 'Введите корректный адрес кошелька или @username.', '#ef4444');
+        return;
+      }
+
+      st.usdt = Number((st.usdt - amt).toFixed(2));
+      var wdId = 'WD-' + Date.now().toString(36).toUpperCase();
+      appendAuditLog('WITHDRAW', -amt, 'USDT', 'Заявка на вывод #' + wdId + ' -> ' + wallet);
+      saveEnterpriseLedger();
+      refreshTopHeader();
+
+      fetch(CloudServer.dbUrl + '/withdraw_requests/' + wdId + '.json', {
+        method: 'PUT',
+        body: JSON.stringify({
+          wdId: wdId,
+          uid: st.uid,
+          name: st.name,
+          amount: amt,
+          wallet: wallet,
+          status: 'PENDING',
+          ts: Date.now()
+        })
+      });
+
+      SoundFX.uiTap();
+      closeTerminalModal();
+      AlertBus.notify('ЗАЯВКА #' + wdId + ' ПРИНЯТА', 'Выплата ' + amt.toFixed(2) + ' USDT поставлена в очередь.', '#10b981');
+    };
+  }
+};
+
+var _origProfPay102 = ProfileTerminal.renderView;
+ProfileTerminal.renderView = function () {
+  var html = _origProfPay102.call(this);
+  html = html.replace(
+    'id="prf-cp-deposit">ПОПОЛНИТЬ</button>',
+    'id="prf-cp-deposit">ПОПОЛНИТЬ</button><button class="btn btn-dark" style="padding:9px 10px;font-size:11px;margin-left:6px" id="prf-wd-btn">ВЫВЕСТИ</button>'
+  );
+  return html;
+};
+
+document.addEventListener('click', function (ev) {
+  var t = ev.target;
+  if (t && (t.id === 'prf-wd-btn' || (t.closest && t.closest('#prf-wd-btn')))) {
+    WithdrawSystem.openModal();
+  }
+});
+
+var _origDash102 = AdminConsole.openDashboard;
+AdminConsole.openDashboard = function () {
+  Promise.all([
+    fetch(CloudServer.dbUrl + '/deposit_requests.json').then(function (r) { return r.json(); }),
+    fetch(CloudServer.dbUrl + '/withdraw_requests.json').then(function (r) { return r.json(); })
+  ]).then(function (resArr) {
+    var reqs = resArr[0];
+    var wds = resArr[1];
+    var depHtml = '';
+    if (reqs) {
+      Object.values(reqs).forEach(function (q) {
+        if (q && q.status === 'PENDING') {
+          depHtml += '<div class="row-item" style="flex-direction:column;align-items:stretch;gap:6px">' +
+            '<div style="display:flex;justify-content:space-between"><b>' + sanitizeInput(q.name, 16) + ' (' + sanitizeInput(q.uid, 14) + ')</b><span class="profit-txt mono">+' + q.amount + ' USDT</span></div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+              '<button class="btn btn-gold adm-ok-btn" data-req="' + q.reqId + '" data-uid="' + q.uid + '" data-amt="' + q.amount + '" style="padding:7px;font-size:10px">ПОДТВЕРДИТЬ</button>' +
+              '<button class="btn btn-dark adm-no-btn" data-req="' + q.reqId + '" style="padding:7px;font-size:10px;color:#ef4444">ОТКЛОНИТЬ</button>' +
+            '</div></div>';
+        }
+      });
+    }
+    if (!depHtml) depHtml = '<div class="muted-txt" style="font-size:10px;padding:8px;text-align:center">Нет новых заявок на пополнение</div>';
+
+    var wdHtml = '';
+    if (wds) {
+      Object.values(wds).forEach(function (w) {
+        if (w && w.status === 'PENDING') {
+          wdHtml += '<div class="row-item" style="flex-direction:column;align-items:stretch;gap:6px">' +
+            '<div style="display:flex;justify-content:space-between"><b>' + sanitizeInput(w.name, 16) + ' (' + sanitizeInput(w.uid, 14) + ')</b><span class="gold-txt mono">-' + w.amount + ' USDT</span></div>' +
+            '<div class="mono" style="font-size:10px;color:#94a3b8;word-break:break-all">Кошелёк: ' + sanitizeInput(w.wallet, 64) + '</div>' +
+            '<button class="btn btn-gold adm-wd-done" data-wd="' + w.wdId + '" style="padding:7px;font-size:10px">ОТМЕТИТЬ ВЫПЛАЧЕННЫМ</button>' +
+          '</div>';
+        }
+      });
+    }
+    if (!wdHtml) wdHtml = '<div class="muted-txt" style="font-size:10px;padding:8px;text-align:center">Нет активных заявок на вывод</div>';
+
+    openTerminalModal(
+      '<div class="sec-hdr"><span>ПОПОЛНЕНИЯ USDT</span><span class="mono profit-txt">IN</span></div>' +
+      '<div style="max-height:26vh;overflow-y:auto;margin-bottom:10px">' + depHtml + '</div>' +
+      '<div class="sec-hdr"><span>ЗАЯВКИ НА ВЫВОД USDT</span><span class="mono gold-txt">OUT</span></div>' +
+      '<div style="max-height:26vh;overflow-y:auto;margin-bottom:10px">' + wdHtml + '</div>' +
+      '<button class="btn btn-dark" id="adm-close-dash" style="width:100%;padding:10px;font-size:11px">ЗАКРЫТЬ ПАНЕЛЬ</button>'
+    );
+
+    document.getElementById('adm-close-dash').onclick = closeTerminalModal;
+    document.querySelectorAll('.adm-ok-btn').forEach(function (b) {
+      b.onclick = function () {
+        var rId = b.dataset.req;
+        var uId = b.dataset.uid;
+        var amt = Number(b.dataset.amt) || 0;
+        fetch(CloudServer.dbUrl + '/deposit_requests/' + rId + '.json', { method: 'PATCH', body: JSON.stringify({ status: 'APPROVED' }) });
+        fetch(CloudServer.dbUrl + '/approved_deposits/' + uId + '/' + rId + '.json', { method: 'PUT', body: JSON.stringify({ reqId: rId, amount: amt, ts: Date.now() }) });
+        AlertBus.notify('ДЕПОЗИТ ОДОБРЕН', '+' + amt + ' USDT зачислено игроку ' + uId, '#10b981');
+        AdminConsole.openDashboard();
+      };
+    });
+    document.querySelectorAll('.adm-no-btn').forEach(function (b) {
+      b.onclick = function () {
+        var rId = b.dataset.req;
+        fetch(CloudServer.dbUrl + '/deposit_requests/' + rId + '.json', { method: 'PATCH', body: JSON.stringify({ status: 'REJECTED' }) });
+        AdminConsole.openDashboard();
+      };
+    });
+    document.querySelectorAll('.adm-wd-done').forEach(function (b) {
+      b.onclick = function () {
+        var wId = b.dataset.wd;
+        fetch(CloudServer.dbUrl + '/withdraw_requests/' + wId + '.json', { method: 'PATCH', body: JSON.stringify({ status: 'PAID' }) });
+        AlertBus.notify('ВЫПЛАТА ЗАКРЫТА', 'Заявка ' + wId + ' отмечена как выплаченная.', '#10b981');
+        AdminConsole.openDashboard();
+      };
+    });
+  });
+};
 
 var bootStep = 15;
 var bootTimer = setInterval(function () {
