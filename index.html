@@ -7033,7 +7033,16 @@ LangManager.toggle = function () {
 };
 
 MultiLangEngine.init();
-  
+/* Section 95: Fix UI Freeze (Disconnect Heavy MutationObserver) */
+if (typeof MultiLangEngine !== 'undefined' && MultiLangEngine.observer) {
+  MultiLangEngine.observer.disconnect();
+  MultiLangEngine.observer = null;
+}
+var _origNavClean95 = navigateTo;
+navigateTo = function (tabId) {
+  _origNavClean95(tabId);
+  if (typeof MultiLangEngine !== 'undefined') MultiLangEngine.translateDOM();
+};
 loadEnterpriseLedger();
 refreshTopHeader();
 navigateTo('arena');
