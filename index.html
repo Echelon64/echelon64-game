@@ -8870,6 +8870,110 @@ setInterval(function () {
     }
   }, 250);
 })();
+/* Section 126: Working Deposit Button, Volume Slider, Double-Stack King & Luxury 3D Renders */
+(function () {
+  var savedVol = Number(localStorage.getItem('ECHELON_VOL'));
+  if (isNaN(savedVol)) savedVol = 0.8;
+  window.EchelonVolume = savedVol;
+
+  if (typeof SoundFX !== 'undefined') {
+    SoundFX.playTone = function (freq, dur, type) {
+      if (window.EchelonVolume <= 0.01) return;
+      try {
+        var ctx = SoundFX.ctx || new (window.AudioContext || window.webkitAudioContext)();
+        SoundFX.ctx = ctx;
+        if (ctx.state === 'suspended') ctx.resume();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = type || 'triangle';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(window.EchelonVolume, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + (dur || 0.14));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + (dur || 0.14));
+      } catch (e) {}
+    };
+  }
+
+  function openVolumeModal() {
+    var pct = Math.round((window.EchelonVolume || 0) * 100);
+    openTerminalModal(
+      '<div class="sec-hdr"><span>ГРОМКОСТЬ ЗВУКА</span><span class="mono gold-txt" id="vol-pct-lbl">' + pct + '%</span></div>' +
+      '<input type="range" id="vol-range-inp" min="0" max="100" value="' + pct + '" style="width:100%;margin:14px 0;accent-color:#fbbf24">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        '<button class="btn btn-gold" id="vol-test-btn" style="padding:10px;font-size:11px">ПРОВЕРИТЬ ЗВУК</button>' +
+        '<button class="btn btn-dark" id="vol-save-btn" style="padding:10px;font-size:11px">ГОТОВО</button>' +
+      '</div>'
+    );
+    var rng = document.getElementById('vol-range-inp');
+    rng.oninput = function () {
+      var v = Number(rng.value) || 0;
+      window.EchelonVolume = v / 100;
+      localStorage.setItem('ECHELON_VOL', String(window.EchelonVolume));
+      document.getElementById('vol-pct-lbl').textContent = v + '%';
+    };
+    document.getElementById('vol-test-btn').onclick = function () {
+      if (typeof SoundFX !== 'undefined') SoundFX.fanfareWin();
+    };
+    document.getElementById('vol-save-btn').onclick = closeTerminalModal;
+  }
+
+  function openWorkingDepositModal() {
+    var myWallet = 'UQD5FS-Vi7v44X-PpQZcWOje5hrWV7qMEwP2CjJ1pAts-Y_W';
+    openTerminalModal(
+      '<div class="sec-hdr"><span>ПОПОЛНЕНИЕ USDT</span><span class="mono profit-txt">TON / CRYPTOBOT</span></div>' +
+      '<div class="muted-txt" style="font-size:11px;margin-bottom:6px">1. Введите сумму пополнения в <b>USDT</b>:</div>' +
+      '<input class="inp-dark mono" id="dep-usdt-val" type="number" value="10" min="1" max="5000" style="margin-bottom:8px">' +
+      '<div class="muted-txt" style="font-size:10px;margin-bottom:4px">2. Переведите эту сумму на кошелёк TON или через @CryptoBot:</div>' +
+      '<div class="mono" style="background:#020617;border:1px solid #334155;border-radius:8px;padding:8px;font-size:10px;word-break:break-all;color:#fbbf24;margin-bottom:8px">' + myWallet + '</div>' +
+      '<button class="btn btn-dark" id="dep-copy-w" style="width:100%;padding:9px;font-size:10px;margin-bottom:6px">СКОПИРОВАТЬ КОШЕЛЁК</button>' +
+      '<a href="https://t.me" target="_blank" class="btn btn-dark" style="display:block;text-align:center;text-decoration:none;width:100%;padding:9px;font-size:10px;margin-bottom:6px;border-color:#3b82f6;color:#60a5fa">ОТКРЫТЬ @CRYPTOBOT</a>' +
+      '<button class="btn btn-gold" id="dep-sent-btn" style="width:100%;padding:11px;font-size:11px;margin-bottom:6px">Я ОПЛАТИЛ — ЗАЧИСЛИТЬ</button>' +
+      '<button class="btn btn-dark" id="dep-cls-btn" style="width:100%;padding:9px;font-size:11px">ЗАКРЫТЬ</button>'
+    );
+    document.getElementById('dep-cls-btn').onclick = closeTerminalModal;
+    document.getElementById('dep-copy-w').onclick = function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(myWallet);
+      AlertBus.notify('СКОПИРОВАНО', 'Адрес кошелька TON скопирован.', '#10b981');
+    };
+    document.getElementById('dep-sent-btn').onclick = function () {
+      var amt = Number(document.getElementById('dep-usdt-val').value) || 0;
+      if (amt < 1) { AlertBus.notify('ОШИБКА', 'Минимум 1 USDT.', '#ef4444'); return; }
+      var reqId = 'REQ-' + Date.now().toString(36).toUpperCase();
+      fetch(CloudServer.dbUrl + '/deposit_requests/' + reqId + '.json', {
+        method: 'PUT',
+        body: JSON.stringify({ reqId: reqId, uid: st.uid, name: st.name || 'Player', amount: amt, status: 'PENDING', ts: Date.now() })
+      });
+      closeTerminalModal();
+      AlertBus.notify('ЗАЯВКА #' + reqId + ' ОТПРАВЛЕНА', 'Ожидайте подтверждения ' + amt + ' USDT.', '#10b981');
+    };
+  }
+
+  var kingStyle = document.createElement('style');
+  kingStyle.textContent =
+    '.king-piece, [data-king="true"], .is-king {' +
+      'border: 2.5px solid #fbbf24 !important;' +
+      'box-shadow: 0 5px 0 #78350f, 0 8px 0 #020617, 0 11px 14px rgba(0,0,0,0.85), inset 0 4px 8px rgba(255,255,255,0.55) !important;' +
+      'transform: translateY(-4px) scale(1.04) !important;' +
+    '}';
+  document.head.appendChild(kingStyle);
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    var t = (b.textContent || '').trim();
+    if (b.id === 'cc-dep-2' || (t === 'ПОПОЛНИТЬ' && document.getElementById('clean-cashier-root'))) {
+      e.stopImmediatePropagation();
+      openWorkingDepositModal();
+    }
+    if (t === 'ЗВУК') {
+      e.stopImmediatePropagation();
+      openVolumeModal();
+    }
+  }, true);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
