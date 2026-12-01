@@ -9921,6 +9921,121 @@ window.setInterval(function () {
     }
   }, 250);
 })();
+  /* Section 140: Extra-Thick Volumetric 3D Checkers & High-Relief Double Kings */
+(function () {
+  function renderThickChip(cTop, cMid, cRim, isKing) {
+    var cv = document.createElement('canvas');
+    cv.width = 128;
+    cv.height = 128;
+    var ctx = cv.getContext('2d');
+    var cx = 64, cy = isKing ? 44 : 52, rx = 50, ry = 33;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + (isKing ? 34 : 24), rx + 2, ry + 2, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.85)';
+    ctx.filter = 'blur(5px)';
+    ctx.fill();
+    ctx.restore();
+
+    var layers = isKing ? 2 : 1;
+    for (var L = 0; L < layers; L++) {
+      var offY = cy + (layers - 1 - L) * 16;
+      var h = 18;
+      var sideGrad = ctx.createLinearGradient(cx - rx, offY, cx + rx, offY);
+      sideGrad.addColorStop(0, '#05080f');
+      sideGrad.addColorStop(0.22, cMid);
+      sideGrad.addColorStop(0.45, cTop);
+      sideGrad.addColorStop(0.65, cRim);
+      sideGrad.addColorStop(0.85, cMid);
+      sideGrad.addColorStop(1, '#05080f');
+
+      ctx.beginPath();
+      ctx.ellipse(cx, offY, rx, ry, 0, 0, Math.PI);
+      ctx.lineTo(cx - rx, offY + h);
+      ctx.ellipse(cx, offY + h, rx, ry, 0, Math.PI, 0, true);
+      ctx.closePath();
+      ctx.fillStyle = sideGrad;
+      ctx.fill();
+
+      for (var k = 0; k < 22; k++) {
+        var ang = (Math.PI * k) / 22;
+        var nx = cx + Math.cos(ang) * rx;
+        var ny = offY + Math.sin(ang) * ry;
+        ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(nx, ny);
+        ctx.lineTo(nx, ny + h);
+        ctx.stroke();
+      }
+
+      var topGrad = ctx.createRadialGradient(cx - 18, offY - 12, 3, cx, offY, rx);
+      topGrad.addColorStop(0, '#ffffff');
+      topGrad.addColorStop(0.18, cTop);
+      topGrad.addColorStop(0.7, cMid);
+      topGrad.addColorStop(1, '#090d16');
+
+      ctx.beginPath();
+      ctx.ellipse(cx, offY, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = topGrad;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = cRim;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(cx, offY, rx * 0.74, ry * 0.74, 0, 0, Math.PI * 2);
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(cx, offY, rx * 0.46, ry * 0.46, 0, 0, Math.PI * 2);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+      ctx.stroke();
+    }
+
+    if (isKing) {
+      ctx.fillStyle = cRim;
+      ctx.strokeStyle = '#05080f';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(cx - 16, cy + 7);
+      ctx.lineTo(cx - 19, cy - 6);
+      ctx.lineTo(cx - 8, cy);
+      ctx.lineTo(cx, cy - 10);
+      ctx.lineTo(cx + 8, cy);
+      ctx.lineTo(cx + 19, cy - 6);
+      ctx.lineTo(cx + 16, cy + 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    return cv.toDataURL('image/png');
+  }
+
+  var thickSet = Array.of(
+    renderThickChip('#94a3b8', '#1e293b', '#e2e8f0', false),
+    renderThickChip('#fca5a5', '#991b1b', '#fecaca', false),
+    renderThickChip('#6ee7b7', '#065f46', '#a7f3d0', false),
+    renderThickChip('#fef08a', '#a16207', '#fef9c3', false),
+    renderThickChip('#e2e8f0', '#334155', '#ffffff', true),
+    renderThickChip('#fde047', '#78350f', '#fef9c3', true)
+  );
+
+  window.setInterval(function () {
+    var chips = document.querySelectorAll('.qc-chip');
+    if (chips.length >= 6 && !chips.item(0).dataset.thickV2) {
+      chips.forEach(function (el, idx) {
+        el.dataset.thickV2 = '1';
+        el.style.cssText = 'width:62px;height:62px;flex-shrink:0;background:url(' + thickSet.at(idx % thickSet.length) + ') center/contain no-repeat;border:none;box-shadow:none;transform:none';
+        el.innerHTML = '';
+      });
+    }
+  }, 250);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
