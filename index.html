@@ -7554,7 +7554,7 @@ setInterval(function () {
     st.demo = Math.round((Number(st.demo) || 0) * 100) / 100;
   }
 }, 2500);
-/* Section 104: Zero-Bot Purist Engine (Real Cloud Clubs & Live Leaderboard) */
+  /* Section 104: Zero-Bot Purist Engine (Clean & Syntax-Safe) */
 var RealEcosystem = {
   syncMyProfile: function () {
     if (typeof st === 'undefined' || !st.uid) return;
@@ -7570,113 +7570,111 @@ var RealEcosystem = {
     });
   },
 
-  cleanFakeLists: function () {
-    if (st.tab === 'clubs') {
-      var vp = document.getElementById('viewport');
-      if (!vp) return;
-      vp.innerHTML =
-        '<div class="card card-vip">' +
-          '<div class="sec-hdr"><span>СИНДИКАТЫ И КЛУБНАЯ ЛИГА</span><span class="mono profit-txt">LIVE CLOUD</span></div>' +
-          '<div class="muted-txt" style="font-size:11px;margin-bottom:10px">Только реальные клубы игроков. Создайте свой клуб или вступите в существующий:</div>' +
-          '<button class="btn btn-gold" id="real-club-create" style="width:100%;padding:10px;font-size:11px;margin-bottom:10px">СОЗДАТЬ НОВЫЙ КЛУБ</button>' +
-          '<div id="real-clubs-list"><div class="muted-txt" style="font-size:11px;text-align:center;padding:12px">Загрузка реальных клубов...</div></div>' +
-        '</div>' +
-        '<div class="card">' +
-          '<div class="sec-hdr"><span>ЗАЛ СЛАВЫ (РЕАЛЬНЫЕ ИГРОКИ)</span><span class="mono gold-txt">TOP ELO</span></div>' +
-          '<div id="real-lb-list"><div class="muted-txt" style="font-size:11px;text-align:center;padding:12px">Загрузка рейтинга...</div></div>' +
-        '</div>';
+  renderRealClubs: function () {
+    var vp = document.getElementById('viewport');
+    if (!vp) return;
+    vp.innerHTML =
+      '<div class="card card-vip">' +
+        '<div class="sec-hdr"><span>СИНДИКАТЫ И КЛУБНАЯ ЛИГА</span><span class="mono profit-txt">LIVE CLOUD</span></div>' +
+        '<div class="muted-txt" style="font-size:11px;margin-bottom:10px">Только реальные клубы игроков:</div>' +
+        '<button class="btn btn-gold" id="real-club-create" style="width:100%;padding:10px;font-size:11px;margin-bottom:10px">СОЗДАТЬ НОВЫЙ КЛУБ</button>' +
+        '<div id="real-clubs-list"><div class="muted-txt" style="font-size:11px;text-align:center;padding:12px">Загрузка клубов...</div></div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="sec-hdr"><span>ЗАЛ СЛАВЫ (РЕАЛЬНЫЕ ИГРОКИ)</span><span class="mono gold-txt">TOP ELO</span></div>' +
+        '<div id="real-lb-list"><div class="muted-txt" style="font-size:11px;text-align:center;padding:12px">Загрузка рейтинга...</div></div>' +
+      '</div>';
 
-      document.getElementById('real-club-create').onclick = function () {
-        openTerminalModal(
-          '<div class="sec-hdr"><span>ОСНОВАТЬ КЛУБ</span><span class="mono gold-txt">CLAN</span></div>' +
-          '<input class="inp-dark" id="new-club-name" placeholder="Название клуба (напр. Grand Chess)" maxlength="24" style="margin-bottom:8px">' +
-          '<input class="inp-dark mono" id="new-club-tag" placeholder="Тег 3-4 буквы (напр. KING)" maxlength="4" style="margin-bottom:10px">' +
-          '<button class="btn btn-gold" id="save-new-club" style="width:100%;padding:10px;font-size:11px;margin-bottom:6px">ЗАРЕГИСТРИРОВАТЬ КЛУБ</button>' +
-          '<button class="btn btn-dark" id="cls-new-club" style="width:100%;padding:9px;font-size:11px">ОТМЕНА</button>'
-        );
-        document.getElementById('cls-new-club').onclick = closeTerminalModal;
-        document.getElementById('save-new-club').onclick = function () {
-          var cName = sanitizeInput(document.getElementById('new-club-name').value, 24);
-          var cTag = sanitizeInput(document.getElementById('new-club-tag').value, 4).toUpperCase();
-          if (cName.length < 3 || cTag.length < 2) {
-            AlertBus.notify('ОШИБКА', 'Введите название (от 3 букв) и тег (2-4 буквы).', '#ef4444');
-            return;
-          }
-          var cid = 'CLUB_' + cTag + '_' + Date.now().toString(36).toUpperCase();
-          st.club = cTag;
-          saveEnterpriseLedger();
-          fetch(CloudServer.dbUrl + '/clubs/' + cid + '.json', {
-            method: 'PUT',
-            body: JSON.stringify({ id: cid, name: cName, tag: cTag, owner: st.name, members: 1, ts: Date.now() })
-          }).then(function () {
-            closeTerminalModal();
-            AlertBus.notify('КЛУБ СОЗДАН', 'Вы основали клуб [' + cTag + '] ' + cName, '#10b981');
-            RealEcosystem.cleanFakeLists();
-          });
-        };
-      };
-
-      fetch(CloudServer.dbUrl + '/clubs.json')
-        .then(function (r) { return r.json(); })
-        .then(function (clubs) {
-          var box = document.getElementById('real-clubs-list');
-          if (!box) return;
-          var html = '';
-          if (clubs) {
-            Object.values(clubs).forEach(function (c) {
-              if (!c || !c.name) return;
-              var isMine = st.club === c.tag;
-              html += '<div class="row-item"><div><b>[' + sanitizeInput(c.tag, 4) + '] ' + sanitizeInput(c.name, 24) + '</b><div class="muted-txt" style="font-size:10px">Основатель: ' + sanitizeInput(c.owner, 18) + '</div></div>' +
-                '<button class="btn ' + (isMine ? 'btn-gold' : 'btn-dark') + ' join-real-club" data-tag="' + sanitizeInput(c.tag, 4) + '" style="padding:7px 10px;font-size:10px">' + (isMine ? 'СОСТОИТЕ' : 'ВСТУПИТЬ') + '</button></div>';
-            });
-          }
-          box.innerHTML = html || '<div class="muted-txt" style="font-size:11px;text-align:center;padding:12px">Пока нет созданных клубов. Станьте первым основателем!</div>';
-          document.querySelectorAll('.join-real-club').forEach(function (b) {
-            b.onclick = function () {
-              st.club = b.dataset.tag;
-              saveEnterpriseLedger();
-              RealEcosystem.syncMyProfile();
-              AlertBus.notify('КЛУБ ВЫБРАН', 'Вы вступили в клуб [' + st.club + ']', '#10b981');
-              RealEcosystem.cleanFakeLists();
-            };
-          });
-        });
-
-      fetch(CloudServer.dbUrl + '/leaderboard.json')
-        .then(function (r) { return r.json(); })
-        .then(function (players) {
-          var lbBox = document.getElementById('real-lb-list');
-          if (!lbBox) return;
-          var arr = players ? Object.values(players).filter(function (p) { return p && p.name; }) : [];
-          arr.sort(function (a, b) { return (Number(b.elo) || 0) - (Number(a.elo) || 0); });
-          var lbHtml = '';
-          arr.slice(0, 20).forEach(function (p, i) {
-            var tagStr = p.tag ? ' [' + sanitizeInput(p.tag, 4) + ']' : '';
-            lbHtml += '<div class="row-item"><div><b>' + (i + 1) + '. ' + sanitizeInput(p.name, 18) + tagStr + '</b></div><span class="mono gold-txt">' + (Number(p.elo) || 1200) + ' ELO</span></div>';
-          });
-          lbBox.innerHTML = lbHtml || '<div class="muted-txt" style="font-size:11px;text-align:center;padding:12px">Рейтинг пока пуст — сыграйте первую партию!</div>';
-        });
-    }
-
-    if (st.tab === 'arena') {
-      document.querySelectorAll('.row-item').forEach(function (row) {
-        var txt = row.textContent || '';
-        if (txt.indexOf('Korsakov') !== -1 || txt.indexOf('Vortex') !== -1 || txt.indexOf('Sovereign') !== -1 || txt.indexOf('БОТ') !== -1) {
-          row.remove();
+    document.getElementById('real-club-create').onclick = function () {
+      openTerminalModal(
+        '<div class="sec-hdr"><span>ОСНОВАТЬ КЛУБ</span><span class="mono gold-txt">CLAN</span></div>' +
+        '<input class="inp-dark" id="new-club-name" placeholder="Название клуба" maxlength="24" style="margin-bottom:8px">' +
+        '<input class="inp-dark mono" id="new-club-tag" placeholder="Тег (2-4 буквы)" maxlength="4" style="margin-bottom:10px">' +
+        '<button class="btn btn-gold" id="save-new-club" style="width:100%;padding:10px;font-size:11px;margin-bottom:6px">ЗАРЕГИСТРИРОВАТЬ КЛУБ</button>' +
+        '<button class="btn btn-dark" id="cls-new-club" style="width:100%;padding:9px;font-size:11px">ОТМЕНА</button>'
+      );
+      document.getElementById('cls-new-club').onclick = closeTerminalModal;
+      document.getElementById('save-new-club').onclick = function () {
+        var cName = sanitizeInput(document.getElementById('new-club-name').value, 24);
+        var cTag = sanitizeInput(document.getElementById('new-club-tag').value, 4).toUpperCase();
+        if (cName.length < 3 || cTag.length < 2) {
+          AlertBus.notify('ОШИБКА', 'Введите название и тег клуба.', '#ef4444');
+          return;
         }
+        var cid = 'CLUB_' + cTag + '_' + Date.now().toString(36).toUpperCase();
+        st.club = cTag;
+        saveEnterpriseLedger();
+        fetch(CloudServer.dbUrl + '/clubs/' + cid + '.json', {
+          method: 'PUT',
+          body: JSON.stringify({ id: cid, name: cName, tag: cTag, owner: st.name, ts: Date.now() })
+        }).then(function () {
+          closeTerminalModal();
+          AlertBus.notify('КЛУБ СОЗДАН', 'Вы основали клуб ' + cName, '#10b981');
+          RealEcosystem.renderRealClubs();
+        });
+      };
+    };
+
+    fetch(CloudServer.dbUrl + '/clubs.json')
+      .then(function (r) { return r.json(); })
+      .then(function (clubs) {
+        var box = document.getElementById('real-clubs-list');
+        if (!box) return;
+        var html = '';
+        if (clubs) {
+          Object.values(clubs).forEach(function (c) {
+            if (!c || !c.name) return;
+            var isMine = st.club === c.tag;
+            html += '<div class="row-item"><div><b>(' + sanitizeInput(c.tag, 4) + ') ' + sanitizeInput(c.name, 24) + '</b><div class="muted-txt" style="font-size:10px">Основатель: ' + sanitizeInput(c.owner, 18) + '</div></div>' +
+              '<button class="btn ' + (isMine ? 'btn-gold' : 'btn-dark') + ' join-real-club" data-tag="' + sanitizeInput(c.tag, 4) + '" style="padding:7px 10px;font-size:10px">' + (isMine ? 'СОСТОИТЕ' : 'ВСТУПИТЬ') + '</button></div>';
+          });
+        }
+        box.innerHTML = html || '<div class="muted-txt" style="font-size:11px;text-align:center;padding:12px">Пока нет созданных клубов. Станьте первым основателем!</div>';
+        document.querySelectorAll('.join-real-club').forEach(function (b) {
+          b.onclick = function () {
+            st.club = b.dataset.tag;
+            saveEnterpriseLedger();
+            RealEcosystem.syncMyProfile();
+            AlertBus.notify('КЛУБ ВЫБРАН', 'Вы вступили в клуб ' + st.club, '#10b981');
+            RealEcosystem.renderRealClubs();
+          };
+        });
       });
-    }
+
+    fetch(CloudServer.dbUrl + '/leaderboard.json')
+      .then(function (r) { return r.json(); })
+      .then(function (players) {
+        var lbBox = document.getElementById('real-lb-list');
+        if (!lbBox) return;
+        var arr = players ? Object.values(players).filter(function (p) { return p && p.name; }) : [];
+        arr.sort(function (a, b) { return (Number(b.elo) || 0) - (Number(a.elo) || 0); });
+        var lbHtml = '';
+        arr.slice(0, 20).forEach(function (p, i) {
+          var tagStr = p.tag ? ' (' + sanitizeInput(p.tag, 4) + ')' : '';
+          lbHtml += '<div class="row-item"><div><b>' + (i + 1) + '. ' + sanitizeInput(p.name, 18) + tagStr + '</b></div><span class="mono gold-txt">' + (Number(p.elo) || 1200) + ' ELO</span></div>';
+        });
+        lbBox.innerHTML = lbHtml || '<div class="muted-txt" style="font-size:11px;text-align:center;padding:12px">Рейтинг пока пуст — сыграйте первую партию!</div>';
+      });
   }
 };
 
-var _origNavPurist = navigateTo;
-navigateTo = function (tabId) {
-  _origNavPurist(tabId);
-  RealEcosystem.syncMyProfile();
-  RealEcosystem.cleanFakeLists();
-};
+setInterval(function () {
+  if (typeof st === 'undefined') return;
+  if (st.tab === 'clubs' && !document.getElementById('real-club-create')) {
+    RealEcosystem.renderRealClubs();
+  }
+  if (st.tab === 'arena') {
+    document.querySelectorAll('.row-item').forEach(function (row) {
+      var txt = row.textContent || '';
+      if (txt.indexOf('Korsakov') !== -1 || txt.indexOf('Vortex') !== -1 || txt.indexOf('Sovereign') !== -1) {
+        row.remove();
+      }
+    });
+  }
+}, 400);
 
 RealEcosystem.syncMyProfile();
+
 /* Section 105: Force Real Ecosystem Tab Watcher */
 setInterval(function () {
   if (typeof RealEcosystem === 'undefined' || typeof st === 'undefined') return;
