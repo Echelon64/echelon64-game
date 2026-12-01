@@ -8380,6 +8380,112 @@ setInterval(function () {
     }
   }, 250);
 })();
+/* Section 121: Clean Cases Screen, Skin Equip & AI Anti-Freeze */
+(function () {
+  localStorage.setItem('ECHELON64_LANG', 'RU');
+  if (typeof MultiLangEngine !== 'undefined') MultiLangEngine.current = 'RU';
+
+  var allSkins = [
+    { id: 'base', name: 'Обсидиан / Мрамор', rarity: 'БАЗОВЫЙ', color: '#94a3b8', bg: 'radial-gradient(circle at 30% 30%, #f8fafc, #94a3b8)' },
+    { id: 'ruby', name: 'Имперский Рубин', rarity: 'РЕДКИЙ', color: '#ef4444', bg: 'radial-gradient(circle at 30% 30%, #fca5a5, #b91c1c)' },
+    { id: 'emerald', name: 'Биржевой Изумруд', rarity: 'ЭПИЧЕСКИЙ', color: '#10b981', bg: 'radial-gradient(circle at 30% 30%, #6ee7b7, #047857)' },
+    { id: 'sapphire', name: 'Глубокий Сапфир', rarity: 'ЭПИЧЕСКИЙ', color: '#3b82f6', bg: 'radial-gradient(circle at 30% 30%, #93c5fd, #1d4ed8)' },
+    { id: 'gold', name: 'Золото Суверена', rarity: 'ЛЕГЕНДАРНЫЙ', color: '#fbbf24', bg: 'radial-gradient(circle at 30% 30%, #fef08a, #b45309)' }
+  ];
+
+  function spinCaseUsdt(price, isSuper) {
+    if (Number(st.usdt || 0) < price) {
+      AlertBus.notify('НЕДОСТАТОЧНО USDT', 'Пополните баланс в разделе КАССА (нужно ' + price + ' USDT).', '#ef4444');
+      return;
+    }
+    st.usdt = Number((st.usdt - price).toFixed(2));
+    saveEnterpriseLedger();
+    refreshTopHeader();
+
+    var pool = isSuper ? [allSkins.at(2), allSkins.at(3), allSkins.at(4)] : [allSkins.at(1), allSkins.at(2), allSkins.at(3), allSkins.at(4)];
+    var won = pool.at(Math.floor(Math.random() * pool.length));
+    if (!Array.isArray(st.unlockedSkins)) st.unlockedSkins = ['Обсидиан / Мрамор'];
+    if (st.unlockedSkins.indexOf(won.name) === -1) st.unlockedSkins.push(won.name);
+    st.equippedSkin = won.name;
+    saveEnterpriseLedger();
+
+    openTerminalModal(
+      '<div class="sec-hdr"><span>ОТКРЫТИЕ КЕЙСА</span><span class="mono gold-txt">' + price + ' USDT</span></div>' +
+      '<div id="spin-wheel-txt" style="text-align:center;padding:24px 10px;font-size:16px;font-weight:900;color:#fbbf24">КРУТИМ БАРАБАН...</div>' +
+      '<button class="btn btn-gold" id="spin-ok-btn" style="width:100%;padding:11px;font-size:11px;display:none">НАДЕТЬ И ЗАКРЫТЬ</button>'
+    );
+
+    var step = 0;
+    var tmr = setInterval(function () {
+      step++;
+      var cur = allSkins.at(step % allSkins.length);
+      var el = document.getElementById('spin-wheel-txt');
+      if (el) { el.style.color = cur.color; el.textContent = '◈ ' + cur.name; }
+      if (step >= 12) {
+        clearInterval(tmr);
+        SoundFX.fanfareWin();
+        if (el) el.innerHTML = '<div style="font-size:11px;color:#94a3b8;margin-bottom:6px">ВАМ ВЫПАЛ СКИН:</div><div style="font-size:18px;color:' + won.color + '">★ ' + won.name + '</div><div style="font-size:10px;margin-top:4px">' + won.rarity + '</div>';
+        var b = document.getElementById('spin-ok-btn');
+        if (b) { b.style.display = 'block'; b.onclick = function () { closeTerminalModal(); renderCleanCases(); }; }
+      }
+    }, 100);
+  }
+
+  function renderCleanCases() {
+    var vp = document.querySelector('.card') && document.querySelector('.card').parentElement;
+    if (!vp) return;
+    if (!Array.isArray(st.unlockedSkins)) st.unlockedSkins = ['Обсидиан / Мрамор'];
+    if (!st.equippedSkin) st.equippedSkin = 'Обсидиан / Мрамор';
+
+    var listHtml = allSkins.map(function (sk) {
+      var owned = st.unlockedSkins.indexOf(sk.name) !== -1;
+      var eq = st.equippedSkin === sk.name;
+      var btnHtml = eq
+        ? '<button class="btn btn-gold" style="padding:7px 10px;font-size:10px">НАДЕТО</button>'
+        : (owned
+            ? '<button class="btn btn-dark eq-skin-btn" data-name="' + sk.name + '" style="padding:7px 10px;font-size:10px;border-color:#10b981;color:#10b981">НАДЕТЬ</button>'
+            : '<span class="muted-txt" style="font-size:10px">В КЕЙСЕ</span>');
+      return '<div class="row-item">' +
+        '<div style="display:flex;align-items:center;gap:10px">' +
+          '<div style="width:26px;height:26px;border-radius:50%;background:' + sk.bg + ';box-shadow:0 3px 6px rgba(0,0,0,0.7)"></div>' +
+          '<div><b>' + sk.name + '</b><div style="font-size:9px;color:' + sk.color + '">' + sk.rarity + '</div></div>' +
+        '</div>' + btnHtml + '</div>';
+    }).join('');
+
+    vp.innerHTML =
+      '<div id="clean-cases-root" class="card card-vip">' +
+        '<div class="sec-hdr"><span>КЕЙСЫ СО СКИНАМИ</span><span class="mono gold-txt">DROP</span></div>' +
+        '<div class="muted-txt" style="font-size:11px;margin-bottom:10px">Выбивайте редкие 3D-скины шашек и шахмат. Выпавший скин сразу применяется на доске:</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+          '<button class="btn btn-dark" id="buy-case-1" style="padding:11px;font-size:11px;border-color:#fbbf24;color:#fbbf24">КЕЙС (1 USDT)</button>' +
+          '<button class="btn btn-gold" id="buy-case-3" style="padding:11px;font-size:11px">СУПЕР-КЕЙС (3 USDT)</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card"><div class="sec-hdr"><span>МОЯ КОЛЛЕКЦИЯ СКИНОВ</span><span class="mono profit-txt">' + st.unlockedSkins.length + ' / ' + allSkins.length + '</span></div>' + listHtml + '</div>';
+
+    document.getElementById('buy-case-1').onclick = function () { spinCaseUsdt(1, false); };
+    document.getElementById('buy-case-3').onclick = function () { spinCaseUsdt(3, true); };
+    document.querySelectorAll('.eq-skin-btn').forEach(function (b) {
+      b.onclick = function () {
+        st.equippedSkin = b.dataset.name;
+        saveEnterpriseLedger();
+        AlertBus.notify('СКИН НАДЕТ', 'Вы выбрали «' + st.equippedSkin + '»!', '#10b981');
+        renderCleanCases();
+      };
+    });
+  }
+
+  setInterval(function () {
+    document.querySelectorAll('header button, .top-hdr button').forEach(function (b) {
+      var t = (b.textContent || '').trim();
+      if (t.indexOf('SONIDO') !== -1 || t.indexOf('SOUND') !== -1) b.textContent = 'ЗВУК';
+      if (t.indexOf('MESA') !== -1 || t.indexOf('AI ') !== -1) b.style.display = 'none';
+    });
+    if (typeof st !== 'undefined' && st.tab === 'assets' && !document.getElementById('clean-cases-root')) {
+      renderCleanCases();
+    }
+  }, 250);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
