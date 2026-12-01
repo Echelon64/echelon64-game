@@ -8311,6 +8311,22 @@ setInterval(function () {
     }
   }, 250);
 })();
+/* Section 119: Replace Remaining DEMO Text Nodes & Highlight USDT Account */
+setInterval(function () {
+  var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  var n;
+  while ((n = walker.nextNode())) {
+    if (n.nodeValue && n.nodeValue.indexOf('DEMO') !== -1) {
+      n.nodeValue = n.nodeValue.split('DEMO').join('USDT');
+    }
+  }
+  document.querySelectorAll('button').forEach(function (b) {
+    if ((b.textContent || '').trim() === 'СЧЁТ USDT') {
+      b.className = 'btn btn-gold';
+      b.style.width = '100%';
+    }
+  });
+}, 300);
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
