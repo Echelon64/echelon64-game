@@ -9799,6 +9799,128 @@ window.setInterval(function () {
     '}';
   document.head.appendChild(deep3d);
 })();
+  /* Section 139: Photorealistic Canvas-Rendered 3D Checkers & Reset ELO to 1200 */
+(function () {
+  if (typeof st !== 'undefined' && st.elo) {
+    st.elo.all = 1200;
+    st.elo.chess = 1200;
+    st.elo.checkers = 1200;
+    if (typeof saveEnterpriseLedger === 'function') saveEnterpriseLedger();
+    if (typeof refreshTopHeader === 'function') refreshTopHeader();
+  }
+
+  function renderRealChip(cTop, cMid, cRim, isKing) {
+    var cv = document.createElement('canvas');
+    cv.width = 112;
+    cv.height = 112;
+    var ctx = cv.getContext('2d');
+    var cx = 56, cy = 50, rx = 44, ry = 32;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 14, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.75)';
+    ctx.filter = 'blur(4px)';
+    ctx.fill();
+    ctx.restore();
+
+    var layers = isKing ? 2 : 1;
+    for (var L = 0; L < layers; L++) {
+      var offY = cy + (layers - 1 - L) * 11 - (isKing ? 5 : 0);
+      var h = 11;
+      var sideGrad = ctx.createLinearGradient(cx - rx, offY, cx + rx, offY);
+      sideGrad.addColorStop(0, '#090d16');
+      sideGrad.addColorStop(0.3, cRim);
+      sideGrad.addColorStop(0.5, cTop);
+      sideGrad.addColorStop(0.75, cMid);
+      sideGrad.addColorStop(1, '#090d16');
+
+      ctx.beginPath();
+      ctx.ellipse(cx, offY, rx, ry, 0, 0, Math.PI);
+      ctx.lineTo(cx - rx, offY + h);
+      ctx.ellipse(cx, offY + h, rx, ry, 0, Math.PI, 0, true);
+      ctx.closePath();
+      ctx.fillStyle = sideGrad;
+      ctx.fill();
+
+      for (var k = 0; k < 18; k++) {
+        var ang = (Math.PI * k) / 18;
+        var nx = cx + Math.cos(ang) * rx;
+        var ny = offY + Math.sin(ang) * ry;
+        ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(nx, ny);
+        ctx.lineTo(nx, ny + h);
+        ctx.stroke();
+      }
+
+      var topGrad = ctx.createRadialGradient(cx - 14, offY - 10, 4, cx, offY, rx);
+      topGrad.addColorStop(0, cTop);
+      topGrad.addColorStop(0.65, cMid);
+      topGrad.addColorStop(1, '#0b0f19');
+
+      ctx.beginPath();
+      ctx.ellipse(cx, offY, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = topGrad;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = cRim;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(cx, offY, rx * 0.72, ry * 0.72, 0, 0, Math.PI * 2);
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.ellipse(cx, offY, rx * 0.45, ry * 0.45, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+      ctx.stroke();
+    }
+
+    if (isKing) {
+      var topY = cy - 5;
+      ctx.fillStyle = cRim;
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 14, topY + 6);
+      ctx.lineTo(cx - 16, topY - 5);
+      ctx.lineTo(cx - 7, topY);
+      ctx.lineTo(cx, topY - 8);
+      ctx.lineTo(cx + 7, topY);
+      ctx.lineTo(cx + 16, topY - 5);
+      ctx.lineTo(cx + 14, topY + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    return cv.toDataURL('image/png');
+  }
+
+  var palette = Array.of(
+    renderRealChip('#64748b', '#1e293b', '#cbd5e1', false),
+    renderRealChip('#f87171', '#991b1b', '#fca5a5', false),
+    renderRealChip('#34d399', '#065f46', '#6ee7b7', false),
+    renderRealChip('#fde047', '#a16207', '#fef08a', false),
+    renderRealChip('#cbd5e1', '#334155', '#f8fafc', true),
+    renderRealChip('#fbbf24', '#78350f', '#fef08a', true)
+  );
+
+  window.setInterval(function () {
+    var chips = document.querySelectorAll('.qc-chip');
+    if (chips.length >= 6 && !chips.item(0).dataset.hdRendered) {
+      chips.forEach(function (el, idx) {
+        var imgUrl = palette.at(idx % palette.length);
+        el.dataset.hdRendered = '1';
+        el.style.cssText = 'width:54px;height:54px;flex-shrink:0;background:url(' + imgUrl + ') center/contain no-repeat;border:none;box-shadow:none;transform:none';
+        el.innerHTML = '';
+      });
+    }
+  }, 250);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
