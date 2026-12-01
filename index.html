@@ -10340,105 +10340,39 @@ window.setInterval(function () {
 
     var cards = strip.map(function (it) {
       return '<div style="width:104px;min-width:104px;height:112px;background:#0b0f19;border:1px solid rgba(212,175,55,0.28);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;flex-shrink:0">' +
-        '<img src="' + it.img + '" style="width:54px;height:54px;object-fit:contain">' +
-        '<div style="font-size:9px;font-weight:700;color:#f8fafc;margin-top:5px;line-height:1.15">' + it.title + '</div>' +
-      '</div>';
-    }).join('');
+/* Section 144: Crisp Roulette Images & Exact Center Alignment */
+(function () {
+  var icons = Array.of();
+  document.querySelectorAll('.qc-chip').forEach(function (el) {
+    var bg = el.style.backgroundImage || '';
+    if (bg.indexOf('data:image') !== -1) {
+      icons.push(bg.replace(/^url\(["']?/, '').replace(/["']?\)$/, ''));
+    }
+  });
 
-    openTerminalModal(
-      '<div class="sec-hdr"><span>ОТКРЫТИЕ БОКСА</span><span style="color:#d4af37">' + price + ' USDT</span></div>' +
-      '<div style="position:relative;overflow:hidden;width:100%;height:126px;background:#060911;border:1px solid rgba(212,175,55,0.35);border-radius:12px;margin:10px 0">' +
-        '<div style="position:absolute;top:0;bottom:0;left:50%;width:2px;background:#d4af37;box-shadow:0 0 10px #d4af37;z-index:10;transform:translateX(-50%)"></div>' +
-        '<div id="pp-tape" style="display:flex;gap:8px;padding:7px 0;transform:translateX(0px);transition:transform 4s cubic-bezier(0.12,0.85,0.22,1)">' + cards + '</div>' +
-      '</div>' +
-      '<div id="pp-res" style="text-align:center;font-size:12px;color:#94a3b8">Вращение барабана...</div>' +
-      '<button class="btn btn-gold" id="pp-claim" style="width:100%;padding:11px;font-size:11px;margin-top:8px;display:none">ПРИМЕНИТЬ НАБОР</button>'
-    );
+  window.setInterval(function () {
+    var tape = document.getElementById('ex-tape');
+    if (tape && !tape.dataset.fixedTape) {
+      tape.dataset.fixedTape = '1';
+      tape.style.padding = '7px 0';
+      var boxW = tape.parentElement.offsetWidth || 280;
+      var shift = (23 * 112) + 52 - (boxW / 2);
+      tape.style.transform = 'translateX(-' + shift + 'px)';
 
-    setTimeout(function () {
-      var t = document.getElementById('pp-tape');
-      if (t) {
-        var boxW = t.parentElement.offsetWidth || 280;
-        var shift = (23 * 112) + 52 - (boxW / 2);
-        t.style.transform = 'translateX(-' + shift + 'px)';
+      var allSrc = Array.of();
+      document.querySelectorAll('.qc-chip').forEach(function (el) {
+        var b = el.style.backgroundImage || '';
+        if (b.indexOf('data:image') !== -1) allSrc.push(b.replace(/^url\(["']?/, '').replace(/["']?\)$/, ''));
+      });
+      if (allSrc.length > 0) {
+        tape.querySelectorAll('div > div:first-child').forEach(function (box, idx) {
+          box.innerHTML = '<img src="' + allSrc.at(idx % allSrc.length) + '" style="width:52px;height:52px;object-fit:contain">';
+        });
       }
-    }, 60);
+    }
+  }, 120);
+})();
 
-    setTimeout(function () {
-      if (!Array.isArray(st.unlockedLoot)) st.unlockedLoot = Array.of();
-      if (st.unlockedLoot.indexOf(win.id) === -1) st.unlockedLoot.push(win.id);
-      saveEnterpriseLedger();
-      if (typeof SoundFX !== 'undefined' && SoundFX.fanfareWin) SoundFX.fanfareWin();
-      var r = document.getElementById('pp-res');
-      if (r) r.innerHTML = '<b style="color:#d4af37;font-size:13px">ВЫПАЛО: ' + win.title + '</b>';
-      var b = document.getElementById('pp-claim');
-      if (b) {
-        b.style.display = 'block';
-        b.onclick = function () {
-          st.equippedSkin = win.title;
-          if (!win.king && win.bg) st.equippedCssBg = win.bg;
-          saveEnterpriseLedger();
-          closeTerminalModal();
-          renderSetsInstant();
-        };
-      }
-    }, 4150);
-  }
-
-  function renderSetsInstant() {
-    var first = document.querySelector('.card');
-    if (!first || !first.parentElement) return;
-    if (!Array.isArray(st.unlockedLoot)) st.unlockedLoot = Array.of();
-
-    var rows = catalog.map(function (it) {
-      var own = st.unlockedLoot.indexOf(it.id) !== -1;
-      var eq = st.equippedSkin === it.title;
-      var act = eq
-        ? '<span style="color:#d4af37;font-size:10px;font-weight:700">ВЫБРАНО</span>'
-        : (own
-            ? '<button class="btn btn-gold pp-eq" data-id="' + it.id + '" style="padding:7px 12px;font-size:10px">НАДЕТЬ</button>'
-            : '<span class="muted-txt" style="font-size:10px">В БОКСЕ</span>');
-      return '<div class="row-item" style="padding:10px 12px">' +
-        '<div style="display:flex;align-items:center;gap:12px">' +
-          '<img src="' + it.img + '" style="width:56px;height:56px;object-fit:contain;flex-shrink:0">' +
-          '<div><div style="font-weight:700;font-size:12px;color:#f8fafc">' + it.title + '</div>' +
-          '<div class="muted-txt" style="font-size:10px">' + it.sub + '</div></div></div>' + act + '</div>';
-    }).join('');
-
-    first.parentElement.innerHTML =
-      '<div id="pp-sets-root" class="card card-vip" style="display:block !important">' +
-        '<div class="sec-hdr"><span>КЛУБНЫЕ БОКСЫ</span><span style="color:#d4af37;font-size:10px">3D COLLECTION</span></div>' +
-        '<div class="muted-txt" style="font-size:11px;margin-bottom:10px">' +
-          '• <b>БОКС (1 USDT):</b> Обсидиан, Рубин, Нефрит<br>' +
-          '• <b style="color:#d4af37">ПРЕМИУМ (3 USDT):</b> только Золото 24K и Королевские Дамки' +
-        '</div>' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-          '<button class="btn btn-dark" id="pp-open-1" style="padding:12px;font-size:11px;border-color:rgba(212,175,55,0.45);color:#d4af37">БОКС • 1 USDT</button>' +
-          '<button class="btn btn-gold" id="pp-open-3" style="padding:12px;font-size:11px">ПРЕМИУМ • 3 USDT</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="card" style="display:block !important"><div class="sec-hdr"><span>КОЛЛЕКЦИЯ 3D-ШАШЕК И ДАМОК</span><span class="muted-txt">' + st.unlockedLoot.length + ' / ' + catalog.length + '</span></div>' + rows + '</div>';
-
-    document.getElementById('pp-open-1').onclick = function () { spinPinpointBox(1, false); };
-    document.getElementById('pp-open-3').onclick = function () { spinPinpointBox(3, true); };
-    document.querySelectorAll('.pp-eq').forEach(function (b) {
-      b.onclick = function () {
-        var it = catalog.find(function (x) { return x.id === b.dataset.id; });
-        if (it) {
-          st.equippedSkin = it.title;
-          if (!it.king && it.bg) st.equippedCssBg = it.bg;
-          saveEnterpriseLedger();
-          renderSetsInstant();
-        }
-      };
-    });
-  }
-
-  document.addEventListener('click', function (e) {
-    var navBtn = e.target && e.target.closest ? e.target.closest('nav button') : null;
-    if (navBtn && (navBtn.textContent || '').trim() === 'НАБОРЫ') {
-      setTimeout(renderSetsInstant, 0);
-  
 var bootStep = 15;
 var bootTimer = setInterval(function () {
   bootStep += 30;
