@@ -8097,6 +8097,61 @@ setInterval(function () {
     }
   }, 350);
 })();
+/* Section 114: Clean Business Edition — Pure UX, 3D Volumetric Pieces & Royal King */
+(function () {
+  if (typeof MultiLangEngine !== 'undefined') MultiLangEngine.current = 'RU';
+
+  var stEl = document.createElement('style');
+  stEl.textContent =
+    '.piece-checker, .checker, [data-piece*="w"], [data-piece*="b"] {' +
+      'border-radius: 50% !important;' +
+      'box-shadow: 0 6px 10px rgba(0,0,0,0.65), inset 0 3px 6px rgba(255,255,255,0.45), inset 0 -4px 8px rgba(0,0,0,0.6) !important;' +
+      'transition: transform 0.18s ease !important;' +
+    '}' +
+    '.king-piece, [data-king="true"], .is-king {' +
+      'border: 3px solid #f59e0b !important;' +
+      'box-shadow: 0 8px 14px rgba(0,0,0,0.8), 0 0 12px rgba(245,158,11,0.55), inset 0 4px 8px rgba(255,240,180,0.7), inset 0 -5px 10px rgba(120,53,15,0.8) !important;' +
+      'transform: scale(1.07) !important;' +
+    '}' +
+    '.chess-piece {' +
+      'filter: drop-shadow(0 5px 5px rgba(0,0,0,0.75)) !important;' +
+      'transform: translateY(-2px) !important;' +
+    '}';
+  document.head.appendChild(stEl);
+
+  setInterval(function () {
+    document.querySelectorAll('nav button, .nav-btn, [data-tab]').forEach(function (b) {
+      var tab = b.dataset ? b.dataset.tab : '';
+      if (tab === 'tournaments' || tab === 'puzzles') {
+        b.style.display = 'none';
+      }
+      if (tab === 'arena') b.lastElementChild ? (b.lastElementChild.textContent = 'ИГРАТЬ') : null;
+      if (tab === 'assets') b.lastElementChild ? (b.lastElementChild.textContent = 'КЕЙСЫ') : null;
+      if (tab === 'profile') b.lastElementChild ? (b.lastElementChild.textContent = 'КАССА') : null;
+    });
+
+    document.querySelectorAll('button, div, span').forEach(function (el) {
+      if (el.children.length > 0 || !el.textContent) return;
+      var t = el.textContent.trim();
+      if (t === '03. ОРДЕР НА МАТЧ И КЛИРИНГ') el.textContent = '03. ВЫБОР СТАВКИ';
+      if (t === 'НАЧАТЬ ПАРТИЮ' || t === 'ИНИЦИИРОВАТЬ МАТЧ') el.textContent = 'ИГРАТЬ НА СТАВКУ';
+      if (t === 'Ежедневные контракты ликвидности') el.textContent = 'Ежедневные бонусы за игры';
+      if (t === 'КОНТРАКТЫ') el.textContent = 'БОНУСЫ';
+    });
+
+    document.querySelectorAll('svg').forEach(function (svg) {
+      var html = svg.innerHTML || '';
+      if (html.indexOf('M5 16L3 5') !== -1 || html.indexOf('polygon') !== -1) {
+        svg.style.filter = 'drop-shadow(0 2px 4px rgba(0,0,0,0.8))';
+        svg.style.transform = 'scale(1.18)';
+        if (svg.parentElement) {
+          svg.parentElement.style.border = '2.5px solid #fbbf24';
+          svg.parentElement.style.boxShadow = '0 7px 14px rgba(0,0,0,0.85), inset 0 3px 6px rgba(255,255,255,0.5)';
+        }
+      }
+    });
+  }, 300);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
