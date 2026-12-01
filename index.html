@@ -9751,6 +9751,33 @@ window.setInterval(function () {
     }
   }, 300);
 })();
+  /* Section 137: True 3D Perspective Tilt, Thick Cylinder Rim & Clear Box Odds */
+(function () {
+  var st3d = document.createElement('style');
+  st3d.textContent =
+    '.qc-chip {' +
+      'transform: perspective(140px) rotateX(32deg) !important;' +
+      'box-shadow: 0 7px 0 #1e293b, 0 9px 0 #090d16, 0 13px 16px rgba(0,0,0,0.95), inset 0 3px 6px rgba(255,255,255,0.6), inset 0 -4px 6px rgba(0,0,0,0.7) !important;' +
+    '}' +
+    '.qc-king {' +
+      'transform: perspective(140px) rotateX(32deg) translateY(-3px) !important;' +
+      'box-shadow: 0 5px 0 #475569, 0 8px 0 #d4af37, 0 12px 0 #78350f, 0 15px 0 #090d16, 0 19px 20px rgba(0,0,0,0.98), inset 0 4px 8px rgba(255,255,255,0.75) !important;' +
+    '}';
+  document.head.appendChild(st3d);
+
+  window.setInterval(function () {
+    var root = document.getElementById('qc-sets-root');
+    if (root && !root.dataset.oddsAdded) {
+      root.dataset.oddsAdded = '1';
+      var desc = root.querySelector('.muted-txt');
+      if (desc) {
+        desc.innerHTML =
+          '• <b>БОКС (1 USDT):</b> Обсидиан, Рубин, Нефрит<br>' +
+          '• <b style="color:#d4af37">ПРЕМИУМ (3 USDT):</b> только Золото 24K и Королевские Дамки';
+      }
+    }
+  }, 300);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
