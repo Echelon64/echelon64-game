@@ -10261,6 +10261,183 @@ window.setInterval(function () {
     if (b.id === 'qc-open-3') { e.stopImmediatePropagation(); launchExactBox(3, true); }
   }, true);
 })();
+  /* Section 144: Instant Sets Render (Zero Flash), Crisp <img> Roulette & Pinpoint Center Alignment */
+(function () {
+  function buildChipPng(cTop, cMid, cRim, isKing) {
+    var cv = document.createElement('canvas');
+    cv.width = 128; cv.height = 128;
+    var ctx = cv.getContext('2d');
+    var cx = 64, cy = isKing ? 44 : 52, rx = 50, ry = 33;
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + (isKing ? 34 : 24), rx + 2, ry + 2, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.85)';
+    ctx.filter = 'blur(5px)';
+    ctx.fill();
+    ctx.restore();
+
+    var layers = isKing ? 2 : 1;
+    for (var L = 0; L < layers; L++) {
+      var offY = cy + (layers - 1 - L) * 16;
+      var h = 18;
+      var sg = ctx.createLinearGradient(cx - rx, offY, cx + rx, offY);
+      sg.addColorStop(0, '#05080f'); sg.addColorStop(0.25, cMid); sg.addColorStop(0.5, cTop); sg.addColorStop(0.75, cMid); sg.addColorStop(1, '#05080f');
+      ctx.beginPath();
+      ctx.ellipse(cx, offY, rx, ry, 0, 0, Math.PI);
+      ctx.lineTo(cx - rx, offY + h);
+      ctx.ellipse(cx, offY + h, rx, ry, 0, Math.PI, 0, true);
+      ctx.closePath();
+      ctx.fillStyle = sg; ctx.fill();
+
+      for (var k = 0; k < 22; k++) {
+        var ang = (Math.PI * k) / 22;
+        var nx = cx + Math.cos(ang) * rx;
+        var ny = offY + Math.sin(ang) * ry;
+        ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(nx, ny + h); ctx.stroke();
+      }
+
+      var tg = ctx.createRadialGradient(cx - 18, offY - 12, 3, cx, offY, rx);
+      tg.addColorStop(0, '#ffffff'); tg.addColorStop(0.2, cTop); tg.addColorStop(0.72, cMid); tg.addColorStop(1, '#090d16');
+      ctx.beginPath(); ctx.ellipse(cx, offY, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = tg; ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = cRim; ctx.stroke();
+
+      ctx.beginPath(); ctx.ellipse(cx, offY, rx * 0.72, ry * 0.72, 0, 0, Math.PI * 2);
+      ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.stroke();
+    }
+    if (isKing) {
+      ctx.fillStyle = cRim; ctx.strokeStyle = '#05080f'; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(cx - 16, cy + 7); ctx.lineTo(cx - 19, cy - 6); ctx.lineTo(cx - 8, cy);
+      ctx.lineTo(cx, cy - 10); ctx.lineTo(cx + 8, cy); ctx.lineTo(cx + 19, cy - 6); ctx.lineTo(cx + 16, cy + 7);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    return cv.toDataURL('image/png');
+  }
+
+  var catalog = Array.of(
+    { id: 'obsidian', title: 'Чёрный Обсидиан', sub: 'Глянцевый камень и серебро', bg: 'radial-gradient(circle at 30% 25%, #475569, #090d16)', king: false, img: buildChipPng('#94a3b8', '#1e293b', '#e2e8f0', false) },
+    { id: 'ruby', title: 'Имперский Рубин', sub: 'Глубокий гранат и золото', bg: 'radial-gradient(circle at 30% 25%, #ef4444, #450a0a)', king: false, img: buildChipPng('#fca5a5', '#991b1b', '#fecaca', false) },
+    { id: 'emerald', title: 'Изумрудный Нефрит', sub: 'Полированный малахит', bg: 'radial-gradient(circle at 30% 25%, #10b981, #022c22)', king: false, img: buildChipPng('#6ee7b7', '#065f46', '#a7f3d0', false) },
+    { id: 'gold24', title: 'Золотой Слиток 24K', sub: 'Литое золото высокой пробы', bg: 'radial-gradient(circle at 30% 25%, #fde047, #713f12)', king: false, img: buildChipPng('#fef08a', '#a16207', '#fef9c3', false) },
+    { id: 'king_plat', title: 'Дамка: Платиновый Венец', sub: 'Объёмная 3D-дамка с рельефом', bg: '', king: true, img: buildChipPng('#e2e8f0', '#334155', '#ffffff', true) },
+    { id: 'king_gold', title: 'Дамка: Корона Суверена', sub: 'Золотая 3D-дамка с гравировкой', bg: '', king: true, img: buildChipPng('#fde047', '#78350f', '#fef9c3', true) }
+  );
+
+  function spinPinpointBox(price, isPrem) {
+    if (Number(st.usdt || 0) < price) {
+      AlertBus.notify('ПОПОЛНИТЕ USDT', 'Нужно ' + price + '.00 USDT в разделе КАССА.', '#ef4444');
+      return;
+    }
+    st.usdt = Number((st.usdt - price).toFixed(2));
+    saveEnterpriseLedger(); refreshTopHeader();
+
+    var pool = isPrem ? catalog.slice(3) : catalog.slice(0, 3);
+    var win = pool.at(Math.floor(Math.random() * pool.length));
+    var strip = Array.of();
+    for (var i = 0; i < 30; i++) strip.push(i === 23 ? win : pool.at(Math.floor(Math.random() * pool.length)));
+
+    var cards = strip.map(function (it) {
+      return '<div style="width:104px;min-width:104px;height:112px;background:#0b0f19;border:1px solid rgba(212,175,55,0.28);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;flex-shrink:0">' +
+        '<img src="' + it.img + '" style="width:54px;height:54px;object-fit:contain">' +
+        '<div style="font-size:9px;font-weight:700;color:#f8fafc;margin-top:5px;line-height:1.15">' + it.title + '</div>' +
+      '</div>';
+    }).join('');
+
+    openTerminalModal(
+      '<div class="sec-hdr"><span>ОТКРЫТИЕ БОКСА</span><span style="color:#d4af37">' + price + ' USDT</span></div>' +
+      '<div style="position:relative;overflow:hidden;width:100%;height:126px;background:#060911;border:1px solid rgba(212,175,55,0.35);border-radius:12px;margin:10px 0">' +
+        '<div style="position:absolute;top:0;bottom:0;left:50%;width:2px;background:#d4af37;box-shadow:0 0 10px #d4af37;z-index:10;transform:translateX(-50%)"></div>' +
+        '<div id="pp-tape" style="display:flex;gap:8px;padding:7px 0;transform:translateX(0px);transition:transform 4s cubic-bezier(0.12,0.85,0.22,1)">' + cards + '</div>' +
+      '</div>' +
+      '<div id="pp-res" style="text-align:center;font-size:12px;color:#94a3b8">Вращение барабана...</div>' +
+      '<button class="btn btn-gold" id="pp-claim" style="width:100%;padding:11px;font-size:11px;margin-top:8px;display:none">ПРИМЕНИТЬ НАБОР</button>'
+    );
+
+    setTimeout(function () {
+      var t = document.getElementById('pp-tape');
+      if (t) {
+        var boxW = t.parentElement.offsetWidth || 280;
+        var shift = (23 * 112) + 52 - (boxW / 2);
+        t.style.transform = 'translateX(-' + shift + 'px)';
+      }
+    }, 60);
+
+    setTimeout(function () {
+      if (!Array.isArray(st.unlockedLoot)) st.unlockedLoot = Array.of();
+      if (st.unlockedLoot.indexOf(win.id) === -1) st.unlockedLoot.push(win.id);
+      saveEnterpriseLedger();
+      if (typeof SoundFX !== 'undefined' && SoundFX.fanfareWin) SoundFX.fanfareWin();
+      var r = document.getElementById('pp-res');
+      if (r) r.innerHTML = '<b style="color:#d4af37;font-size:13px">ВЫПАЛО: ' + win.title + '</b>';
+      var b = document.getElementById('pp-claim');
+      if (b) {
+        b.style.display = 'block';
+        b.onclick = function () {
+          st.equippedSkin = win.title;
+          if (!win.king && win.bg) st.equippedCssBg = win.bg;
+          saveEnterpriseLedger();
+          closeTerminalModal();
+          renderSetsInstant();
+        };
+      }
+    }, 4150);
+  }
+
+  function renderSetsInstant() {
+    var first = document.querySelector('.card');
+    if (!first || !first.parentElement) return;
+    if (!Array.isArray(st.unlockedLoot)) st.unlockedLoot = Array.of();
+
+    var rows = catalog.map(function (it) {
+      var own = st.unlockedLoot.indexOf(it.id) !== -1;
+      var eq = st.equippedSkin === it.title;
+      var act = eq
+        ? '<span style="color:#d4af37;font-size:10px;font-weight:700">ВЫБРАНО</span>'
+        : (own
+            ? '<button class="btn btn-gold pp-eq" data-id="' + it.id + '" style="padding:7px 12px;font-size:10px">НАДЕТЬ</button>'
+            : '<span class="muted-txt" style="font-size:10px">В БОКСЕ</span>');
+      return '<div class="row-item" style="padding:10px 12px">' +
+        '<div style="display:flex;align-items:center;gap:12px">' +
+          '<img src="' + it.img + '" style="width:56px;height:56px;object-fit:contain;flex-shrink:0">' +
+          '<div><div style="font-weight:700;font-size:12px;color:#f8fafc">' + it.title + '</div>' +
+          '<div class="muted-txt" style="font-size:10px">' + it.sub + '</div></div></div>' + act + '</div>';
+    }).join('');
+
+    first.parentElement.innerHTML =
+      '<div id="pp-sets-root" class="card card-vip" style="display:block !important">' +
+        '<div class="sec-hdr"><span>КЛУБНЫЕ БОКСЫ</span><span style="color:#d4af37;font-size:10px">3D COLLECTION</span></div>' +
+        '<div class="muted-txt" style="font-size:11px;margin-bottom:10px">' +
+          '• <b>БОКС (1 USDT):</b> Обсидиан, Рубин, Нефрит<br>' +
+          '• <b style="color:#d4af37">ПРЕМИУМ (3 USDT):</b> только Золото 24K и Королевские Дамки' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+          '<button class="btn btn-dark" id="pp-open-1" style="padding:12px;font-size:11px;border-color:rgba(212,175,55,0.45);color:#d4af37">БОКС • 1 USDT</button>' +
+          '<button class="btn btn-gold" id="pp-open-3" style="padding:12px;font-size:11px">ПРЕМИУМ • 3 USDT</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card" style="display:block !important"><div class="sec-hdr"><span>КОЛЛЕКЦИЯ 3D-ШАШЕК И ДАМОК</span><span class="muted-txt">' + st.unlockedLoot.length + ' / ' + catalog.length + '</span></div>' + rows + '</div>';
+
+    document.getElementById('pp-open-1').onclick = function () { spinPinpointBox(1, false); };
+    document.getElementById('pp-open-3').onclick = function () { spinPinpointBox(3, true); };
+    document.querySelectorAll('.pp-eq').forEach(function (b) {
+      b.onclick = function () {
+        var it = catalog.find(function (x) { return x.id === b.dataset.id; });
+        if (it) {
+          st.equippedSkin = it.title;
+          if (!it.king && it.bg) st.equippedCssBg = it.bg;
+          saveEnterpriseLedger();
+          renderSetsInstant();
+        }
+      };
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var navBtn = e.target && e.target.closest ? e.target.closest('nav button') : null;
+    if (navBtn && (navBtn.textContent || '').trim() === 'НАБОРЫ') {
+      setTimeout(renderSetsInstant, 0);
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
