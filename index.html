@@ -9617,6 +9617,140 @@ window.setInterval(function () {
     }
   });
 }, 250);
+/* Section 136: Quick Checkers Glossy 3D Pieces & King Medallions + Restore Box Card */
+(function () {
+  var qcStyle = document.createElement('style');
+  qcStyle.textContent =
+    '.qc-chip { width: 44px; height: 44px; border-radius: 50%; position: relative; flex-shrink: 0; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 0 #060911, 0 8px 14px rgba(0,0,0,0.9), inset 0 3px 6px rgba(255,255,255,0.55), inset 0 -4px 7px rgba(0,0,0,0.75); }' +
+    '.qc-chip::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.28); box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); }' +
+    '.qc-chip::after { content: ""; position: absolute; top: 4px; left: 9px; width: 16px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.35); transform: rotate(-22deg); }' +
+    '.qc-king { border: 2.5px solid #fbbf24 !important; box-shadow: 0 4px 0 #1e293b, 0 7px 0 #92400e, 0 11px 16px rgba(0,0,0,0.95), inset 0 3px 7px rgba(255,255,255,0.65) !important; }';
+  document.head.appendChild(qcStyle);
+
+  function chipHtml(bg, rim, isKing) {
+    var crown = isKing
+      ? '<svg width="20" height="20" viewBox="0 0 24 24" style="position:relative;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.85))"><path d="M3 17h18l-1.5-9-4.5 4L12 5l-3 7-4.5-4L3 17zm1 2h16v2H4v2z" fill="' + rim + '"/></svg>'
+      : '';
+    return '<div class="qc-chip ' + (isKing ? 'qc-king' : '') + '" style="background:' + bg + ';border:2px solid ' + rim + '">' + crown + '</div>';
+  }
+
+  var qcSets = Array.of(
+    { id: 'obsidian', title: 'Чёрный Обсидиан', sub: 'Глянцевый камень и серебро', bg: 'radial-gradient(circle at 30% 25%, #475569, #090d16)', rim: '#94a3b8', king: false },
+    { id: 'ruby', title: 'Имперский Рубин', sub: 'Глубокий гранат и золото', bg: 'radial-gradient(circle at 30% 25%, #ef4444, #450a0a)', rim: '#fca5a5', king: false },
+    { id: 'emerald', title: 'Изумрудный Нефрит', sub: 'Полированный малахит', bg: 'radial-gradient(circle at 30% 25%, #10b981, #022c22)', rim: '#6ee7b7', king: false },
+    { id: 'gold24', title: 'Золотой Слиток 24K', sub: 'Литое золото высокой пробы', bg: 'radial-gradient(circle at 30% 25%, #fde047, #713f12)', rim: '#fef08a', king: false },
+    { id: 'king_plat', title: 'Дамка: Платиновый Венец', sub: 'Объёмная 3D-дамка с рельефом', bg: 'radial-gradient(circle at 30% 25%, #334155, #090d16)', rim: '#e2e8f0', king: true },
+    { id: 'king_gold', title: 'Дамка: Корона Суверена', sub: 'Золотая 3D-дамка с гравировкой', bg: 'radial-gradient(circle at 30% 25%, #f59e0b, #451a03)', rim: '#fef08a', king: true }
+  );
+
+  function openQcBox(price, prem) {
+    if (Number(st.usdt || 0) < price) {
+      AlertBus.notify('ПОПОЛНИТЕ USDT', 'Нужно ' + price + '.00 USDT в разделе КАССА.', '#ef4444');
+      return;
+    }
+    st.usdt = Number((st.usdt - price).toFixed(2));
+    saveEnterpriseLedger();
+    refreshTopHeader();
+
+    var pool = prem ? qcSets.slice(2) : qcSets;
+    var win = pool.at(Math.floor(Math.random() * pool.length));
+    var strip = Array.of();
+    for (var i = 0; i < 30; i++) strip.push(i === 23 ? win : qcSets.at(Math.floor(Math.random() * qcSets.length)));
+
+    var cards = strip.map(function (it) {
+      return '<div style="min-width:104px;height:112px;background:#0b0f19;border:1px solid rgba(212,175,55,0.28);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;flex-shrink:0">' +
+        chipHtml(it.bg, it.rim, it.king) +
+        '<div style="font-size:9px;font-weight:700;color:#f8fafc;margin-top:7px">' + it.title + '</div>' +
+      '</div>';
+    }).join('');
+
+    openTerminalModal(
+      '<div class="sec-hdr"><span>ОТКРЫТИЕ БОКСА</span><span style="color:#d4af37">' + price + ' USDT</span></div>' +
+      '<div style="position:relative;overflow:hidden;width:100%;height:126px;background:#060911;border:1px solid rgba(212,175,55,0.35);border-radius:12px;margin:10px 0">' +
+        '<div style="position:absolute;top:0;bottom:0;left:50%;width:2px;background:#d4af37;box-shadow:0 0 10px #d4af37;z-index:10;transform:translateX(-50%)"></div>' +
+        '<div id="qc-tape" style="display:flex;gap:8px;padding:7px;transform:translateX(0px);transition:transform 4s cubic-bezier(0.12,0.85,0.22,1)">' + cards + '</div>' +
+      '</div>' +
+      '<div id="qc-res" style="text-align:center;font-size:12px;color:#94a3b8">Вращение барабана...</div>' +
+      '<button class="btn btn-gold" id="qc-claim" style="width:100%;padding:11px;font-size:11px;margin-top:8px;display:none">ПРИМЕНИТЬ НАБОР</button>'
+    );
+
+    if (!Array.isArray(st.unlockedLoot)) st.unlockedLoot = Array.of();
+    if (st.unlockedLoot.indexOf(win.id) === -1) st.unlockedLoot.push(win.id);
+    saveEnterpriseLedger();
+
+    setTimeout(function () {
+      var t = document.getElementById('qc-tape');
+      if (t) t.style.transform = 'translateX(-' + ((23 * 112) - ((t.parentElement.offsetWidth || 280) / 2) + 56) + 'px)';
+    }, 60);
+
+    setTimeout(function () {
+      if (typeof SoundFX !== 'undefined' && SoundFX.fanfareWin) SoundFX.fanfareWin();
+      var r = document.getElementById('qc-res');
+      if (r) r.innerHTML = '<b style="color:#d4af37;font-size:13px">ВЫПАЛО: ' + win.title + '</b>';
+      var b = document.getElementById('qc-claim');
+      if (b) {
+        b.style.display = 'block';
+        b.onclick = function () {
+          st.equippedSkin = win.title;
+          if (!win.king) st.equippedCssBg = win.bg;
+          saveEnterpriseLedger();
+          closeTerminalModal();
+          var old = document.getElementById('qc-sets-root');
+          if (old) old.remove();
+        };
+      }
+    }, 4150);
+  }
+
+  window.setInterval(function () {
+    var txt = document.body.innerText || '';
+    if ((txt.indexOf('МАТЕРИАЛЫ И ДВОЙНЫЕ ДАМКИ') !== -1 || txt.indexOf('КЛУБНЫЕ БОКСЫ') !== -1) && !document.getElementById('qc-sets-root')) {
+      var first = document.querySelector('.card');
+      if (!first || !first.parentElement) return;
+      if (!Array.isArray(st.unlockedLoot)) st.unlockedLoot = Array.of();
+
+      var rows = qcSets.map(function (it) {
+        var own = st.unlockedLoot.indexOf(it.id) !== -1;
+        var eq = st.equippedSkin === it.title;
+        var act = eq
+          ? '<span style="color:#d4af37;font-size:10px;font-weight:700">ВЫБРАНО</span>'
+          : (own
+              ? '<button class="btn btn-gold qc-eq" data-id="' + it.id + '" style="padding:7px 12px;font-size:10px">НАДЕТЬ</button>'
+              : '<span class="muted-txt" style="font-size:10px">В БОКСЕ</span>');
+        return '<div class="row-item" style="padding:10px 12px">' +
+          '<div style="display:flex;align-items:center;gap:12px">' + chipHtml(it.bg, it.rim, it.king) +
+          '<div><div style="font-weight:700;font-size:12px;color:#f8fafc">' + it.title + '</div>' +
+          '<div class="muted-txt" style="font-size:10px">' + it.sub + '</div></div></div>' + act + '</div>';
+      }).join('');
+
+      first.parentElement.innerHTML =
+        '<div id="qc-sets-root" class="card card-vip" style="display:block !important">' +
+          '<div class="sec-hdr"><span>КЛУБНЫЕ БОКСЫ</span><span style="color:#d4af37;font-size:10px">3D COLLECTION</span></div>' +
+          '<div class="muted-txt" style="font-size:11px;margin-bottom:10px">Крутите рулетку клуба, чтобы открыть глянцевые 3D-шашки и королевские дамки:</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+            '<button class="btn btn-dark" id="qc-open-1" style="padding:12px;font-size:11px;border-color:rgba(212,175,55,0.45);color:#d4af37">БОКС • 1 USDT</button>' +
+            '<button class="btn btn-gold" id="qc-open-3" style="padding:12px;font-size:11px">ПРЕМИУМ • 3 USDT</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card" style="display:block !important"><div class="sec-hdr"><span>КОЛЛЕКЦИЯ 3D-ШАШЕК И ДАМОК</span><span class="muted-txt">' + st.unlockedLoot.length + ' / ' + qcSets.length + '</span></div>' + rows + '</div>';
+
+      document.getElementById('qc-open-1').onclick = function () { openQcBox(1, false); };
+      document.getElementById('qc-open-3').onclick = function () { openQcBox(3, true); };
+      document.querySelectorAll('.qc-eq').forEach(function (b) {
+        b.onclick = function () {
+          var it = qcSets.find(function (x) { return x.id === b.dataset.id; });
+          if (it) {
+            st.equippedSkin = it.title;
+            if (!it.king) st.equippedCssBg = it.bg;
+            saveEnterpriseLedger();
+            var old = document.getElementById('qc-sets-root');
+            if (old) old.remove();
+          }
+        };
+      });
+    }
+  }, 300);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
