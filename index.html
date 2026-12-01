@@ -8974,6 +8974,115 @@ setInterval(function () {
     }
   }, true);
 })();
+/* Section 127: Private Club Luxury Edition — High-Stakes Minimalism */
+(function () {
+  var luxCss = document.createElement('style');
+  luxCss.textContent =
+    'body { background: #080b12 !important; color: #e2e8f0 !important; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }' +
+    '.card, .card-vip { background: linear-gradient(180deg, #111622 0%, #0b0f19 100%) !important; border: 1px solid rgba(212,175,55,0.22) !important; border-radius: 14px !important; box-shadow: 0 12px 30px rgba(0,0,0,0.55) !important; }' +
+    '.btn-gold { background: linear-gradient(135deg, #d4af37 0%, #aa821c 100%) !important; color: #090d16 !important; font-weight: 800 !important; letter-spacing: 0.6px !important; border: none !important; border-radius: 10px !important; box-shadow: 0 4px 15px rgba(212,175,55,0.25) !important; }' +
+    '.btn-dark { background: #141b29 !important; color: #cbd5e1 !important; border: 1px solid rgba(255,255,255,0.09) !important; border-radius: 10px !important; }' +
+    '.row-item { background: #0d121d !important; border: 1px solid rgba(255,255,255,0.06) !important; border-left: none !important; border-radius: 10px !important; }' +
+    '.king-piece, [data-king="true"], .is-king {' +
+      'border: 2px solid #d4af37 !important;' +
+      'box-shadow: 0 4px 0 #1e293b, 0 6px 0 #d4af37, 0 10px 0 #090d16, 0 14px 18px rgba(0,0,0,0.9), inset 0 2px 5px rgba(255,255,255,0.4) !important;' +
+      'transform: translateY(-5px) !important;' +
+    '}' +
+    '.king-piece svg, [data-king="true"] svg, .is-king svg { display: none !important; }';
+  document.head.appendChild(luxCss);
+
+  function luxuryTokenSvg(topCol, botCol, ringCol, doubleStack) {
+    var stack = doubleStack
+      ? '<ellipse cx="22" cy="27" rx="16" ry="12" fill="' + botCol + '" stroke="' + ringCol + '" stroke-width="1.2"/><ellipse cx="22" cy="23" rx="16" ry="12" fill="#090d16"/>'
+      : '<ellipse cx="22" cy="25" rx="16" ry="12" fill="' + botCol + '"/>';
+    return '<svg width="42" height="42" viewBox="0 0 44 44" style="filter:drop-shadow(0 5px 8px rgba(0,0,0,0.85))">' +
+      '<defs><linearGradient id="lx_' + topCol.slice(1) + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + topCol + '"/><stop offset="100%" stop-color="' + botCol + '"/></linearGradient></defs>' +
+      stack +
+      '<ellipse cx="22" cy="20" rx="16" ry="12" fill="url(#lx_' + topCol.slice(1) + ')" stroke="' + ringCol + '" stroke-width="1.4"/>' +
+      '<ellipse cx="22" cy="20" rx="10" ry="7" fill="none" stroke="' + ringCol + '" stroke-width="0.8" opacity="0.55"/>' +
+    '</svg>';
+  }
+
+  var luxurySets = [
+    { id: 'obsidian', title: 'Чёрный Обсидиан', sub: 'Матовый камень и платина', bg: 'radial-gradient(circle at 30% 25%, #334155, #090d16)', svg: luxuryTokenSvg('#334155', '#090d16', '#94a3b8', false) },
+    { id: 'mahogany', title: 'Красное Дерево', sub: 'Полированный палисандр и латунь', bg: 'radial-gradient(circle at 30% 25%, #7f1d1d, #270909)', svg: luxuryTokenSvg('#7f1d1d', '#270909', '#d4af37', false) },
+    { id: 'gold24', title: 'Слиток 24K', sub: 'Матовое золото высокой пробы', bg: 'radial-gradient(circle at 30% 25%, #eab308, #713f12)', svg: luxuryTokenSvg('#d4af37', '#713f12', '#fef08a', false) },
+    { id: 'king_double', title: 'Двойная Турнирная Дамка', sub: 'Двухъярусная шашка с латунным поясом', bg: '', svg: luxuryTokenSvg('#1e293b', '#090d16', '#d4af37', true) },
+    { id: 'king_gold', title: 'Золотая Двойная Дамка', sub: 'Литая двухъярусная шашка 24K', bg: '', svg: luxuryTokenSvg('#d4af37', '#78350f', '#fef08a', true) }
+  ];
+
+  setInterval(function () {
+    document.querySelectorAll('nav button').forEach(function (b, idx) {
+      if (idx === 3 && b.lastElementChild) b.lastElementChild.textContent = 'НАБОРЫ';
+    });
+
+    var txt = document.body.innerText || '';
+    if ((txt.indexOf('ЗАКРЫТЫЙ ФОНД 3D-АКТИВОВ') !== -1 || txt.indexOf('КЕЙСЫ СО СКИНАМИ') !== -1) && !document.getElementById('lux-sets-flag')) {
+      var root = document.getElementById('clean-cases-root');
+      if (!root || !root.parentElement) return;
+      if (!Array.isArray(st.unlockedLoot)) st.unlockedLoot = [];
+
+      var rows = luxurySets.map(function (it) {
+        var owned = st.unlockedLoot.indexOf(it.id) !== -1;
+        var eq = st.equippedSkin === it.title;
+        var right = eq
+          ? '<span style="color:#d4af37;font-size:10px;font-weight:700">ВЫБРАНО</span>'
+          : (owned
+              ? '<button class="btn btn-gold lux-eq-btn" data-id="' + it.id + '" style="padding:7px 12px;font-size:10px">ПРИМЕНИТЬ</button>'
+              : '<span class="muted-txt" style="font-size:10px">В БОКСЕ</span>');
+        return '<div class="row-item" style="padding:10px 12px">' +
+          '<div style="display:flex;align-items:center;gap:12px">' + it.svg +
+          '<div><div style="font-weight:700;font-size:12px;color:#f8fafc">' + it.title + '</div>' +
+          '<div class="muted-txt" style="font-size:10px">' + it.sub + '</div></div></div>' + right + '</div>';
+      }).join('');
+
+      root.parentElement.innerHTML =
+        '<div id="clean-cases-root" class="card card-vip">' +
+          '<div id="lux-sets-flag" class="sec-hdr"><span>КЛУБНЫЕ БОКСЫ</span><span style="color:#d4af37;font-size:10px">PRIVATE CLUB</span></div>' +
+          '<div class="muted-txt" style="font-size:11px;margin-bottom:12px">Откройте клубный бокс, чтобы получить коллекционные наборы фигур и двухъярусных дамок:</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+            '<button class="btn btn-dark" id="lux-box-1" style="padding:12px;font-size:11px;border-color:rgba(212,175,55,0.4);color:#d4af37">БОКС • 1 USDT</button>' +
+            '<button class="btn btn-gold" id="lux-box-3" style="padding:12px;font-size:11px">ПРЕМИУМ • 3 USDT</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card"><div class="sec-hdr"><span>МАТЕРИАЛЫ И ДАМКИ</span><span class="muted-txt">' + st.unlockedLoot.length + ' / ' + luxurySets.length + '</span></div>' + rows + '</div>';
+
+      function openLuxBox(price) {
+        if (Number(st.usdt || 0) < price) {
+          AlertBus.notify('НЕДОСТАТОЧНО USDT', 'Пополните счёт в разделе КАССА.', '#ef4444');
+          return;
+        }
+        st.usdt = Number((st.usdt - price).toFixed(2));
+        saveEnterpriseLedger();
+        refreshTopHeader();
+        var won = luxurySets.at(Math.floor(Math.random() * luxurySets.length));
+        if (st.unlockedLoot.indexOf(won.id) === -1) st.unlockedLoot.push(won.id);
+        st.equippedSkin = won.title;
+        if (won.bg) st.equippedCssBg = won.bg;
+        saveEnterpriseLedger();
+        if (typeof SoundFX !== 'undefined' && SoundFX.fanfareWin) SoundFX.fanfareWin();
+        AlertBus.notify('ПОЛУЧЕН НАБОР', won.title + ' добавлен и применён.', '#d4af37');
+        var r = document.getElementById('clean-cases-root');
+        if (r) r.remove();
+      }
+
+      document.getElementById('lux-box-1').onclick = function () { openLuxBox(1); };
+      document.getElementById('lux-box-3').onclick = function () { openLuxBox(3); };
+      document.querySelectorAll('.lux-eq-btn').forEach(function (b) {
+        b.onclick = function () {
+          var it = luxurySets.find(function (x) { return x.id === b.dataset.id; });
+          if (it) {
+            st.equippedSkin = it.title;
+            if (it.bg) st.equippedCssBg = it.bg;
+            saveEnterpriseLedger();
+            var r = document.getElementById('clean-cases-root');
+            if (r) r.remove();
+          }
+        };
+      });
+    }
+  }, 250);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
