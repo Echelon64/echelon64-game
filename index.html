@@ -7685,6 +7685,44 @@ setInterval(function () {
     RealEcosystem.cleanFakeLists();
   }
 }, 400);
+  /* Section 106: Universal DOM Bot-Purge & Full 6-Language Dictionary Expansion */
+setInterval(function () {
+  if (typeof st === 'undefined') return;
+  if (st.tab === 'clubs' && !document.getElementById('real-club-create')) {
+    var cards = document.querySelectorAll('.card');
+    if (cards.length > 0 && cards.item(0).parentElement) {
+      var host = cards.item(0).parentElement;
+      host.id = 'viewport';
+      if (typeof RealEcosystem !== 'undefined') RealEcosystem.renderRealClubs();
+    }
+  }
+  document.querySelectorAll('.row-item').forEach(function (row) {
+    var t = row.textContent || '';
+    if (t.indexOf('Korsakov') !== -1 || t.indexOf('Vortex') !== -1 || t.indexOf('Sovereign') !== -1 || t.indexOf('Aethelgard') !== -1 || t.indexOf('NordicRook') !== -1 || t.indexOf('Vanguard_RU') !== -1) {
+      row.remove();
+    }
+  });
+}, 350);
+
+if (typeof MultiLangEngine !== 'undefined') {
+  Object.assign(MultiLangEngine.phrases, {
+    'СИНДИКАТЫ И КЛУБНАЯ ЛИГА': { EN: 'SYNDICATES & CLUB LEAGUE', ES: 'SINDICATOS Y LIGA DE CLUBES', TR: 'SENDİKALAR VE KULÜP LİGİ', DE: 'SYNDIKATE & CLUB-LIGA', AR: 'النقابات ودوري الأندية' },
+    'СОЗДАТЬ НОВЫЙ КЛУБ': { EN: 'CREATE NEW CLUB', ES: 'CREAR NUEVO CLUB', TR: 'YENİ KULÜP OLUŞTUR', DE: 'NEUEN CLUB ERSTELLEN', AR: 'إنشاء نادٍ جديد' },
+    'ЗАЛ СЛАВЫ (РЕАЛЬНЫЕ ИГРОКИ)': { EN: 'HALL OF FAME (REAL PLAYERS)', ES: 'SALÓN DE LA FAMA (JUGADORES REALES)', TR: 'ŞÖHRET SALONU (GERÇEK OYUNCULAR)', DE: 'RUHMESHALLE (ECHTE SPIELER)', AR: 'قاعة المشاهير (لاعبون حقيقيون)' },
+    'ВСТУПИТЬ': { EN: 'JOIN', ES: 'UNIRSE', TR: 'KATIL', DE: 'BEITRETEN', AR: 'انضمام' },
+    'СОСТОИТЕ': { EN: 'MEMBER', ES: 'MIEMBRO', TR: 'ÜYE', DE: 'MITGLIED', AR: 'عضو' },
+    'ШАХМАТЫ FIDE': { EN: 'FIDE CHESS', ES: 'AJEDREZ FIDE', TR: 'FIDE SATRANÇ', DE: 'FIDE-SCHACH', AR: 'شطرنج FIDE' },
+    'РУССКИЕ ШАШКИ': { EN: 'RUSSIAN DRAUGHTS', ES: 'DAMAS RUSAS', TR: 'RUS DAMASI', DE: 'RUSSISCHE DAME', AR: 'الداما الروسية' },
+    'МЕЖДУНАРОДНЫЕ': { EN: 'INTERNATIONAL 100', ES: 'INTERNACIONAL 100', TR: 'ULUSLARARASI 100', DE: 'INTERNATIONAL 100', AR: 'الدولية 100' },
+    'ПОДДАВКИ': { EN: 'GIVEAWAY', ES: 'PIERDE-GANA', TR: 'TERS DAMA', DE: 'SCHLAGDAME', AR: 'داما عكسية' },
+    'БЫСТРЫЙ МАТЧ С ИИ': { EN: 'QUICK AI MATCH', ES: 'PARTIDA RÁPIDA IA', TR: 'HIZLI YZ MAÇI', DE: 'SCHNELLES KI-SPIEL', AR: 'مباراة سريعة ضد الذكاء' },
+    'НАЧАТЬ ПАРТИЮ': { EN: 'START MATCH', ES: 'INICIAR PARTIDA', TR: 'MAÇI BAŞLAT', DE: 'SPIEL STARTEN', AR: 'ابدأ المباراة' },
+    'ИСТОРИЯ ОПЕРАЦИЙ': { EN: 'TRANSACTION LEDGER', ES: 'HISTORIAL DE OPERACIONES', TR: 'İŞLEM GEÇMİŞİ', DE: 'TRANSAKTIONSVERLAUF', AR: 'سجل العمليات' },
+    'СМЕНИТЬ ИМЯ': { EN: 'CHANGE NAME', ES: 'CAMBIAR NOMBRE', TR: 'AD DEĞİŞTİR', DE: 'NAME ÄNDERN', AR: 'تغيير الاسم' },
+    'КАЗНАЧЕЙСТВО И АДМИН-ПАНЕЛЬ (PIN)': { EN: 'TREASURY & ADMIN CONSOLE (PIN)', ES: 'TESORERÍA Y PANEL ADMIN (PIN)', TR: 'HAZİNE VE YÖNETİCİ PANELİ (PIN)', DE: 'TREASURY & ADMIN-KONSOLE (PIN)', AR: 'الخزينة ولوحة الإدارة (PIN)' }
+  });
+}
+  
 var bootStep = 15;
 var bootTimer = setInterval(function () {
   bootStep += 30;
