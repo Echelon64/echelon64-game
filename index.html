@@ -10631,6 +10631,26 @@ window.setInterval(function () {
     }
   }, true);
 })();
+  /* Section 157: Restore Board Card Visibility & Render Checkers Grid */
+(function () {
+  window.setInterval(function () {
+    document.querySelectorAll('.card').forEach(function (c) {
+      if (c.querySelector('#board-grid, .board-grid, [id*="board"], canvas, table')) {
+        c.style.setProperty('display', 'block', 'important');
+      }
+      var t = c.textContent || '';
+      if (t.indexOf('EVALUATION') !== -1 && t.indexOf('НОТАЦИЯ') === -1 && c.children.length > 2) {
+        c.style.setProperty('display', 'block', 'important');
+        Array.from(c.children).forEach(function (child) {
+          var ct = child.textContent || '';
+          if (ct.indexOf('EVALUATION') !== -1 && ct.indexOf('Контроль центра') !== -1 && ct.length < 150) {
+            child.style.setProperty('display', 'none', 'important');
+          }
+        });
+      }
+    });
+  }, 200);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
