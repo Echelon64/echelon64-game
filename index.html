@@ -7677,7 +7677,16 @@ navigateTo = function (tabId) {
 };
 
 RealEcosystem.syncMyProfile();
-  
+/* Section 105: Force Real Ecosystem Tab Watcher */
+setInterval(function () {
+  if (typeof RealEcosystem === 'undefined' || typeof st === 'undefined') return;
+  if (st.tab === 'clubs' && !document.getElementById('real-club-create')) {
+    RealEcosystem.cleanFakeLists();
+  }
+  if (st.tab === 'arena') {
+    RealEcosystem.cleanFakeLists();
+  }
+}, 400);
 var bootStep = 15;
 var bootTimer = setInterval(function () {
   bootStep += 30;
