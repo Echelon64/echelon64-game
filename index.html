@@ -9550,6 +9550,60 @@ setInterval(function () {
     } catch (e) {}
   }, 300);
 })();
+/* Section 134: Hard Refund Shield While Waiting for Opponent */
+(function () {
+  window._pendingBetUsdt = 0;
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    var t = (b.textContent || '').trim();
+
+    if (t === 'НАЙТИ СОПЕРНИКА' || t === 'ИГРАТЬ НА СТАВКУ' || t.indexOf('СОЗДАТЬ СТОЛ') !== -1) {
+      window._pendingBetUsdt = Number(typeof st !== 'undefined' && st.stake) || 1;
+    }
+
+    var bodyTxt = document.body.innerText || '';
+    var isWaiting = bodyTxt.indexOf('Ожидание соперника') !== -1;
+
+    if (isWaiting && (t.indexOf('СДАТЬ') !== -1 || t.indexOf('ОТМЕНИТЬ') !== -1 || t.indexOf('ВЫЙТИ') !== -1)) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+
+      if (typeof CloudServer !== 'undefined' && CloudServer.activeRoomId) {
+        fetch(CloudServer.dbUrl + '/rooms/' + CloudServer.activeRoomId + '.json', { method: 'DELETE' });
+        CloudServer.activeRoomId = null;
+      }
+
+      var refund = Number(window._pendingBetUsdt) || (typeof st !== 'undefined' && st.match ? Number(st.match.stake) : 0) || 0;
+      if (refund > 0 && typeof st !== 'undefined') {
+        st.usdt = Math.round(((Number(st.usdt) || 0) + refund) * 100) / 100;
+        window._pendingBetUsdt = 0;
+        if (typeof saveEnterpriseLedger === 'function') saveEnterpriseLedger();
+        if (typeof refreshTopHeader === 'function') refreshTopHeader();
+      }
+      if (typeof st !== 'undefined' && st.match) st.match.active = false;
+      if (typeof AlertBus !== 'undefined') {
+        AlertBus.notify('ВОЗВРАТ 100%', 'Поиск отменён. ' + refund.toFixed(2) + ' USDT возвращены на баланс.', '#10b981');
+      }
+      if (typeof navigateTo === 'function') navigateTo('arena');
+    }
+  }, true);
+
+  window.setInterval(function () {
+    var bodyTxt = document.body.innerText || '';
+    if (bodyTxt.indexOf('Ожидание соперника') !== -1) {
+      document.querySelectorAll('button').forEach(function (b) {
+        var t = (b.textContent || '').trim();
+        if (t === 'СДАТЬ ПАРТИЮ' || t === 'СДАТЬСЯ') {
+          b.textContent = 'ОТМЕНИТЬ ПОИСК (ВОЗВРАТ)';
+          b.style.background = '#1e293b';
+          b.style.color = '#fbbf24';
+        }
+      });
+    }
+  }, 200);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
