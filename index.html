@@ -7913,6 +7913,37 @@ setInterval(function () {
     });
   }, 350);
 })();
+/* Section 111: Comprehensive All-Tab 6-Language Dictionary */
+(function () {
+  var megaPack = {
+    'СЕТКА ТУРНИРА': { EN: 'TOURNAMENT BRACKET', ES: 'CUADRO DEL TORNEO', TR: 'TURNUVA TABLOSU', DE: 'TURNIERBAUM', AR: 'جدول البطولة' },
+    'ПРИЗОВОЙ ФОНД': { EN: 'PRIZE POOL', ES: 'POZO DE PREMIOS', TR: 'ÖDÜL HAVUZU', DE: 'PREISPOOL', AR: 'مجموع الجوائز' },
+    'ВЗНОС': { EN: 'ENTRY FEE', ES: 'ENTRADA', TR: 'KATILIM ÜCRETİ', DE: 'STARTGEBÜHR', AR: 'رسوم الدخول' },
+    'УЧАСТВОВАТЬ': { EN: 'ENTER TOURNAMENT', ES: 'PARTICIPAR', TR: 'TURNUVAYA KATIL', DE: 'TEILNEHMEN', AR: 'المشاركة' },
+    'РЕГИСТРАЦИЯ ОТКРЫТА': { EN: 'REGISTRATION OPEN', ES: 'INSCRIPCIÓN ABIERTA', TR: 'KAYIT AÇIK', DE: 'ANMELDUNG OFFEN', AR: 'التسجيل مفتوح' },
+    'СТАТУС ТЕРМИНАЛА': { EN: 'TERMINAL STATUS', ES: 'ESTADO DEL TERMINAL', TR: 'TERMİNAL DURUMU', DE: 'TERMINALSTATUS', AR: 'حالة المنصة' },
+    'УЧЁТНАЯ ЗАПИСЬ': { EN: 'ACCOUNT PROFILE', ES: 'PERFIL DE CUENTA', TR: 'HESAP PROFİLİ', DE: 'KONTOPROFIL', AR: 'ملف الحساب' },
+    'БАЛАНС И КАССА': { EN: 'BALANCE & CASHIER', ES: 'SALDO Y CAJA', TR: 'BAKİYE VE KASA', DE: 'GUTHABEN & KASSE', AR: 'الرصيد والخزينة' },
+    'ПАРТНЁРСКАЯ ПРОГРАММА': { EN: 'AFFILIATE PROGRAM', ES: 'PROGRAMA DE AFILIADOS', TR: 'ORTAKLIK PROGRAMI', DE: 'PARTNERPROGRAMM', AR: 'برنامج الإحالة' },
+    'ПРИГЛАШЁННЫЕ ДРУЗЬЯ': { EN: 'INVITED FRIENDS', ES: 'AMIGOS INVITADOS', TR: 'DAVET EDİLEN ARKADAŞLAR', DE: 'EINGELADENE FREUNDE', AR: 'الأصدقاء المدعوون' },
+    'ДОХОД ОТ РЕФЕРАЛОВ': { EN: 'REFERRAL EARNINGS', ES: 'GANANCIAS POR REFERIDOS', TR: 'REFERANS KAZANCI', DE: 'EMPFEHLUNGSERTRAG', AR: 'أرباح الإحالة' },
+    'ПРОМОКОД / ВАУЧЕР': { EN: 'PROMO CODE / VOUCHER', ES: 'CÓDIGO PROMO / VALE', TR: 'PROMOSYON KODU', DE: 'PROMOCODE / GUTSCHEIN', AR: 'رمز ترويجي' },
+    'АКТИВИРОВАТЬ': { EN: 'REDEEM', ES: 'CANJEAR', TR: 'KULLAN', DE: 'EINLÖSEN', AR: 'تفعيل' },
+    'ЕЖЕДНЕВНЫЙ БОНУС': { EN: 'DAILY BONUS', ES: 'BONO DIARIO', TR: 'GÜNLÜK BONUS', DE: 'TÄGLICHER BONUS', AR: 'مكافأة يومية' },
+    'ПОЛУЧИТЬ': { EN: 'CLAIM', ES: 'RECLAMAR', TR: 'AL', DE: 'ABHOLEN', AR: 'استلام' },
+    'ВЫПЛАТА': { EN: 'PAYOUT', ES: 'PAGO', TR: 'ÖDEME', DE: 'AUSZAHLUNG', AR: 'العائد' },
+    'КОМИССИЯ': { EN: 'FEE', ES: 'COMISIÓN', TR: 'KOMİSYON', DE: 'GEBÜHR', AR: 'العمولة' },
+    'БАЛАНС:': { EN: 'BALANCE:', ES: 'SALDO:', TR: 'BAKİYE:', DE: 'GUTHABEN:', AR: 'الرصيد:' },
+    'БЕЛЫЕ': { EN: 'WHITE', ES: 'BLANCAS', TR: 'BEYAZ', DE: 'WEISS', AR: 'أبيض' },
+    'ЧЁРНЫЕ': { EN: 'BLACK', ES: 'NEGRAS', TR: 'SİYAH', DE: 'SCHWARZ', AR: 'أسود' },
+    'ВАШ ХОД': { EN: 'YOUR TURN', ES: 'TU TURNO', TR: 'SENİN SIRAN', DE: 'DEIN ZUG', AR: 'دورك' },
+    'ХОД СОПЕРНИКА': { EN: 'OPPONENT TURN', ES: 'TURNO RIVAL', TR: 'RAKİP SIRASI', DE: 'GEGNER AM ZUG', AR: 'دور الخصم' },
+    'СДАТЬСЯ': { EN: 'RESIGN', ES: 'RENDIRSE', TR: 'TERK ET', DE: 'AUFGEBEN', AR: 'استسلام' },
+    'ПРЕДЛОЖИТЬ НИЧЬЮ': { EN: 'OFFER DRAW', ES: 'OFRECER TABLAS', TR: 'BERABERLİK TEKLİF ET', DE: 'REMIS ANBIETEN', AR: 'عرض التعادل' }
+  };
+  if (typeof FullPhraseBook !== 'undefined') Object.assign(FullPhraseBook, megaPack);
+  if (typeof MultiLangEngine !== 'undefined') Object.assign(MultiLangEngine.phrases, megaPack);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
