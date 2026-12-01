@@ -9447,6 +9447,51 @@ setInterval(function () {
     }
   }, 300);
 })();
+/* Section 132: Block Old Clearing Modal & Redirect Header Balance Click to Clean USDT Deposit */
+(function () {
+  window.setInterval(function () {
+    try {
+      var bodyTxt = document.body.innerText || '';
+      if (bodyTxt.indexOf('РАСЧЁТНЫЙ ТЕРМИНАЛ') !== -1 || bodyTxt.indexOf('Пополнение демо-резерва') !== -1) {
+        if (typeof closeTerminalModal === 'function') closeTerminalModal();
+        var depBtn = document.getElementById('cc-dep-3') || document.getElementById('cc-dep-2');
+        if (depBtn) depBtn.click();
+      }
+    } catch (e) {}
+  }, 180);
+
+  document.addEventListener('click', function (e) {
+    var hdr = document.querySelector('header') || document.querySelector('.top-hdr') || document.body.firstElementChild;
+    if (hdr && hdr.contains(e.target)) {
+      var b = e.target.closest ? e.target.closest('button') : null;
+      if (b && (b.textContent || '').indexOf('USDT') !== -1) {
+        e.stopImmediatePropagation();
+        var myWallet = 'UQD5FS-Vi7v44X-PpQZcWOje5hrWV7qMEwP2CjJ1pAts-Y_W';
+        openTerminalModal(
+          '<div class="sec-hdr"><span>ПОПОЛНЕНИЕ USDT</span><span class="mono profit-txt">TON / CRYPTOBOT</span></div>' +
+          '<div class="muted-txt" style="font-size:11px;margin-bottom:6px">Введите сумму пополнения в <b>USDT</b> (от 1 до 5000):</div>' +
+          '<input class="inp-dark mono" id="h-dep-val" type="number" value="10" min="1" max="5000" style="margin-bottom:8px">' +
+          '<div class="mono" style="background:#020617;border:1px solid #334155;border-radius:8px;padding:8px;font-size:10px;word-break:break-all;color:#fbbf24;margin-bottom:8px">' + myWallet + '</div>' +
+          '<a href="https://t.me" target="_blank" class="btn btn-dark" style="display:block;text-align:center;text-decoration:none;width:100%;padding:9px;font-size:10px;margin-bottom:6px;border-color:#3b82f6;color:#60a5fa">ОТКРЫТЬ @CRYPTOBOT</a>' +
+          '<button class="btn btn-gold" id="h-dep-send" style="width:100%;padding:11px;font-size:11px;margin-bottom:6px">Я ОПЛАТИЛ — ЗАЧИСЛИТЬ</button>' +
+          '<button class="btn btn-dark" id="h-dep-cls" style="width:100%;padding:9px;font-size:11px">ЗАКРЫТЬ</button>'
+        );
+        document.getElementById('h-dep-cls').onclick = closeTerminalModal;
+        document.getElementById('h-dep-send').onclick = function () {
+          var amt = Number(document.getElementById('h-dep-val').value) || 0;
+          if (amt < 1) return;
+          var reqId = 'REQ-' + Date.now().toString(36).toUpperCase();
+          fetch(CloudServer.dbUrl + '/deposit_requests/' + reqId + '.json', {
+            method: 'PUT',
+            body: JSON.stringify({ reqId: reqId, uid: st.uid, name: st.name || 'Player', amount: amt, status: 'PENDING', ts: Date.now() })
+          });
+          closeTerminalModal();
+          AlertBus.notify('ЗАЯВКА #' + reqId + ' ОТПРАВЛЕНА', 'Ожидайте подтверждения ' + amt + ' USDT.', '#10b981');
+        };
+      }
+    }
+  }, true);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
