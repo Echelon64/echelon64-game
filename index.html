@@ -7817,6 +7817,102 @@ setInterval(function () {
   if (typeof FullPhraseBook !== 'undefined') Object.assign(FullPhraseBook, pack);
   if (typeof MultiLangEngine !== 'undefined') Object.assign(MultiLangEngine.phrases, pack);
 })();
+/* Section 110: Direct USDT Skin Store, Live Preview Try-On & Assets 6-Lang Pack */
+(function () {
+  var assetsPack = {
+    'ПРЕВЬЮ АКТИВНОЙ ЭКИПИРОВКИ': { EN: 'ACTIVE LOADOUT PREVIEW', ES: 'VISTA PREVIA DE EQUIPO', TR: 'AKTİF EKİPMAN ÖNİZLEME', DE: 'AKTIVE AUSRÜSTUNG VORSCHAU', AR: 'معاينة التجهيز النشط' },
+    'Доска:': { EN: 'Board:', ES: 'Tablero:', TR: 'Tahta:', DE: 'Brett:', AR: 'الرقعة:' },
+    'Материал:': { EN: 'Material:', ES: 'Material:', TR: 'Malzeme:', DE: 'Material:', AR: 'الخامة:' },
+    'Корона:': { EN: 'Crown:', ES: 'Corona:', TR: 'Taç:', DE: 'Krone:', AR: 'التاج:' },
+    '01. КОЛЛЕКЦИЯ 3D-ШАШЕК': { EN: '01. 3D DRAUGHTS COLLECTION', ES: '01. COLECCIÓN DAMAS 3D', TR: '01. 3D DAMA KOLEKSİYONU', DE: '01. 3D-DAME KOLLEKTION', AR: '01. مجموعة الداما ثلاثية الأبعاد' },
+    '02. КОЛЛЕКЦИЯ 3D-ШАХМАТ': { EN: '02. 3D CHESS COLLECTION', ES: '02. COLECCIÓN AJEDREZ 3D', TR: '02. 3D SATRANÇ KOLEKSİYONU', DE: '02. 3D-SCHACH KOLLEKTION', AR: '02. مجموعة الشطرنج ثلاثية الأبعاد' },
+    '03. ДОСКИ И СТОЛЫ': { EN: '03. BOARDS & TABLES', ES: '03. TABLEROS Y MESAS', TR: '03. TAHTALAR VE MASALAR', DE: '03. BRETTER & TISCHE', AR: '03. الرقع والطاولات' },
+    'ВЫБРАНО': { EN: 'EQUIPPED', ES: 'EQUIPADO', TR: 'SEÇİLİ', DE: 'AUSGERÜSTET', AR: 'مُجهز' },
+    'АКТИВНО': { EN: 'ACTIVE', ES: 'ACTIVO', TR: 'AKTİF', DE: 'AKTIV', AR: 'نشط' },
+    'ЗАБЛОКИРОВАНО': { EN: 'LOCKED', ES: 'BLOQUEADO', TR: 'KİLİTLİ', DE: 'GESPERRT', AR: 'مقفل' },
+    'ПРИМЕРИТЬ': { EN: 'TRY ON', ES: 'PROBAR', TR: 'DENE', DE: 'ANPROBIEREN', AR: 'تجربة' },
+    'Обсидиан / Мрамор': { EN: 'Obsidian / Marble', ES: 'Obsidiana / Mármol', TR: 'Obsidyen / Mermer', DE: 'Obsidian / Marmor', AR: 'سبج / رخام' },
+    'Имперский Рубин': { EN: 'Imperial Ruby', ES: 'Rubí Imperial', TR: 'İmparatorluk Yakutu', DE: 'Kaiserlicher Rubin', AR: 'ياقوت إمبراطوري' },
+    'Биржевой Изумруд': { EN: 'Exchange Emerald', ES: 'Esmeralda Bursátil', TR: 'Borsa Zümrüdü', DE: 'Börsen-Smaragd', AR: 'زمرد البورصة' },
+    'Глубокий Сапфир': { EN: 'Deep Sapphire', ES: 'Zafiro Profundo', TR: 'Derin Safir', DE: 'Tiefer Saphir', AR: 'ياقوت أزرق عميق' },
+    'Красное дерево / Оникс': { EN: 'Mahogany / Onyx', ES: 'Caoba / Ónix', TR: 'Maun / Oniks', DE: 'Mahagoni / Onyx', AR: 'ماهوجني / أونيكس' },
+    'Корона Суверена': { EN: 'Sovereign Crown', ES: 'Corona Soberana', TR: 'Hükümdar Tacı', DE: 'Souverän-Krone', AR: 'تاج السيادة' }
+  };
+  if (typeof FullPhraseBook !== 'undefined') Object.assign(FullPhraseBook, assetsPack);
+  if (typeof MultiLangEngine !== 'undefined') Object.assign(MultiLangEngine.phrases, assetsPack);
+
+  var skinPrices = {
+    'Имперский Рубин': 5,
+    'Биржевой Изумруд': 10,
+    'Глубокий Сапфир': 15
+  };
+
+  setInterval(function () {
+    if (typeof st === 'undefined' || st.tab !== 'assets') return;
+    document.querySelectorAll('.card').forEach(function (c) {
+      var t = c.textContent || '';
+      if (t.indexOf('Протокол вероятностей синтеза') !== -1 || t.indexOf('ЦЕНТР ВИЗУАЛИЗАЦИИ АКТИВОВ') !== -1) {
+        c.style.display = 'none';
+      }
+    });
+
+    document.querySelectorAll('.row-item').forEach(function (row) {
+      if (row.dataset.directStore === '1') return;
+      var btn = row.querySelector('button');
+      if (!btn || btn.textContent.trim() !== 'СИНТЕЗ') return;
+      row.dataset.directStore = '1';
+
+      var titleEl = row.querySelector('b') || row.firstElementChild;
+      var skinName = titleEl ? titleEl.textContent.trim() : 'Premium Skin';
+      var priceUsdt = skinPrices[skinName] || 10;
+
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'display:flex;gap:5px;align-items:center';
+
+      var tryBtn = document.createElement('button');
+      tryBtn.className = 'btn btn-dark';
+      tryBtn.style.cssText = 'padding:7px 8px;font-size:10px';
+      tryBtn.textContent = 'ПРИМЕРИТЬ';
+      tryBtn.onclick = function () {
+        SoundFX.uiTap();
+        var prevCard = document.querySelector('.card');
+        if (prevCard) {
+          prevCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          prevCard.style.borderColor = '#d4af37';
+          var matSpan = prevCard.querySelectorAll('span, div');
+          matSpan.forEach(function (el) {
+            if (el.children.length === 0 && el.textContent && el.textContent.indexOf('Материал:') !== -1) {
+              el.textContent = 'Материал: ' + skinName + ' (PREVIEW)';
+            }
+          });
+        }
+        AlertBus.notify('ПРИМЕРКА СКИНА', 'Образец «' + skinName + '» показан на доске сверху.', '#d4af37');
+      };
+
+      btn.className = 'btn btn-gold';
+      btn.style.cssText = 'padding:7px 9px;font-size:10px';
+      btn.textContent = priceUsdt + ' USDT';
+      btn.onclick = function () {
+        if (Number(st.usdt || 0) < priceUsdt) {
+          AlertBus.notify('ПОПОЛНИТЕ USDT', 'Для покупки «' + skinName + '» нужно ' + priceUsdt + ' USDT.', '#ef4444');
+          return;
+        }
+        st.usdt = Number((st.usdt - priceUsdt).toFixed(2));
+        appendAuditLog('SKIN_BUY', -priceUsdt, 'USDT', 'Покупка скина: ' + skinName);
+        saveEnterpriseLedger();
+        refreshTopHeader();
+        btn.textContent = 'ВЫБРАНО';
+        tryBtn.remove();
+        SoundFX.fanfareWin();
+        AlertBus.notify('СКИН ПРИОБРЕТЁН!', '«' + skinName + '» разблокирован и экипирован!', '#10b981');
+      };
+
+      btn.parentNode.insertBefore(wrap, btn);
+      wrap.appendChild(tryBtn);
+      wrap.appendChild(btn);
+    });
+  }, 350);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
