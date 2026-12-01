@@ -7043,6 +7043,133 @@ navigateTo = function (tabId) {
   _origNavClean95(tabId);
   if (typeof MultiLangEngine !== 'undefined') MultiLangEngine.translateDOM();
 };
+  /* Section 96: Executive Admin & Treasury Approval Console */
+var AdminConsole = {
+  pin: '6464',
+
+  openAuth: function () {
+    SoundFX.uiTap();
+    openTerminalModal(
+      '<div class="sec-hdr"><span>АДМИН-ТЕРМИНАЛ КАЗНАЧЕЙСТВА</span><span class="mono gold-txt">PIN</span></div>' +
+      '<div class="muted-txt" style="font-size:11px;margin-bottom:8px">Введите пин-код администратора для управления депозитами USDT и столами:</div>' +
+      '<input class="inp-dark mono" id="adm-pin-inp" type="password" placeholder="Введите PIN (по умолчанию 6464)" style="margin-bottom:10px">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        '<button class="btn btn-gold" id="adm-login-btn" style="padding:10px;font-size:11px">ВОЙТИ В ПАНЕЛЬ</button>' +
+        '<button class="btn btn-dark" id="adm-cancel-btn" style="padding:10px;font-size:11px">ОТМЕНА</button>' +
+      '</div>'
+    );
+    document.getElementById('adm-cancel-btn').onclick = closeTerminalModal;
+    document.getElementById('adm-login-btn').onclick = function () {
+      var val = document.getElementById('adm-pin-inp').value;
+      if (val === AdminConsole.pin) {
+        AdminConsole.openDashboard();
+      } else {
+        AlertBus.notify('ДОСТУП ЗАПРЕЩЁН', 'Неверный пин-код администратора.', '#ef4444');
+      }
+    };
+  },
+
+  openDashboard: function () {
+    fetch(CloudServer.dbUrl + '/deposit_requests.json')
+      .then(function (r) { return r.json(); })
+      .then(function (reqs) {
+        var html = '';
+        if (reqs) {
+          Object.values(reqs).forEach(function (q) {
+            if (q && q.status === 'PENDING') {
+              html += '<div class="row-item" style="flex-direction:column;align-items:stretch;gap:6px">' +
+                '<div style="display:flex;justify-content:space-between"><b>' + sanitizeInput(q.name, 16) + ' (' + sanitizeInput(q.uid, 14) + ')</b><span class="profit-txt mono">+' + q.amount + ' USDT</span></div>' +
+                '<div class="muted-txt" style="font-size:10px">Заявка: ' + sanitizeInput(q.reqId, 18) + '</div>' +
+                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+                  '<button class="btn btn-gold adm-ok-btn" data-req="' + q.reqId + '" data-uid="' + q.uid + '" data-amt="' + q.amount + '" style="padding:7px;font-size:10px">ПОДТВЕРДИТЬ</button>' +
+                  '<button class="btn btn-dark adm-no-btn" data-req="' + q.reqId + '" style="padding:7px;font-size:10px;color:#ef4444">ОТКЛОНИТЬ</button>' +
+                '</div>' +
+              '</div>';
+            }
+          });
+        }
+        if (!html) html = '<div class="muted-txt" style="font-size:11px;text-align:center;padding:14px">Новых заявок на пополнение USDT пока нет.</div>';
+
+        openTerminalModal(
+          '<div class="sec-hdr"><span>ЗАЯВКИ НА ПОПОЛНЕНИЕ USDT</span><span class="mono profit-txt">ADMIN</span></div>' +
+          '<div style="max-height:55vh;overflow-y:auto;margin-bottom:10px">' + html + '</div>' +
+          '<button class="btn btn-dark" id="adm-close-dash" style="width:100%;padding:10px;font-size:11px">ЗАКРЫТЬ ПАНЕЛЬ</button>'
+        );
+
+        document.getElementById('adm-close-dash').onclick = closeTerminalModal;
+        document.querySelectorAll('.adm-ok-btn').forEach(function (b) {
+          b.onclick = function () {
+            var rId = b.dataset.req;
+            var uId = b.dataset.uid;
+            var amt = Number(b.dataset.amt) || 0;
+            fetch(CloudServer.dbUrl + '/deposit_requests/' + rId + '.json', {
+              method: 'PATCH',
+              body: JSON.stringify({ status: 'APPROVED' })
+            });
+            fetch(CloudServer.dbUrl + '/approved_deposits/' + uId + '/' + rId + '.json', {
+              method: 'PUT',
+              body: JSON.stringify({ reqId: rId, amount: amt, ts: Date.now() })
+            });
+            AlertBus.notify('ДЕПОЗИТ ОДОБРЕН', '+' + amt + ' USDT отправлено на баланс игрока ' + uId, '#10b981');
+            AdminConsole.openDashboard();
+          };
+        });
+        document.querySelectorAll('.adm-no-btn').forEach(function (b) {
+          b.onclick = function () {
+            var rId = b.dataset.req;
+            fetch(CloudServer.dbUrl + '/deposit_requests/' + rId + '.json', {
+              method: 'PATCH',
+              body: JSON.stringify({ status: 'REJECTED' })
+            });
+            AlertBus.notify('ЗАЯВКА ОТКЛОНЕНА', 'Заявка ' + rId + ' помечена как отклонённая.', '#ef4444');
+            AdminConsole.openDashboard();
+          };
+        });
+      });
+  },
+
+  claimApprovedForMe: function () {
+    fetch(CloudServer.dbUrl + '/approved_deposits/' + st.uid + '.json')
+      .then(function (r) { return r.json(); })
+      .then(function (items) {
+        if (!items) return;
+        Object.values(items).forEach(function (it) {
+          if (!it || !it.reqId) return;
+          var key = 'ECHELON64_CLAIMED_DEP_' + it.reqId;
+          if (localStorage.getItem(key) === '1') return;
+          localStorage.setItem(key, '1');
+          var val = Number(it.amount) || 0;
+          if (val > 0) {
+            st.usdt = Number((st.usdt + val).toFixed(2));
+            appendAuditLog('DEPOSIT', val, 'USDT', 'Подтверждённое пополнение #' + it.reqId);
+            saveEnterpriseLedger();
+            refreshTopHeader();
+            fetch(CloudServer.dbUrl + '/approved_deposits/' + st.uid + '/' + it.reqId + '.json', { method: 'DELETE' });
+            SoundFX.fanfareWin();
+            AlertBus.notify('БАЛАНС ПОПОЛНЕН!', 'Администратор подтвердил перевод +' + val.toFixed(2) + ' USDT!', '#10b981');
+          }
+        });
+      });
+  }
+};
+
+var _origProfAdmin = ProfileTerminal.renderView;
+ProfileTerminal.renderView = function () {
+  var admBtn = '<button class="btn btn-dark" id="prf-open-admin" style="width:100%;padding:9px;font-size:10px;margin-top:6px;opacity:0.65">КАЗНАЧЕЙСТВО И АДМИН-ПАНЕЛЬ (PIN)</button>';
+  return _origProfAdmin.call(this) + admBtn;
+};
+
+document.addEventListener('click', function (ev) {
+  var t = ev.target;
+  if (t && (t.id === 'prf-open-admin' || (t.closest && t.closest('#prf-open-admin')))) {
+    AdminConsole.openAuth();
+  }
+});
+
+setInterval(function () {
+  if (typeof st !== 'undefined' && st.uid) AdminConsole.claimApprovedForMe();
+}, 5000);
+  
 loadEnterpriseLedger();
 refreshTopHeader();
 navigateTo('arena');
