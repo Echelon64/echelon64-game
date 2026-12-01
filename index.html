@@ -6870,6 +6870,80 @@ ProfileTerminal.bindView = function () {
   var btn = document.getElementById('prf-cp-deposit');
   if (btn) btn.onclick = function () { CryptoPayGateway.openDepositModal(); };
 };
+/* Section 93: CORS-Safe Direct CryptoBot & Wallet Deposit Fallback */
+CryptoPayGateway.walletAddress = 'UQBxEchelon64TreasuryWalletAddressReplaceMe';
+
+var _origCreateInv93 = CryptoPayGateway.createInvoice;
+CryptoPayGateway.createInvoice = function (amountUsdt) {
+  var amt = Math.max(1, Math.min(5000, Number(amountUsdt) || 10));
+  var statusEl = document.getElementById('cp-status-box');
+  if (statusEl) statusEl.textContent = 'Соединение со шлюзом...';
+
+  fetch(this.apiBase + 'createInvoice', {
+    method: 'POST',
+    headers: {
+      'Crypto-Pay-API-Token': this.token,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      asset: 'USDT',
+      amount: String(amt),
+      description: 'ECHELON 64 (' + st.uid + ')'
+    })
+  })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      if (res && res.ok && res.result) {
+        var inv = res.result;
+        if (statusEl) {
+          statusEl.innerHTML = '<div style="margin-top:8px;padding:10px;background:rgba(16,185,129,0.1);border:1px solid #10b981;border-radius:8px">' +
+            '<div style="font-weight:800;color:#10b981;font-size:11px;margin-bottom:6px">СЧЁТ #' + inv.invoice_id + ' НА ' + amt + ' USDT СОЗДАН</div>' +
+            '<a href="' + inv.bot_invoice_url + '" target="_blank" class="btn btn-gold" style="display:block;text-align:center;text-decoration:none;padding:10px;font-size:11px;margin-bottom:6px">ОПЛАТИТЬ В @CRYPTOBOT</a>' +
+            '<button class="btn btn-dark" id="cp-verify-btn" style="width:100%;padding:9px;font-size:11px;color:#10b981">ПРОВЕРИТЬ ОПЛАТУ</button>' +
+          '</div>';
+          var vBtn = document.getElementById('cp-verify-btn');
+          if (vBtn) vBtn.onclick = function () { CryptoPayGateway.verifyInvoice(inv.invoice_id, amt); };
+        }
+      } else {
+        CryptoPayGateway.renderDirectFallback(amt);
+      }
+    })
+    .catch(function () {
+      CryptoPayGateway.renderDirectFallback(amt);
+    });
+};
+
+CryptoPayGateway.renderDirectFallback = function (amt) {
+  var statusEl = document.getElementById('cp-status-box');
+  if (!statusEl) return;
+  var reqId = 'DEP-' + Date.now().toString(36).toUpperCase();
+  statusEl.innerHTML =
+    '<div style="margin-top:8px;padding:10px;background:rgba(212,175,55,0.08);border:1px solid var(--border-gold);border-radius:8px">' +
+      '<div style="font-weight:800;color:#d4af37;font-size:11px;margin-bottom:4px">ПРЯМОЙ ПЕРЕВОД ' + amt + ' USDT (TON / CRYPTOBOT)</div>' +
+      '<div class="muted-txt" style="font-size:10px;margin-bottom:6px">Отправьте <b>' + amt + ' USDT</b> через @CryptoBot или кошелёк TON с комментарием <b class="mono">' + st.uid + '</b>:</div>' +
+      '<input class="inp-dark mono" id="cp-wallet-inp" readonly value="' + CryptoPayGateway.walletAddress + '" style="font-size:10px;margin-bottom:6px">' +
+      '<button class="btn btn-dark" id="cp-copy-w" style="width:100%;padding:8px;font-size:10px;margin-bottom:6px">СКОПИРОВАТЬ АДРЕС КОШЕЛЬКА</button>' +
+      '<button class="btn btn-gold" id="cp-confirm-sent" style="width:100%;padding:9px;font-size:11px">Я ОТПРАВИЛ ПЕРЕВОД (' + amt + ' USDT)</button>' +
+    '</div>';
+
+  document.getElementById('cp-copy-w').onclick = function () {
+    var inp = document.getElementById('cp-wallet-inp');
+    if (inp) inp.select();
+    if (navigator.clipboard && inp) navigator.clipboard.writeText(inp.value);
+    SoundFX.uiTap();
+    AlertBus.notify('АДРЕС СКОПИРОВАН', 'Переведите ' + amt + ' USDT и нажмите «Я отправил перевод».', '#d4af37');
+  };
+
+  document.getElementById('cp-confirm-sent').onclick = function () {
+    fetch(CloudServer.dbUrl + '/deposit_requests/' + reqId + '.json', {
+      method: 'PUT',
+      body: JSON.stringify({ reqId: reqId, uid: st.uid, name: st.name, amount: amt, status: 'PENDING', ts: Date.now() })
+    });
+    SoundFX.uiTap();
+    closeTerminalModal();
+    AlertBus.notify('ЗАЯВКА #' + reqId + ' ОТПРАВЛЕНА', 'Заявка на ' + amt + ' USDT зафиксирована на сервере. Средства поступят после проверки.', '#10b981');
+  };
+};
   
 loadEnterpriseLedger();
 refreshTopHeader();
