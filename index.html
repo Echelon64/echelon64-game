@@ -7980,6 +7980,123 @@ setInterval(function () {
     }, 60);
   });
 })();
+/* Section 113: Pro Case Opening & Skin Drop Roulette */
+(function () {
+  var caseDrops = [
+    { name: 'Имперский Рубин', rarity: 'RARE', color: '#3b82f6', chance: 40 },
+    { name: 'Биржевой Изумруд', rarity: 'EPIC', color: '#10b981', chance: 30 },
+    { name: 'Глубокий Сапфир', rarity: 'EPIC', color: '#6366f1', chance: 20 },
+    { name: 'Золото Суверена', rarity: 'LEGENDARY', color: '#d4af37', chance: 10 }
+  ];
+
+  function openSkinCase(currency, cost, count) {
+    if (currency === 'DEMO' && (Number(st.demo) || 0) < cost) {
+      AlertBus.notify('НЕДОСТАТОЧНО DEMO', 'Нужно ' + cost + ' DEMO для открытия кейса.', '#ef4444');
+      return;
+    }
+    if (currency === 'USDT' && (Number(st.usdt) || 0) < cost) {
+      AlertBus.notify('НЕДОСТАТОЧНО USDT', 'Нужно ' + cost + ' USDT для открытия Элитного кейса.', '#ef4444');
+      return;
+    }
+
+    if (currency === 'DEMO') st.demo = Number((st.demo - cost).toFixed(2));
+    else st.usdt = Number((st.usdt - cost).toFixed(2));
+    appendAuditLog('CASE_OPEN', -cost, currency, 'Открытие кейсов (' + count + ' шт.)');
+    saveEnterpriseLedger();
+    refreshTopHeader();
+
+    var wonItems = [];
+    for (var i = 0; i < count; i++) {
+      var roll = Math.random() * 100;
+      if (currency === 'USDT') roll = Math.min(99, roll + 25);
+      var acc = 0;
+      var picked = caseDrops.at(0);
+      for (var j = 0; j < caseDrops.length; j++) {
+        acc += caseDrops.at(j).chance;
+        if (roll <= acc) { picked = caseDrops.at(j); break; }
+      }
+      wonItems.push(picked);
+      if (!Array.isArray(st.unlockedSkins)) st.unlockedSkins = [];
+      if (st.unlockedSkins.indexOf(picked.name) === -1) st.unlockedSkins.push(picked.name);
+    }
+    saveEnterpriseLedger();
+
+    SoundFX.uiTap();
+    openTerminalModal(
+      '<div class="sec-hdr"><span>ОТКРЫТИЕ КЕЙСА 3D-АКТИВОВ</span><span class="mono gold-txt">DROP</span></div>' +
+      '<div id="case-spin-box" style="text-align:center;padding:24px 10px;font-size:16px;font-weight:800;color:#d4af37">ВРАЩЕНИЕ БАРАБАНА...</div>' +
+      '<button class="btn btn-gold" id="case-claim-btn" style="width:100%;padding:10px;font-size:11px;display:none">ЗАБРАТЬ В КОЛЛЕКЦИЮ</button>'
+    );
+
+    var ticks = 0;
+    var spinTimer = setInterval(function () {
+      ticks++;
+      var rnd = caseDrops.at(ticks % caseDrops.length);
+      var box = document.getElementById('case-spin-box');
+      if (box) {
+        box.style.color = rnd.color;
+        box.textContent = '◈ ' + rnd.name + ' (' + rnd.rarity + ')';
+      }
+      if (ticks >= 12) {
+        clearInterval(spinTimer);
+        SoundFX.fanfareWin();
+        var resHtml = wonItems.map(function (w) {
+          return '<div style="margin:6px 0;padding:8px;border:1px solid ' + w.color + ';border-radius:8px;color:' + w.color + '">' +
+            '<b>★ ' + w.name + '</b> <span class="mono" style="font-size:10px">[' + w.rarity + ']</span></div>';
+        }).join('');
+        if (box) box.innerHTML = '<div style="font-size:11px;color:#94a3b8;margin-bottom:6px">ВЫ ВЫБИЛИ:</div>' + resHtml;
+        var cBtn = document.getElementById('case-claim-btn');
+        if (cBtn) {
+          cBtn.style.display = 'block';
+          cBtn.onclick = closeTerminalModal;
+        }
+      }
+    }, 110);
+  }
+
+  setInterval(function () {
+    if (typeof st === 'undefined' || st.tab !== 'assets') return;
+    document.querySelectorAll('.card').forEach(function (c) {
+      var txt = c.textContent || '';
+      if (txt.indexOf('Протокол вероятностей синтеза') !== -1) {
+        c.style.display = 'none';
+      }
+      if (txt.indexOf('ЦЕНТР ВИЗУАЛИЗАЦИИ АКТИВОВ') !== -1 && c.dataset.caseUpgraded !== '1') {
+        c.dataset.caseUpgraded = '1';
+        c.style.display = 'block';
+        c.innerHTML =
+          '<div class="sec-hdr"><span>КЕЙСЫ 3D-СКИНОВ (ВЫБИВАНИЕ)</span><span class="mono gold-txt">DROP</span></div>' +
+          '<div class="muted-txt" style="font-size:11px;margin-bottom:10px">Открывайте кейсы, чтобы выбить редкие, эпические и легендарные 3D-скины шашек и шахмат в свою коллекцию:</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">' +
+            '<button class="btn btn-dark" id="open-case-1" style="padding:10px;font-size:10px">1 КЕЙС (60 DEMO)</button>' +
+            '<button class="btn btn-gold" id="open-case-10" style="padding:10px;font-size:10px">10 КЕЙСОВ (500 DEMO)</button>' +
+          '</div>' +
+          '<button class="btn btn-gold" id="open-case-usdt" style="width:100%;padding:10px;font-size:11px;background:linear-gradient(135deg,#10b981,#059669);color:#fff">ЭЛИТНЫЙ КЕЙС (2 USDT • ПОВЫШЕННЫЙ ШАНС)</button>';
+
+        document.getElementById('open-case-1').onclick = function () { openSkinCase('DEMO', 60, 1); };
+        document.getElementById('open-case-10').onclick = function () { openSkinCase('DEMO', 500, 10); };
+        document.getElementById('open-case-usdt').onclick = function () { openSkinCase('USDT', 2, 1); };
+      }
+    });
+
+    if (Array.isArray(st.unlockedSkins)) {
+      document.querySelectorAll('.row-item').forEach(function (row) {
+        var name = (row.querySelector('b') && row.querySelector('b').textContent.trim()) || '';
+        if (st.unlockedSkins.indexOf(name) !== -1) {
+          var b = row.querySelector('button:last-child');
+          if (b && b.textContent !== 'ВЫБРАНО') {
+            b.textContent = 'ЭКИПИРОВАТЬ';
+            b.className = 'btn btn-gold';
+            b.onclick = function () {
+              AlertBus.notify('СКИН НАДЕТ', 'Вы экипировали «' + name + '»!', '#10b981');
+              b.textContent = 'ВЫБРАНО';
+            };
+          }
+        }
+      });
+    }
+  }, 350);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
