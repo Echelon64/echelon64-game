@@ -7769,6 +7769,32 @@ function runDeepTranslator() {
 }
 
 setInterval(runDeepTranslator, 600);
+/* Section 108: Failsafe Real Clubs & Universal 6-Lang Dictionary */
+Object.assign(FullPhraseBook, {
+  'Конструктор позиций 3D': { EN: '3D Position Builder', ES: 'Constructor 3D', TR: '3D Pozisyon Kurucu', DE: '3D-Positionseditor', AR: 'منشئ المواقف 3D' },
+  'Расстановка фигур и проверка эндшпиля': { EN: 'Piece setup & endgame analysis', ES: 'Configuración y finales', TR: 'Taş dizilimi ve oyun sonu', DE: 'Figurenaufstellung & Endspiel', AR: 'إعداد القطع ونهاية اللعب' },
+  'СТУДИЯ': { EN: 'STUDIO', ES: 'ESTUDIO', TR: 'STÜDYO', DE: 'STUDIO', AR: 'الاستوديو' },
+  'Кодекс тактических приёмов': { EN: 'Tactical Patterns Codex', ES: 'Códice Táctico', TR: 'Taktik Kodeksi', DE: 'Taktik-Kodex', AR: 'دليل التكتيكات' },
+  'Справочник комбинаций FIDE и шашек': { EN: 'FIDE & draughts combinations guide', ES: 'Guía de combinaciones', TR: 'Kombinasyon rehberi', DE: 'Kombinationshandbuch', AR: 'دليل التوليفات' },
+  'КОДЕКС': { EN: 'CODEX', ES: 'CÓDICE', TR: 'KODEKS', DE: 'KODEX', AR: 'الدليل' },
+  'Дебютная база гроссмейстера': { EN: 'Grandmaster Opening Base', ES: 'Base de Aperturas GM', TR: 'Büyükusta Açılış Veritabanı', DE: 'Großmeister-Eröffnungsdatenbank', AR: 'قاعدة افتتاحيات الأستاذ الكبير' },
+  'Теория FIDE (ECO) и шашечных начал': { EN: 'FIDE (ECO) & draughts opening theory', ES: 'Teoría de aperturas ECO', TR: 'Açılış teorisi', DE: 'Eröffnungstheorie', AR: 'نظرية الافتتاحيات' },
+  'ОТКРЫТЬ': { EN: 'OPEN', ES: 'ABRIR', TR: 'AÇ', DE: 'ÖFFNEN', AR: 'فتح' },
+  'АКАДЕМИЯ ТАКТИКИ': { EN: 'TACTICS ACADEMY', ES: 'ACADEMIA TÁCTICA', TR: 'TAKTİK AKADEMİSİ', DE: 'TAKTIK-AKADEMIE', AR: 'أكاديمية التكتيك' },
+  'Линейный мат по 8-й горизонтали': { EN: 'Back-Rank Linear Mate', ES: 'Mate Lineal en la 8ª fila', TR: '8. Yatay Doğrusal Mat', DE: 'Grundreihenmatt', AR: 'كش مات الصف الأخير' },
+  'РЕШИТЬ НА 3D-ДОСКЕ': { EN: 'SOLVE ON 3D BOARD', ES: 'RESOLVER EN TABLERO 3D', TR: '3D TAHTADA ÇÖZ', DE: 'AUF 3D-BRETT LÖSEN', AR: 'حل على الرقعة 3D' }
+});
+
+setInterval(function () {
+  var bodyTxt = document.body.innerText || '';
+  if (bodyTxt.indexOf('Echelon Sovereign') !== -1 || bodyTxt.indexOf('Apex Grandmasters') !== -1) {
+    var sec = document.querySelector('.card');
+    if (sec && sec.parentElement && typeof RealEcosystem !== 'undefined') {
+      sec.parentElement.id = 'viewport';
+      RealEcosystem.renderRealClubs();
+    }
+  }
+}, 500);
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
