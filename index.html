@@ -9492,6 +9492,64 @@ setInterval(function () {
     }
   }, true);
 })();
+/* Section 133: Live Cloud Matchmaking Button, Micro-Stakes (1-50 USDT) & Clean Arena */
+(function () {
+  var lowStakes =;
+
+  window.setInterval(function () {
+    try {
+      var txt = document.body.innerText || '';
+      if (txt.indexOf('03. ОРДЕР НА МАТЧ') === -1 && txt.indexOf('03. ВЫБОР СТАВКИ') === -1) return;
+
+      document.querySelectorAll('button').forEach(function (b) {
+        var t = (b.textContent || '').trim();
+        if (t === 'СЧЁТ DEMO' || t.indexOf('% БАНКА') !== -1) b.style.display = 'none';
+        if (t === 'СЧЁТ USDT') { b.className = 'btn btn-gold'; b.style.width = '100%'; }
+      });
+
+      document.querySelectorAll('.card').forEach(function (c) {
+        if ((c.textContent || '').indexOf('БИРЖЕВОЙ СТАКАН СТОЛОВ') !== -1) c.style.display = 'none';
+      });
+
+      var stakeBtns = [];
+      document.querySelectorAll('button').forEach(function (b) {
+        if (/^\d+\s*USDT$/.test((b.textContent || '').trim())) stakeBtns.push(b);
+      });
+      if (stakeBtns.length >= 6 && !stakeBtns.at(0).dataset.microFixed) {
+        stakeBtns.slice(0, 6).forEach(function (b, idx) {
+          var val = lowStakes.at(idx);
+          b.dataset.microFixed = '1';
+          b.textContent = val + ' USDT';
+          b.onclick = function (e) {
+            e.stopImmediatePropagation();
+            if (typeof st !== 'undefined') st.stake = val;
+            stakeBtns.slice(0, 6).forEach(function (x) { x.className = 'btn btn-dark'; });
+            b.className = 'btn btn-gold';
+          };
+        });
+      }
+
+      document.querySelectorAll('button').forEach(function (b) {
+        var t = (b.textContent || '').trim();
+        if ((t === 'НАЙТИ СОПЕРНИКА' || t === 'ИГРАТЬ НА СТАВКУ') && b.dataset.livePvpReady !== '1') {
+          b.dataset.livePvpReady = '1';
+          b.onclick = function (e) {
+            e.stopImmediatePropagation();
+            var bet = Number(st && st.stake) || 1;
+            var bal = Number(st && st.usdt) || 0;
+            if (bal < bet) {
+              AlertBus.notify('НЕДОСТАТОЧНО USDT', 'Для ставки ' + bet + ' USDT пополните баланс в разделе КАССА.', '#ef4444');
+              return;
+            }
+            if (typeof CloudServer !== 'undefined') {
+              CloudServer.openLobby();
+            }
+          };
+        }
+      });
+    } catch (e) {}
+  }, 300);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
