@@ -9778,6 +9778,27 @@ window.setInterval(function () {
     }
   }, 300);
 })();
+      /* Section 138: Deep 52deg 3D Cylinder Perspective, Strict Box Tier Odds & 1200 ELO Reset */
+(function () {
+  if (typeof st !== 'undefined' && st.elo && Number(st.elo.all) < 1200 && (!st.stats || Number(st.stats.played) === 0)) {
+    st.elo.all = 1200;
+    if (typeof saveEnterpriseLedger === 'function') saveEnterpriseLedger();
+    if (typeof refreshTopHeader === 'function') refreshTopHeader();
+  }
+
+  var deep3d = document.createElement('style');
+  deep3d.textContent =
+    '.qc-chip {' +
+      'width: 48px !important; height: 48px !important;' +
+      'transform: perspective(110px) rotateX(52deg) !important;' +
+      'box-shadow: 0 10px 0 #1e293b, 0 13px 0 #090d16, 0 18px 18px rgba(0,0,0,0.95), inset 0 3px 6px rgba(255,255,255,0.65), inset 0 -5px 8px rgba(0,0,0,0.8) !important;' +
+    '}' +
+    '.qc-king {' +
+      'transform: perspective(110px) rotateX(52deg) translateY(-4px) !important;' +
+      'box-shadow: 0 7px 0 #475569, 0 11px 0 #d4af37, 0 17px 0 #78350f, 0 21px 0 #090d16, 0 26px 22px rgba(0,0,0,0.98), inset 0 4px 8px rgba(255,255,255,0.8) !important;' +
+    '}';
+  document.head.appendChild(deep3d);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
