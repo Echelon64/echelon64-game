@@ -7191,6 +7191,31 @@ setInterval(function () {
 loadEnterpriseLedger();
 refreshTopHeader();
 navigateTo('arena');
+  /* Section 98: Post-Boot Persistent UID & Dual-Balance Header */
+(function () {
+  var fixedUid = localStorage.getItem('ECHELON64_FIXED_UID');
+  if (fixedUid) {
+    st.uid = fixedUid;
+  } else if (st.uid) {
+    localStorage.setItem('ECHELON64_FIXED_UID', st.uid);
+  }
+  function renderDualHeader() {
+    var hdr = document.querySelector('header') || document.querySelector('.top-hdr') || document.body.firstElementChild;
+    if (!hdr) return;
+    var btns = hdr.querySelectorAll('button, .chip, .pill, div');
+    btns.forEach(function (el) {
+      if (el.children.length === 0 && el.textContent && el.textContent.indexOf('DEMO') !== -1 && el.textContent.length < 20) {
+        el.innerHTML = Math.floor(st.demo) + ' DEMO<br><span style="color:#10b981;font-size:10px">' + Number(st.usdt || 0).toFixed(2) + ' USDT</span>';
+      }
+    });
+  }
+  var _origRef98 = refreshTopHeader;
+  refreshTopHeader = function () {
+    _origRef98();
+    renderDualHeader();
+  };
+  renderDualHeader();
+})();
 
 var bootStep = 15;
 var bootTimer = setInterval(function () {
