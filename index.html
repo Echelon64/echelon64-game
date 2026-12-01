@@ -7045,14 +7045,14 @@ navigateTo = function (tabId) {
 };
   /* Section 96: Executive Admin & Treasury Approval Console */
 var AdminConsole = {
-  pin: '6464',
+  pin: '12011164',
 
   openAuth: function () {
     SoundFX.uiTap();
     openTerminalModal(
       '<div class="sec-hdr"><span>АДМИН-ТЕРМИНАЛ КАЗНАЧЕЙСТВА</span><span class="mono gold-txt">PIN</span></div>' +
       '<div class="muted-txt" style="font-size:11px;margin-bottom:8px">Введите пин-код администратора для управления депозитами USDT и столами:</div>' +
-      '<input class="inp-dark mono" id="adm-pin-inp" type="password" placeholder="Введите PIN (по умолчанию 6464)" style="margin-bottom:10px">' +
+      '<input class="inp-dark mono" id="adm-pin-inp" type="password" placeholder="Введите PIN" style="margin-bottom:10px">' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
         '<button class="btn btn-gold" id="adm-login-btn" style="padding:10px;font-size:11px">ВОЙТИ В ПАНЕЛЬ</button>' +
         '<button class="btn btn-dark" id="adm-cancel-btn" style="padding:10px;font-size:11px">ОТМЕНА</button>' +
@@ -7293,7 +7293,27 @@ CloudServer.openLobby = function () {
 };
 
 SecurityShield.init();
-  
+/* Section 101: Admin Brute-Force Guard */
+var _admFails = 0;
+var _origAuth101 = AdminConsole.openAuth;
+AdminConsole.openAuth = function () {
+  if (_admFails >= 3) {
+    AlertBus.notify('БЛОКИРОВКА БЕЗОПАСНОСТИ', 'Превышено число попыток ввода PIN. Подождите.', '#ef4444');
+    return;
+  }
+  _origAuth101.call(this);
+  var btn = document.getElementById('adm-login-btn');
+  if (!btn) return;
+  var prev = btn.onclick;
+  btn.onclick = function () {
+    var val = document.getElementById('adm-pin-inp').value;
+    if (val !== AdminConsole.pin) _admFails += 1;
+    else _admFails = 0;
+    if (prev) prev.call(this);
+  };
+};
+
+
 var bootStep = 15;
 var bootTimer = setInterval(function () {
   bootStep += 30;
