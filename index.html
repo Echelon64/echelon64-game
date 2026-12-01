@@ -6944,6 +6944,95 @@ CryptoPayGateway.renderDirectFallback = function (amt) {
     AlertBus.notify('ЗАЯВКА #' + reqId + ' ОТПРАВЛЕНА', 'Заявка на ' + amt + ' USDT зафиксирована на сервере. Средства поступят после проверки.', '#10b981');
   };
 };
+/* Section 94: Global Click Delegate & 6-Language Full UI Localization Engine */
+document.addEventListener('click', function (ev) {
+  var t = ev.target;
+  if (!t) return;
+  if (t.id === 'prf-cp-deposit' || (t.closest && t.closest('#prf-cp-deposit'))) {
+    ev.preventDefault();
+    if (typeof CryptoPayGateway !== 'undefined') CryptoPayGateway.openDepositModal();
+  }
+});
+
+var MultiLangEngine = {
+  langs: ['RU', 'EN', 'ES', 'TR', 'DE', 'AR'],
+  current: localStorage.getItem('ECHELON64_LANG_V2') || 'RU',
+  observer: null,
+
+  phrases: {
+    'АРЕНА': { EN: 'ARENA', ES: 'ARENA', TR: 'ARENA', DE: 'ARENA', AR: 'الساحة' },
+    'ТУРНИРЫ': { EN: 'TOURNAMENTS', ES: 'TORNEOS', TR: 'TURNUVALAR', DE: 'TURNIERE', AR: 'البطولات' },
+    'ЗАДАЧИ': { EN: 'PUZZLES', ES: 'TÁCTICAS', TR: 'BULMACALAR', DE: 'AUFGABEN', AR: 'الألغاز' },
+    'АКТИВЫ': { EN: 'ASSETS', ES: 'ACTIVOS', TR: 'VARLIKLAR', DE: 'ASSETS', AR: 'الأصول' },
+    'КЛУБЫ': { EN: 'CLUBS', ES: 'CLUBES', TR: 'KULÜPLER', DE: 'CLUBS', AR: 'الأندية' },
+    'ПРОФИЛЬ': { EN: 'PROFILE', ES: 'PERFIL', TR: 'PROFİL', DE: 'PROFIL', AR: 'الملف' },
+    'Пополнение баланса USDT': { EN: 'USDT Balance Deposit', ES: 'Depósito de Saldo USDT', TR: 'USDT Bakiye Yatırma', DE: 'USDT-Guthaben einzahlen', AR: 'إيداع رصيد USDT' },
+    'Мгновенный платёжный шлюз @CryptoBot': { EN: 'Instant @CryptoBot Payment Gateway', ES: 'Pasarela instantánea @CryptoBot', TR: 'Anında @CryptoBot Ödeme Ağ Geçidi', DE: 'Sofortiges @CryptoBot Zahlungsgateway', AR: 'بوابة دفع @CryptoBot الفورية' },
+    'ПОПОЛНИТЬ': { EN: 'DEPOSIT', ES: 'DEPOSITAR', TR: 'YATIR', DE: 'EINZAHLEN', AR: 'إيداع' },
+    'Язык интерфейса': { EN: 'Interface Language', ES: 'Idioma de la interfaz', TR: 'Arayüz Dili', DE: 'Oberflächensprache', AR: 'لغة الواجهة' },
+    'Переключение между русским и английским': { EN: 'Select global terminal language (6 languages)', ES: 'Seleccionar idioma del terminal (6 idiomas)', TR: 'Terminal dilini seçin (6 dil)', DE: 'Terminalsprache wählen (6 Sprachen)', AR: 'اختر لغة المنصة (6 لغات)' },
+    'РЕЙТИНГОВЫЙ ДИВИЗИОН': { EN: 'RATING DIVISION', ES: 'DIVISIÓN DE RATING', TR: 'DERECE BÖLÜMÜ', DE: 'WERTUNGSLIGA', AR: 'قسم التصنيف' },
+    'УРОВЕНЬ II': { EN: 'TIER II', ES: 'NIVEL II', TR: 'SEVİYE II', DE: 'STUFE II', AR: 'المستوى الثاني' },
+    'Тактический мастер': { EN: 'Tactical Master', ES: 'Maestro Táctico', TR: 'Taktik Ustası', DE: 'Taktik-Meister', AR: 'خبير تكتيكي' },
+    'ДИНАМИКА РЕЙТИНГА ELO': { EN: 'ELO PERFORMANCE CHART', ES: 'GRÁFICO DE RENDIMIENTO ELO', TR: 'ELO PERFORMANS GRAFİĞİ', DE: 'ELO-LEISTUNGSDIAGRAMM', AR: 'مخطط أداء ELO' },
+    'VIP-СТАТУС И РЕЙКБЕК': { EN: 'VIP STATUS & RAKEBACK', ES: 'ESTADO VIP Y RAKEBACK', TR: 'VIP DURUMU VE RAKEBACK', DE: 'VIP-STATUS & RAKEBACK', AR: 'حالة VIP والاسترداد' },
+    'БРОНЗА': { EN: 'BRONZE', ES: 'BRONCE', TR: 'BRONZ', DE: 'BRONZE', AR: 'برونزي' },
+    'Бронзовый партнёр': { EN: 'Bronze Associate', ES: 'Asociado Bronce', TR: 'Bronz Ortak', DE: 'Bronze-Partner', AR: 'شريك برونزي' },
+    'ЗАБРАТЬ': { EN: 'CLAIM', ES: 'RECLAMAR', TR: 'AL', DE: 'ABHOLEN', AR: 'استلام' },
+    'ЖИВЫЕ СТОЛЫ': { EN: 'LIVE TABLES', ES: 'MESAS EN VIVO', TR: 'CANLI MASALAR', DE: 'LIVE-TISCHE', AR: 'طاولات مباشرة' },
+    'ОБЛАЧНАЯ АРЕНА PVP': { EN: 'CLOUD PVP ARENA', ES: 'ARENA PVP EN LA NUBE', TR: 'BULUT PVP ARENASI', DE: 'CLOUD-PVP-ARENA', AR: 'ساحة PvP السحابية' },
+    'ЗВУК ВКЛ': { EN: 'SOUND ON', ES: 'SONIDO ON', TR: 'SES AÇIK', DE: 'TON AN', AR: 'الصوت مفعل' },
+    'ЗВУК ВЫКЛ': { EN: 'SOUND OFF', ES: 'SONIDO OFF', TR: 'SES KAPALI', DE: 'TON AUS', AR: 'الصوت مغلق' },
+    'ИИ-СТОЛ': { EN: 'AI DESK', ES: 'MESA IA', TR: 'YZ MASASI', DE: 'KI-TISCH', AR: 'طاولة الذكاء' },
+    'ВАША РЕФЕРАЛЬНАЯ ССЫЛКА': { EN: 'YOUR REFERRAL LINK', ES: 'TU ENLACE DE REFERIDO', TR: 'REFERANS BAĞLANTINIZ', DE: 'IHR EMPFEHLUNGSLINK', AR: 'رابط الإحالة الخاص بك' },
+    'СКОПИРОВАТЬ ССЫЛКУ ПРИГЛАШЕНИЯ': { EN: 'COPY INVITE LINK', ES: 'COPIAR ENLACE DE INVITACIÓN', TR: 'DAVET BAĞLANTISINI KOPYALA', DE: 'EINLADUNGSLINK KOPIEREN', AR: 'نسخ رابط الدعوة' },
+    'ИНСТРУМЕНТЫ И ДИАГНОСТИКА ТЕРМИНАЛА ▾': { EN: 'TERMINAL TOOLS & DIAGNOSTICS ▾', ES: 'HERRAMIENTAS Y DIAGNÓSTICO ▾', TR: 'TERMİNAL ARAÇLARI VE TANILAMA ▾', DE: 'TERMINAL-TOOLS & DIAGNOSE ▾', AR: 'أدوات وتشخيص المنصة ▾' },
+    'ВЫСТАВИТЬ СЧЁТ USDT': { EN: 'CREATE USDT INVOICE', ES: 'CREAR FACTURA USDT', TR: 'USDT FATURASI OLUŞTUR', DE: 'USDT-RECHNUNG ERSTELLEN', AR: 'إنشاء فاتورة USDT' },
+    'ЗАКРЫТЬ': { EN: 'CLOSE', ES: 'CERRAR', TR: 'KAPAT', DE: 'SCHLIESSEN', AR: 'إغلاق' }
+  },
+
+  nextLang: function () {
+    var idx = this.langs.indexOf(this.current);
+    this.current = this.langs[(idx + 1) % this.langs.length];
+    localStorage.setItem('ECHELON64_LANG_V2', this.current);
+    SoundFX.uiTap();
+    navigateTo(st.tab || 'profile');
+  },
+
+  translateDOM: function () {
+    var lang = this.current;
+    var btn = document.getElementById('prf-lang-btn');
+    if (btn) btn.textContent = lang + ' ↻';
+    if (lang === 'RU') return;
+
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      var raw = node.nodeValue;
+      if (!raw) continue;
+      var trimmed = raw.trim();
+      if (trimmed && this.phrases[trimmed] && this.phrases[trimmed][lang]) {
+        node.nodeValue = raw.replace(trimmed, this.phrases[trimmed][lang]);
+      }
+    }
+  },
+
+  init: function () {
+    this.translateDOM();
+    if (typeof MutationObserver !== 'undefined') {
+      this.observer = new MutationObserver(function () {
+        MultiLangEngine.translateDOM();
+      });
+      this.observer.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+};
+
+LangManager.toggle = function () {
+  MultiLangEngine.nextLang();
+};
+
+MultiLangEngine.init();
   
 loadEnterpriseLedger();
 refreshTopHeader();
