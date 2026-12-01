@@ -10508,6 +10508,37 @@ document.addEventListener('click', function (e) {
     }
   }, false);
 })();
+  /* Section 153: Permanent Kill-Switch for DEMO Buttons on Time Control Switch */
+(function () {
+  var killDemoCss = document.createElement('style');
+  killDemoCss.textContent =
+    'button[data-cur="DEMO"], #btn-cur-demo { display: none !important; }';
+  document.head.appendChild(killDemoCss);
+
+  function scrubDemoNow() {
+    if (typeof st !== 'undefined') st.currency = 'USDT';
+    document.querySelectorAll('button').forEach(function (b) {
+      var t = (b.textContent || '').trim();
+      if (t === 'СЧЁТ DEMO' || t.indexOf('% БАНКА') !== -1) {
+        b.style.setProperty('display', 'none', 'important');
+      }
+      if (t === 'СЧЁТ USDT') {
+        b.className = 'btn btn-gold';
+        b.style.width = '100%';
+        b.style.gridColumn = '1 / -1';
+      }
+      if (t.indexOf('DEMO') !== -1) {
+        b.textContent = t.split('DEMO').join('USDT');
+      }
+    });
+  }
+
+  document.addEventListener('click', function () {
+    scrubDemoNow();
+    setTimeout(scrubDemoNow, 0);
+    setTimeout(scrubDemoNow, 40);
+  }, true);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
