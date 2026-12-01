@@ -8802,7 +8802,75 @@ setInterval(function () {
     }
   }, 300);
 })();
+/* Section 125: Loud Punchy SoundFX & Ultra-Clean Tables / Cashier Screens */
+(function () {
+  if (typeof SoundFX !== 'undefined') {
+    SoundFX.playTone = function (freq, dur, type) {
+      if (typeof st !== 'undefined' && st.sound === false) return;
+      try {
+        var ctx = SoundFX.ctx || new (window.AudioContext || window.webkitAudioContext)();
+        SoundFX.ctx = ctx;
+        if (ctx.state === 'suspended') ctx.resume();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = type || 'triangle';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.65, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + (dur || 0.14));
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + (dur || 0.14));
+      } catch (e) {}
+    };
+    SoundFX.uiTap = function () { SoundFX.playTone(520, 0.08, 'triangle'); };
+    SoundFX.movePiece = function () { SoundFX.playTone(210, 0.12, 'sine'); };
+    SoundFX.fanfareWin = function () {
+      SoundFX.playTone(523, 0.15, 'triangle');
+      setTimeout(function () { SoundFX.playTone(659, 0.15, 'triangle'); }, 140);
+      setTimeout(function () { SoundFX.playTone(784, 0.28, 'triangle'); }, 280);
+    };
+  }
 
+  setInterval(function () {
+    var txt = document.body.innerText || '';
+    if (txt.indexOf('01. ВЫБОР ДИСЦИПЛИНЫ') !== -1) {
+      document.querySelectorAll('.card').forEach(function (c) {
+        var ct = c.textContent || '';
+        if (ct.indexOf('Strategist') !== -1 || ct.indexOf('USR-') !== -1) {
+          c.style.display = 'none';
+        }
+      });
+    }
+
+    if (txt.indexOf('КАССА') !== -1 && (txt.indexOf('ВЫПИСКА') !== -1 || txt.indexOf('МАТРИЦА ЭФФЕКТИВНОСТИ') !== -1 || txt.indexOf('ОТОБРАЖЕНИЕ 3D-ДОСКИ') !== -1)) {
+      var cCard = document.querySelector('.card');
+      if (cCard && cCard.parentElement) {
+        cCard.parentElement.innerHTML =
+          '<div id="clean-cashier-root" class="card card-vip">' +
+            '<div class="sec-hdr"><span>ВАШ БАЛАНС</span><span class="mono profit-txt">USDT</span></div>' +
+            '<div style="font-size:28px;font-weight:900;color:#10b981;margin:10px 0">' + Number(st.usdt || 0).toFixed(2) + ' USDT</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">' +
+              '<button class="btn btn-gold" id="cc-dep-2" style="padding:12px;font-size:11px">ПОПОЛНИТЬ</button>' +
+              '<button class="btn btn-dark" id="cc-wd-2" style="padding:12px;font-size:11px">ВЫВЕСТИ</button>' +
+            '</div>' +
+          '</div>' +
+          '<button class="btn btn-dark" id="cc-adm-2" style="width:100%;padding:10px;font-size:10px;opacity:0.55;margin-top:8px">АДМИН (PIN)</button>';
+
+        document.getElementById('cc-dep-2').onclick = function () {
+          if (typeof CryptoPayGateway !== 'undefined') CryptoPayGateway.createInvoice(10);
+        };
+        document.getElementById('cc-wd-2').onclick = function () {
+          if (typeof WithdrawSystem !== 'undefined') WithdrawSystem.openModal();
+        };
+        document.getElementById('cc-adm-2').onclick = function () {
+          if (typeof AdminConsole !== 'undefined') AdminConsole.openAuth();
+        };
+      }
+    }
+  }, 250);
+})();
+  
 var bootStep = 15;
 var bootTimer = setInterval(function () {
   bootStep += 30;
