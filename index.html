@@ -6584,6 +6584,164 @@ MatchEngine.settle = function (isVictory, reasonText) {
   CloudSync.stop();
   _origSettleSync.call(this, isVictory, reasonText);
 };
+/* Section 89: Cloud Match Settlement & Escrow Arbiter */
+var CloudArbiter = {
+  settledRoomId: '',
+
+  broadcastFinish: function (rid, winnerId, reason) {
+    if (!rid || this.settledRoomId === rid) return;
+    this.settledRoomId = rid;
+    fetch(CloudServer.dbUrl + '/rooms/' + rid + '.json', {
+      method: 'PATCH',
+      body: JSON.stringify({
+        status: 'FINISHED',
+        winnerNode: winnerId,
+        winReason: reason || 'Победа в сетевом матче'
+      })
+    });
+    setTimeout(function () {
+      fetch(CloudServer.dbUrl + '/rooms/' + rid + '.json', { method: 'DELETE' });
+    }, 4000);
+  }
+};
+
+var _origPullWithArbiter = CloudSync.pullState;
+CloudSync.pullState = function () {
+  if (!this.roomId || !MatchEngine.active) return;
+  var curRid = this.roomId;
+  fetch(CloudServer.dbUrl + '/rooms/' + curRid + '.json')
+    .then(function (r) { return r.json(); })
+    .then(function (rm) {
+      if (!rm || !MatchEngine.active) return;
+      if (rm.status === 'FINISHED' && CloudArbiter.settledRoomId !== curRid) {
+        CloudArbiter.settledRoomId = curRid;
+        var iWon = rm.winnerNode === CloudServer.nodeId;
+        CloudSync.roomId = '';
+        if (CloudSync.timer) clearInterval(CloudSync.timer);
+        MatchEngine.settle(iWon, rm.winReason || (iWon ? 'Соперник признал поражение' : 'Победа соперника'));
+        return;
+      }
+      _origPullWithArbiter.call(CloudSync);
+    });
+};
+
+var _origSettleArbiter = MatchEngine.settle;
+MatchEngine.settle = function (isVictory, reasonText) {
+  var rid = CloudSync.roomId;
+  if (rid && CloudArbiter.settledRoomId !== rid) {
+    var winNode = isVictory ? CloudServer.nodeId : 'OPPONENT_NODE';
+    CloudArbiter.broadcastFinish(rid, winNode, reasonText);
+  }
+  if (CloudSync.timer) clearInterval(CloudSync.timer);
+  CloudSync.timer = null;
+  CloudSync.roomId = '';
+  _origSettleArbiter.call(this, isVictory, reasonText);
+};
+/* Section 90: Executive UI Polish & Profile Drawer Consolidation */
+var UIPolish = {
+  toolsExpanded: false,
+
+  applyCleanProfile: function () {
+    if (st.tab !== 'profile') return;
+    var vp = document.getElementById('viewport');
+    if (!vp) return;
+    var cards = vp.querySelectorAll('.card');
+    if (cards.length <= 5) return;
+
+    var drawerId = 'prf-tools-drawer';
+    if (document.getElementById(drawerId)) return;
+
+    var toggleBtn = document.createElement('button');
+    toggleBtn.className = 'btn btn-dark';
+    toggleBtn.style.cssText = 'width:100%;padding:11px;font-size:11px;margin-bottom:10px;border:1px solid var(--border-gold);color:var(--gold-primary)';
+    toggleBtn.textContent = 'ИНСТРУМЕНТЫ И ДИАГНОСТИКА ТЕРМИНАЛА ▾';
+
+    var drawer = document.createElement('div');
+    drawer.id = drawerId;
+    drawer.style.display = this.toolsExpanded ? 'block' : 'none';
+
+    var idx = 0;
+    cards.forEach(function (c) {
+      idx += 1;
+      if (idx > 5) {
+        drawer.appendChild(c);
+      }
+    });
+
+    vp.appendChild(toggleBtn);
+    vp.appendChild(drawer);
+
+    toggleBtn.onclick = function () {
+      UIPolish.toolsExpanded = !UIPolish.toolsExpanded;
+      drawer.style.display = UIPolish.toolsExpanded ? 'block' : 'none';
+      toggleBtn.textContent = UIPolish.toolsExpanded
+        ? 'СКРЫТЬ ИНСТРУМЕНТЫ ТЕРМИНАЛА ▴'
+        : 'ИНСТРУМЕНТЫ И ДИАГНОСТИКА ТЕРМИНАЛА ▾';
+      SoundFX.uiTap();
+    };
+  }
+};
+
+var _origNavPolish = navigateTo;
+navigateTo = function (tabId) {
+  _origNavPolish(tabId);
+  UIPolish.applyCleanProfile();
+};
+/* Section 91: Cloud Referral Attribution & Viral Invite Engine */
+var ReferralSystem = {
+  init: function () {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var refCode = sanitizeInput(params.get('ref') || '', 18);
+      if (refCode && refCode !== st.uid && !localStorage.getItem('ECHELON64_REF_BOUND')) {
+        localStorage.setItem('ECHELON64_REF_BOUND', refCode);
+        st.demo += 150;
+        appendAuditLog('BONUS', 150, 'DEMO', 'Приветственный бонус по приглашению ' + refCode);
+        saveEnterpriseLedger();
+        fetch(CloudServer.dbUrl + '/referrals/' + refCode + '/' + st.uid + '.json', {
+          method: 'PUT',
+          body: JSON.stringify({ invitedUid: st.uid, name: st.name, ts: Date.now() })
+        });
+        setTimeout(function () {
+          AlertBus.notify('ПРИГЛАШЕНИЕ АКТИВИРОВАНО', 'Вы перешли по ссылке ' + refCode + '. Начислено +150 DEMO!', '#10b981');
+        }, 1200);
+      }
+    } catch (e) {}
+  },
+
+  getMyLink: function () {
+    return window.location.origin + window.location.pathname + '?ref=' + encodeURIComponent(st.uid);
+  }
+};
+
+var _origProfRef = ProfileTerminal.renderView;
+ProfileTerminal.renderView = function () {
+  var myUrl = ReferralSystem.getMyLink();
+  var refBox = '<div class="card card-vip">' +
+    '<div class="sec-hdr"><span>ВАША РЕФЕРАЛЬНАЯ ССЫЛКА</span><span class="mono gold-txt">+150 DEMO</span></div>' +
+    '<div class="muted-txt" style="font-size:10px;margin-bottom:6px">Делитесь ссылкой с друзьями — каждый приглашённый получает стартовый бонус, а ваша статистика фиксируется в облаке:</div>' +
+    '<input class="inp-dark mono" id="ref-url-inp" readonly value="' + myUrl + '" style="font-size:10px;color:#d4af37;margin-bottom:8px">' +
+    '<button class="btn btn-gold" style="width:100%;padding:9px;font-size:11px" id="ref-copy-btn">СКОПИРОВАТЬ ССЫЛКУ ПРИГЛАШЕНИЯ</button>' +
+  '</div>';
+  return _origProfRef.call(this) + refBox;
+};
+
+var _origBindProfRef = ProfileTerminal.bindView;
+ProfileTerminal.bindView = function () {
+  _origBindProfRef.call(this);
+  var btn = document.getElementById('ref-copy-btn');
+  if (btn) {
+    btn.onclick = function () {
+      var inp = document.getElementById('ref-url-inp');
+      if (inp) inp.select();
+      if (navigator.clipboard && inp) navigator.clipboard.writeText(inp.value);
+      SoundFX.uiTap();
+      AlertBus.notify('ССЫЛКА СКОПИРОВАНА', 'Отправьте её другу в Telegram или мессенджер!', '#10b981');
+    };
+  }
+};
+
+ReferralSystem.init();
   
 loadEnterpriseLedger();
 refreshTopHeader();
