@@ -10577,6 +10577,60 @@ window.setInterval(function () {
   });
   obs.observe(document.body, { childList: true, subtree: true });
 })();
+  /* Section 156: Force Checkers Board on Join & Hide Hints / Eval / Notation */
+(function () {
+  var hideMatchNoise = document.createElement('style');
+  hideMatchNoise.textContent =
+    'button[id*="hint"], .eval-bar, #eval-box { display: none !important; }';
+  document.head.appendChild(hideMatchNoise);
+
+  function cleanMatchScreen() {
+    document.querySelectorAll('button').forEach(function (b) {
+      if ((b.textContent || '').trim().indexOf('ПОДСКАЗКА') !== -1) {
+        b.style.setProperty('display', 'none', 'important');
+      }
+    });
+    document.querySelectorAll('.card, div').forEach(function (el) {
+      var t = (el.textContent || '').trim();
+      if (el.children.length > 0 && t.indexOf('EVALUATION') !== -1 && t.indexOf('Контроль центра') !== -1 && t.length < 150) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+      if (el.classList && el.classList.contains('card') && t.indexOf('НОТАЦИЯ ПАРТИИ') !== -1 && t.length < 250) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+
+  var matchObs = new MutationObserver(cleanMatchScreen);
+  matchObs.observe(document.body, { childList: true, subtree: true });
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    var txt = (b.textContent || '').trim();
+    if (txt === 'ИГРАТЬ') {
+      var row = b.closest('.row-item, div');
+      var rowTxt = row ? row.textContent : '';
+      var isChess = rowTxt.indexOf('Шахматы') !== -1;
+      var targetGame = isChess ? 'chess' : 'checkers';
+
+      if (typeof st !== 'undefined') {
+        st.game = targetGame;
+        st.discipline = targetGame;
+        st.mode = targetGame;
+        st.type = targetGame;
+        st.variant = targetGame;
+        if (st.match) st.match.discipline = targetGame;
+      }
+
+      setTimeout(function () {
+        if (typeof initBoardState === 'function') initBoardState();
+        if (typeof renderBoard === 'function') renderBoard();
+        cleanMatchScreen();
+      }, 150);
+    }
+  }, true);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
