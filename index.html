@@ -10307,6 +10307,52 @@ window.setInterval(function () {
     '.qc-chip::before, .qc-chip::after { display: none !important; }';
   document.head.appendChild(noPlatCss);
 })();
+  /* Section 147: Instant 0ms Tab Override (No Old Screen Flash) */
+(function () {
+  function drawCleanCashier() {
+    var first = document.querySelector('.card');
+    if (!first || !first.parentElement || document.getElementById('clean-cashier-root')) return;
+    first.parentElement.innerHTML =
+      '<div id="clean-cashier-root" class="card card-vip">' +
+        '<div class="sec-hdr"><span>ВАШ БАЛАНС</span><span class="mono profit-txt">USDT</span></div>' +
+        '<div style="font-size:28px;font-weight:900;color:#10b981;margin:10px 0">' + Number(typeof st !== 'undefined' ? st.usdt : 0).toFixed(2) + ' USDT</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">' +
+          '<button class="btn btn-gold" id="cc-dep-fast" style="padding:12px;font-size:11px">ПОПОЛНИТЬ</button>' +
+          '<button class="btn btn-dark" id="cc-wd-fast" style="padding:12px;font-size:11px">ВЫВЕСТИ</button>' +
+        '</div>' +
+      '</div>' +
+      '<button class="btn btn-dark" id="cc-adm-fast" style="width:100%;padding:10px;font-size:10px;opacity:0.55;margin-top:8px">АДМИН (PIN)</button>';
+
+    document.getElementById('cc-wd-fast').onclick = function () {
+      if (typeof WithdrawSystem !== 'undefined') WithdrawSystem.openModal();
+    };
+    document.getElementById('cc-adm-fast').onclick = function () {
+      if (typeof AdminConsole !== 'undefined') AdminConsole.openAuth();
+    };
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('nav button') : null;
+    if (!b) return;
+    var t = (b.textContent || '').trim();
+    if (t === 'КАССА') {
+      setTimeout(drawCleanCashier, 0);
+    }
+    if (t === 'НАБОРЫ') {
+      setTimeout(function () {
+        var r = document.getElementById('qc-sets-root');
+        if (!r && typeof navigateTo === 'function') {
+          var first = document.querySelector('.card');
+          if (first && first.parentElement) first.parentElement.style.opacity = '0.01';
+          setTimeout(function () {
+            var f2 = document.querySelector('.card');
+            if (f2 && f2.parentElement) f2.parentElement.style.opacity = '1';
+          }, 90);
+        }
+      }, 0);
+    }
+  }, false);
+})();
 
 var bootStep = 15;
 var bootTimer = setInterval(function () {
