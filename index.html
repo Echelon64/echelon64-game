@@ -7169,6 +7169,24 @@ document.addEventListener('click', function (ev) {
 setInterval(function () {
   if (typeof st !== 'undefined' && st.uid) AdminConsole.claimApprovedForMe();
 }, 5000);
+/* Section 97: Persistent UID & Dual-Balance Header Display */
+(function () {
+  var savedUid = localStorage.getItem('ECHELON64_MASTER_UID');
+  if (savedUid) {
+    st.uid = savedUid;
+  } else if (st.uid) {
+    localStorage.setItem('ECHELON64_MASTER_UID', st.uid);
+  }
+  var _origHdr97 = refreshTopHeader;
+  refreshTopHeader = function () {
+    _origHdr97();
+    var balBtn = document.getElementById('hdr-bal-btn') || document.querySelector('.top-hdr button:last-child');
+    if (balBtn && typeof st !== 'undefined') {
+      balBtn.innerHTML = '<div>' + Math.floor(st.demo) + ' DEMO</div><div style="color:#10b981;font-size:10px">' + Number(st.usdt || 0).toFixed(2) + ' USDT</div>';
+    }
+  };
+  refreshTopHeader();
+})();
   
 loadEnterpriseLedger();
 refreshTopHeader();
