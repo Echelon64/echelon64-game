@@ -10316,49 +10316,51 @@ window.setInterval(function () {
     return cv.toDataURL('image/png');
   }
 
-  var catalog = Array.of(
-    { id: 'obsidian', title: 'Чёрный Обсидиан', sub: 'Глянцевый камень и серебро', bg: 'radial-gradient(circle at 30% 25%, #475569, #090d16)', king: false, img: buildChipPng('#94a3b8', '#1e293b', '#e2e8f0', false) },
-    { id: 'ruby', title: 'Имперский Рубин', sub: 'Глубокий гранат и золото', bg: 'radial-gradient(circle at 30% 25%, #ef4444, #450a0a)', king: false, img: buildChipPng('#fca5a5', '#991b1b', '#fecaca', false) },
-    { id: 'emerald', title: 'Изумрудный Нефрит', sub: 'Полированный малахит', bg: 'radial-gradient(circle at 30% 25%, #10b981, #022c22)', king: false, img: buildChipPng('#6ee7b7', '#065f46', '#a7f3d0', false) },
-    { id: 'gold24', title: 'Золотой Слиток 24K', sub: 'Литое золото высокой пробы', bg: 'radial-gradient(circle at 30% 25%, #fde047, #713f12)', king: false, img: buildChipPng('#fef08a', '#a16207', '#fef9c3', false) },
-    { id: 'king_plat', title: 'Дамка: Платиновый Венец', sub: 'Объёмная 3D-дамка с рельефом', bg: '', king: true, img: buildChipPng('#e2e8f0', '#334155', '#ffffff', true) },
-    { id: 'king_gold', title: 'Дамка: Корона Суверена', sub: 'Золотая 3D-дамка с гравировкой', bg: '', king: true, img: buildChipPng('#fde047', '#78350f', '#fef9c3', true) }
-  );
+  /* Section 144A: Instant Sets Render & Crisp 3D Icons */
+window.EchelonCatalog = Array.of(
+  { id: 'obsidian', title: 'Чёрный Обсидиан', sub: 'Глянцевый камень и серебро', bg: 'radial-gradient(circle at 30% 25%, #475569, #090d16)', king: false },
+  { id: 'ruby', title: 'Имперский Рубин', sub: 'Глубокий гранат и золото', bg: 'radial-gradient(circle at 30% 25%, #ef4444, #450a0a)', king: false },
+  { id: 'emerald', title: 'Изумрудный Нефрит', sub: 'Полированный малахит', bg: 'radial-gradient(circle at 30% 25%, #10b981, #022c22)', king: false },
+  { id: 'gold24', title: 'Золотой Слиток 24K', sub: 'Литое золото высокой пробы', bg: 'radial-gradient(circle at 30% 25%, #fde047, #713f12)', king: false },
+  { id: 'king_plat', title: 'Дамка: Платиновый Венец', sub: 'Объёмная 3D-дамка с рельефом', bg: '', king: true },
+  { id: 'king_gold', title: 'Дамка: Корона Суверена', sub: 'Золотая 3D-дамка с гравировкой', bg: '', king: true }
+);
 
-  function spinPinpointBox(price, isPrem) {
-    if (Number(st.usdt || 0) < price) {
-      AlertBus.notify('ПОПОЛНИТЕ USDT', 'Нужно ' + price + '.00 USDT в разделе КАССА.', '#ef4444');
-      return;
+window.get3DChipUrl = function (idx) {
+  var chips = document.querySelectorAll('.qc-chip');
+  if (chips.length > idx) {
+    var bg = chips.item(idx).style.backgroundImage || '';
+    if (bg.indexOf('data:image') !== -1) {
+      return bg.slice(bg.indexOf('data:image'), bg.lastIndexOf(')'));
     }
-    st.usdt = Number((st.usdt - price).toFixed(2));
-    saveEnterpriseLedger(); refreshTopHeader();
-
-    var pool = isPrem ? catalog.slice(3) : catalog.slice(0, 3);
-    var win = pool.at(Math.floor(Math.random() * pool.length));
-    var strip = Array.of();
-    for (var i = 0; i < 30; i++) strip.push(i === 23 ? win : pool.at(Math.floor(Math.random() * pool.length)));
-
-    var cards = strip.map(function (it) {
-      return '<div style="width:104px;min-width:104px;height:112px;background:#0b0f19;border:1px solid rgba(212,175,55,0.28);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;flex-shrink:0">' +
-/* Section 144: Roulette Card Icons & Exact Center Fix */
-window.setInterval(function () {
-  var tape = document.getElementById('ex-tape');
-  if (!tape || tape.dataset.ok === '1') return;
-  tape.dataset.ok = '1';
-  tape.style.padding = '7px 0';
-  var shift = (23 * 112) + 52 - ((tape.parentElement.offsetWidth || 280) / 2);
-  tape.style.transform = 'translateX(-' + shift + 'px)';
-  var imgs = Array.of();
-  document.querySelectorAll('.qc-chip').forEach(function (c) {
-    var m = (c.style.backgroundImage || '').match(/data:image\/png;base64,[^"')]+/);
-    if (m) imgs.push(m.at(0));
-  });
-  if (imgs.length > 0) {
-    tape.querySelectorAll('div > div:first-child').forEach(function (box, i) {
-      box.innerHTML = '<img src="' + imgs.at(i % imgs.length) + '" style="width:52px;height:52px;object-fit:contain">';
-    });
   }
-}, 150);
+  return '';
+};
+  /* Section 144B: Pinpoint Roulette Alignment & Zero-Flash Tab Switch */
+(function () {
+  window.setInterval(function () {
+    var tape = document.getElementById('ex-tape');
+    if (tape && tape.dataset.ppDone !== '1') {
+      tape.dataset.ppDone = '1';
+      tape.style.padding = '7px 0';
+      var shift = (23 * 112) + 52 - ((tape.parentElement.offsetWidth || 280) / 2);
+      tape.style.transform = 'translateX(-' + shift + 'px)';
+      tape.querySelectorAll('div > div:first-child').forEach(function (box, i) {
+        var u = window.get3DChipUrl(i % 6);
+        if (u) box.innerHTML = '<img src="' + u + '" style="width:52px;height:52px;object-fit:contain">';
+      });
+    }
+  }, 120);
+
+  document.addEventListener('click', function (e) {
+    var navBtn = e.target && e.target.closest ? e.target.closest('nav button') : null;
+    if (navBtn && (navBtn.textContent || '').trim() === 'НАБОРЫ') {
+      var oldRoot = document.getElementById('qc-sets-root');
+      if (oldRoot) oldRoot.style.opacity = '1';
+    }
+  }, true);
+})();
+
 
 
 var bootStep = 15;
