@@ -10108,6 +10108,60 @@ window.setInterval(function () {
     } catch (e) {}
   }, 250);
 })();
+  /* Section 142: Direct Cloud Room Creation Override (Fix СОЗДАТЬ СТОЛ Button) */
+(function () {
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    if ((b.textContent || '').trim() === 'СОЗДАТЬ СТОЛ') {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+
+      var stake = Number(typeof st !== 'undefined' && st.stake) || 1;
+      var bal = Number(typeof st !== 'undefined' && st.usdt) || 0;
+      if (bal < stake) {
+        if (typeof AlertBus !== 'undefined') {
+          AlertBus.notify('НЕДОСТАТОЧНО USDT', 'На балансе меньше ' + stake + ' USDT.', '#ef4444');
+        }
+        return;
+      }
+
+      st.usdt = Math.round((bal - stake) * 100) / 100;
+      st.currency = 'USDT';
+      window._pendingBetUsdt = stake;
+      if (typeof saveEnterpriseLedger === 'function') saveEnterpriseLedger();
+      if (typeof refreshTopHeader === 'function') refreshTopHeader();
+      if (typeof closeTerminalModal === 'function') closeTerminalModal();
+
+      var rid = 'RM_' + Date.now().toString(36).toUpperCase();
+      var disc = (st.discipline || 'checkers');
+      if (typeof CloudServer !== 'undefined') {
+        CloudServer.activeRoomId = rid;
+        fetch(CloudServer.dbUrl + '/rooms/' + rid + '.json', {
+          method: 'PUT',
+          body: JSON.stringify({
+            id: rid,
+            hostUid: st.uid,
+            hostName: st.name || 'Player',
+            discipline: disc,
+            stake: stake,
+            currency: 'USDT',
+            status: 'OPEN',
+            turn: 'w',
+            ts: Date.now()
+          })
+        }).then(function () {
+          if (typeof AlertBus !== 'undefined') {
+            AlertBus.notify('СТОЛ #' + rid + ' СОЗДАН', 'Ставка ' + stake + ' USDT. Ожидание соперника...', '#10b981');
+          }
+          if (typeof startMatchSession === 'function') {
+            startMatchSession(true);
+          }
+        });
+      }
+    }
+  }, true);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
