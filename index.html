@@ -8192,6 +8192,60 @@ setInterval(function () {
     });
   }, 250);
 })();
+/* Section 116: Clean Match Board (Remove Eval Bar, Hints & AI Desk) */
+setInterval(function () {
+  document.querySelectorAll('button, div, span').forEach(function (el) {
+    var t = (el.textContent || '').trim();
+    if (el.tagName === 'BUTTON' && (t.indexOf('ПОДСКАЗКА') !== -1 || t === 'AI DESK' || t === '180°')) {
+      el.style.display = 'none';
+    }
+    if (el.children.length > 0 && t.indexOf('EVALUATION') !== -1 && t.indexOf('Контроль центра') !== -1 && t.length < 120) {
+      el.style.display = 'none';
+    }
+  });
+}, 250);
+  /* Section 117: Freeze Match Timer While Waiting for Opponent & Safe 100% Refund Cancel */
+(function () {
+  setInterval(function () {
+    var bodyTxt = document.body.innerText || '';
+    var isWaiting = bodyTxt.indexOf('Ожидание соперника') !== -1;
+    if (!isWaiting) return;
+
+    if (typeof st !== 'undefined' && st.match && st.match.active) {
+      st.match.timeLeft = st.match.timePerMove || 15;
+    }
+
+    document.querySelectorAll('button').forEach(function (b) {
+      var t = (b.textContent || '').trim();
+      if (t === 'СДАТЬ ПАРТИЮ' && b.dataset.safeRefund !== '1') {
+        b.dataset.safeRefund = '1';
+        b.textContent = 'ОТМЕНИТЬ СТОЛ (ВОЗВРАТ)';
+        b.style.background = '#334155';
+        b.onclick = function (e) {
+          e.stopImmediatePropagation();
+          if (typeof CloudServer !== 'undefined' && CloudServer.activeRoomId) {
+            fetch(CloudServer.dbUrl + '/rooms/' + CloudServer.activeRoomId + '.json', { method: 'DELETE' });
+            CloudServer.activeRoomId = null;
+          }
+          if (typeof st !== 'undefined' && st.match) {
+            var stake = Number(st.match.stake) || 0;
+            var cur = st.match.currency || 'DEMO';
+            if (stake > 0) {
+              if (cur === 'USDT') st.usdt = Number((st.usdt + stake).toFixed(2));
+              else st.demo = Number((st.demo + stake).toFixed(2));
+              appendAuditLog('REFUND', stake, cur, 'Отмена ожидания стола (возврат 100%)');
+              saveEnterpriseLedger();
+              refreshTopHeader();
+            }
+            st.match.active = false;
+          }
+          AlertBus.notify('СТОЛ ОТМЕНЁН', 'Ставка полностью возвращена на ваш баланс.', '#10b981');
+          navigateTo('arena');
+        };
+      }
+    });
+  }, 200);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
