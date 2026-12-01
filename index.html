@@ -7944,6 +7944,42 @@ setInterval(function () {
   if (typeof FullPhraseBook !== 'undefined') Object.assign(FullPhraseBook, megaPack);
   if (typeof MultiLangEngine !== 'undefined') Object.assign(MultiLangEngine.phrases, megaPack);
 })();
+  /* Section 112: Profile Statistics, Records & Instant Tab Translator */
+(function () {
+  var profilePack = {
+    'МАТРИЦА ЭФФЕКТИВНОСТИ СЕССИИ': { EN: 'SESSION PERFORMANCE MATRIX', ES: 'MATRIZ DE RENDIMIENTO', TR: 'OTURUM PERFORMANS MATRİSİ', DE: 'SITZUNGS-LEISTUNGSMATRIX', AR: 'مصفوفة أداء الجلسة' },
+    'ВСЕГО ПАРТИЙ': { EN: 'TOTAL MATCHES', ES: 'PARTIDAS TOTALES', TR: 'TOPLAM MAÇ', DE: 'GESAMTSPIELE', AR: 'إجمالي المباريات' },
+    'ЛУЧШАЯ СЕРИЯ ПОБЕД': { EN: 'BEST WIN STREAK', ES: 'MEJOR RACHA', TR: 'EN İYİ GALİBİYET SERİSİ', DE: 'BESTE SIEGESSERIE', AR: 'أفضل سلسلة انتصارات' },
+    'СРЕДНИЙ БАНК СТОЛА': { EN: 'AVG TABLE POT', ES: 'BOTE PROMEDIO', TR: 'ORTALAMA MASA POTU', DE: 'DURCHSCHN. TISCHPOT', AR: 'متوسط رصيد الطاولة' },
+    'ЧИСТЫЙ P&L ПРОГНОЗ': { EN: 'NET P&L PROJECTION', ES: 'PROYECCIÓN P&L NETO', TR: 'NET P&L TAHMİNİ', DE: 'NETTO P&L PROGNOSE', AR: 'توقعات صافي الربح' },
+    'Финансовая выписка и аудит': { EN: 'Financial Statement & Audit', ES: 'Estado Financiero y Auditoría', TR: 'Finansal Döküm ve Denetim', DE: 'Kontoauszug & Prüfung', AR: 'الكشف المالي والتدقيق' },
+    'Полный реестр транзакций и удержаний 5%': { EN: 'Full ledger of transactions & 5% fees', ES: 'Registro completo y comisiones 5%', TR: 'Tüm işlemler ve %5 kesinti kaydı', DE: 'Vollständiges Transaktionsbuch & 5% Gebühr', AR: 'سجل كامل للمعاملات ورسوم 5%' },
+    'ВЫПИСКА': { EN: 'LEDGER', ES: 'EXTRACTO', TR: 'DÖKÜM', DE: 'AUSZUG', AR: 'كشف' },
+    'Казначейские ваучеры': { EN: 'Treasury Vouchers', ES: 'Vales de Tesorería', TR: 'Hazine Kuponları', DE: 'Treasury-Gutscheine', AR: 'قسائم الخزينة' },
+    'Активация институциональных бонус-кодов': { EN: 'Redeem institutional bonus codes', ES: 'Canjear códigos de bonificación', TR: 'Kurumsal bonus kodlarını kullan', DE: 'Bonuscodes einlösen', AR: 'تفعيل رموز المكافآت' },
+    'ВВЕСТИ КОД': { EN: 'ENTER CODE', ES: 'INGRESAR CÓDIGO', TR: 'KOD GİR', DE: 'CODE EINGEBEN', AR: 'أدخل الرمز' },
+    'ОТОБРАЖЕНИЕ 3D-ДОСКИ': { EN: '3D BOARD DISPLAY', ES: 'VISTA TABLERO 3D', TR: '3D TAHTA GÖRÜNÜMÜ', DE: '3D-BRETT ANZEIGE', AR: 'عرض الرقعة 3D' },
+    'КООРДИНАТЫ: ВКЛ': { EN: 'COORDINATES: ON', ES: 'COORDENADAS: ON', TR: 'KOORDİNATLAR: AÇIK', DE: 'KOORDINATEN: AN', AR: 'الإحداثيات: مفعل' },
+    'КООРДИНАТЫ: ВЫКЛ': { EN: 'COORDINATES: OFF', ES: 'COORDENADAS: OFF', TR: 'KOORDİNATLAR: KAPALI', DE: 'KOORDINATEN: AUS', AR: 'الإحداثيات: مغلق' },
+    'ПОДСВЕТКА: ВКЛ': { EN: 'HIGHLIGHTS: ON', ES: 'RESALTADO: ON', TR: 'VURGULAMA: AÇIK', DE: 'HERVORHEBUNG: AN', AR: 'التظليل: مفعل' },
+    'ПОДСВЕТКА: ВЫКЛ': { EN: 'HIGHLIGHTS: OFF', ES: 'RESALTADO: OFF', TR: 'VURGULAMA: KAPALI', DE: 'HERVORHEBUNG: AUS', AR: 'التظليل: مغلق' },
+    'КАРЬЕРНЫЕ РЕКОРДЫ АККАУНТА': { EN: 'ACCOUNT CAREER RECORDS', ES: 'RÉCORDS DE CARRERA', TR: 'KARİYER REKORLARI', DE: 'KARRIERE-REKORDE', AR: 'سجلات المسيرة' },
+    'Пиковый рейтинг ELO:': { EN: 'Peak ELO Rating:', ES: 'Rating ELO Máximo:', TR: 'Zirve ELO Puanı:', DE: 'Höchstes ELO-Rating:', AR: 'أعلى تصنيف ELO:' },
+    'Крупнейший выигранный банк:': { EN: 'Largest Won Pot:', ES: 'Mayor Bote Ganado:', TR: 'Kazanılan En Büyük Pot:', DE: 'Größter gewonnener Pot:', AR: 'أكبر رصيد فائز:' },
+    'Выиграно турниров Grand Prix:': { EN: 'Grand Prix Tournaments Won:', ES: 'Torneos Grand Prix Ganados:', TR: 'Kazanılan Grand Prix Turnuvası:', DE: 'Gewonnene Grand-Prix-Turniere:', AR: 'بطولات الجائزة الكبرى الفائزة:' },
+    'Решено тактических задач:': { EN: 'Tactical Puzzles Solved:', ES: 'Problemas Tácticos Resueltos:', TR: 'Çözülen Taktik Bulmaca:', DE: 'Gelöste Taktikaufgaben:', AR: 'الألغاز التكتيكية المحلولة:' }
+  };
+
+  if (typeof FullPhraseBook !== 'undefined') Object.assign(FullPhraseBook, profilePack);
+  if (typeof MultiLangEngine !== 'undefined') Object.assign(MultiLangEngine.phrases, profilePack);
+
+  document.addEventListener('click', function () {
+    setTimeout(function () {
+      if (typeof runDeepTranslator === 'function') runDeepTranslator();
+      if (typeof MultiLangEngine !== 'undefined') MultiLangEngine.translateDOM();
+    }, 60);
+  });
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
