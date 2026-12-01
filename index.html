@@ -8486,6 +8486,51 @@ setInterval(function () {
     }
   }, 250);
 })();
+/* Section 122: Direct Text-Trigger Override for Clean Cases Screen */
+setInterval(function () {
+  var bodyTxt = document.body.innerText || '';
+  if (bodyTxt.indexOf('ПРЕВЬЮ АКТИВНОЙ ЭКИПИРОВКИ') !== -1 || bodyTxt.indexOf('ЦЕНТР ВИЗУАЛИЗАЦИИ АКТИВОВ') !== -1) {
+    var firstCard = document.querySelector('.card');
+    if (firstCard && firstCard.parentElement && !document.getElementById('clean-cases-root')) {
+      var vp = firstCard.parentElement;
+      vp.innerHTML =
+        '<div id="clean-cases-root" class="card card-vip">' +
+          '<div class="sec-hdr"><span>КЕЙСЫ СО СКИНАМИ</span><span class="mono gold-txt">DROP</span></div>' +
+          '<div class="muted-txt" style="font-size:11px;margin-bottom:10px">Открывайте кейсы, чтобы выбить редкие 3D-скины шашек и шахмат:</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+            '<button class="btn btn-dark" id="buy-case-1-v2" style="padding:11px;font-size:11px;border-color:#fbbf24;color:#fbbf24">КЕЙС (1 USDT)</button>' +
+            '<button class="btn btn-gold" id="buy-case-3-v2" style="padding:11px;font-size:11px">СУПЕР-КЕЙС (3 USDT)</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card"><div class="sec-hdr"><span>СКИНЫ В КОЛЛЕКЦИИ</span><span class="mono profit-txt">3D</span></div>' +
+          '<div class="row-item"><b>Обсидиан / Мрамор (Базовый)</b><span class="profit-txt mono">ЕСТЬ</span></div>' +
+          '<div class="row-item"><b>Имперский Рубин</b><span class="muted-txt mono">В КЕЙСЕ</span></div>' +
+          '<div class="row-item"><b>Биржевой Изумруд</b><span class="muted-txt mono">В КЕЙСЕ</span></div>' +
+          '<div class="row-item"><b>Глубокий Сапфир</b><span class="muted-txt mono">В КЕЙСЕ</span></div>' +
+          '<div class="row-item"><b>Золото Суверена</b><span class="gold-txt mono">В КЕЙСЕ</span></div>' +
+        '</div>';
+
+      document.getElementById('buy-case-1-v2').onclick = function () {
+        if (Number(st.usdt || 0) < 1) { AlertBus.notify('ПОПОЛНИТЕ USDT', 'Нужен 1.00 USDT в разделе КАССА.', '#ef4444'); return; }
+        st.usdt = Number((st.usdt - 1).toFixed(2));
+        saveEnterpriseLedger(); refreshTopHeader();
+        var list = ['Имперский Рубин', 'Биржевой Изумруд', 'Глубокий Сапфир'];
+        var won = list.at(Math.floor(Math.random() * list.length));
+        SoundFX.fanfareWin();
+        AlertBus.notify('ВЫПАЛ СКИН!', 'Вы выбили: ' + won + '!', '#10b981');
+      };
+      document.getElementById('buy-case-3-v2').onclick = function () {
+        if (Number(st.usdt || 0) < 3) { AlertBus.notify('ПОПОЛНИТЕ USDT', 'Нужно 3.00 USDT в разделе КАССА.', '#ef4444'); return; }
+        st.usdt = Number((st.usdt - 3).toFixed(2));
+        saveEnterpriseLedger(); refreshTopHeader();
+        var list = ['Биржевой Изумруд', 'Глубокий Сапфир', 'Золото Суверена'];
+        var won = list.at(Math.floor(Math.random() * list.length));
+        SoundFX.fanfareWin();
+        AlertBus.notify('СУПЕР-ДРОП!', 'Вы выбили редкий скин: ' + won + '!', '#fbbf24');
+      };
+    }
+  }
+}, 250);
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
