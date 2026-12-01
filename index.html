@@ -9083,6 +9083,162 @@ setInterval(function () {
     }
   }, 250);
 })();
+/* Section 128: Restore Luxury Standoff Roulette, True 3D Double-Stack King & Full Board 3D Relief */
+(function () {
+  var board3dCss = document.createElement('style');
+  board3dCss.textContent =
+    '.board-cell > div, .cell > div, .sq > div, .piece, .checker {' +
+      'border-radius: 50% !important;' +
+      'box-shadow: 0 5px 0 #090d16, 0 8px 12px rgba(0,0,0,0.85), inset 0 3px 6px rgba(255,255,255,0.45), inset 0 -4px 7px rgba(0,0,0,0.65) !important;' +
+      'border: 1.5px solid rgba(212,175,55,0.45) !important;' +
+    '}' +
+    '.king-piece, [data-king="true"], .is-king {' +
+      'box-shadow: 0 4px 0 #1e293b, 0 6px 0 #d4af37, 0 10px 0 #090d16, 0 14px 18px rgba(0,0,0,0.95), inset 0 3px 7px rgba(255,255,255,0.6) !important;' +
+      'transform: translateY(-6px) scale(1.05) !important;' +
+    '}';
+  document.head.appendChild(board3dCss);
+
+  function isoTokenSvg(topC, botC, rimC, isKing) {
+    if (!isKing) {
+      return '<svg width="46" height="46" viewBox="0 0 48 48" style="filter:drop-shadow(0 5px 6px rgba(0,0,0,0.9))">' +
+        '<path d="M8 24 L8 31 A16 10 0 0 0 40 31 L40 24 Z" fill="' + botC + '" stroke="' + rimC + '" stroke-width="1.2"/>' +
+        '<ellipse cx="24" cy="24" rx="16" ry="10" fill="' + topC + '" stroke="' + rimC + '" stroke-width="1.5"/>' +
+        '<ellipse cx="24" cy="24" rx="10" ry="6" fill="none" stroke="' + rimC + '" stroke-width="0.9" opacity="0.6"/>' +
+      '</svg>';
+    }
+    return '<svg width="46" height="46" viewBox="0 0 48 48" style="filter:drop-shadow(0 6px 8px rgba(0,0,0,0.95))">' +
+      '<path d="M8 29 L8 36 A16 9 0 0 0 40 36 L40 29 Z" fill="' + botC + '" stroke="' + rimC + '" stroke-width="1.2"/>' +
+      '<ellipse cx="24" cy="29" rx="16" ry="9" fill="' + topC + '" stroke="' + rimC + '" stroke-width="1.3"/>' +
+      '<path d="M9 17 L9 24 A15 8.5 0 0 0 39 24 L39 17 Z" fill="' + botC + '" stroke="#d4af37" stroke-width="1.4"/>' +
+      '<ellipse cx="24" cy="17" rx="15" ry="8.5" fill="' + topC + '" stroke="#fef08a" stroke-width="1.5"/>' +
+      '<ellipse cx="24" cy="17" rx="9" ry="5" fill="none" stroke="#fef08a" stroke-width="0.9" opacity="0.7"/>' +
+    '</svg>';
+  }
+
+  var clubItems = [
+    { id: 'obsidian', title: 'Чёрный Обсидиан', sub: 'Матовый камень и платина', bg: 'radial-gradient(circle at 30% 25%, #475569, #090d16)', svg: isoTokenSvg('#334155', '#090d16', '#94a3b8', false) },
+    { id: 'mahogany', title: 'Красное Дерево', sub: 'Полированный палисандр и латунь', bg: 'radial-gradient(circle at 30% 25%, #991b1b, #270909)', svg: isoTokenSvg('#7f1d1d', '#270909', '#d4af37', false) },
+    { id: 'gold24', title: 'Слиток 24K', sub: 'Матовое золото высокой пробы', bg: 'radial-gradient(circle at 30% 25%, #facc15, #713f12)', svg: isoTokenSvg('#d4af37', '#713f12', '#fef08a', false) },
+    { id: 'king_double', title: 'Двойная Дамка Платина', sub: 'Двухъярусная турнирная шашка', bg: '', svg: isoTokenSvg('#334155', '#090d16', '#cbd5e1', true) },
+    { id: 'king_gold', title: 'Двойная Дамка 24K', sub: 'Двухъярусная золотая шашка', bg: '', svg: isoTokenSvg('#d4af37', '#78350f', '#fef08a', true) }
+  ];
+
+  function spinLuxuryCase(price, isPremium) {
+    if (Number(st.usdt || 0) < price) {
+      AlertBus.notify('НЕДОСТАТОЧНО USDT', 'Пополните счёт в разделе КАССА.', '#ef4444');
+      return;
+    }
+    st.usdt = Number((st.usdt - price).toFixed(2));
+    saveEnterpriseLedger();
+    refreshTopHeader();
+
+    var pool = isPremium ? [clubItems.at(2), clubItems.at(3), clubItems.at(4)] : clubItems;
+    var winner = pool.at(Math.floor(Math.random() * pool.length));
+    var strip = [];
+    for (var i = 0; i < 32; i++) strip.push(i === 24 ? winner : clubItems.at(Math.floor(Math.random() * clubItems.length)));
+
+    var cards = strip.map(function (it) {
+      return '<div style="min-width:104px;height:112px;background:#0b0f19;border:1px solid rgba(212,175,55,0.25);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;flex-shrink:0">' +
+        it.svg +
+        '<div style="font-size:9px;font-weight:700;color:#f8fafc;margin-top:5px">' + it.title + '</div>' +
+      '</div>';
+    }).join('');
+
+    openTerminalModal(
+      '<div class="sec-hdr"><span>ОТКРЫТИЕ БОКСА</span><span style="color:#d4af37">' + price + ' USDT</span></div>' +
+      '<div style="position:relative;overflow:hidden;width:100%;height:126px;background:#060911;border:1px solid rgba(212,175,55,0.3);border-radius:12px;margin:10px 0">' +
+        '<div style="position:absolute;top:0;bottom:0;left:50%;width:2px;background:#d4af37;box-shadow:0 0 12px #d4af37;z-index:10;transform:translateX(-50%)"></div>' +
+        '<div id="lux-tape" style="display:flex;gap:8px;padding:7px;transform:translateX(0px);transition:transform 4s cubic-bezier(0.12,0.85,0.22,1)">' + cards + '</div>' +
+      '</div>' +
+      '<div id="lux-res" style="text-align:center;font-size:12px;color:#94a3b8">Вращение барабана...</div>' +
+      '<button class="btn btn-gold" id="lux-claim" style="width:100%;padding:11px;font-size:11px;margin-top:8px;display:none">ПРИМЕНИТЬ НАБОР</button>'
+    );
+
+    if (!Array.isArray(st.unlockedLoot)) st.unlockedLoot = [];
+    if (st.unlockedLoot.indexOf(winner.id) === -1) st.unlockedLoot.push(winner.id);
+    saveEnterpriseLedger();
+
+    setTimeout(function () {
+      var tape = document.getElementById('lux-tape');
+      if (tape) {
+        var boxW = tape.parentElement.offsetWidth || 280;
+        tape.style.transform = 'translateX(-' + ((24 * 112) - (boxW / 2) + 56) + 'px)';
+      }
+    }, 60);
+
+    var ticks = 0;
+    var tmr = setInterval(function () {
+      ticks++;
+      if (typeof SoundFX !== 'undefined' && SoundFX.uiTap) SoundFX.uiTap();
+      if (ticks >= 16) clearInterval(tmr);
+    }, 220);
+
+    setTimeout(function () {
+      if (typeof SoundFX !== 'undefined' && SoundFX.fanfareWin) SoundFX.fanfareWin();
+      var res = document.getElementById('lux-res');
+      if (res) res.innerHTML = '<b style="color:#d4af37;font-size:13px">ВЫПАЛО: ' + winner.title + '</b>';
+      var btn = document.getElementById('lux-claim');
+      if (btn) {
+        btn.style.display = 'block';
+        btn.onclick = function () {
+          st.equippedSkin = winner.title;
+          if (winner.bg) st.equippedCssBg = winner.bg;
+          saveEnterpriseLedger();
+          closeTerminalModal();
+          var r = document.getElementById('clean-cases-root');
+          if (r) r.remove();
+        };
+      }
+    }, 4150);
+  }
+
+  setInterval(function () {
+    if (document.getElementById('lux-sets-flag') && !document.getElementById('lux-iso-v2')) {
+      var root = document.getElementById('clean-cases-root');
+      if (!root || !root.parentElement) return;
+      if (!Array.isArray(st.unlockedLoot)) st.unlockedLoot = [];
+      var rows = clubItems.map(function (it) {
+        var owned = st.unlockedLoot.indexOf(it.id) !== -1;
+        var eq = st.equippedSkin === it.title;
+        var right = eq
+          ? '<span style="color:#d4af37;font-size:10px;font-weight:700">ВЫБРАНО</span>'
+          : (owned
+              ? '<button class="btn btn-gold lux2-eq" data-id="' + it.id + '" style="padding:7px 12px;font-size:10px">ПРИМЕНИТЬ</button>'
+              : '<span class="muted-txt" style="font-size:10px">В БОКСЕ</span>');
+        return '<div class="row-item" style="padding:10px 12px">' +
+          '<div style="display:flex;align-items:center;gap:12px">' + it.svg +
+          '<div><div style="font-weight:700;font-size:12px;color:#f8fafc">' + it.title + '</div>' +
+          '<div class="muted-txt" style="font-size:10px">' + it.sub + '</div></div></div>' + right + '</div>';
+      }).join('');
+
+      root.parentElement.innerHTML =
+        '<div id="clean-cases-root" class="card card-vip">' +
+          '<div id="lux-iso-v2" class="sec-hdr"><span>КЛУБНЫЕ БОКСЫ</span><span style="color:#d4af37;font-size:10px">PRIVATE CLUB</span></div>' +
+          '<div class="muted-txt" style="font-size:11px;margin-bottom:12px">Крутите рулетку клуба, чтобы открыть 3D-материалы фигур и двухъярусные дамки:</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+            '<button class="btn btn-dark" id="lux2-open-1" style="padding:12px;font-size:11px;border-color:rgba(212,175,55,0.4);color:#d4af37">БОКС • 1 USDT</button>' +
+            '<button class="btn btn-gold" id="lux2-open-3" style="padding:12px;font-size:11px">ПРЕМИУМ • 3 USDT</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card"><div class="sec-hdr"><span>МАТЕРИАЛЫ И ДВОЙНЫЕ ДАМКИ</span><span class="muted-txt">' + st.unlockedLoot.length + ' / ' + clubItems.length + '</span></div>' + rows + '</div>';
+
+      document.getElementById('lux2-open-1').onclick = function () { spinLuxuryCase(1, false); };
+      document.getElementById('lux2-open-3').onclick = function () { spinLuxuryCase(3, true); };
+      document.querySelectorAll('.lux2-eq').forEach(function (b) {
+        b.onclick = function () {
+          var it = clubItems.find(function (x) { return x.id === b.dataset.id; });
+          if (it) {
+            st.equippedSkin = it.title;
+            if (it.bg) st.equippedCssBg = it.bg;
+            saveEnterpriseLedger();
+            var r = document.getElementById('clean-cases-root');
+            if (r) r.remove();
+          }
+        };
+      });
+    }
+  }, 250);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
