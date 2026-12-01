@@ -9604,6 +9604,19 @@ setInterval(function () {
     }
   }, 200);
 })();
+  /* Section 135: Hide & Block Legacy DEMO Contracts Modal */
+window.setInterval(function () {
+  var txt = document.body.innerText || '';
+  if (txt.indexOf('ЕЖЕДНЕВНЫЕ КОНТРАКТЫ') !== -1 || txt.indexOf('Первая партия дня') !== -1) {
+    if (typeof closeTerminalModal === 'function') closeTerminalModal();
+  }
+  document.querySelectorAll('.card').forEach(function (c) {
+    var ct = c.textContent || '';
+    if (ct.indexOf('Ежедневные контракты') !== -1 || ct.indexOf('Ежедневные бонусы') !== -1) {
+      c.style.display = 'none';
+    }
+  });
+}, 250);
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
