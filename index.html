@@ -10461,6 +10461,53 @@ document.addEventListener('click', function (e) {
     st.game = 'chess'; st.discipline = 'chess'; st.mode = 'chess';
   }
 }, true);
+  /* Section 152: Fix Room Title/Stake Display (No Undefined) & Force Checkers Board */
+(function () {
+  var namesMap = {
+    checkers: 'Русские шашки',
+    chess: 'Шахматы FIDE',
+    int100: 'Международные 100',
+    giveaway: 'Поддавки'
+  };
+
+  window.setInterval(function () {
+    document.querySelectorAll('div, span').forEach(function (el) {
+      if (el.children.length === 0 && el.textContent && el.textContent.indexOf('undefined') !== -1) {
+        var g = (typeof st !== 'undefined' && (st.discipline || st.game)) || 'checkers';
+        var s = (typeof st !== 'undefined' && st.stake) || 1;
+        el.textContent = (namesMap[g] || 'Русские шашки') + ' • ' + s + ' USDT';
+      }
+    });
+  }, 150);
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    var txt = (b.textContent || '').trim();
+    if (txt === 'СОЗДАТЬ СТОЛ' || txt === 'ИГРАТЬ') {
+      var g = (typeof st !== 'undefined' && (st.discipline || st.game)) || 'checkers';
+      if (typeof st !== 'undefined') {
+        st.game = g;
+        st.discipline = g;
+        st.mode = g;
+        st.type = g;
+        st.variant = g;
+      }
+      if (typeof CloudServer !== 'undefined' && CloudServer.activeRoomId) {
+        fetch(CloudServer.dbUrl + '/rooms/' + CloudServer.activeRoomId + '.json', {
+          method: 'PATCH',
+          body: JSON.stringify({
+            gameName: namesMap[g] || 'Русские шашки',
+            game: g,
+            discipline: g,
+            bet: Number(st.stake) || 1,
+            amount: Number(st.stake) || 1
+          })
+        });
+      }
+    }
+  }, false);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
