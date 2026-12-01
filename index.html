@@ -10162,6 +10162,105 @@ window.setInterval(function () {
     }
   }, true);
 })();
+  /* Section 143: Exact Center-Line Prize Detection, Strict Box Pools & Refund King Gold */
+(function () {
+  if (typeof st !== 'undefined' && Array.isArray(st.unlockedLoot)) {
+    var badIdx = st.unlockedLoot.indexOf('emerald');
+    if (badIdx !== -1 && st.unlockedLoot.indexOf('king_gold') === -1) {
+      st.unlockedLoot[badIdx] = 'king_gold';
+      st.equippedSkin = 'Дамка: Корона Суверена';
+      if (typeof saveEnterpriseLedger === 'function') saveEnterpriseLedger();
+    }
+  }
+
+  var strictSets = Array.of(
+    { id: 'obsidian', title: 'Чёрный Обсидиан', sub: 'Глянцевый камень и серебро', bg: 'radial-gradient(circle at 30% 25%, #475569, #090d16)', king: false },
+    { id: 'ruby', title: 'Имперский Рубин', sub: 'Глубокий гранат и золото', bg: 'radial-gradient(circle at 30% 25%, #ef4444, #450a0a)', king: false },
+    { id: 'emerald', title: 'Изумрудный Нефрит', sub: 'Полированный малахит', bg: 'radial-gradient(circle at 30% 25%, #10b981, #022c22)', king: false },
+    { id: 'gold24', title: 'Золотой Слиток 24K', sub: 'Литое золото высокой пробы', bg: 'radial-gradient(circle at 30% 25%, #fde047, #713f12)', king: false },
+    { id: 'king_plat', title: 'Дамка: Платиновый Венец', sub: 'Объёмная 3D-дамка с рельефом', bg: '', king: true },
+    { id: 'king_gold', title: 'Дамка: Корона Суверена', sub: 'Золотая 3D-дамка с гравировкой', bg: '', king: true }
+  );
+
+  function launchExactBox(price, isPrem) {
+    if (Number(st.usdt || 0) < price) {
+      AlertBus.notify('ПОПОЛНИТЕ USDT', 'Нужно ' + price + '.00 USDT в разделе КАССА.', '#ef4444');
+      return;
+    }
+    st.usdt = Number((st.usdt - price).toFixed(2));
+    saveEnterpriseLedger();
+    refreshTopHeader();
+
+    var pool = isPrem ? strictSets.slice(3) : strictSets.slice(0, 3);
+    var win = pool.at(Math.floor(Math.random() * pool.length));
+    var strip = Array.of();
+    for (var i = 0; i < 30; i++) {
+      strip.push(i === 23 ? win : pool.at(Math.floor(Math.random() * pool.length)));
+    }
+
+    var allChips = document.querySelectorAll('.qc-chip');
+    var bgMap = {};
+    allChips.forEach(function (el, idx) {
+      var s = strictSets.at(idx % strictSets.length);
+      if (s) bgMap[s.id] = el.style.backgroundImage;
+    });
+
+    var cards = strip.map(function (it) {
+      var img = bgMap[it.id] || '';
+      return '<div style="min-width:104px;height:112px;background:#0b0f19;border:1px solid rgba(212,175,55,0.28);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;flex-shrink:0">' +
+        '<div style="width:54px;height:54px;background-image:' + img + ';background-size:contain;background-repeat:no-repeat;background-position:center"></div>' +
+        '<div style="font-size:9px;font-weight:700;color:#f8fafc;margin-top:6px">' + it.title + '</div>' +
+      '</div>';
+    }).join('');
+
+    openTerminalModal(
+      '<div class="sec-hdr"><span>ОТКРЫТИЕ БОКСА</span><span style="color:#d4af37">' + price + ' USDT</span></div>' +
+      '<div style="position:relative;overflow:hidden;width:100%;height:126px;background:#060911;border:1px solid rgba(212,175,55,0.35);border-radius:12px;margin:10px 0">' +
+        '<div style="position:absolute;top:0;bottom:0;left:50%;width:2px;background:#d4af37;box-shadow:0 0 10px #d4af37;z-index:10;transform:translateX(-50%)"></div>' +
+        '<div id="ex-tape" style="display:flex;gap:8px;padding:7px;transform:translateX(0px);transition:transform 4s cubic-bezier(0.12,0.85,0.22,1)">' + cards + '</div>' +
+      '</div>' +
+      '<div id="ex-res" style="text-align:center;font-size:12px;color:#94a3b8">Вращение барабана...</div>' +
+      '<button class="btn btn-gold" id="ex-claim" style="width:100%;padding:11px;font-size:11px;margin-top:8px;display:none">ПРИМЕНИТЬ НАБОР</button>'
+    );
+
+    setTimeout(function () {
+      var t = document.getElementById('ex-tape');
+      if (t) {
+        var boxW = t.parentElement.offsetWidth || 280;
+        var cardCenter = 7 + (23 * 112) + 52;
+        t.style.transform = 'translateX(-' + (cardCenter - (boxW / 2)) + 'px)';
+      }
+    }, 60);
+
+    setTimeout(function () {
+      if (!Array.isArray(st.unlockedLoot)) st.unlockedLoot = Array.of();
+      if (st.unlockedLoot.indexOf(win.id) === -1) st.unlockedLoot.push(win.id);
+      saveEnterpriseLedger();
+      if (typeof SoundFX !== 'undefined' && SoundFX.fanfareWin) SoundFX.fanfareWin();
+      var r = document.getElementById('ex-res');
+      if (r) r.innerHTML = '<b style="color:#d4af37;font-size:13px">ВЫПАЛО: ' + win.title + '</b>';
+      var b = document.getElementById('ex-claim');
+      if (b) {
+        b.style.display = 'block';
+        b.onclick = function () {
+          st.equippedSkin = win.title;
+          if (!win.king && win.bg) st.equippedCssBg = win.bg;
+          saveEnterpriseLedger();
+          closeTerminalModal();
+          var old = document.getElementById('qc-sets-root');
+          if (old) old.remove();
+        };
+      }
+    }, 4150);
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    if (b.id === 'qc-open-1') { e.stopImmediatePropagation(); launchExactBox(1, false); }
+    if (b.id === 'qc-open-3') { e.stopImmediatePropagation(); launchExactBox(3, true); }
+  }, true);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
