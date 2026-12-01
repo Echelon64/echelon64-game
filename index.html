@@ -8531,6 +8531,146 @@ setInterval(function () {
     }
   }
 }, 250);
+/* Section 123: Standoff-Style Case Roulette, King Skins & VIP Avatars */
+(function () {
+  var lootPool = [
+    { id: 'ruby', type: 'ФИГУРЫ', name: 'Имперский Рубин', rarity: 'RARE', color: '#3b82f6', icon: '🔴' },
+    { id: 'emerald', type: 'ФИГУРЫ', name: 'Биржевой Изумруд', rarity: 'EPIC', color: '#a855f7', icon: '🟢' },
+    { id: 'sapphire', type: 'ФИГУРЫ', name: 'Глубокий Сапфир', rarity: 'EPIC', color: '#a855f7', icon: '🔵' },
+    { id: 'gold_set', type: 'ФИГУРЫ', name: 'Золото Суверена', rarity: 'ARCANE', color: '#ef4444', icon: '🟡' },
+    { id: 'king_imp', type: 'ДАМКА', name: 'Корона Императора', rarity: 'EPIC', color: '#a855f7', icon: '👑' },
+    { id: 'king_drg', type: 'ДАМКА', name: 'Рубиновый Венец Дамки', rarity: 'ARCANE', color: '#ef4444', icon: '🔥' },
+    { id: 'av_gm', type: 'АВАТАР', name: 'Аватар: Гроссмейстер', rarity: 'RARE', color: '#3b82f6', icon: '♟️' },
+    { id: 'av_king', type: 'АВАТАР', name: 'Аватар: Король Арены', rarity: 'ARCANE', color: '#ef4444', icon: '🦁' }
+  ];
+
+  function openStandoffRoulette(price, isSuper) {
+    if (Number(st.usdt || 0) < price) {
+      AlertBus.notify('ПОПОЛНИТЕ USDT', 'Нужно ' + price + '.00 USDT в разделе КАССА.', '#ef4444');
+      return;
+    }
+    st.usdt = Number((st.usdt - price).toFixed(2));
+    saveEnterpriseLedger();
+    refreshTopHeader();
+
+    var candidates = isSuper ? lootPool.filter(function (x) { return x.rarity !== 'RARE'; }) : lootPool;
+    var winner = candidates.at(Math.floor(Math.random() * candidates.length));
+    var winIndex = 24;
+    var stripItems = [];
+    for (var i = 0; i < 32; i++) {
+      if (i === winIndex) stripItems.push(winner);
+      else stripItems.push(lootPool.at(Math.floor(Math.random() * lootPool.length)));
+    }
+
+    var cardsHtml = stripItems.map(function (it) {
+      return '<div style="min-width:96px;height:108px;background:#0f172a;border:1px solid #1e293b;border-bottom:4px solid ' + it.color + ';border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;flex-shrink:0">' +
+        '<div style="font-size:28px;margin-bottom:4px">' + it.icon + '</div>' +
+        '<div style="font-size:9px;font-weight:800;color:#f8fafc;line-height:1.15">' + it.name + '</div>' +
+        '<div style="font-size:8px;color:' + it.color + ';margin-top:3px">' + it.type + '</div>' +
+      '</div>';
+    }).join('');
+
+    openTerminalModal(
+      '<div class="sec-hdr"><span>ОТКРЫТИЕ КЕЙСА</span><span class="mono gold-txt">' + price + ' USDT</span></div>' +
+      '<div style="position:relative;overflow:hidden;width:100%;height:122px;background:#020617;border:1px solid #334155;border-radius:10px;margin:10px 0">' +
+        '<div style="position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fbbf24;box-shadow:0 0 10px #fbbf24;z-index:10;transform:translateX(-50%)"></div>' +
+        '<div style="position:absolute;top:2px;left:50%;transform:translateX(-50%);color:#fbbf24;font-size:11px;z-index:10">▼</div>' +
+        '<div id="so2-tape" style="display:flex;gap:8px;padding:7px;transform:translateX(0px);transition:transform 4.2s cubic-bezier(0.12, 0.85, 0.22, 1)">' + cardsHtml + '</div>' +
+      '</div>' +
+      '<div id="so2-res-box" style="text-align:center;font-size:12px;color:#94a3b8;min-height:24px">Прокрутка ленты...</div>' +
+      '<button class="btn btn-gold" id="so2-claim" style="width:100%;padding:11px;font-size:11px;margin-top:8px;display:none">ЗАБРАТЬ И НАДЕТЬ</button>'
+    );
+
+    if (!Array.isArray(st.unlockedLoot)) st.unlockedLoot = [];
+    if (st.unlockedLoot.indexOf(winner.id) === -1) st.unlockedLoot.push(winner.id);
+    saveEnterpriseLedger();
+
+    setTimeout(function () {
+      var tape = document.getElementById('so2-tape');
+      if (!tape) return;
+      var boxW = tape.parentElement.offsetWidth || 280;
+      var targetX = (winIndex * 104) - (boxW / 2) + 52 + (Math.floor(Math.random() * 24) - 12);
+      tape.style.transform = 'translateX(-' + targetX + 'px)';
+    }, 60);
+
+    var ticks = 0;
+    var tickTmr = setInterval(function () {
+      ticks++;
+      if (typeof SoundFX !== 'undefined' && SoundFX.uiTap) SoundFX.uiTap();
+      if (ticks >= 16) clearInterval(tickTmr);
+    }, 220);
+
+    setTimeout(function () {
+      if (typeof SoundFX !== 'undefined' && SoundFX.fanfareWin) SoundFX.fanfareWin();
+      var res = document.getElementById('so2-res-box');
+      if (res) res.innerHTML = '<b style="color:' + winner.color + ';font-size:14px">★ ВЫПАЛО: ' + winner.name + ' (' + winner.type + ')</b>';
+      var btn = document.getElementById('so2-claim');
+      if (btn) {
+        btn.style.display = 'block';
+        btn.onclick = function () {
+          st.equippedSkin = winner.name;
+          if (winner.type === 'АВАТАР') st.avatarIcon = winner.icon;
+          if (winner.type === 'ДАМКА') st.kingSkin = winner.name;
+          saveEnterpriseLedger();
+          closeTerminalModal();
+          var oldRoot = document.getElementById('clean-cases-root');
+          if (oldRoot) oldRoot.remove();
+        };
+      }
+    }, 4350);
+  }
+
+  setInterval(function () {
+    var bodyTxt = document.body.innerText || '';
+    if (bodyTxt.indexOf('КЕЙСЫ СО СКИНАМИ') !== -1 && !document.getElementById('so2-upgraded-flag')) {
+      var root = document.getElementById('clean-cases-root');
+      if (!root || !root.parentElement) return;
+      var vp = root.parentElement;
+      if (!Array.isArray(st.unlockedLoot)) st.unlockedLoot = [];
+
+      var itemsHtml = lootPool.map(function (it) {
+        var owned = st.unlockedLoot.indexOf(it.id) !== -1;
+        var eq = (st.equippedSkin === it.name || st.kingSkin === it.name || st.avatarIcon === it.icon);
+        var rightCol = eq
+          ? '<span class="gold-txt mono" style="font-size:10px">НАДЕТО</span>'
+          : (owned
+              ? '<button class="btn btn-gold so2-eq-btn" data-id="' + it.id + '" style="padding:6px 10px;font-size:10px">НАДЕТЬ</button>'
+              : '<span class="muted-txt mono" style="font-size:10px">В КЕЙСЕ</span>');
+        return '<div class="row-item" style="border-left:3px solid ' + it.color + '">' +
+          '<div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">' + it.icon + '</span>' +
+          '<div><b>' + it.name + '</b><div style="font-size:9px;color:' + it.color + '">' + it.type + ' • ' + it.rarity + '</div></div></div>' +
+          rightCol + '</div>';
+      }).join('');
+
+      vp.innerHTML =
+        '<div id="clean-cases-root" class="card card-vip">' +
+          '<div id="so2-upgraded-flag" class="sec-hdr"><span>КЕЙСЫ (STANDOFF ROULETTE)</span><span class="mono gold-txt">DROP</span></div>' +
+          '<div class="muted-txt" style="font-size:11px;margin-bottom:10px">Крутите рулетку и выбивайте 3D-фигуры, короны на дамок и VIP-аватарки:</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+            '<button class="btn btn-dark" id="so2-open-1" style="padding:11px;font-size:11px;border-color:#fbbf24;color:#fbbf24">КЕЙС (1 USDT)</button>' +
+            '<button class="btn btn-gold" id="so2-open-3" style="padding:11px;font-size:11px">СУПЕР-КЕЙС (3 USDT)</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="card"><div class="sec-hdr"><span>ФИГУРЫ, ДАМКИ И АВАТАРКИ</span><span class="mono profit-txt">' + st.unlockedLoot.length + ' / ' + lootPool.length + '</span></div>' + itemsHtml + '</div>';
+
+      document.getElementById('so2-open-1').onclick = function () { openStandoffRoulette(1, false); };
+      document.getElementById('so2-open-3').onclick = function () { openStandoffRoulette(3, true); };
+      document.querySelectorAll('.so2-eq-btn').forEach(function (b) {
+        b.onclick = function () {
+          var item = lootPool.find(function (x) { return x.id === b.dataset.id; });
+          if (!item) return;
+          st.equippedSkin = item.name;
+          if (item.type === 'АВАТАР') st.avatarIcon = item.icon;
+          if (item.type === 'ДАМКА') st.kingSkin = item.name;
+          saveEnterpriseLedger();
+          AlertBus.notify('ПРЕДМЕТ НАДЕТ', item.name + ' активирован!', '#10b981');
+          var r = document.getElementById('clean-cases-root');
+          if (r) r.remove();
+        };
+      });
+    }
+  }, 250);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
