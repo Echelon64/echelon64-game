@@ -6415,6 +6415,44 @@ ProfileTerminal.bindView = function () {
   var btn = document.getElementById('prf-lang-btn');
   if (btn) btn.onclick = function () { LangManager.toggle(); };
 };
+/* Section 87: Anti-Abuse One-Time Partner Reward Lock */
+var PartnerGuard = {
+  lockKey: 'ECHELON64_REF_CLAIMED_V1',
+
+  isLocked: function () {
+    return localStorage.getItem(this.lockKey) === '1' || Boolean(st.refClaimed);
+  },
+
+  enforceLock: function () {
+    var btns = document.querySelectorAll('button');
+    btns.forEach(function (b) {
+      var txt = b.textContent ? b.textContent.trim() : '';
+      if (txt.indexOf('50 DEMO') !== -1 || txt.indexOf('БОНУС') !== -1 || b.id === 'prf-ref-claim') {
+        if (PartnerGuard.isLocked()) {
+          b.textContent = 'БОНУС ПОЛУЧЕН';
+          b.disabled = true;
+          b.style.opacity = '0.45';
+          b.onclick = null;
+        } else {
+          var origClick = b.onclick;
+          b.onclick = function (ev) {
+            if (PartnerGuard.isLocked()) return;
+            localStorage.setItem(PartnerGuard.lockKey, '1');
+            st.refClaimed = true;
+            if (origClick) origClick.call(this, ev);
+            setTimeout(function () { PartnerGuard.enforceLock(); }, 50);
+          };
+        }
+      }
+    });
+  }
+};
+
+var _origNavGuard = navigateTo;
+navigateTo = function (tabId) {
+  _origNavGuard(tabId);
+  PartnerGuard.enforceLock();
+};
 
 loadEnterpriseLedger();
 refreshTopHeader();
