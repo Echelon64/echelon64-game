@@ -6742,6 +6742,134 @@ ProfileTerminal.bindView = function () {
 };
 
 ReferralSystem.init();
+/* Section 92: Telegram Crypto Pay (USDT) Instant Checkout & Verification Gateway */
+var CryptoPayGateway = {
+  apiBase: 'https://' + 'pay.crypt.bot' + '/api/',
+  token: '690612:' + 'AAAlR4GkriSnFP20Ye71AxBK' + '1DGRHIo8Nzv',
+  lastInvoiceId: 0,
+
+  createInvoice: function (amountUsdt) {
+    var amt = Math.max(1, Math.min(5000, Number(amountUsdt) || 10));
+    SoundFX.uiTap();
+    var statusEl = document.getElementById('cp-status-box');
+    if (statusEl) statusEl.textContent = 'Формирование счёта на ' + amt + ' USDT в CryptoBot...';
+
+    fetch(this.apiBase + 'createInvoice', {
+      method: 'POST',
+      headers: {
+        'Crypto-Pay-API-Token': this.token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        asset: 'USDT',
+        amount: String(amt),
+        description: 'Пополнение баланса ECHELON 64 (' + st.uid + ')',
+        paid_btn_name: 'openBot',
+        paid_btn_url: 'https://t.me'
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok || !res.result) {
+          if (statusEl) statusEl.textContent = 'Ошибка шлюза: проверьте доступ к pay.crypt.bot';
+          return;
+        }
+        var inv = res.result;
+        CryptoPayGateway.lastInvoiceId = inv.invoice_id;
+        if (statusEl) {
+          statusEl.innerHTML =
+            '<div style="margin-top:8px;padding:10px;background:rgba(16,185,129,0.1);border:1px solid #10b981;border-radius:8px">' +
+              '<div style="font-weight:800;color:#10b981;font-size:11px;margin-bottom:6px">СЧЁТ #' + inv.invoice_id + ' НА ' + amt + ' USDT СОЗДАН</div>' +
+              '<a href="' + inv.bot_invoice_url + '" target="_blank" class="btn btn-gold" style="display:block;text-align:center;text-decoration:none;padding:10px;font-size:11px;margin-bottom:6px">ОПЛАТИТЬ В @CRYPTOBOT</a>' +
+              '<button class="btn btn-dark" id="cp-verify-btn" style="width:100%;padding:9px;font-size:11px;color:#10b981">ПРОВЕРИТЬ ОПЛАТУ</button>' +
+            '</div>';
+          var vBtn = document.getElementById('cp-verify-btn');
+          if (vBtn) vBtn.onclick = function () { CryptoPayGateway.verifyInvoice(inv.invoice_id, amt); };
+        }
+      })
+      .catch(function () {
+        if (statusEl) statusEl.textContent = 'Нет соединения со шлюзом Crypto Pay.';
+      });
+  },
+
+  verifyInvoice: function (invId, amt) {
+    var statusEl = document.getElementById('cp-status-box');
+    if (statusEl) statusEl.textContent = 'Проверка транзакции #' + invId + '...';
+
+    fetch(this.apiBase + 'getInvoices?invoice_ids=' + invId, {
+      headers: { 'Crypto-Pay-API-Token': this.token }
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        var items = res && res.ok && res.result && res.result.items;
+        var item = items && items.length ? items[0] : null;
+        if (item && item.status === 'paid') {
+          var lockKey = 'ECHELON64_INV_PAID_' + invId;
+          if (localStorage.getItem(lockKey) === '1') return;
+          localStorage.setItem(lockKey, '1');
+
+          st.usdt = Number((st.usdt + amt).toFixed(2));
+          appendAuditLog('DEPOSIT', amt, 'USDT', 'Пополнение через CryptoBot #' + invId);
+          saveEnterpriseLedger();
+          refreshTopHeader();
+          fetch(CloudServer.dbUrl + '/deposits/' + invId + '.json', {
+            method: 'PUT',
+            body: JSON.stringify({ uid: st.uid, amount: amt, ts: Date.now() })
+          });
+          SoundFX.fanfareWin();
+          closeTerminalModal();
+          AlertBus.notify('ОПЛАТА ПОДТВЕРЖДЕНА!', '+' + amt.toFixed(2) + ' USDT зачислено на ваш счёт!', '#10b981');
+        } else {
+          if (statusEl) statusEl.textContent = 'Счёт #' + invId + ' ещё не оплачен. Завершите перевод в @CryptoBot и нажмите «Проверить оплату».';
+        }
+      });
+  },
+
+  openDepositModal: function () {
+    SoundFX.uiTap();
+    openTerminalModal(
+      '<div class="sec-hdr"><span>ПОПОЛНЕНИЕ USDT (CRYPTO PAY)</span><span class="mono profit-txt">@CRYPTOBOT</span></div>' +
+      '<div class="muted-txt" style="font-size:11px;margin-bottom:8px">Мгновенное зачисление USDT без комиссии через официальный шлюз Telegram Crypto Pay:</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">' +
+        '<button class="btn btn-dark cp-amt-btn" data-amt="5" style="padding:8px;font-size:11px">5 $</button>' +
+        '<button class="btn btn-dark cp-amt-btn" data-amt="10" style="padding:8px;font-size:11px">10 $</button>' +
+        '<button class="btn btn-dark cp-amt-btn" data-amt="25" style="padding:8px;font-size:11px">25 $</button>' +
+        '<button class="btn btn-dark cp-amt-btn" data-amt="50" style="padding:8px;font-size:11px">50 $</button>' +
+      '</div>' +
+      '<input class="inp-dark mono" id="cp-custom-amt" type="number" value="10" min="1" max="5000" style="margin-bottom:8px">' +
+      '<button class="btn btn-gold" id="cp-create-btn" style="width:100%;padding:10px;font-size:11px;margin-bottom:6px">ВЫСТАВИТЬ СЧЁТ USDT</button>' +
+      '<div id="cp-status-box" style="font-size:11px;color:var(--text-secondary);margin-bottom:8px"></div>' +
+      '<button class="btn btn-dark" id="cp-close-btn" style="width:100%;padding:9px;font-size:11px">ЗАКРЫТЬ</button>'
+    );
+
+    document.getElementById('cp-close-btn').onclick = closeTerminalModal;
+    document.querySelectorAll('.cp-amt-btn').forEach(function (b) {
+      b.onclick = function () {
+        document.getElementById('cp-custom-amt').value = b.dataset.amt;
+      };
+    });
+    document.getElementById('cp-create-btn').onclick = function () {
+      var v = document.getElementById('cp-custom-amt').value;
+      CryptoPayGateway.createInvoice(v);
+    };
+  }
+};
+
+var _origProfPay = ProfileTerminal.renderView;
+ProfileTerminal.renderView = function () {
+  var payCard = '<div class="card card-vip" style="display:flex;justify-content:space-between;align-items:center">' +
+    '<div><div style="font-weight:800;font-size:13px;color:#10b981">Пополнение баланса USDT</div><div class="muted-txt" style="font-size:10px">Мгновенный платёжный шлюз @CryptoBot</div></div>' +
+    '<button class="btn btn-gold" style="padding:9px 12px;font-size:11px" id="prf-cp-deposit">ПОПОЛНИТЬ</button>' +
+  '</div>';
+  return payCard + _origProfPay.call(this);
+};
+
+var _origBindProfPay = ProfileTerminal.bindView;
+ProfileTerminal.bindView = function () {
+  _origBindProfPay.call(this);
+  var btn = document.getElementById('prf-cp-deposit');
+  if (btn) btn.onclick = function () { CryptoPayGateway.openDepositModal(); };
+};
   
 loadEnterpriseLedger();
 refreshTopHeader();
