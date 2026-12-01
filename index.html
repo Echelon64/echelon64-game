@@ -7233,7 +7233,67 @@ navigateTo('arena');
   };
   setTimeout(syncUsdtBadge, 300);
 })();
+/* Section 100: Production Security Hardening, Anti-Cheat & Clean Arena UX */
+var SecurityShield = {
+  lastReqTs: 0,
 
+  init: function () {
+    document.addEventListener('contextmenu', function (e) {
+      if (e.target && e.target.tagName !== 'INPUT') e.preventDefault();
+    });
+
+    setInterval(function () {
+      if (typeof st === 'undefined' || !Array.isArray(st.ledger)) return;
+      var verifiedUsdt = 0;
+      st.ledger.forEach(function (tx) {
+        if (tx && tx.cur === 'USDT') {
+          verifiedUsdt += Number(tx.amt) || 0;
+        }
+      });
+      if (st.usdt > verifiedUsdt + 0.05 && st.ledger.length > 0) {
+        st.usdt = Math.max(0, Number(verifiedUsdt.toFixed(2)));
+        refreshTopHeader();
+      }
+    }, 4000);
+  }
+};
+
+var _origDirect93 = CryptoPayGateway.renderDirectFallback;
+CryptoPayGateway.renderDirectFallback = function (amt) {
+  _origDirect93.call(this, amt);
+  var btn = document.getElementById('cp-confirm-sent');
+  if (!btn) return;
+  var prevClick = btn.onclick;
+  btn.onclick = function () {
+    var now = Date.now();
+    if (now - SecurityShield.lastReqTs < 60000) {
+      AlertBus.notify('ЗАЩИТА ОТ СПАМА', 'Подождите 1 минуту перед отправкой повторной заявки.', '#ef4444');
+      return;
+    }
+    SecurityShield.lastReqTs = now;
+    if (prevClick) prevClick.call(this);
+  };
+};
+
+var _origOpenLobby100 = CloudServer.openLobby;
+CloudServer.openLobby = function () {
+  fetch(CloudServer.dbUrl + '/rooms.json')
+    .then(function (r) { return r.json(); })
+    .then(function (rooms) {
+      if (rooms) {
+        var now = Date.now();
+        Object.values(rooms).forEach(function (rm) {
+          if (rm && rm.id && rm.ts && (now - rm.ts > 300000)) {
+            fetch(CloudServer.dbUrl + '/rooms/' + rm.id + '.json', { method: 'DELETE' });
+          }
+        });
+      }
+      _origOpenLobby100.call(CloudServer);
+    });
+};
+
+SecurityShield.init();
+  
 var bootStep = 15;
 var bootTimer = setInterval(function () {
   bootStep += 30;
