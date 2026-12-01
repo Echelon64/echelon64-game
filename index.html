@@ -10299,6 +10299,29 @@ window.setInterval(function () {
     }
   }, true);
 })();
+  /* Section 146: Remove Chip Platform Circle & Zero-Flash Instant Tab Switch */
+(function () {
+  var noPlatCss = document.createElement('style');
+  noPlatCss.textContent =
+    '.qc-chip { background-color: transparent !important; border: none !important; box-shadow: none !important; border-radius: 0 !important; }' +
+    '.qc-chip::before, .qc-chip::after { display: none !important; }';
+  document.head.appendChild(noPlatCss);
+
+  document.addEventListener('click', function (e) {
+    var navBtn = e.target && e.target.closest ? e.target.closest('nav button') : null;
+    if (!navBtn) return;
+    var label = (navBtn.textContent || '').trim();
+    if (label === 'НАБОРЫ' || label === 'КАССА') {
+      var firstCard = document.querySelector('.card');
+      if (firstCard && firstCard.parentElement) {
+        firstCard.parentElement.style.visibility = 'hidden';
+        setTimeout(function () {
+          if (firstCard.parentElement) firstCard.parentElement.style.visibility = 'visible';
+        }, 160);
+      }
+    }
+  }, true);
+})();
 
 var bootStep = 15;
 var bootTimer = setInterval(function () {
