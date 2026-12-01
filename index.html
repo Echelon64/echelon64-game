@@ -6333,7 +6333,88 @@ bindArenaView = function () {
 };
 
 CloudServer.init();
+/* Section 86: Bilingual RU / EN Localization Engine */
+var LangManager = {
+  lang: localStorage.getItem('ECHELON64_LANG') || 'RU',
 
+  dictEn: {
+    'АРЕНА': 'ARENA',
+    'ТУРНИРЫ': 'TOURNAMENTS',
+    'ЗАДАЧИ': 'PUZZLES',
+    'АКТИВЫ': 'ASSETS',
+    'КЛУБЫ': 'CLUBS',
+    'ПРОФИЛЬ': 'PROFILE',
+    'РЕЙТИНГОВЫЙ ДИВИЗИОН': 'RATING DIVISION',
+    'ДИНАМИКА РЕЙТИНГА ELO': 'ELO PERFORMANCE CHART',
+    'VIP-СТАТУС И РЕЙКБЕК': 'VIP STATUS & RAKEBACK',
+    'ПРОФИЛЬ И ВЕРИФИКАЦИЯ': 'PROFILE & VERIFICATION',
+    'ЗАГРУЗИТЬ ФОТО': 'UPLOAD PHOTO',
+    'СБРОСИТЬ ФОТО': 'RESET PHOTO',
+    'ЖИВЫЕ СТОЛЫ': 'LIVE TABLES',
+    'ОБЛАЧНАЯ АРЕНА PVP': 'CLOUD PVP ARENA',
+    'ЗАБРАТЬ': 'CLAIM',
+    'РЕАЛЬНЫЙ ОНЛАЙН:': 'LIVE ONLINE:',
+    'ВАШ ОБОРОТ:': 'YOUR VOLUME:'
+  },
+
+  dictRu: {
+    'SND ON': 'ЗВУК ВКЛ',
+    'SND OFF': 'ЗВУК ВЫКЛ',
+    'AI DESK': 'ИИ-СТОЛ',
+    'Tactical Master': 'Тактический мастер',
+    'Bronze Associate': 'Бронзовый партнёр',
+    'Silver Strategist': 'Серебряный стратег',
+    'Gold Grandmaster': 'Золотой гроссмейстер',
+    'TIER I': 'УРОВЕНЬ I',
+    'TIER II': 'УРОВЕНЬ II',
+    'TIER III': 'УРОВЕНЬ III',
+    'BRONZE': 'БРОНЗА',
+    'SILVER': 'СЕРЕБРО',
+    'GOLD': 'ЗОЛОТО'
+  },
+
+  toggle: function () {
+    this.lang = this.lang === 'RU' ? 'EN' : 'RU';
+    localStorage.setItem('ECHELON64_LANG', this.lang);
+    SoundFX.uiTap();
+    this.apply();
+    navigateTo(st.tab || 'profile');
+  },
+
+  apply: function () {
+    var map = this.lang === 'EN' ? this.dictEn : this.dictRu;
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      var txt = node.nodeValue ? node.nodeValue.trim() : '';
+      if (txt && map[txt]) {
+        node.nodeValue = node.nodeValue.replace(txt, map[txt]);
+      }
+    }
+  }
+};
+
+var _origNavLang = navigateTo;
+navigateTo = function (tabId) {
+  _origNavLang(tabId);
+  LangManager.apply();
+};
+
+var _origProfLang = ProfileTerminal.renderView;
+ProfileTerminal.renderView = function () {
+  var langCard = '<div class="card" style="display:flex;justify-content:space-between;align-items:center">' +
+    '<div><div style="font-weight:800;font-size:13px">' + (LangManager.lang === 'EN' ? 'Interface Language' : 'Язык интерфейса') + '</div><div class="muted-txt" style="font-size:10px">' + (LangManager.lang === 'EN' ? 'Switch between Russian and English' : 'Переключение между русским и английским') + '</div></div>' +
+    '<button class="btn btn-gold" style="padding:8px 14px;font-size:11px" id="prf-lang-btn">' + LangManager.lang + ' ↔ ' + (LangManager.lang === 'RU' ? 'EN' : 'RU') + '</button>' +
+  '</div>';
+  return langCard + _origProfLang.call(this);
+};
+
+var _origBindProfLang = ProfileTerminal.bindView;
+ProfileTerminal.bindView = function () {
+  _origBindProfLang.call(this);
+  var btn = document.getElementById('prf-lang-btn');
+  if (btn) btn.onclick = function () { LangManager.toggle(); };
+};
 
 loadEnterpriseLedger();
 refreshTopHeader();
