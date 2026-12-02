@@ -10920,6 +10920,85 @@ window.setInterval(function () {
     }
   }, true);
 })();
+  /* Section 170: Universal Telegram ID Detector & Editable Fallback */
+window.setInterval(function () {
+  var wInp = document.querySelector('input[readonly]');
+  if (!wInp) return;
+
+  var tgId = '';
+  try {
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user) {
+      tgId = String(window.Telegram.WebApp.initDataUnsafe.user.id || '');
+    }
+    if (!tgId && location.hash.indexOf('tgWebAppData=') !== -1) {
+      var raw = decodeURIComponent(location.hash.split('tgWebAppData=')[1].split('&')[0]);
+      var uStr = decodeURIComponent((raw.split('user=')[1] || '').split('&')[0]);
+      if (uStr) tgId = String(JSON.parse(uStr).id || '');
+    }
+  } catch (e) {}
+
+  if (tgId) {
+    var realUid = 'TG_' + tgId;
+    if (typeof st !== 'undefined' && st.uid !== realUid) {
+      st.uid = realUid;
+      if (typeof saveState === 'function') saveState();
+    }
+    if (wInp.value !== realUid) {
+      wInp.value = realUid;
+    }
+  } else if (wInp.value.indexOf('USR-') === 0) {
+    wInp.readOnly = false;
+    wInp.value = '';
+    wInp.placeholder = 'Введите ваш Telegram ID (цифры из @userinfobot)';
+    wInp.style.opacity = '1';
+  }
+}, 250);
+  /* Section 171: Live Match Order & Clearing Calculator Sync */
+window.setInterval(function () {
+  var btns = document.querySelectorAll('button');
+  var selBet = 0;
+  for (var i = 0; i < btns.length; i++) {
+    var t = (btns[i].textContent || '').trim();
+    if (/^(1|2|5|10|25|50)\s*USDT$/.test(t)) {
+      var bg = window.getComputedStyle(btns[i]).backgroundColor;
+      if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'rgb(20, 24, 36)' && (btns[i].className.indexOf('gold') !== -1 || btns[i].className.indexOf('active') !== -1 || bg.indexOf('234') !== -1 || bg.indexOf('245') !== -1 || bg.indexOf('212') !== -1)) {
+        selBet = parseFloat(t);
+        break;
+      }
+    }
+  }
+  if (!selBet) return;
+
+  var pot = +(selBet * 2).toFixed(2);
+  var fee = +(pot * 0.05).toFixed(2);
+  var net = +(pot - fee).toFixed(2);
+
+  var spans = document.querySelectorAll('span, div, b');
+  for (var j = 0; j < spans.length; j++) {
+    var el = spans[j];
+    if (el.children.length > 0) continue;
+    var txt = (el.textContent || '').trim();
+    if (txt === 'Общий банк стола:' && el.nextElementSibling) {
+      el.nextElementSibling.textContent = pot.toFixed(2) + ' USDT';
+    } else if (txt === 'Комиссия системы (5%):' && el.nextElementSibling) {
+      el.nextElementSibling.textContent = '-' + fee.toFixed(2) + ' USDT';
+    } else if (txt === 'Чистая выплата победителю:' && el.nextElementSibling) {
+      el.nextElementSibling.textContent = net.toFixed(2) + ' USDT';
+    }
+  }
+}, 200);
+/* Section 172: Replace Giveaway Checkers with Bullet 64 Mode */
+window.setInterval(function () {
+  document.querySelectorAll('button, div').forEach(function (el) {
+    if (el.innerHTML.indexOf('Поддавки') !== -1 && el.innerHTML.indexOf('REVERSE') !== -1 && !el.dataset.v172) {
+      el.dataset.v172 = '1';
+      el.innerHTML = el.innerHTML
+        .replace('Поддавки', 'Шахматы ПУЛЯ')
+        .replace('REVERSE', 'BULLET 64');
+    }
+  });
+}, 250);
+
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
