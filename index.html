@@ -10856,20 +10856,19 @@ var url = location.protocol + '//' + host + '/go?uid=' + encodeURIComponent(uid)
 }, 150);
 /* Section 167: Clean Withdraw Modal Text Override */
 window.setInterval(function () {
-  var els = document.querySelectorAll('div, p, span');
-  for (var i = 0; i < els.length; i++) {
-    var el = els[i];
-    if (el.children.length === 0 && el.textContent.indexOf('Укажите сеть/кошелёк TON') !== -1) {
-      el.textContent = 'Мгновенный автовывод в @CryptoBot на ваш Telegram (от 5.00 до 50.00 USDT — за 5 сек):';
-      var card = el.parentElement;
-      if (card) {
-        var inps = card.querySelectorAll('input');
-        if (inps[1]) {
-          inps[1].value = (typeof st !== 'undefined' && st.uid) ? st.uid : 'Telegram Wallet';
-          inps[1].readOnly = true;
-          inps[1].style.opacity = '0.75';
+  var wInp = document.querySelector('input[placeholder*="TRC-20"]');
+  if (wInp && !wInp.dataset.v167) {
+    wInp.dataset.v167 = '1';
+    wInp.value = (typeof st !== 'undefined' && st.uid) ? st.uid : 'Telegram Wallet';
+    wInp.readOnly = true;
+    wInp.style.opacity = '0.75';
+    var card = wInp.parentElement;
+    if (card) {
+      card.querySelectorAll('div, p').forEach(function (d) {
+        if (d.textContent.indexOf('Укажите сеть/кошелёк TON') !== -1 && d.querySelectorAll('input').length === 0) {
+          d.textContent = 'Мгновенный автовывод в @CryptoBot на ваш Telegram (от 5.00 до 50.00 USDT — за 5 сек):';
         }
-      }
+      });
     }
   }
 }, 200);
