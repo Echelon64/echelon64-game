@@ -11059,6 +11059,45 @@ window.setInterval(function () {
 
   setTimeout(applyCleanState, 100);
 })();
+  /* Section 182: Native Telegram Duel Invite & Referral Button */
+(function () {
+  var BOT_USERNAME = 'echelon64_bot'; // ЗАМЕНИТЕ НА USERNAME ВАШЕГО БОТА (БЕЗ @)
+
+  window.setInterval(function () {
+    if (document.getElementById('invite-duel-btn')) return;
+
+    var feeLabel = null;
+    document.querySelectorAll('div, span').forEach(function (el) {
+      if (el.children.length === 0 && (el.textContent || '').trim() === 'Комиссия системы (5%):') {
+        feeLabel = el;
+      }
+    });
+    if (!feeLabel) return;
+
+    var card = feeLabel.closest('.card, section, div[style*="border"]') || feeLabel.parentElement.parentElement;
+    if (!card) return;
+
+    var btn = document.createElement('button');
+    btn.id = 'invite-duel-btn';
+    btn.textContent = '⚔️ ПРИГЛАСИТЬ ДРУГА НА ДУЭЛЬ';
+    btn.style.cssText = 'width:100%;margin-top:14px;padding:12px 16px;border-radius:10px;border:1px solid #eab308;background:rgba(234,179,8,0.12);color:#facc15;font-weight:700;font-size:13px;letter-spacing:0.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;';
+
+    btn.onclick = function () {
+      var uid = (typeof st !== 'undefined' && st.uid) ? st.uid : 'GUEST';
+      var inviteLink = 'https://t.me' + BOT_USERNAME + '?startapp=ref_' + encodeURIComponent(uid);
+      var shareText = '⚔️ Вызываю тебя на PvP-дуэль в ECHELON 64 (Шахматы / Шашки на USDT)! Заходи за стол:';
+      var tgShareUrl = 'https://t.meshare/url?url=' + encodeURIComponent(inviteLink) + '&text=' + encodeURIComponent(shareText);
+
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
+        window.Telegram.WebApp.openTelegramLink(tgShareUrl);
+      } else {
+        window.open(tgShareUrl, '_blank');
+      }
+    };
+
+    card.appendChild(btn);
+  }, 400);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
