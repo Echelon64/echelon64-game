@@ -10688,6 +10688,42 @@ window.setInterval(function () {
     }
   }, true);
 })();
+/* Section 160: Direct Invoice Button Binding */
+window.setInterval(function () {
+  document.querySelectorAll('#terminal-modal button').forEach(function (b) {
+    var t = (b.textContent || '').trim();
+    if (t === 'ОТКРЫТЬ @CRYPTOBOT') {
+      b.textContent = 'ОПЛАТИТЬ ЧЕРЕЗ @CRYPTOBOT';
+      b.className = 'btn btn-gold';
+      b.onclick = function (e) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        var inp = document.querySelector('#terminal-modal input');
+        var amt = inp ? Number(inp.value) || 5 : 5;
+        b.textContent = 'СОЗДАНИЕ СЧЁТА...';
+        b.disabled = true;
+        fetch('https://onrender.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid: st.uid, amount: amt })
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.pay_url && window.Telegram && window.Telegram.WebApp) {
+            window.Telegram.WebApp.openTelegramLink(d.pay_url);
+            if (typeof closeTerminalModal === 'function') closeTerminalModal();
+          } else {
+            b.textContent = 'ОШИБКА СЕРВЕРА';
+            b.disabled = false;
+          }
+        });
+      };
+    }
+    if (t === 'Я ОПЛАТИЛ — ЗАЧИСЛИТЬ' || t === 'СКОПИРОВАТЬ КОШЕЛЁК') {
+      b.style.display = 'none';
+    }
+  });
+}, 250);
 
 
 var bootStep = 15;
