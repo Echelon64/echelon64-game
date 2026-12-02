@@ -10761,7 +10761,57 @@ window.setInterval(function () {
     }
   });
 }, 250);
-  
+/* Section 162: Zero-Flash Clean Auto-Deposit Modal via MutationObserver */
+(function () {
+  var PAY_URL = 'https://onrender.com';
+
+  var depCleanObs = new MutationObserver(function () {
+    document.querySelectorAll('div').forEach(function (box) {
+      if (box.innerHTML.indexOf('UQD5FS') !== -1 && box.querySelector('input')) {
+        box.innerHTML =
+          '<div class="sec-hdr"><span>АВТОПОПОЛНЕНИЕ USDT</span><span style="color:#10b981">@CryptoBot</span></div>' +
+          '<div class="muted-txt" style="font-size:11px;margin:8px 0">1. Введите сумму в USDT (от 1 до 5000):</div>' +
+          '<input id="auto-usdt-inp" type="number" value="10" min="1" max="5000" style="width:100%;padding:12px;border-radius:10px;background:#0b1120;border:1px solid #334155;color:#fff;font-size:16px;font-weight:700;margin-bottom:10px">' +
+          '<button class="btn btn-gold" id="auto-usdt-go" style="width:100%;padding:12px;font-size:11px">ОПЛАТИТЬ ЧЕРЕЗ @CRYPTOBOT</button>' +
+          '<button class="btn btn-dark" id="auto-usdt-cls" style="width:100%;padding:10px;font-size:11px;margin-top:6px">ЗАКРЫТЬ</button>';
+
+        document.getElementById('auto-usdt-cls').onclick = function () {
+          if (typeof closeTerminalModal === 'function') closeTerminalModal();
+          else box.parentElement.style.display = 'none';
+        };
+
+        document.getElementById('auto-usdt-go').onclick = function () {
+          var btn = this;
+          var amt = Number(document.getElementById('auto-usdt-inp').value) || 5;
+          btn.textContent = 'СОЗДАНИЕ СЧЁТА...';
+          btn.disabled = true;
+          fetch(PAY_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ uid: typeof st !== 'undefined' ? st.uid : 'TG_USER', amount: amt })
+          })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d.pay_url) {
+              if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.openTelegramLink(d.pay_url);
+              else window.open(d.pay_url, '_blank');
+              if (typeof closeTerminalModal === 'function') closeTerminalModal();
+            } else {
+              btn.textContent = 'ОШИБКА ТОКЕНА';
+              btn.disabled = false;
+            }
+          })
+          .catch(function () {
+            btn.textContent = 'ПОВТОРИТЬ ОПЛАТУ';
+            btn.disabled = false;
+          });
+        };
+      }
+    });
+  });
+
+  depCleanObs.observe(document.body, { childList: true, subtree: true });
+})();
 
 var bootStep = 15;
 var bootTimer = setInterval(function () {
