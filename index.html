@@ -10854,7 +10854,25 @@ var url = location.protocol + '//' + host + '/go?uid=' + encodeURIComponent(uid)
     }, 800);
   };
 }, 150);
-
+/* Section 166: Align Withdraw Modal Text with CryptoBot Instant Payout */
+window.setInterval(function () {
+  document.querySelectorAll('#terminal-modal div, .modal-box div').forEach(function (box) {
+    if (box.innerHTML.indexOf('ВЫВОД СРЕДСТВ USDT') !== -1 && box.innerHTML.indexOf('TON, TRC-20') !== -1 && !box.dataset.v166) {
+      box.dataset.v166 = '1';
+      box.innerHTML = box.innerHTML.replace(
+        /Минимальная сумма вывода[\s\S]*?Telegram:/,
+        'Мгновенный автовывод в <b>@CryptoBot</b> на ваш Telegram (от 5.00 до 50.00 USDT — автоматически за 5 сек):'
+      );
+      var wInp = box.querySelectorAll('input')[1];
+      if (wInp) {
+        wInp.value = (typeof st !== 'undefined' && st.uid) ? st.uid : 'Telegram Wallet';
+        wInp.readOnly = true;
+        wInp.style.opacity = '0.7';
+      }
+    }
+  });
+}, 200);
+  
 var bootStep = 15;
 var bootTimer = setInterval(function () {
   bootStep += 30;
