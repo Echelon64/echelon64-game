@@ -10651,6 +10651,75 @@ window.setInterval(function () {
     });
   }, 200);
 })();
+  /* Section 158: Live CryptoBot Auto-Deposit Bridge */
+(function () {
+  var PAY_SERVER = 'https://onrender.com';
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    var t = (b.textContent || '').trim();
+    if (t === 'ПОПОЛНИТЬ' || b.id === 'cc-dep-fast') {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      if (typeof openTerminalModal === 'function') {
+        openTerminalModal(
+          '<div class="sec-hdr"><span>АВТОПОПОЛНЕНИЕ USDT</span><span style="color:#10b981">@CryptoBot</span></div>' +
+          '<div class="muted-txt" style="font-size:11px;margin:8px 0">Мгновенное зачисление после оплаты счёта в Telegram:</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0">' +
+            '<button class="btn btn-dark ad-amt" data-v="1">1 USDT</button>' +
+            '<button class="btn btn-gold ad-amt" data-v="5">5 USDT</button>' +
+            '<button class="btn btn-dark ad-amt" data-v="10">10 USDT</button>' +
+            '<button class="btn btn-dark ad-amt" data-v="25">25 USDT</button>' +
+            '<button class="btn btn-dark ad-amt" data-v="50">50 USDT</button>' +
+            '<button class="btn btn-dark ad-amt" data-v="100">100 USDT</button>' +
+          '</div>' +
+          '<button class="btn btn-gold" id="ad-go" style="width:100%;padding:12px;font-size:11px;margin-top:8px">ОПЛАТИТЬ 5 USDT</button>'
+        );
+
+        var selAmt = 5;
+        document.querySelectorAll('.ad-amt').forEach(function (ab) {
+          ab.onclick = function () {
+            selAmt = Number(ab.dataset.v);
+            document.querySelectorAll('.ad-amt').forEach(function (x) { x.className = 'btn btn-dark ad-amt'; });
+            ab.className = 'btn btn-gold ad-amt';
+            document.getElementById('ad-go').textContent = 'ОПЛАТИТЬ ' + selAmt + ' USDT';
+          };
+        });
+
+        document.getElementById('ad-go').onclick = function () {
+          var btn = this;
+          btn.textContent = 'СОЗДАНИЕ СЧЁТА...';
+          btn.disabled = true;
+          fetch(PAY_SERVER + '/create-invoice', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ uid: st.uid, amount: selAmt })
+          })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d.pay_url) {
+              if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
+                window.Telegram.WebApp.openTelegramLink(d.pay_url);
+              } else {
+                window.open(d.pay_url, '_blank');
+              }
+              closeTerminalModal();
+              AlertBus.notify('СЧЁТ СОЗДАН', 'После оплаты ' + selAmt + ' USDT зачислятся автоматически.', '#10b981');
+            } else {
+              btn.textContent = 'ОШИБКА СЕРВЕРА';
+              btn.disabled = false;
+            }
+          })
+          .catch(function () {
+            btn.textContent = 'ПОВТОРИТЬ ОПЛАТУ';
+            btn.disabled = false;
+          });
+        };
+      }
+    }
+  }, true);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
