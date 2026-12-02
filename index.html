@@ -11074,7 +11074,36 @@ window.setInterval(function () {
   uiObs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
   setTimeout(enforceUI, 50);
 })();
-  
+  /* Section 178: Direct Text-Node Sync for Clearing Totals */
+window.setInterval(function () {
+  var sel = 0;
+  document.querySelectorAll('button').forEach(function (b) {
+    var m = (b.textContent || '').trim().match(/^(1|2|5|10|25|50)\s*USDT$/);
+    if (m && (b.className.indexOf('gold') !== -1 || b.className.indexOf('active') !== -1 || (b.style.background && b.style.background.indexOf('eab308') !== -1))) {
+      sel = parseFloat(m[1]);
+    }
+  });
+  if (!sel) return;
+
+  var pot = (sel * 2).toFixed(2) + ' USDT';
+  var fee = '-' + (sel * 2 * 0.05).toFixed(2) + ' USDT';
+  var net = (sel * 2 * 0.95).toFixed(2) + ' USDT';
+
+  document.querySelectorAll('div, p, li, tr').forEach(function (row) {
+    var t = (row.textContent || '');
+    if (t.indexOf('Общий банк стола:') !== -1 && t.indexOf('Комиссия') === -1) {
+      var valEl = row.lastElementChild;
+      if (valEl && valEl.textContent.trim() !== pot) valEl.textContent = pot;
+    } else if (t.indexOf('Комиссия системы (5%):') !== -1 && t.indexOf('Чистая') === -1) {
+      var valEl2 = row.lastElementChild;
+      if (valEl2 && valEl2.textContent.trim() !== fee) valEl2.textContent = fee;
+    } else if (t.indexOf('Чистая выплата победителю:') !== -1 && t.indexOf('Общий банк') === -1) {
+      var valEl3 = row.lastElementChild;
+      if (valEl3 && valEl3.textContent.trim() !== net) valEl3.textContent = net;
+    }
+  });
+}, 150);
+
 var bootStep = 15;
 var bootTimer = setInterval(function () {
   bootStep += 30;
