@@ -11013,6 +11013,67 @@ window.setInterval(function () {
     updateClearing();
   }, 400);
 })();
+  /* Section 177: Zero-Delay DOM Mutation Sync for Bets, Clearing & Bullet Label */
+(function () {
+  var fixedBets = '1,2,5,10,25,50'.split(',').map(Number);
+
+  var isSyncing = false;
+
+  function enforceUI() {
+    if (isSyncing) return;
+    isSyncing = true;
+    try {
+      document.querySelectorAll('div, span, b, strong').forEach(function (el) {
+        if (el.children.length === 0) {
+          var t = el.textContent.trim();
+          if (t === 'Поддавки') el.textContent = 'Шахматы ПУЛЯ';
+          if (t === 'REVERSE') el.textContent = 'BULLET 64';
+        }
+      });
+
+      var betBtns = [];
+      document.querySelectorAll('button').forEach(function (b) {
+        if (/^\d+(?:\.\d+)?\s*USDT$/.test((b.textContent || '').trim())) {
+          betBtns.push(b);
+        }
+      });
+
+      var activeBet = 0;
+      if (betBtns.length === 6) {
+        for (var i = 0; i < 6; i++) {
+          var wantTxt = fixedBets[i] + ' USDT';
+          if (betBtns[i].textContent.trim() !== wantTxt) {
+            betBtns[i].textContent = wantTxt;
+          }
+          var bg = betBtns[i].style.background || window.getComputedStyle(betBtns[i]).backgroundImage || '';
+          if ((bg && bg !== 'none') || betBtns[i].className.indexOf('gold') !== -1 || betBtns[i].className.indexOf('active') !== -1) {
+            activeBet = fixedBets[i];
+          }
+        }
+      }
+
+      if (activeBet > 0) {
+        var pot = +(activeBet * 2).toFixed(2);
+        var fee = +(pot * 0.05).toFixed(2);
+        var net = +(pot - fee).toFixed(2);
+        document.querySelectorAll('div, span').forEach(function (row) {
+          if (row.children.length === 2) {
+            var lbl = (row.children[0].textContent || '').trim();
+            if (lbl === 'Общий банк стола:') row.children[1].textContent = pot.toFixed(2) + ' USDT';
+            if (lbl === 'Комиссия системы (5%):') row.children[1].textContent = '-' + fee.toFixed(2) + ' USDT';
+            if (lbl === 'Чистая выплата победителю:') row.children[1].textContent = net.toFixed(2) + ' USDT';
+          }
+        });
+      }
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  var uiObs = new MutationObserver(enforceUI);
+  uiObs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+  setTimeout(enforceUI, 50);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
