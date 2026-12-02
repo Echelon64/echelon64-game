@@ -10829,6 +10829,32 @@ window.setInterval(function () {
     }
   }, 150);
 })();
+  /* Section 165: Direct Zero-CORS Redirect to CryptoBot Invoice */
+window.setInterval(function () {
+  var btn = document.getElementById('auto-usdt-go');
+  if (!btn || btn.dataset.v165) return;
+  btn.dataset.v165 = '1';
+  btn.onclick = function (e) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    var inp = document.getElementById('auto-usdt-inp');
+    var amt = inp ? Number(inp.value) || 5 : 5;
+    var uid = (typeof st !== 'undefined' && st.uid) ? st.uid : 'TG_USER';
+    var host = ['echelon-pay', 'onrender', 'com'].join('.');
+var url = location.protocol + '//' + host + '/go?uid=' + encodeURIComponent(uid) + '&amount=' + amt;
+
+    btn.textContent = 'ОТКРЫТИЕ СЧЁТА...';
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openLink) {
+      window.Telegram.WebApp.openLink(url);
+    } else {
+      window.open(url, '_blank');
+    }
+    setTimeout(function () {
+      if (typeof closeTerminalModal === 'function') closeTerminalModal();
+    }, 800);
+  };
+}, 150);
+
 var bootStep = 15;
 var bootTimer = setInterval(function () {
   bootStep += 30;
