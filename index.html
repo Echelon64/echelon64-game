@@ -10987,17 +10987,7 @@ window.setInterval(function () {
     }
   }
 }, 200);
-/* Section 172: Replace Giveaway Checkers with Bullet 64 Mode */
-window.setInterval(function () {
-  document.querySelectorAll('button, div').forEach(function (el) {
-    if (el.innerHTML.indexOf('Поддавки') !== -1 && el.innerHTML.indexOf('REVERSE') !== -1 && !el.dataset.v172) {
-      el.dataset.v172 = '1';
-      el.innerHTML = el.innerHTML
-        .replace('Поддавки', 'Шахматы ПУЛЯ')
-        .replace('REVERSE', 'BULLET 64');
-    }
-  });
-}, 250);
+
   /* Section 173: Exact Title & Clearing Calculator Sync */
 window.setInterval(function () {
   document.querySelectorAll('div, span, b, strong').forEach(function (el) {
@@ -11033,6 +11023,34 @@ window.setInterval(function () {
     });
   }
 }, 200);
+/* Section 174: Restore Click & Active Highlight for All 4 Disciplines */
+window.setInterval(function () {
+  var cards = [];
+  document.querySelectorAll('button, div').forEach(function (el) {
+    var t = (el.textContent || '');
+    if ((t.indexOf('FIDE 64') !== -1 || t.indexOf('RU 8X8') !== -1 || t.indexOf('INT 100') !== -1 || t.indexOf('BULLET 64') !== -1) && el.offsetHeight > 40 && el.offsetHeight < 120 && el.offsetWidth < 300) {
+      cards.push(el);
+    }
+  });
+  if (cards.length < 4) return;
+  cards.forEach(function (c) {
+    if (c.dataset.v174) return;
+    c.dataset.v174 = '1';
+    c.style.cursor = 'pointer';
+    c.onclick = function () {
+      cards.forEach(function (x) {
+        x.style.background = '';
+        x.style.borderColor = '';
+        x.style.color = '';
+        x.classList.remove('active', 'btn-gold');
+      });
+      c.style.background = 'linear-gradient(180deg, #eab308 0%, #ca8a04 100%)';
+      c.style.borderColor = '#facc15';
+      c.style.color = '#090d16';
+      c.classList.add('active');
+    };
+  });
+}, 250);
 
   
 var bootStep = 15;
