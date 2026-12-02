@@ -10812,7 +10812,23 @@ window.setInterval(function () {
 
   depCleanObs.observe(document.body, { childList: true, subtree: true });
 })();
+/* Section 163: Fix Auto-Deposit Card Flex Layout */
+(function () {
+  var fixStyle = document.createElement('style');
+  fixStyle.textContent =
+    '#auto-usdt-inp { display: block !important; width: 100% !important; box-sizing: border-box !important; }' +
+    '#auto-usdt-go, #auto-usdt-cls { display: block !important; width: 100% !important; }';
+  document.head.appendChild(fixStyle);
 
+  window.setInterval(function () {
+    var inp = document.getElementById('auto-usdt-inp');
+    if (inp && inp.parentElement && !inp.parentElement.dataset.styledCard) {
+      var p = inp.parentElement;
+      p.dataset.styledCard = '1';
+      p.style.cssText = 'display:flex;flex-direction:column;gap:10px;width:90%;max-width:360px;margin:auto;background:#111827;border:1px solid #334155;border-radius:16px;padding:18px;box-sizing:border-box;';
+    }
+  }, 150);
+})();
 var bootStep = 15;
 var bootTimer = setInterval(function () {
   bootStep += 30;
