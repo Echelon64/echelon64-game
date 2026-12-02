@@ -11051,7 +11051,55 @@ window.setInterval(function () {
     };
   });
 }, 250);
+/* Section 175: Zero-Flicker Instant Clearing Sync & Bullet Label */
+(function () {
+  function syncAllNow(forcedBet) {
+    document.querySelectorAll('div, span, b, strong').forEach(function (el) {
+      if (el.children.length === 0) {
+        var t = el.textContent.trim();
+        if (t === 'Поддавки') el.textContent = 'Шахматы ПУЛЯ';
+        if (t === 'REVERSE') el.textContent = 'BULLET 64';
+      }
+    });
 
+    var bet = forcedBet || 0;
+    if (!bet) {
+      document.querySelectorAll('button').forEach(function (b) {
+        var m = (b.textContent || '').trim().match(/^(\d+(?:\.\d+)?)\s*USDT$/);
+        if (m) {
+          var css = window.getComputedStyle(b);
+          if ((css.backgroundImage && css.backgroundImage !== 'none') || b.className.indexOf('gold') !== -1 || b.className.indexOf('active') !== -1) {
+            bet = parseFloat(m[1]);
+          }
+        }
+      });
+    }
+
+    if (bet > 0) {
+      var pot = +(bet * 2).toFixed(2);
+      var fee = +(pot * 0.05).toFixed(2);
+      var net = +(pot - fee).toFixed(2);
+      document.querySelectorAll('div, span').forEach(function (row) {
+        if (row.children.length === 2) {
+          var lbl = (row.children[0].textContent || '').trim();
+          if (lbl === 'Общий банк стола:') row.children[1].textContent = pot.toFixed(2) + ' USDT';
+          if (lbl === 'Комиссия системы (5%):') row.children[1].textContent = '-' + fee.toFixed(2) + ' USDT';
+          if (lbl === 'Чистая выплата победителю:') row.children[1].textContent = net.toFixed(2) + ' USDT';
+        }
+      });
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (b) {
+      var m = (b.textContent || '').trim().match(/^(\d+(?:\.\d+)?)\s*USDT$/);
+      if (m) setTimeout(function () { syncAllNow(parseFloat(m[1])); }, 0);
+    }
+  }, true);
+
+  window.setInterval(function () { syncAllNow(0); }, 60);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
