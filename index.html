@@ -10998,6 +10998,41 @@ window.setInterval(function () {
     }
   });
 }, 250);
+  /* Section 173: Exact Title & Clearing Calculator Sync */
+window.setInterval(function () {
+  document.querySelectorAll('div, span, b, strong').forEach(function (el) {
+    if (el.children.length === 0 && el.textContent.trim() === 'Поддавки') {
+      el.textContent = 'Шахматы ПУЛЯ';
+    }
+  });
+
+  var betBtns = document.querySelectorAll('button');
+  var activeBet = 0;
+  for (var i = 0; i < betBtns.length; i++) {
+    var m = (betBtns[i].textContent || '').trim().match(/^(1|2|5|10|25|50)\s*USDT$/);
+    if (m) {
+      var stCss = window.getComputedStyle(betBtns[i]);
+      if ((stCss.backgroundImage && stCss.backgroundImage !== 'none') || betBtns[i].className.indexOf('gold') !== -1 || betBtns[i].className.indexOf('active') !== -1) {
+        activeBet = parseFloat(m[1]);
+        break;
+      }
+    }
+  }
+
+  if (activeBet > 0) {
+    var pot = +(activeBet * 2).toFixed(2);
+    var fee = +(pot * 0.05).toFixed(2);
+    var net = +(pot - fee).toFixed(2);
+    document.querySelectorAll('div, span').forEach(function (row) {
+      if (row.children.length === 2) {
+        var lbl = (row.children[0].textContent || '').trim();
+        if (lbl === 'Общий банк стола:') row.children[1].textContent = pot.toFixed(2) + ' USDT';
+        if (lbl === 'Комиссия системы (5%):') row.children[1].textContent = '-' + fee.toFixed(2) + ' USDT';
+        if (lbl === 'Чистая выплата победителю:') row.children[1].textContent = net.toFixed(2) + ' USDT';
+      }
+    });
+  }
+}, 200);
 
   
 var bootStep = 15;
