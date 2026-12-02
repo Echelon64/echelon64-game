@@ -11103,6 +11103,39 @@ window.setInterval(function () {
     }
   });
 }, 150);
+  /* Section 179: Lock Clearing Values Against Legacy Overwrite */
+(function () {
+  var lastBet = 25;
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    var m = (b.textContent || '').trim().match(/^(1|2|5|10|25|50)\s*USDT$/);
+    if (m) lastBet = parseFloat(m[1]);
+  }, true);
+
+  window.setInterval(function () {
+    var pot = (lastBet * 2).toFixed(2) + ' USDT';
+    var fee = '-' + (lastBet * 2 * 0.05).toFixed(2) + ' USDT';
+    var net = (lastBet * 2 * 0.95).toFixed(2) + ' USDT';
+
+    var all = document.querySelectorAll('*');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.children.length > 0) continue;
+      var txt = (el.textContent || '').trim();
+      if (txt === 'Общий банк стола:' && el.parentElement) {
+        var v1 = el.parentElement.querySelector('span:last-child, b:last-child, div:last-child');
+        if (v1 && v1 !== el) v1.textContent = pot;
+      } else if (txt === 'Комиссия системы (5%):' && el.parentElement) {
+        var v2 = el.parentElement.querySelector('span:last-child, b:last-child, div:last-child');
+        if (v2 && v2 !== el) v2.textContent = fee;
+      } else if (txt === 'Чистая выплата победителю:' && el.parentElement) {
+        var v3 = el.parentElement.querySelector('span:last-child, b:last-child, div:last-child');
+        if (v3 && v3 !== el) v3.textContent = net;
+      }
+    }
+  }, 50);
+})();
 
 var bootStep = 15;
 var bootTimer = setInterval(function () {
