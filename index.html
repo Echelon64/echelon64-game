@@ -10953,64 +10953,12 @@ window.setInterval(function () {
     wInp.style.opacity = '1';
   }
 }, 250);
-  /* Section 171: Live Match Order & Clearing Calculator Sync */
-window.setInterval(function () {
-  var btns = document.querySelectorAll('button');
-  var selBet = 0;
-  for (var i = 0; i < btns.length; i++) {
-    var t = (btns[i].textContent || '').trim();
-    if (/^(1|2|5|10|25|50)\s*USDT$/.test(t)) {
-      var bg = window.getComputedStyle(btns[i]).backgroundColor;
-      if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'rgb(20, 24, 36)' && (btns[i].className.indexOf('gold') !== -1 || btns[i].className.indexOf('active') !== -1 || bg.indexOf('234') !== -1 || bg.indexOf('245') !== -1 || bg.indexOf('212') !== -1)) {
-        selBet = parseFloat(t);
-        break;
-      }
-    }
-  }
-  if (!selBet) return;
+/* Section 176: Clean Unified Discipline & Clearing Handler */
+(function () {
+  var currentBet = 1;
 
-  var pot = +(selBet * 2).toFixed(2);
-  var fee = +(pot * 0.05).toFixed(2);
-  var net = +(pot - fee).toFixed(2);
-
-  var spans = document.querySelectorAll('span, div, b');
-  for (var j = 0; j < spans.length; j++) {
-    var el = spans[j];
-    if (el.children.length > 0) continue;
-    var txt = (el.textContent || '').trim();
-    if (txt === 'Общий банк стола:' && el.nextElementSibling) {
-      el.nextElementSibling.textContent = pot.toFixed(2) + ' USDT';
-    } else if (txt === 'Комиссия системы (5%):' && el.nextElementSibling) {
-      el.nextElementSibling.textContent = '-' + fee.toFixed(2) + ' USDT';
-    } else if (txt === 'Чистая выплата победителю:' && el.nextElementSibling) {
-      el.nextElementSibling.textContent = net.toFixed(2) + ' USDT';
-    }
-  }
-}, 200);
-
-  /* Section 173: Exact Title & Clearing Calculator Sync */
-window.setInterval(function () {
-  document.querySelectorAll('div, span, b, strong').forEach(function (el) {
-    if (el.children.length === 0 && el.textContent.trim() === 'Поддавки') {
-      el.textContent = 'Шахматы ПУЛЯ';
-    }
-  });
-
-  var betBtns = document.querySelectorAll('button');
-  var activeBet = 0;
-  for (var i = 0; i < betBtns.length; i++) {
-    var m = (betBtns[i].textContent || '').trim().match(/^(1|2|5|10|25|50)\s*USDT$/);
-    if (m) {
-      var stCss = window.getComputedStyle(betBtns[i]);
-      if ((stCss.backgroundImage && stCss.backgroundImage !== 'none') || betBtns[i].className.indexOf('gold') !== -1 || betBtns[i].className.indexOf('active') !== -1) {
-        activeBet = parseFloat(m[1]);
-        break;
-      }
-    }
-  }
-
-  if (activeBet > 0) {
-    var pot = +(activeBet * 2).toFixed(2);
+  function updateClearing() {
+    var pot = +(currentBet * 2).toFixed(2);
     var fee = +(pot * 0.05).toFixed(2);
     var net = +(pot - fee).toFixed(2);
     document.querySelectorAll('div, span').forEach(function (row) {
@@ -11022,38 +10970,39 @@ window.setInterval(function () {
       }
     });
   }
-}, 200);
-/* Section 174: Restore Click & Active Highlight for All 4 Disciplines */
-window.setInterval(function () {
-  var cards = [];
-  document.querySelectorAll('button, div').forEach(function (el) {
-    var t = (el.textContent || '');
-    if ((t.indexOf('FIDE 64') !== -1 || t.indexOf('RU 8X8') !== -1 || t.indexOf('INT 100') !== -1 || t.indexOf('BULLET 64') !== -1) && el.offsetHeight > 40 && el.offsetHeight < 120 && el.offsetWidth < 300) {
-      cards.push(el);
+
+  document.addEventListener('click', function (e) {
+    var el = e.target;
+    while (el && el !== document.body) {
+      var txt = (el.textContent || '').trim();
+
+      var betMatch = txt.match(/^(\d+(?:\.\d+)?)\s*USDT$/);
+      if (betMatch && el.tagName === 'BUTTON') {
+        currentBet = parseFloat(betMatch[1]);
+        setTimeout(updateClearing, 10);
+        setTimeout(updateClearing, 80);
+        break;
+      }
+
+      if ((txt.indexOf('FIDE 64') !== -1 || txt.indexOf('RU 8X8') !== -1 || txt.indexOf('INT 100') !== -1 || txt.indexOf('BULLET 64') !== -1) && el.offsetHeight > 40 && el.offsetHeight < 130 && el.offsetWidth < 320) {
+        document.querySelectorAll('button, div').forEach(function (c) {
+          var ct = (c.textContent || '');
+          if ((ct.indexOf('FIDE 64') !== -1 || ct.indexOf('RU 8X8') !== -1 || ct.indexOf('INT 100') !== -1 || ct.indexOf('BULLET 64') !== -1) && c.offsetHeight > 40 && c.offsetHeight < 130 && c.offsetWidth < 320) {
+            c.style.background = '';
+            c.style.borderColor = '';
+            c.style.color = '';
+          }
+        });
+        el.style.background = 'linear-gradient(180deg, #eab308 0%, #ca8a04 100%)';
+        el.style.borderColor = '#facc15';
+        el.style.color = '#090d16';
+        break;
+      }
+      el = el.parentElement;
     }
-  });
-  if (cards.length < 4) return;
-  cards.forEach(function (c) {
-    if (c.dataset.v174) return;
-    c.dataset.v174 = '1';
-    c.style.cursor = 'pointer';
-    c.onclick = function () {
-      cards.forEach(function (x) {
-        x.style.background = '';
-        x.style.borderColor = '';
-        x.style.color = '';
-        x.classList.remove('active', 'btn-gold');
-      });
-      c.style.background = 'linear-gradient(180deg, #eab308 0%, #ca8a04 100%)';
-      c.style.borderColor = '#facc15';
-      c.style.color = '#090d16';
-      c.classList.add('active');
-    };
-  });
-}, 250);
-/* Section 175: Zero-Flicker Instant Clearing Sync & Bullet Label */
-(function () {
-  function syncAllNow(forcedBet) {
+  }, true);
+
+  setTimeout(function () {
     document.querySelectorAll('div, span, b, strong').forEach(function (el) {
       if (el.children.length === 0) {
         var t = el.textContent.trim();
@@ -11061,44 +11010,8 @@ window.setInterval(function () {
         if (t === 'REVERSE') el.textContent = 'BULLET 64';
       }
     });
-
-    var bet = forcedBet || 0;
-    if (!bet) {
-      document.querySelectorAll('button').forEach(function (b) {
-        var m = (b.textContent || '').trim().match(/^(\d+(?:\.\d+)?)\s*USDT$/);
-        if (m) {
-          var css = window.getComputedStyle(b);
-          if ((css.backgroundImage && css.backgroundImage !== 'none') || b.className.indexOf('gold') !== -1 || b.className.indexOf('active') !== -1) {
-            bet = parseFloat(m[1]);
-          }
-        }
-      });
-    }
-
-    if (bet > 0) {
-      var pot = +(bet * 2).toFixed(2);
-      var fee = +(pot * 0.05).toFixed(2);
-      var net = +(pot - fee).toFixed(2);
-      document.querySelectorAll('div, span').forEach(function (row) {
-        if (row.children.length === 2) {
-          var lbl = (row.children[0].textContent || '').trim();
-          if (lbl === 'Общий банк стола:') row.children[1].textContent = pot.toFixed(2) + ' USDT';
-          if (lbl === 'Комиссия системы (5%):') row.children[1].textContent = '-' + fee.toFixed(2) + ' USDT';
-          if (lbl === 'Чистая выплата победителю:') row.children[1].textContent = net.toFixed(2) + ' USDT';
-        }
-      });
-    }
-  }
-
-  document.addEventListener('click', function (e) {
-    var b = e.target && e.target.closest ? e.target.closest('button') : null;
-    if (b) {
-      var m = (b.textContent || '').trim().match(/^(\d+(?:\.\d+)?)\s*USDT$/);
-      if (m) setTimeout(function () { syncAllNow(parseFloat(m[1])); }, 0);
-    }
-  }, true);
-
-  window.setInterval(function () { syncAllNow(0); }, 60);
+    updateClearing();
+  }, 400);
 })();
   
 var bootStep = 15;
