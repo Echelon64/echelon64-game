@@ -10724,7 +10724,44 @@ window.setInterval(function () {
     }
   });
 }, 250);
-
+/* Section 161: Global Auto-Invoice Button Override */
+window.setInterval(function () {
+  document.querySelectorAll('button').forEach(function (b) {
+    var t = (b.textContent || '').trim();
+    if (t === 'ОТКРЫТЬ @CRYPTOBOT') {
+      b.textContent = 'ОПЛАТИТЬ ЧЕРЕЗ @CRYPTOBOT';
+      b.className = 'btn btn-gold';
+      b.onclick = function (e) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        var modal = b.closest('div');
+        var inp = modal ? modal.querySelector('input') : document.querySelector('input[type="number"], input');
+        var amt = inp ? Number(inp.value) || 5 : 5;
+        b.textContent = 'СОЗДАНИЕ СЧЁТА...';
+        b.disabled = true;
+        fetch('https://onrender.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid: typeof st !== 'undefined' ? st.uid : 'TG_USER', amount: amt })
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.pay_url) {
+            if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.openTelegramLink(d.pay_url);
+            else window.open(d.pay_url, '_blank');
+          } else {
+            b.textContent = 'ОШИБКА СЕРВЕРА';
+            b.disabled = false;
+          }
+        });
+      };
+    }
+    if (t === 'Я ОПЛАТИЛ — ЗАЧИСЛИТЬ' || t === 'СКОПИРОВАТЬ КОШЕЛЁК') {
+      b.style.display = 'none';
+    }
+  });
+}, 250);
+  
 
 var bootStep = 15;
 var bootTimer = setInterval(function () {
