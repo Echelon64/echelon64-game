@@ -11136,7 +11136,26 @@ window.setInterval(function () {
     }
   }, 50);
 })();
+/* Section 180: Instant Anti-Flicker Guard for Sets Tab */
+(function () {
+  var stTag = document.createElement('style');
+  stTag.textContent = '.sets-hiding { opacity: 0 !important; transition: none !important; }';
+  document.head.appendChild(stTag);
 
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button, div') : null;
+    if (b && (b.textContent || '').trim() === 'НАБОРЫ') {
+      var main = document.querySelector('#app, main, .container') || document.body;
+      main.classList.add('sets-hiding');
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          main.classList.remove('sets-hiding');
+        });
+      });
+    }
+  }, true);
+})();
+  
 var bootStep = 15;
 var bootTimer = setInterval(function () {
   bootStep += 30;
