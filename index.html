@@ -10651,159 +10651,45 @@ window.setInterval(function () {
     });
   }, 200);
 })();
-/* Section 158: Live CryptoBot Auto-Deposit Bridge (Full Override) */
+/* Section 159: Compact Auto-Deposit Override */
 (function () {
-  var PAY_SERVER = 'https://onrender.com';
-
-  function openAutoDepositModal() {
-    if (typeof openTerminalModal !== 'function') return;
-    openTerminalModal(
-      '<div class="sec-hdr"><span>АВТОПОПОЛНЕНИЕ USDT</span><span style="color:#10b981">@CryptoBot</span></div>' +
-      '<div class="muted-txt" style="font-size:11px;margin:8px 0">Выберите сумму — счёт откроется в Telegram автоматически:</div>' +
-      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0">' +
-        '<button class="btn btn-dark ad-amt" data-v="1">1 USDT</button>' +
-        '<button class="btn btn-gold ad-amt" data-v="5">5 USDT</button>' +
-        '<button class="btn btn-dark ad-amt" data-v="10">10 USDT</button>' +
-        '<button class="btn btn-dark ad-amt" data-v="25">25 USDT</button>' +
-        '<button class="btn btn-dark ad-amt" data-v="100">100 USDT</button>' +
-        '<button class="btn btn-dark ad-amt" data-v="500">500 USDT</button>' +
-      '</div>' +
-      '<button class="btn btn-gold" id="ad-go" style="width:100%;padding:12px;font-size:11px;margin-top:8px">ОПЛАТИТЬ 5 USDT В @CRYPTOBOT</button>'
-    );
-
-    var selAmt = 5;
-    document.querySelectorAll('.ad-amt').forEach(function (ab) {
-      ab.onclick = function () {
-        selAmt = Number(ab.dataset.v);
-        document.querySelectorAll('.ad-amt').forEach(function (x) { x.className = 'btn btn-dark ad-amt'; });
-        ab.className = 'btn btn-gold ad-amt';
-        document.getElementById('ad-go').textContent = 'ОПЛАТИТЬ ' + selAmt + ' USDT В @CRYPTOBOT';
-      };
-    });
-
-    document.getElementById('ad-go').onclick = function () {
-      var btn = this;
-      btn.textContent = 'СОЗДАНИЕ СЧЁТА...';
-      btn.disabled = true;
-      fetch(PAY_SERVER + '/create-invoice', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ uid: st.uid, amount: selAmt })
-      })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (d.pay_url) {
-          if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
-            window.Telegram.WebApp.openTelegramLink(d.pay_url);
-          } else {
-            window.open(d.pay_url, '_blank');
-          }
-          closeTerminalModal();
-          AlertBus.notify('СЧЁТ СОЗДАН', 'Оплатите ' + selAmt + ' USDT в CryptoBot — зачисление произойдёт за 1 сек.', '#10b981');
-        } else {
-          btn.textContent = 'ОШИБКА СЕРВЕРА (ПРОВЕРЬТЕ ТОКЕН)';
-          btn.disabled = false;
-        }
-      })
-      .catch(function () {
-        btn.textContent = 'СЕРВЕР ПРОСЫПАЕТСЯ, НАЖМИТЕ ЕЩЁ РАЗ';
-        btn.disabled = false;
-      });
-    };
-  }
-
+  var PAY_URL = 'https://onrender.com';
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('button') : null;
     if (!b) return;
     var t = (b.textContent || '').trim();
-    if (t.indexOf('ПОПОЛНИТЬ') !== -1 || b.id === 'cc-dep-fast') {
+    if (t === 'Я ОПЛАТИЛ — ЗАЧИСЛИТЬ' || t === 'ОТКРЫТЬ @CRYPTOBOT') {
       e.stopImmediatePropagation();
       e.preventDefault();
-      openAutoDepositModal();
+      var inp = document.querySelector('#terminal-modal input');
+      var amt = inp ? Number(inp.value) || 5 : 5;
+      b.textContent = 'СОЗДАНИЕ СЧЁТА...';
+      b.disabled = true;
+      fetch(PAY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: st.uid, amount: amt })
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.pay_url) {
+          if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.openTelegramLink(d.pay_url);
+          else window.open(d.pay_url, '_blank');
+          if (typeof closeTerminalModal === 'function') closeTerminalModal();
+        } else {
+          b.textContent = 'ОШИБКА ТОКЕНА';
+          b.disabled = false;
+        }
+      })
+      .catch(function () {
+        b.textContent = 'ПОВТОРИТЬ';
+        b.disabled = false;
+      });
     }
   }, true);
 })();
-/* Section 159: Force Replace Deposit Modal Content with Live CryptoBot API */
-(function () {
-  var PAY_SERVER = 'https://echelon-pay.onrender.com';
 
-  var depObs = new MutationObserver(function () {
-    var modal = document.getElementById('terminal-modal') || document.querySelector('.modal-box, [id*="modal"]');
-    if (!modal || modal.style.display === 'none') return;
-    var txt = modal.textContent || '';
-    if (txt.indexOf('СКОПИРОВАТЬ КОШЕЛЁК') !== -1 || (txt.indexOf('ПОПОЛНЕНИЕ USDT') !== -1 && !modal.dataset.autoReplaced)) {
-      modal.dataset.autoReplaced = '1';
-      var box = modal.querySelector('.card, .modal-content, div') || modal;
-      if (box.innerHTML.indexOf('СКОПИРОВАТЬ КОШЕЛЁК') === -1) box = modal;
 
-      box.innerHTML =
-        '<div class="sec-hdr"><span>АВТОПОПОЛНЕНИЕ USDT</span><span style="color:#10b981">@CryptoBot</span></div>' +
-        '<div class="muted-txt" style="font-size:11px;margin:8px 0">Выберите сумму — счёт откроется в Telegram автоматически:</div>' +
-        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0">' +
-          '<button class="btn btn-dark ad-amt" data-v="1">1 USDT</button>' +
-          '<button class="btn btn-gold ad-amt" data-v="5">5 USDT</button>' +
-          '<button class="btn btn-dark ad-amt" data-v="10">10 USDT</button>' +
-          '<button class="btn btn-dark ad-amt" data-v="25">25 USDT</button>' +
-          '<button class="btn btn-dark ad-amt" data-v="100">100 USDT</button>' +
-          '<button class="btn btn-dark ad-amt" data-v="500">500 USDT</button>' +
-        '</div>' +
-        '<button class="btn btn-gold" id="ad-go" style="width:100%;padding:12px;font-size:11px;margin-top:8px">ОПЛАТИТЬ 5 USDT В @CRYPTOBOT</button>' +
-        '<button class="btn btn-dark" id="ad-close" style="width:100%;padding:10px;font-size:11px;margin-top:6px">ЗАКРЫТЬ</button>';
-
-      var selAmt = 5;
-      box.querySelectorAll('.ad-amt').forEach(function (ab) {
-        ab.onclick = function () {
-          selAmt = Number(ab.dataset.v);
-          box.querySelectorAll('.ad-amt').forEach(function (x) { x.className = 'btn btn-dark ad-amt'; });
-          ab.className = 'btn btn-gold ad-amt';
-          document.getElementById('ad-go').textContent = 'ОПЛАТИТЬ ' + selAmt + ' USDT В @CRYPTOBOT';
-        };
-      });
-
-      document.getElementById('ad-close').onclick = function () {
-        modal.dataset.autoReplaced = '';
-        if (typeof closeTerminalModal === 'function') closeTerminalModal();
-        else modal.style.display = 'none';
-      };
-
-      document.getElementById('ad-go').onclick = function () {
-        var btn = this;
-        btn.textContent = 'СОЗДАНИЕ СЧЁТА...';
-        btn.disabled = true;
-        fetch(PAY_SERVER + '/create-invoice', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ uid: typeof st !== 'undefined' ? st.uid : 'TG_TEST', amount: selAmt })
-        })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          if (d.pay_url) {
-            modal.dataset.autoReplaced = '';
-            if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
-              window.Telegram.WebApp.openTelegramLink(d.pay_url);
-            } else {
-              window.open(d.pay_url, '_blank');
-            }
-            if (typeof closeTerminalModal === 'function') closeTerminalModal();
-            if (typeof AlertBus !== 'undefined') AlertBus.notify('СЧЁТ СОЗДАН', 'Оплатите ' + selAmt + ' USDT в CryptoBot.', '#10b981');
-          } else {
-            btn.textContent = 'ОШИБКА: ПРОВЕРЬТЕ ТОКЕН В SERVER.PY';
-            btn.disabled = false;
-          }
-        })
-        .catch(function () {
-          btn.textContent = 'ПОВТОРИТЬ ОПЛАТУ';
-          btn.disabled = false;
-        });
-      };
-    } else if (txt.indexOf('АВТОПОПОЛНЕНИЕ USDT') === -1) {
-      modal.dataset.autoReplaced = '';
-    }
-  });
-
-  depObs.observe(document.body, { childList: true, subtree: true, attributes: true });
-})();
-  
 var bootStep = 15;
 var bootTimer = setInterval(function () {
   bootStep += 30;
