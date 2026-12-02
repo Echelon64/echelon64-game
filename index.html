@@ -11155,6 +11155,54 @@ window.setInterval(function () {
     }
   }, true);
 })();
+  /* Section 181: Pre-Paint Zero-Flicker Intercept for Clearing & Sets */
+(function () {
+  var savedBet = 2;
+
+  function forceClearingNow() {
+    var pot = (savedBet * 2).toFixed(2) + ' USDT';
+    var fee = '-' + (savedBet * 2 * 0.05).toFixed(2) + ' USDT';
+    var net = (savedBet * 2 * 0.95).toFixed(2) + ' USDT';
+    var nodes = document.querySelectorAll('span, b, strong, div');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.children.length > 0) continue;
+      var t = (el.textContent || '').trim();
+      if (t === 'Общий банк стола:' && el.parentElement) {
+        var r1 = el.parentElement.lastElementChild;
+        if (r1 && r1 !== el && r1.textContent.trim() !== pot) r1.textContent = pot;
+      } else if (t === 'Комиссия системы (5%):' && el.parentElement) {
+        var r2 = el.parentElement.lastElementChild;
+        if (r2 && r2 !== el && r2.textContent.trim() !== fee) r2.textContent = fee;
+      } else if (t === 'Чистая выплата победителю:' && el.parentElement) {
+        var r3 = el.parentElement.lastElementChild;
+        if (r3 && r3 !== el && r3.textContent.trim() !== net) r3.textContent = net;
+      }
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button, div') : null;
+    if (b) {
+      var m = (b.textContent || '').trim().match(/^(1|2|5|10|25|50)\s*USDT$/);
+      if (m) savedBet = parseFloat(m[1]);
+    }
+    Promise.resolve().then(forceClearingNow);
+  }, true);
+
+  var prePaintObs = new MutationObserver(function () {
+    forceClearingNow();
+    var all = document.querySelectorAll('div, span, h1, h2, h3');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.children.length === 0 && (el.textContent || '').indexOf('КОЛЛЕКЦИЯ 3D-ШАШЕК И ДАМОК') !== -1) {
+        var card = el.closest('.card, section, div[style*="border"]') || el.parentElement;
+        if (card) card.style.visibility = 'hidden';
+      }
+    }
+  });
+  prePaintObs.observe(document.body, { childList: true, subtree: true });
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
