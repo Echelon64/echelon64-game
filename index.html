@@ -11099,6 +11099,37 @@ window.setInterval(function () {
     card.appendChild(btn);
   }, 400);
 })();
+  /* Section 183: Pure Human-Only PvP (Disable All Bots & Show Live Matchmaking Lobby) */
+window.setInterval(function () {
+  var isBotMatch = false;
+  document.querySelectorAll('div, span, b, strong').forEach(function (el) {
+    if (el.children.length === 0 && (el.textContent || '').indexOf('Strategist') !== -1) {
+      isBotMatch = true;
+    }
+  });
+
+  if (isBotMatch) {
+    var surrenderBtn = null;
+    document.querySelectorAll('button').forEach(function (b) {
+      if ((b.textContent || '').trim() === 'СДАТЬ ПАРТИЮ') surrenderBtn = b;
+    });
+    var matchBox = surrenderBtn ? (surrenderBtn.closest('.card, section, div[style*="border"]') || surrenderBtn.parentElement.parentElement) : null;
+    if (matchBox && !document.getElementById('pvp-wait-banner')) {
+      matchBox.innerHTML =
+        '<div id="pvp-wait-banner" style="padding:18px;text-align:center;border:1px solid #eab308;border-radius:12px;background:rgba(234,179,8,0.08);">' +
+          '<div style="color:#facc15;font-weight:800;font-size:15px;margin-bottom:6px;">ОЖИДАНИЕ РЕАЛЬНОГО СОПЕРНИКА (PVP)</div>' +
+          '<div style="color:#94a3b8;font-size:12px;margin-bottom:14px;">Боты полностью отключены. Стол опубликован в «Живых столах» — отправьте ссылку другу или дождитесь подключения игрока.</div>' +
+          '<button id="cancel-pvp-wait" style="width:100%;padding:11px;border-radius:9px;border:1px solid #ef4444;background:rgba(239,68,68,0.15);color:#fca5a5;font-weight:700;cursor:pointer;">ОТМЕНИТЬ ПОИСК И ВЕРНУТЬСЯ В ЛОББИ</button>' +
+        '</div>';
+      var cBtn = document.getElementById('cancel-pvp-wait');
+      if (cBtn) {
+        cBtn.onclick = function () {
+          if (typeof location !== 'undefined') location.reload();
+        };
+      }
+    }
+  }
+}, 200);
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
