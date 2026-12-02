@@ -10889,6 +10889,37 @@ window.setInterval(function () {
     }
   }
 }, 250);
+/* Section 169: Real-Time TG Deposit Listener & Double-Click Guard */
+(function () {
+  var boundUid = '';
+  window.setInterval(function () {
+    if (typeof st !== 'undefined' && st.uid && st.uid.indexOf('TG_') === 0 && boundUid !== st.uid) {
+      boundUid = st.uid;
+      if (typeof firebase !== 'undefined' && firebase.database) {
+        firebase.database().ref('approved_deposits/' + boundUid).on('child_added', function (snap) {
+          var d = snap.val();
+          if (!d || !d.amount) return;
+          st.bal = +(Number(st.bal || 0) + Number(d.amount)).toFixed(2);
+          if (typeof saveState === 'function') saveState();
+          if (typeof renderAll === 'function') renderAll();
+          snap.ref.remove();
+          if (typeof AlertBus !== 'undefined') {
+            AlertBus.notify('ДЕПОЗИТ ЗАЧИСЛЕН', '+' + Number(d.amount).toFixed(2) + ' USDT', '#10b981');
+          }
+        });
+      }
+    }
+  }, 500);
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (b && (b.textContent || '').indexOf('ОФОРМИТЬ ЗАЯВКУ НА ВЫВОД') !== -1) {
+      if (b.dataset.locked) { e.stopImmediatePropagation(); e.preventDefault(); return; }
+      b.dataset.locked = '1';
+      setTimeout(function () { b.dataset.locked = ''; }, 2000);
+    }
+  }, true);
+})();
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
