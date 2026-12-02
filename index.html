@@ -10872,7 +10872,23 @@ window.setInterval(function () {
     }
   }
 }, 200);
-
+/* Section 168: Enforce Real Telegram User ID Sync */
+window.setInterval(function () {
+  var tgUser = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+  if (tgUser && tgUser.id && typeof st !== 'undefined') {
+    var realUid = 'TG_' + tgUser.id;
+    if (st.uid !== realUid) {
+      st.uid = realUid;
+      if (tgUser.first_name) st.name = tgUser.first_name;
+      if (typeof saveState === 'function') saveState();
+      if (typeof renderAll === 'function') renderAll();
+    }
+    var wInp = document.querySelector('input[readonly]');
+    if (wInp && wInp.value.indexOf('USR-') === 0) {
+      wInp.value = realUid;
+    }
+  }
+}, 250);
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
