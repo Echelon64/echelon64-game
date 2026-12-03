@@ -348,40 +348,38 @@
     } catch (e) {}
 
     var selMode = 'Шахматы FIDE', selTime = '3 мин', selStake = 100, tableKey = null, busy = false;
-    var SKINS = [
+       var SKINS = [
       { id: 'obsidian', name: 'Чёрный Обсидиан', desc: 'Глянцевый камень и серебро',
-        c1: '#cbd5e1', c2: '#1e293b', cr: '#f8fafc', king: false, tier: 'box', stars: 0 },
+        c1: '#94a3b8', c2: '#0f172a', cr: '#e2e8f0', king: false, tier: 'box', stars: 0 },
       { id: 'ruby', name: 'Имперский Рубин', desc: 'Глубокий гранат и золото',
-        c1: '#fda4af', c2: '#be123c', cr: '#ffe4e6', king: false, tier: 'box', stars: 0 },
+        c1: '#fb7185', c2: '#881337', cr: '#fde047', king: false, tier: 'box', stars: 0 },
       { id: 'emerald', name: 'Изумрудный Нефрит', desc: 'Полированный малахит',
-        c1: '#6ee7b7', c2: '#047857', cr: '#d1fae5', king: false, tier: 'box', stars: 0 },
+        c1: '#34d399', c2: '#064e3b', cr: '#a7f3d0', king: false, tier: 'box', stars: 0 },
       { id: 'amber', name: 'Королевский Янтарь', desc: 'Медовый камень и бронза',
-        c1: '#fcd34d', c2: '#b45309', cr: '#fef3c7', king: false, tier: 'box', stars: 0 },
+        c1: '#fbbf24', c2: '#78350f', cr: '#fef3c7', king: false, tier: 'box', stars: 0 },
       { id: 'quartz', name: 'Арктический Кварц', desc: 'Ледяной кристалл и сталь',
-        c1: '#e0f2fe', c2: '#0369a1', cr: '#f0f9ff', king: false, tier: 'box', stars: 0 },
-      { id: 'gold24', name: 'Золотой Слиток 24K', desc: 'Литое золото высокой пробы',
-        c1: '#fef08a', c2: '#b45309', cr: '#fef9c3', king: false, tier: 'prem', stars: 0 },
-      { id: 'magma', name: 'Вулканический Магматит', desc: 'Базальт и раскалённое золото',
-        c1: '#fdba74', c2: '#7c2d12', cr: '#fb923c', king: false, tier: 'prem', stars: 0 },
-      { id: 'platinum', name: 'Дамка: Платиновый Венец', desc: 'Объёмная 3D-дамка с рельефом',
-        c1: '#f1f5f9', c2: '#334155', cr: '#ffffff', king: true, tier: 'prem', stars: 0 },
-      { id: 'crown', name: 'Дамка: Корона Суверена', desc: 'Золотая 3D-дамка с гравировкой',
-        c1: '#fef08a', c2: '#92400e', cr: '#fef9c3', king: true, tier: 'prem', stars: 0 },
-      { id: 'jadeking', name: 'Дамка: Имперский Нефрит', desc: 'Двухъярусная малахитовая дамка',
-        c1: '#6ee7b7', c2: '#064e3b', cr: '#fde047', king: true, tier: 'prem', stars: 0 },
-      { id: 'sapphire', name: 'Императорский Сапфир', desc: 'Синий корунд и платина',
-        c1: '#7dd3fc', c2: '#1d4ed8', cr: '#e0f2fe', king: false, tier: 'stars', stars: 150 },
-      { id: 'amethyst', name: 'Кровавый Аметист', desc: 'Королевский кристалл и золото',
-        c1: '#f0abfc', c2: '#6b21a8', cr: '#fae8ff', king: false, tier: 'stars', stars: 200 },
-      { id: 'topaz', name: 'Солнечный Топаз', desc: 'Огненный самоцвет и платина',
-        c1: '#fed7aa', c2: '#c2410c', cr: '#ffedd5', king: false, tier: 'stars', stars: 250 },
-      { id: 'diamond', name: 'Дамка: Чёрный Бриллиант', desc: 'Двухъярусная алмазная дамка',
-        c1: '#e2e8f0', c2: '#090d16', cr: '#38bdf8', king: true, tier: 'stars', stars: 350 },
-      { id: 'titan', name: 'Дамка: Титан Суверена', desc: 'Редчайший титан и алмазный венец',
-        c1: '#f8fafc', c2: '#1e1b4b', cr: '#c084fc', king: true, tier: 'stars', stars: 500 }
+        c1: '#bae6fd', c2: '#0c4a6e', cr: '#f0f9ff', king: false, tier: 'box', stars: 0 },
+      { id: 'gold24', name: 'Золотой Слиток 24K', desc: 'Гравированное золото 999 пробы',
+        c1: '#fef08a', c2: '#92400e', cr: '#ffffff', king: false, tier: 'prem', stars: 0 },
+      { id: 'magma', name: 'Вулканический Магматит', desc: 'Чёрный базальт и лавовый узор',
+        c1: '#fb923c', c2: '#1c1917', cr: '#fde047', king: false, tier: 'prem', stars: 0 },
+      { id: 'platinum', name: 'Дамка: Платиновый Венец', desc: 'Платина с радиальной гравировкой',
+        c1: '#f8fafc', c2: '#1e293b', cr: '#38bdf8', king: true, tier: 'prem', stars: 0 },
+      { id: 'crown', name: 'Дамка: Корона Суверена', desc: 'Царское золото с орнаментом',
+        c1: '#fde047', c2: '#451a03', cr: '#fef9c3', king: true, tier: 'prem', stars: 0 },
+      { id: 'jadeking', name: 'Дамка: Имперский Нефрит', desc: 'Малахит с золотым орнаментом',
+        c1: '#34d399', c2: '#022c22', cr: '#facc15', king: true, tier: 'prem', stars: 0 },
+      { id: 'sapphire', name: 'Императорский Сапфир', desc: 'Корунд с алмазной огранкой',
+        c1: '#60a5fa', c2: '#172554', cr: '#e0f2fe', king: false, tier: 'stars', stars: 150 },
+      { id: 'amethyst', name: 'Кровавый Аметист', desc: 'Фиолетовый кристалл и золото',
+        c1: '#e879f9', c2: '#3b0764', cr: '#fde047', king: false, tier: 'stars', stars: 200 },
+      { id: 'topaz', name: 'Солнечный Топаз', desc: 'Огненный самоцвет с узором',
+        c1: '#fdba74', c2: '#7c2d12', cr: '#fef08a', king: false, tier: 'stars', stars: 250 },
+      { id: 'diamond', name: 'Дамка: Чёрный Бриллиант', desc: 'Алмазная огранка и сапфир',
+        c1: '#94a3b8', c2: '#020617', cr: '#38bdf8', king: true, tier: 'stars', stars: 350 },
+      { id: 'titan', name: 'Дамка: Титан Суверена', desc: 'Королевский узор и аметист',
+        c1: '#f3e8ff', c2: '#1e1b4b', cr: '#e879f9', king: true, tier: 'stars', stars: 500 }
     ];
-
-    
 
     function escHtml(str) {
       var map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -394,11 +392,13 @@
     }
 
     var ICON_CACHE = {};
-    function renderIsoChip(cTop, cMid, cRim, isKing) {
+    function renderIsoChip(sk) {
+      var cTop = sk.c1, cMid = sk.c2, cRim = sk.cr, isKing = sk.king;
       var cv = document.createElement('canvas');
       cv.width = 160; cv.height = 112;
       var ctx = cv.getContext('2d');
       var cx = 80, cy = isKing ? 34 : 44, rx = 64, ry = 25;
+
       ctx.save();
       ctx.beginPath();
       ctx.ellipse(cx, cy + (isKing ? 36 : 26), rx + 3, ry + 3, 0, 0, Math.PI * 2);
@@ -406,6 +406,7 @@
       ctx.filter = 'blur(5px)';
       ctx.fill();
       ctx.restore();
+
       var layers = isKing ? 2 : 1;
       for (var L = 0; L < layers; L++) {
         var offY = cy + (layers - 1 - L) * 15;
@@ -417,6 +418,7 @@
         sg.addColorStop(0.62, cRim);
         sg.addColorStop(0.84, cMid);
         sg.addColorStop(1, '#03050a');
+
         ctx.beginPath();
         ctx.ellipse(cx, offY, rx, ry, 0, 0, Math.PI);
         ctx.lineTo(cx - rx, offY + h);
@@ -427,6 +429,7 @@
         ctx.lineWidth = 1.6;
         ctx.strokeStyle = cRim;
         ctx.stroke();
+
         for (var k = 0; k <= 28; k++) {
           var ang = (Math.PI * k) / 28;
           var nx = cx + Math.cos(ang) * rx;
@@ -438,11 +441,13 @@
           ctx.lineTo(nx, ny + h);
           ctx.stroke();
         }
+
         var tgGrad = ctx.createRadialGradient(cx - 22, offY - 10, 2, cx, offY, rx);
         tgGrad.addColorStop(0, '#ffffff');
         tgGrad.addColorStop(0.18, cTop);
         tgGrad.addColorStop(0.68, cMid);
         tgGrad.addColorStop(1, '#070b14');
+
         ctx.beginPath();
         ctx.ellipse(cx, offY, rx, ry, 0, 0, Math.PI * 2);
         ctx.fillStyle = tgGrad;
@@ -450,17 +455,42 @@
         ctx.lineWidth = 2.4;
         ctx.strokeStyle = cRim;
         ctx.stroke();
+
+        // Ювелирный узор для ПРЕМИУМ и STARS скинов
+        if (sk.tier === 'prem' || sk.tier === 'stars') {
+          var rays = sk.tier === 'stars' ? 16 : 12;
+          ctx.save();
+          ctx.strokeStyle = cRim;
+          ctx.lineWidth = sk.tier === 'stars' ? 1.4 : 1.1;
+          ctx.globalAlpha = 0.65;
+          for (var r = 0; r < rays; r++) {
+            var a1 = (Math.PI * 2 * r) / rays;
+            var a2 = a1 + (Math.PI / rays);
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(a1) * (rx * 0.48), offY + Math.sin(a1) * (ry * 0.48));
+            ctx.lineTo(cx + Math.cos(a2) * (rx * 0.84), offY + Math.sin(a2) * (ry * 0.84));
+            if (sk.tier === 'stars') {
+              var a3 = a2 + (Math.PI / rays);
+              ctx.lineTo(cx + Math.cos(a3) * (rx * 0.48), offY + Math.sin(a3) * (ry * 0.48));
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
         ctx.beginPath();
-        ctx.ellipse(cx, offY, rx * 0.74, ry * 0.74, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, offY, rx * 0.76, ry * 0.76, 0, 0, Math.PI * 2);
         ctx.lineWidth = 1.8;
-        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)';
         ctx.stroke();
+
         ctx.beginPath();
         ctx.ellipse(cx, offY, rx * 0.48, ry * 0.48, 0, 0, Math.PI * 2);
-        ctx.lineWidth = 1.4;
-        ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = sk.tier === 'stars' ? cRim : 'rgba(0,0,0,0.65)';
         ctx.stroke();
       }
+
       if (isKing) {
         ctx.fillStyle = cRim;
         ctx.strokeStyle = '#05080f';
@@ -479,6 +509,21 @@
       }
       return cv.toDataURL('image/png');
     }
+
+
+    
+
+    function escHtml(str) {
+      var map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      return String(str || '').replace(/[&<>"']/g, function(m) { return map[m]; });
+    }
+
+    function resolveMatchSkins(mySkin, oppSkin) {
+      if (mySkin !== oppSkin) return { mine: mySkin, opp: oppSkin };
+      return { mine: mySkin, opp: (mySkin === 'obsidian' ? 'gold24' : 'obsidian') };
+    }
+
+    
 
     function save() {
       try { localStorage.setItem('e64_v4_' + UID, JSON.stringify(st)); } catch (e) {}
@@ -646,7 +691,8 @@
       for (var m = 0; m < cells.length; m++) {
         var item = cells[m];
         if (!ICON_CACHE[item.id]) {
-          ICON_CACHE[item.id] = renderIsoChip(item.c1, item.c2, item.cr, item.king);
+                    ICON_CACHE[item.id] = renderIsoChip(item);
+
         }
         html += '<div class="r-cell" id="rc-' + m + '">';
         html += '<div style="width:58px;height:40px;background:url(';
