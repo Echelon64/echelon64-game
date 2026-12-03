@@ -237,7 +237,13 @@
       <div id="box-skins-list"></div>
     </div>
   </div>
-
+<div class="card">
+      <div class="sec-title">
+        <span>НАГРАДЫ ЗА ПОБЕДЫ В PVP</span>
+        <span style="color:#10b981;">🏆 МАСТЕРСТВО</span>
+      </div>
+      <div id="wins-skins-list"></div>
+</div>
   <div id="tab-club" class="hide">
     <div class="pro-banner">
       <div style="display:flex;justify-content:space-between;">
@@ -379,6 +385,14 @@
         c1: '#94a3b8', c2: '#020617', cr: '#38bdf8', king: true, tier: 'stars', stars: 350 },
       { id: 'titan', name: 'Дамка: Титан Суверена', desc: 'Королевский узор и аметист',
         c1: '#f3e8ff', c2: '#1e1b4b', cr: '#e879f9', king: true, tier: 'stars', stars: 500 }
+               ,
+      { id: 'shogun', name: 'Нефритовый Сёгун', desc: 'Награда за 5 побед в PvP',
+        c1: '#2dd4bf', c2: '#115e59', cr: '#fde047', king: false, tier: 'wins', reqWins: 5 },
+      { id: 'oracle', name: 'Астральный Оракул', desc: 'Награда за 15 побед в PvP',
+        c1: '#38bdf8', c2: '#1e1b4b', cr: '#a5f3fc', king: false, tier: 'wins', reqWins: 15 },
+      { id: 'legend', name: 'Дамка: Легенда Арены', desc: 'Награда за 50 побед в PvP',
+        c1: '#f87171', c2: '#450a0a', cr: '#fef08a', king: true, tier: 'wins', reqWins: 50 }
+
     ];
 
     function escHtml(str) {
@@ -477,6 +491,33 @@
           }
           ctx.restore();
         }
+        if (sk.tier === 'wins') {
+          ctx.save();
+          ctx.strokeStyle = cRim;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          for (var p = 0; p < 8; p++) {
+            var pa = (Math.PI * 2 * p) / 8 + (Math.PI / 8);
+            var px = cx + Math.cos(pa) * (rx * 0.68);
+            var py = offY + Math.sin(pa) * (ry * 0.68);
+            if (p === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+
+          ctx.fillStyle = cRim;
+          ctx.beginPath();
+          for (var s = 0; s < 10; s++) {
+            var sa = (Math.PI * 2 * s) / 10 - (Math.PI / 2);
+            var rad = (s % 2 === 0) ? 0.36 : 0.14;
+            var sx = cx + Math.cos(sa) * (rx * rad);
+            var sy = offY + Math.sin(sa) * (ry * rad);
+            if (s === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
 
         ctx.beginPath();
         ctx.ellipse(cx, offY, rx * 0.76, ry * 0.76, 0, 0, Math.PI * 2);
@@ -543,33 +584,46 @@
       window._tt = setTimeout(function() { el.classList.add('hide'); }, 3200);
     }
 
+        function isSkinUnlocked(sk) {
+      if (sk.tier === 'wins') return (st.wins || 0) >= (sk.reqWins || 5);
+      return st.pro || st.owned.indexOf(sk.id) !== -1;
+    }
+
     function clickSkin(idx) {
       var sk = SKINS[idx];
       if (!sk) return;
-      var ok = st.pro || st.owned.indexOf(sk.id) !== -1;
-      if (ok) { st.eq = sk.id; save(); notify('Набор применён!'); }
-      else if (sk.tier === 'stars') { buyWithStars('skin_' + sk.id, sk.stars); }
-      else { notify('Откройте набор в боксе или включите PRO.'); }
+      if (isSkinUnlocked(sk)) {
+        st.eq = sk.id; save(); notify('Набор применён!');
+      } else if (sk.tier === 'wins') {
+        notify('Нужно побед в PvP: ' + sk.reqWins + ' (у вас: ' + (st.wins || 0) + ')');
+      } else if (sk.tier === 'stars') {
+        buyWithStars('skin_' + sk.id, sk.stars);
+      } else {
+        notify('Откройте набор в боксе или включите PRO.');
+      }
     }
 
     function buildSkinCard(sk, idx) {
-            if (!ICON_CACHE[sk.id]) ICON_CACHE[sk.id] = renderIsoChip(sk);
-
-      var ok = st.pro || st.owned.indexOf(sk.id) !== -1;
+      if (!ICON_CACHE[sk.id]) ICON_CACHE[sk.id] = renderIsoChip(sk);
+      var ok = isSkinUnlocked(sk);
       var eq = st.eq === sk.id;
       var cls = eq ? 'active' : (ok ? 'owned' : (sk.tier === 'stars' ? 'stars' : ''));
       var txt = 'В БОКСЕ';
       if (eq) txt = 'ВЫБРАНО';
       else if (ok) txt = 'НАДЕТЬ';
+      else if (sk.tier === 'wins') txt = (st.wins || 0) + '/' + sk.reqWins + ' 🏆';
       else if (sk.tier === 'stars') txt = sk.stars + ' ★';
       else if (sk.tier === 'prem') txt = 'ПРЕМИУМ';
+
       var s = '<div class="skin-item' + (eq ? ' equipped' : '') + '" onclick="clickSkin(' + idx + ')">';
-      s += '<div class="skin-left"><div class="checker-icon" style="background:url(' + ICON_CACHE[sk.id] + ') center/contain no-repeat;"></div>';
+      s += '<div class="skin-left"><div class="checker-icon" style="background:url(';
+      s += ICON_CACHE[sk.id] + ') center/contain no-repeat;"></div>';
       s += '<div><div style="font-weight:800;font-size:13px;">' + sk.name + '</div>';
       s += '<div style="font-size:11px;color:#94a3b8;">' + sk.desc + '</div></div></div>';
       s += '<div class="skin-tag ' + cls + '">' + txt + '</div></div>';
       return s;
     }
+
 
     function renderUI() {
       document.getElementById('bal-num').textContent = st.pts;
@@ -592,13 +646,16 @@
       document.getElementById('sum-pot').textContent = pot + ' PTS';
       document.getElementById('sum-win').textContent = (st.pro ? Math.round(pot * 1.1) : pot) + ' PTS';
       document.getElementById('owned-cnt').textContent = (st.pro ? SKINS.length : st.owned.length) + ' / ' + SKINS.length;
-      var hStars = '', hBox = '';
-              for (var i = 0; i < SKINS.length; i++) {
+            var hStars = '', hBox = '', hWins = '';
+      for (var i = 0; i < SKINS.length; i++) {
         if (SKINS[i].tier === 'stars') hStars += buildSkinCard(SKINS[i], i);
+        else if (SKINS[i].tier === 'wins') hWins += buildSkinCard(SKINS[i], i);
         else hBox += buildSkinCard(SKINS[i], i);
       }
       document.getElementById('stars-skins-list').innerHTML = hStars;
       document.getElementById('box-skins-list').innerHTML = hBox;
+      document.getElementById('wins-skins-list').innerHTML = hWins;
+
     }
 
     function selectMode(b) {
