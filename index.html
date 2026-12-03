@@ -553,7 +553,8 @@
     }
 
     function buildSkinCard(sk, idx) {
-      if (!ICON_CACHE[sk.id]) ICON_CACHE[sk.id] = renderIsoChip(sk.c1, sk.c2, sk.cr, sk.king);
+            if (!ICON_CACHE[sk.id]) ICON_CACHE[sk.id] = renderIsoChip(sk);
+
       var ok = st.pro || st.owned.indexOf(sk.id) !== -1;
       var eq = st.eq === sk.id;
       var cls = eq ? 'active' : (ok ? 'owned' : (sk.tier === 'stars' ? 'stars' : ''));
