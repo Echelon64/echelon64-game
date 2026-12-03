@@ -332,9 +332,12 @@ var SKINS = [
     ];
 
     function save() { localStorage.setItem('e64_v2_' + UID, JSON.stringify(state)); renderUI(); }
-    function notify(msg) {
-      const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hide');
-      clearTimeout(window._tTimer); window._tTimer = setTimeout(() => el.classList.add('hide'), 3000);
+function notify(msg) {
+      var el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hide');
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(function() { el.classList.add('hide'); }, 3000);
     }
 
     function renderUI() {
@@ -343,7 +346,7 @@ var SKINS = [
       document.getElementById('elo-lbl').textContent = state.elo + ' ELO';
       document.getElementById('stats-lbl').textContent = state.wins + ' / ' + state.games;
       document.getElementById('pro-badge').classList.toggle('hide', !state.pro);
-      const pot = selStake * 2;
+      var pot = selStake * 2;
       document.getElementById('sum-pot').textContent = pot + ' PTS';
       document.getElementById('sum-win').textContent = (state.pro ? Math.round(pot * 1.1) : pot) + ' PTS';
       document.getElementById('owned-cnt').textContent = state.ownedSkins.length + ' / ' + SKINS.length;
@@ -366,13 +369,30 @@ var SKINS = [
       document.getElementById('skins-container').innerHTML = html;
     }
 
-    function selectMode(b) { document.querySelectorAll('#modes-grid .pill-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); selMode = b.dataset.mode; }
-    function selectTime(b) { document.querySelectorAll('#time-grid .stake-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); selTime = b.dataset.time; }
-    function selectStake(b) { document.querySelectorAll('#stake-grid .stake-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); selStake = parseInt(b.dataset.val, 10); renderUI(); }
+    function selectMode(b) {
+      document.querySelectorAll('#modes-grid .pill-btn').forEach(function(x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      selMode = b.dataset.mode;
+    }
+
+    function selectTime(b) {
+      document.querySelectorAll('#time-grid .stake-btn').forEach(function(x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      selTime = b.dataset.time;
+    }
+
+    function selectStake(b) {
+      document.querySelectorAll('#stake-grid .stake-btn').forEach(function(x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      selStake = parseInt(b.dataset.val, 10);
+      renderUI();
+    }
+
     function switchTab(n, b) {
-      ['tables', 'sets', 'club'].forEach(t => document.getElementById('tab-' + t).classList.add('hide'));
+      ['tables', 'sets', 'club'].forEach(function(t) { document.getElementById('tab-' + t).classList.add('hide'); });
       document.getElementById('tab-' + n).classList.remove('hide');
-      document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active')); b.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(function(x) { x.classList.remove('active'); });
+      b.classList.add('active');
     }
           function createMatch() {
       if (state.pts < selStake) { notify('Недостаточно PTS! Заберите бонус в разделе Клуб PRO.'); return; }
