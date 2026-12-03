@@ -118,6 +118,37 @@
       background: #0f172a; border: 1px solid #d4af37; border-radius: 11px;
       padding: 11px 14px; font-size: 12px; font-weight: 700; color: #f3e5ab; text-align: center;
     }
+        .case-modal {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(5, 7, 11, 0.92); backdrop-filter: blur(6px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .roulette-box {
+      width: 100%; max-width: 360px; height: 112px; position: relative;
+      background: #080b12; border: 2px solid #d4af37; border-radius: 14px;
+      overflow: hidden; margin: 16px 0;
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.28);
+    }
+    .roulette-pin {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 3px;
+      background: #f3e5ab; transform: translateX(-50%); z-index: 5;
+      box-shadow: 0 0 10px #d4af37;
+    }
+    .roulette-track {
+      display: flex; align-items: center; height: 100%;
+      will-change: transform;
+    }
+    .r-cell {
+      width: 100px; height: 96px; flex-shrink: 0; margin: 0 4px;
+      background: #111724; border: 1px solid #1c2436; border-radius: 10px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 4px; text-align: center;
+    }
+    .r-cell.win {
+      border-color: #d4af37; background: rgba(212, 175, 55, 0.16);
+    }
+
   </style>
 </head>
 <body>
@@ -252,6 +283,24 @@
       <button class="btn-outline" onclick="claimDailyBonus()">ЗАБРАТЬ ЕЖЕДНЕВНЫЙ БОНУС (+250 PTS)</button>
     </div>
   </div>
+    <div id="case-modal" class="case-modal hide">
+    <div style="font-size:12px;color:#94a3b8;font-weight:800;">
+      ОТКРЫТИЕ КЕЙСА ECHELON 64
+    </div>
+    <div class="roulette-box">
+      <div class="roulette-pin"></div>
+      <div id="roulette-track" class="roulette-track"></div>
+    </div>
+    <div id="case-result"
+      style="font-size:15px;font-weight:900;color:#f3e5ab;min-height:24px;text-align:center;">
+      Прокрутка...
+    </div>
+    <button id="case-close-btn" class="btn-gold hide"
+      style="max-width:260px;" onclick="closeCaseModal()">
+      ЗАБРАТЬ И НАДЕТЬ
+    </button>
+  </div>
+
 
   <nav class="nav">
     <button class="nav-btn active" onclick="switchTab('tables', this)"><span>▦</span><span>СТОЛЫ</span></button>
@@ -545,7 +594,13 @@
       var u = 'https://' + h + '/share/url?url=' + encodeURIComponent(l) + '&text=' + encodeURIComponent(txt);
       if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, '_blank');
     }
+        function closeCaseModal() {
+      document.getElementById('case-modal').classList.add('hide');
+      busy = false;
+    }
+
     function openBox(cost, isPrem) {
+      if (busy) return;
       if (st.pts < cost) { notify('Не хватает PTS для бокса!'); return; }
       var target = isPrem ? 'prem' : 'box';
       var pool = [];
@@ -554,11 +609,65 @@
         if (s.tier === target && st.owned.indexOf(s.id) === -1) pool.push(s);
       }
       if (!pool.length) { notify('Все наборы этой категории открыты!'); return; }
+
+      busy = true;
       st.pts -= cost;
       var won = pool[Math.floor(Math.random() * pool.length)];
-      st.owned.push(won.id); st.eq = won.id; save();
-      notify('Открыт 3D-набор: ' + won.name + '!');
+
+      var allTier = [];
+      for (var k = 0; k < SKINS.length; k++) {
+        if (SKINS[k].tier === target) allTier.push(SKINS[k]);
+      }
+
+      var cells = [];
+      for (var c = 0; c < 28; c++) {
+        cells.push(c === 24 ? won : allTier[Math.floor(Math.random() * allTier.length)]);
+      }
+
+      var track = document.getElementById('roulette-track');
+      var resEl = document.getElementById('case-result');
+      var btnEl = document.getElementById('case-close-btn');
+      var modal = document.getElementById('case-modal');
+
+      var html = '';
+      for (var m = 0; m < cells.length; m++) {
+        var item = cells[m];
+        if (!ICON_CACHE[item.id]) {
+          ICON_CACHE[item.id] = renderIsoChip(item.c1, item.c2, item.cr, item.king);
+        }
+        html += '<div class="r-cell" id="rc-' + m + '">';
+        html += '<div style="width:58px;height:40px;background:url(';
+        html += ICON_CACHE[item.id] + ') center/contain no-repeat;"></div>';
+        html += '<div style="font-size:9px;font-weight:800;margin-top:4px;">';
+        html += item.name + '</div></div>';
+      }
+
+      track.style.transition = 'none';
+      track.style.transform = 'translateX(0px)';
+      track.innerHTML = html;
+      resEl.textContent = 'Открываем кейс...';
+      btnEl.classList.add('hide');
+      modal.classList.remove('hide');
+
+      var boxW = document.querySelector('.roulette-box').offsetWidth;
+      var shift = (24 * 108 + 54) - (boxW / 2) + (Math.floor(Math.random() * 24) - 12);
+
+      setTimeout(function() {
+        track.style.transition = 'transform 3.2s cubic-bezier(0.12, 0.85, 0.22, 1)';
+        track.style.transform = 'translateX(-' + shift + 'px)';
+      }, 40);
+
+      setTimeout(function() {
+        var winCell = document.getElementById('rc-24');
+        if (winCell) winCell.classList.add('win');
+        st.owned.push(won.id);
+        st.eq = won.id;
+        save();
+        resEl.textContent = 'ВЫПАЛ 3D-НАБОР: ' + won.name.toUpperCase() + '!';
+        btnEl.classList.remove('hide');
+      }, 3350);
     }
+
     function claimDailyBonus() {
       if (Date.now() - st.bonus < 86400000) { notify('Бонус уже получен! Приходите завтра.'); return; }
       st.bonus = Date.now(); st.pts += 250; save(); notify('Начислено +250 PTS!');
