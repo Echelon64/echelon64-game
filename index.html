@@ -201,3 +201,220 @@
         <button class="pill-btn active" data-mode="Шахматы FIDE" onclick="selectMode(this)">
           <span class="t">Шахматы FIDE</span><span class="s">CLASSIC 64</span>
         </button>
+<button class="pill-btn" data-mode="Русские шашки" onclick="selectMode(this)">
+          <span class="t">Русские шашки</span><span class="s">RUS 64</span>
+        </button>
+        <button class="pill-btn" data-mode="Международные" onclick="selectMode(this)">
+          <span class="t">Международные</span><span class="s">INTL 100</span>
+        </button>
+        <button class="pill-btn" data-mode="Шахматы ПУЛЯ" onclick="selectMode(this)">
+          <span class="t">Шахматы ПУЛЯ</span><span class="s">BULLET 1 MIN</span>
+        </button>
+      </div>
+
+      <div class="sec-title" style="margin-top: 14px;"><span>2. КОНТРОЛЬ ВРЕМЕНИ</span></div>
+      <div class="grid-3" id="time-grid">
+        <button class="stake-btn" data-time="1 мин" onclick="selectTime(this)">1 МИН</button>
+        <button class="stake-btn active" data-time="3 мин" onclick="selectTime(this)">3 МИН</button>
+        <button class="stake-btn" data-time="5 мин" onclick="selectTime(this)">5 МИН</button>
+      </div>
+
+      <div class="sec-title" style="margin-top: 14px;"><span>3. РЕЙТИНГОВАЯ СТАВКА (PTS)</span></div>
+      <div class="grid-3" id="stake-grid">
+        <button class="stake-btn" data-val="50" onclick="selectStake(this)">50 PTS</button>
+        <button class="stake-btn active" data-val="100" onclick="selectStake(this)">100 PTS</button>
+        <button class="stake-btn" data-val="250" onclick="selectStake(this)">250 PTS</button>
+        <button class="stake-btn" data-val="500" onclick="selectStake(this)">500 PTS</button>
+        <button class="stake-btn" data-val="1000" onclick="selectStake(this)">1000 PTS</button>
+        <button class="stake-btn" data-val="2500" onclick="selectStake(this)">2500 PTS</button>
+      </div>
+
+      <div style="margin-top: 14px; background: var(--bg-input); border-radius: 10px; padding: 10px 12px; border: 1px solid var(--border-subtle);">
+        <div class="summary-row"><span style="color:var(--text-secondary);">Общий банк стола:</span><span class="mono" id="sum-pot">200 PTS</span></div>
+        <div class="summary-row"><span style="color:var(--text-secondary);">Бонус лиги ELO:</span><span class="mono" style="color:var(--emerald-profit);" id="sum-elo">+18 ELO</span></div>
+        <div class="summary-row"><span>Награда победителю:</span><span class="mono" style="color:var(--gold-bright);" id="sum-win">200 PTS</span></div>
+      </div>
+
+      <button class="btn-gold" onclick="createMatch()">СОЗДАТЬ ЖИВОЙ СТОЛ</button>
+      <button class="btn-outline" onclick="inviteFriend()">ПРИГЛАСИТЬ ДРУГА НА ДУЭЛЬ</button>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>ОТКРЫТЫЕ СТОЛЫ ИГРОКОВ</span><span class="mono" id="live-count">0</span></div>
+      <div id="live-tables-list" style="color: var(--text-secondary); font-size: 12px; text-align: center; padding: 10px 0;">
+        Пока нет активных столов — создайте первый или пригласите друга!
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-sets" class="hide">
+    <div class="grid-2" style="margin-bottom: 12px;">
+      <button class="btn-outline" style="margin-top:0;" onclick="openBox(100, false)">БОКС • 100 PTS</button>
+      <button class="btn-gold" style="margin-top:0;" onclick="openBox(300, true)">ПРЕМИУМ • 300 PTS</button>
+    </div>
+    <div class="card">
+      <div class="sec-title"><span>КОЛЛЕКЦИЯ 3D-ШАШЕК И ДАМОК</span><span class="mono" id="owned-cnt">1 / 6</span></div>
+      <div id="skins-container"></div>
+    </div>
+  </div>
+
+  <div id="tab-club" class="hide">
+    <div class="pro-banner">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:900;font-size:15px;color:var(--gold-bright);">ПОДПИСКА ECHELON PRO</span>
+        <span class="mono" style="font-weight:900;color:var(--gold-primary);">450 STARS / МЕС</span>
+      </div>
+      <ul class="pro-list">
+        <li>★ Пропуск в еженедельный турнир ECHELON CUP (16 игроков)</li>
+        <li>★ Золотой бейдж [PRO] и закрепление столов в топе лобби</li>
+        <li>★ +20% к заработку рейтинговых очков PTS за каждую победу</li>
+        <li>★ Полный доступ ко всем закрытым 3D-шашкам и шахматам</li>
+      </ul>
+      <button class="btn-gold" onclick="buyStarsItem('ECHELON PRO (30 дней)', 450)">ОФОРМИТЬ ЗА 450 TELEGRAM STARS</button>
+    </div>
+
+    <div class="card">
+      <div class="sec-title"><span>ПАКЕТЫ РЕЙТИНГА И ПРОФИЛЬ</span><span class="mono" id="uid-lbl"></span></div>
+      <div class="summary-row"><span style="color:var(--text-secondary);">Текущий рейтинг:</span><span class="mono" id="elo-lbl">1200 ELO</span></div>
+      <div class="summary-row"><span style="color:var(--text-secondary);">Побед / Партий:</span><span class="mono" id="stats-lbl">0 / 0</span></div>
+      <button class="btn-outline" onclick="claimDailyBonus()">ЗАБРАТЬ ЕЖЕДНЕВНЫЙ БОНУС (+250 PTS)</button>
+      <button class="btn-outline" onclick="buyStarsItem('Премиум-набор 3D-фигур', 250)">КУПИТЬ ВСЕ 3D-НАБОРЫ (250 STARS)</button>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="switchTab('tables', this)"><span>▦</span><span>СТОЛЫ</span></button>
+    <button class="nav-btn" onclick="switchTab('sets', this)"><span>❖</span><span>НАБОРЫ</span></button>
+    <button class="nav-btn" onclick="switchTab('club', this)"><span>★</span><span>КЛУБ PRO</span></button>
+  </nav>
+    <script>
+    const BOT_USERNAME = 'echelon64_pvp_bot';
+    firebase.initializeApp({ databaseURL: "https://firebaseio.com" });
+    const db = firebase.database();
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const UID = tgUser ? ('TG_' + tgUser.id) : (localStorage.getItem('e64_uid') || ('GUEST_' + Math.floor(10000 + Math.random() * 90000)));
+    localStorage.setItem('e64_uid', UID);
+    const UNAME = tgUser ? (tgUser.first_name || tgUser.username || 'Игрок') : 'Игрок #' + UID.slice(-4);
+
+    let state = JSON.parse(localStorage.getItem('e64_v2_' + UID) || 'null') || {
+      pts: 1000, elo: 1200, wins: 0, games: 0, pro: false, lastBonus: 0,
+      ownedSkins: ['obsidian'], equipped: 'obsidian'
+    };
+
+    let selMode = 'Шахматы FIDE', selTime = '3 мин', selStake = 100, activeTableKey = null;
+
+    const SKINS = [
+      { id: 'obsidian', name: 'Чёрный Обсидиан', desc: 'Глянцевый камень и серебро', top1: '#475569', top2: '#0f172a', rim: '#020617', premium: false },
+      { id: 'ruby', name: 'Имперский Рубин', desc: 'Глубокий гранат и золото', top1: '#f87171', top2: '#991b1b', rim: '#450a0a', premium: false },
+      { id: 'emerald', name: 'Изумрудный Нефрит', desc: 'Полированный малахит', top1: '#34d399', top2: '#065f46', rim: '#022c22', premium: false },
+      { id: 'gold24', name: 'Золотой Слиток 24K', desc: 'Литое золото высокой пробы', top1: '#fef08a', top2: '#ca8a04', rim: '#713f12', premium: true },
+      { id: 'platinum', name: 'Дамка: Платиновый Венец', desc: 'Объёмная 3D-дамка с рельефом', top1: '#f8fafc', top2: '#94a3b8', rim: '#334155', premium: true },
+      { id: 'crown', name: 'Дамка: Корона Суверена', desc: 'Золотая 3D-дамка с гравировкой', top1: '#fde047', top2: '#b45309', rim: '#451a03', premium: true }
+    ];
+
+    function save() { localStorage.setItem('e64_v2_' + UID, JSON.stringify(state)); renderUI(); }
+    function notify(msg) {
+      const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hide');
+      clearTimeout(window._tTimer); window._tTimer = setTimeout(() => el.classList.add('hide'), 3000);
+    }
+
+    function renderUI() {
+      document.getElementById('bal-num').textContent = state.pts;
+      document.getElementById('uid-lbl').textContent = UID;
+      document.getElementById('elo-lbl').textContent = state.elo + ' ELO';
+      document.getElementById('stats-lbl').textContent = state.wins + ' / ' + state.games;
+      document.getElementById('pro-badge').classList.toggle('hide', !state.pro);
+      const pot = selStake * 2;
+      document.getElementById('sum-pot').textContent = pot + ' PTS';
+      document.getElementById('sum-win').textContent = (state.pro ? Math.round(pot * 1.1) : pot) + ' PTS';
+      document.getElementById('owned-cnt').textContent = state.ownedSkins.length + ' / ' + SKINS.length;
+      document.getElementById('skins-container').innerHTML = SKINS.map(s => {
+        const isOwned = state.pro || state.ownedSkins.includes(s.id);
+        const isEq = state.equipped === s.id;
+        return `<div class="skin-item ${isEq ? 'equipped' : ''}" onclick="equipSkin('${s.id}')">
+          <div class="skin-left">
+            <div class="checker-3d" style="--top1:${s.top1};--top2:${s.top2};--rim:${s.rim};"></div>
+            <div><div style="font-weight:800;font-size:13px;">${s.name}</div><div style="font-size:11px;color:var(--text-secondary);">${s.desc}</div></div>
+          </div>
+          <div class="skin-tag ${isEq ? 'active' : (isOwned ? 'owned' : '')}">${isEq ? 'ВЫБРАНО' : (isOwned ? 'НАДЕТЬ' : (s.premium ? 'ПРЕМИУМ' : 'В БОКСЕ'))}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function selectMode(b) { document.querySelectorAll('#modes-grid .pill-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); selMode = b.dataset.mode; }
+    function selectTime(b) { document.querySelectorAll('#time-grid .stake-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); selTime = b.dataset.time; }
+    function selectStake(b) { document.querySelectorAll('#stake-grid .stake-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); selStake = parseInt(b.dataset.val, 10); renderUI(); }
+    function switchTab(n, b) {
+      ['tables', 'sets', 'club'].forEach(t => document.getElementById('tab-' + t).classList.add('hide'));
+      document.getElementById('tab-' + n).classList.remove('hide');
+      document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active')); b.classList.add('active');
+    }
+
+    function createMatch() {
+      if (state.pts < selStake) { notify('Недостаточно PTS! Заберите бонус в разделе «Клуб PRO».'); return; }
+      state.pts -= selStake; save();
+      const ref = db.ref('pvp_open_tables').push(); activeTableKey = ref.key;
+      ref.set({ uid: UID, name: UNAME, elo: state.elo, pro: state.pro, mode: selMode, time: selTime, stake: selStake, ts: Date.now() });
+      document.getElementById('w-mode').textContent = selMode + ' (' + selTime + ')';
+      document.getElementById('w-stake').textContent = selStake + ' PTS';
+      document.getElementById('setup-card').classList.add('hide'); document.getElementById('wait-card').classList.remove('hide');
+    }
+
+    function cancelSearch() {
+      if (activeTableKey) { db.ref('pvp_open_tables/' + activeTableKey).remove(); activeTableKey = null; }
+      state.pts += selStake; save();
+      document.getElementById('wait-card').classList.add('hide'); document.getElementById('setup-card').classList.remove('hide');
+      notify('Поиск отменён, ' + selStake + ' PTS возвращены.');
+    }
+
+    function inviteFriend() {
+      const h = ['t', 'me'].join('.');
+      const link = 'https://' + h + '/' + BOT_USERNAME + '?startapp=ref_' + encodeURIComponent(UID);
+      const text = 'Вызываю тебя на рейтинговую PvP-дуэль в ECHELON 64 (' + selMode + ', ставка ' + selStake + ' PTS)!';
+      const url = 'https://' + h + '/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text);
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+    }
+
+    function openBox(cost, isPrem) {
+      if (state.pts < cost) { notify('Не хватает PTS для бокса!'); return; }
+      const pool = SKINS.filter(s => s.premium === isPrem && !state.ownedSkins.includes(s.id));
+      if (!pool.length) { notify('Все наборы этой категории уже открыты!'); return; }
+      state.pts -= cost; const won = pool[Math.floor(Math.random() * pool.length)];
+      state.ownedSkins.push(won.id); state.equipped = won.id; save(); notify('Открыт 3D-набор: ' + won.name + '!');
+    }
+
+    function equipSkin(id) {
+      if (!state.pro && !state.ownedSkins.includes(id)) { notify('Откройте набор в боксе или активируйте ECHELON PRO.'); return; }
+      state.equipped = id; save(); notify('Набор применён!');
+    }
+
+    function claimDailyBonus() {
+      if (Date.now() - state.lastBonus < 86400000) { notify('Бонус уже получен! Приходите завтра.'); return; }
+      state.lastBonus = Date.now(); state.pts += 250; save(); notify('Начислено +250 PTS!');
+    }
+
+    function buyStarsItem(title, stars) { notify('Оплата «' + title + '» (' + stars + ' Stars): подключим счёт XTR следующим шагом!'); }
+
+    const presRef = db.ref('presence/' + UID); presRef.set(true); presRef.onDisconnect().remove();
+    db.ref('presence').on('value', s => { document.getElementById('online-cnt').textContent = Math.max(1, s.numChildren()); });
+    db.ref('pvp_open_tables').on('value', snap => {
+      const list = document.getElementById('live-tables-list'), items = [];
+      snap.forEach(c => { const v = c.val(); if (v && v.uid !== UID) items.push({ key: c.key, ...v }); });
+      document.getElementById('live-count').textContent = items.length;
+      if (!items.length) { list.innerHTML = 'Пока нет активных столов — создайте первый или пригласите друга!'; return; }
+      list.innerHTML = items.map(t => `<div class="skin-item" style="margin-bottom:6px;"><div style="text-align:left;"><div style="font-weight:800;font-size:12px;">${t.name} <span class="mono" style="color:var(--gold-primary);">(${t.elo} ELO)</span></div><div style="font-size:11px;color:var(--text-secondary);">${t.mode} • ${t.time} • <b style="color:#fff;">${t.stake} PTS</b></div></div><button class="skin-tag active" style="border:none;cursor:pointer;" onclick="joinTable('${t.key}', ${t.stake})">ИГРАТЬ</button></div>`).join('');
+    });
+
+    function joinTable(key, stake) {
+      if (state.pts < stake) { notify('Недостаточно PTS для входа!'); return; }
+      db.ref('pvp_open_tables/' + key).remove(); notify('Подключение к столу на ' + stake + ' PTS...');
+    }
+
+    renderUI();
+  </script>
+</body>
+</html>
