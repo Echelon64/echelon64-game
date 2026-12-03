@@ -373,7 +373,8 @@
     </button>
   </div>
 
-  <div id="arena-modal" class="arena-modal hide">
+    <div id="arena-modal" class="arena-modal hide" style="display:none;">
+
     <div class="player-bar" id="opp-bar">
       <div>
         <div style="font-weight:800;font-size:13px;" id="opp-name">Соперник</div>
@@ -409,7 +410,7 @@
     <button class="nav-btn" onclick="switchTab('profile', this)"><span>◉</span><span>ПРОФИЛЬ</span></button>
   </nav>
   <script>
-    window.onerror = function(m, u, line) { if (line) alert('Строка ' + line + ': ' + m); };
+    
     var db = null;
     var BOT = 'echelon64_pvp_bot';
     var API_URL = 'https://' + ['echelon-pay', 'onrender', 'com'].join('.');
@@ -1036,7 +1037,8 @@ var disc = Math.min(40, Math.max(0, Number(st.proDisc || 0)));
     }
     function openArena(mid, side) {
       matchId = mid; mySide = side; selCell = null; legalMoves = [];
-      document.getElementById('arena-modal').classList.remove('hide');
+            var am = document.getElementById('arena-modal'); am.classList.remove('hide'); am.style.display = 'flex';
+
       matchRef = db.ref('pvp_matches/' + mid);
       matchRef.on('value', function(snap) {
         var d = snap.val();
@@ -1196,7 +1198,8 @@ var disc = Math.min(40, Math.max(0, Number(st.proDisc || 0)));
     function finishArena(winSide) {
       clearInterval(clockTimer);
       if (matchRef) { matchRef.off(); matchRef = null; }
-      document.getElementById('arena-modal').classList.add('hide');
+            var am = document.getElementById('arena-modal'); am.classList.add('hide'); am.style.display = 'none';
+
       st.games = (st.games || 0) + 1;
       if (winSide === mySide) {
         var pot = mState.stake * 2, reward = st.pro ? Math.round(pot * 1.1) : pot;
@@ -1220,7 +1223,8 @@ var disc = Math.min(40, Math.max(0, Number(st.proDisc || 0)));
           db = firebase.database();
           db.ref('users_verified/' + UID).on('value', function(snap) {
             var v = snap.val(); if (!v) return;
-            if (v.pro) st.pro = true;
+                      st.proDisc = Math.min(40, Math.max(0, Number(v.pro_discount || 0)));
+
             if (v.skins) { for (var k in v.skins) { if (v.skins[k] && st.owned.indexOf(k) === -1) st.owned.push(k); } }
             save();
           });
