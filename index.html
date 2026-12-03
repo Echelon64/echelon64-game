@@ -332,17 +332,23 @@
       document.getElementById('sum-pot').textContent = pot + ' PTS';
       document.getElementById('sum-win').textContent = (state.pro ? Math.round(pot * 1.1) : pot) + ' PTS';
       document.getElementById('owned-cnt').textContent = state.ownedSkins.length + ' / ' + SKINS.length;
-      document.getElementById('skins-container').innerHTML = SKINS.map(s => {
-        const isOwned = state.pro || state.ownedSkins.includes(s.id);
-        const isEq = state.equipped === s.id;
-        return `<div class="skin-item ${isEq ? 'equipped' : ''}" onclick="equipSkin('${s.id}')">
-          <div class="skin-left">
-            <div class="checker-3d" style="--top1:${s.top1};--top2:${s.top2};--rim:${s.rim};"></div>
-            <div><div style="font-weight:800;font-size:13px;">${s.name}</div><div style="font-size:11px;color:var(--text-secondary);">${s.desc}</div></div>
-          </div>
-          <div class="skin-tag ${isEq ? 'active' : (isOwned ? 'owned' : '')}">${isEq ? 'ВЫБРАНО' : (isOwned ? 'НАДЕТЬ' : (s.premium ? 'ПРЕМИУМ' : 'В БОКСЕ'))}</div>
-        </div>`;
-      }).join('');
+      var html = '';
+      for (var i = 0; i < SKINS.length; i++) {
+        var s = SKINS[i];
+        var isOwned = state.pro || state.ownedSkins.indexOf(s.id) !== -1;
+        var isEq = state.equipped === s.id;
+        var tagCls = isEq ? 'active' : (isOwned ? 'owned' : '');
+        var tagTxt = isEq ? 'ВЫБРАНО' : (isOwned ? 'НАДЕТЬ' : (s.premium ? 'ПРЕМИУМ' : 'В БОКСЕ'));
+        html += '<div class="skin-item ' + (isEq ? 'equipped' : '') + '" onclick="equipSkin(\'' + s.id + '\')">';
+        html += '<div class="skin-left">';
+        html += '<div class="checker-3d" style="--top1:' + s.top1 + ';--top2:' + s.top2 + ';--rim:' + s.rim + ';"></div>';
+        html += '<div><div style="font-weight:800;font-size:13px;">' + s.name + '</div>';
+        html += '<div style="font-size:11px;color:var(--text-secondary);">' + s.desc + '</div></div>';
+        html += '</div>';
+        html += '<div class="skin-tag ' + tagCls + '">' + tagTxt + '</div>';
+        html += '</div>';
+      }
+      document.getElementById('skins-container').innerHTML = html;
     }
 
     function selectMode(b) { document.querySelectorAll('#modes-grid .pill-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); selMode = b.dataset.mode; }
