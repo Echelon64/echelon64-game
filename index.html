@@ -820,8 +820,19 @@
             if (v.skins) { for (var k in v.skins) { if (v.skins[k] && st.owned.indexOf(k) === -1) st.owned.push(k); } }
             save();
           });
-          var pRef = db.ref('presence/' + UID); pRef.set(true); pRef.onDisconnect().remove();
-          db.ref('presence').on('value', function(s) { document.getElementById('online-cnt').textContent = Math.max(1, s.numChildren()); });
+          var pRef = db.ref('presence/' + UID);
+          pRef.set(Date.now());
+          pRef.onDisconnect().remove();
+          setInterval(function() { pRef.set(Date.now()); }, 20000);
+          db.ref('presence').on('value', function(s) {
+            var now = Date.now(), live = 0;
+            s.forEach(function(c) {
+              var v = c.val();
+              if (typeof v === 'number' && (now - v) < 45000) live++;
+            });
+            document.getElementById('online-cnt').textContent = Math.max(1, live);
+          });
+
           db.ref('pvp_open_tables').on('value', function(snap) {
             var list = document.getElementById('live-tables-list'), items = [];
             snap.forEach(function(c) { var v = c.val(); if (v && v.uid !== UID) items.push({ k: c.key, d: v }); });
