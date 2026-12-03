@@ -316,14 +316,19 @@
 
 
     let selMode = 'Шахматы FIDE', selTime = '3 мин', selStake = 100, activeTableKey = null;
-
-    const SKINS = [
-      { id: 'obsidian', name: 'Чёрный Обсидиан', desc: 'Глянцевый камень и серебро', top1: '#475569', top2: '#0f172a', rim: '#020617', premium: false },
-      { id: 'ruby', name: 'Имперский Рубин', desc: 'Глубокий гранат и золото', top1: '#f87171', top2: '#991b1b', rim: '#450a0a', premium: false },
-      { id: 'emerald', name: 'Изумрудный Нефрит', desc: 'Полированный малахит', top1: '#34d399', top2: '#065f46', rim: '#022c22', premium: false },
-      { id: 'gold24', name: 'Золотой Слиток 24K', desc: 'Литое золото высокой пробы', top1: '#fef08a', top2: '#ca8a04', rim: '#713f12', premium: true },
-      { id: 'platinum', name: 'Дамка: Платиновый Венец', desc: 'Объёмная 3D-дамка с рельефом', top1: '#f8fafc', top2: '#94a3b8', rim: '#334155', premium: true },
-      { id: 'crown', name: 'Дамка: Корона Суверена', desc: 'Золотая 3D-дамка с гравировкой', top1: '#fde047', top2: '#b45309', rim: '#451a03', premium: true }
+var SKINS = [
+      { id: 'obsidian', name: 'Чёрный Обсидиан', desc: 'Глянцевый камень и серебро',
+        top1: '#475569', top2: '#0f172a', rim: '#020617', premium: false },
+      { id: 'ruby', name: 'Имперский Рубин', desc: 'Глубокий гранат и золото',
+        top1: '#f87171', top2: '#991b1b', rim: '#450a0a', premium: false },
+      { id: 'emerald', name: 'Изумрудный Нефрит', desc: 'Полированный малахит',
+        top1: '#34d399', top2: '#065f46', rim: '#022c22', premium: false },
+      { id: 'gold24', name: 'Золотой Слиток 24K', desc: 'Литое золото высокой пробы',
+        top1: '#fef08a', top2: '#ca8a04', rim: '#713f12', premium: true },
+      { id: 'platinum', name: 'Дамка: Платиновый Венец', desc: 'Объёмная 3D-дамка с рельефом',
+        top1: '#f8fafc', top2: '#94a3b8', rim: '#334155', premium: true },
+      { id: 'crown', name: 'Дамка: Корона Суверена', desc: 'Золотая 3D-дамка с гравировкой',
+        top1: '#fde047', top2: '#b45309', rim: '#451a03', premium: true }
     ];
 
     function save() { localStorage.setItem('e64_v2_' + UID, JSON.stringify(state)); renderUI(); }
