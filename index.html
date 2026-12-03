@@ -84,15 +84,42 @@
     }
     .skin-item.equipped { border-color: #d4af37; background: rgba(212, 175, 55, 0.09); }
     .skin-left { display: flex; align-items: center; gap: 12px; }
-    .checker-3d {
-      width: 38px; height: 24px; border-radius: 50%; position: relative; flex-shrink: 0;
-      box-shadow: 0 6px 0 var(--rim), 0 9px 12px rgba(0,0,0,0.75);
-      background: radial-gradient(circle at 35% 30%, var(--top1), var(--top2));
-      border: 1px solid rgba(255,255,255,0.28);
+    
+.checker-3d {
+      width: 46px; height: 46px; border-radius: 50%; position: relative; flex-shrink: 0;
+      transform: perspective(140px) rotateX(42deg);
+      transform-style: preserve-3d;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255,255,255,0.55) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, var(--top1) 0%, var(--top2) 68%, var(--rim) 100%);
+      border: 2px solid rgba(255,255,255,0.45);
+      box-shadow:
+        0 2px 0 var(--rim),
+        0 4px 0 var(--top2),
+        0 6px 0 var(--rim),
+        0 8px 0 var(--top2),
+        0 10px 0 var(--rim),
+        0 16px 18px rgba(0,0,0,0.85),
+        inset 0 0 0 4px rgba(0,0,0,0.28),
+        inset 0 0 0 6px rgba(255,255,255,0.28);
+    }
+    .checker-3d::before {
+      content: ''; position: absolute; left: -2px; right: -2px; bottom: -10px; height: 10px;
+      border-radius: 0 0 24px 24px; z-index: -1;
+      background: repeating-linear-gradient(90deg, var(--rim) 0px, var(--rim) 2px, var(--top1) 2px, var(--top1) 4px);
+      opacity: 0.85;
     }
     .checker-3d::after {
-      content: ''; position: absolute; inset: 4px 7px; border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.3);
+      content: ''; position: absolute; inset: 9px; border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.35);
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.6);
+    }
+    #sk-platinum .checker-3d::after, #sk-crown .checker-3d::after {
+      content: '♛'; inset: 0; border: none; box-shadow: none;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; color: rgba(255,255,255,0.92);
+      text-shadow: 0 2px 3px rgba(0,0,0,0.75);
+    }
     }
     .skin-tag {
       font-size: 10px; font-weight: 800; padding: 5px 9px; border-radius: 7px;
