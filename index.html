@@ -260,6 +260,13 @@
     <button class="nav-btn" onclick="switchTab('profile', this)"><span>◉</span><span>ПРОФИЛЬ</span></button>
   </nav>
   <script>
+    window.onerror = function(msg, url, line) {
+      var el = document.getElementById('toast');
+      if (el) {
+        el.textContent = 'ОШИБКА СТРОКА ' + line + ': ' + msg;
+        el.classList.remove('hide');
+      }
+    };
     var db = null;
     var BOT = 'echelon64_pvp_bot';
     var API_URL = 'https://' + ['echelon-pay', 'onrender', 'com'].join('.');
@@ -478,7 +485,6 @@
       document.getElementById('sum-win').textContent = (st.pro ? Math.round(pot * 1.1) : pot) + ' PTS';
       document.getElementById('owned-cnt').textContent = (st.pro ? SKINS.length : st.owned.length) + ' / ' + SKINS.length;
       var hStars = '', hBox = '';
-      for (var i = 0; i < SKINS.length; i++) {
               for (var i = 0; i < SKINS.length; i++) {
         if (SKINS[i].tier === 'stars') hStars += buildSkinCard(SKINS[i], i);
         else hBox += buildSkinCard(SKINS[i], i);
