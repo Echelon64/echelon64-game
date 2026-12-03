@@ -938,8 +938,6 @@ var disc = Math.min(40, Math.max(0, Number(st.proDisc || 0)));
       }
       save(); notify('Оплата Telegram Stars подтверждена!');
     }
-
-    }
     function buyWithStars(itemCode, stars) {
       if (busy) return; busy = true;
       notify('Создаём счёт на ' + stars + ' ★ Stars...');
