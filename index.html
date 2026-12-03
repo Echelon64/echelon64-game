@@ -8,11 +8,12 @@
   <script src="https://gstatic.com"></script>
   <script src="https://gstatic.com"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: radial-gradient(circle at 50% 0%, #10182b 0%, #05070b 65%);
       color: #f8fafc; font-family: -apple-system, sans-serif;
-      font-size: 14px; min-height: 100vh; padding: 12px 12px 86px; user-select: none;
+      font-size: 14px; min-height: 100vh; padding: 12px 12px 86px;
+      user-select: none; -webkit-tap-highlight-color: transparent;
     }
     .hide { display: none !important; }
     .mono { font-family: monospace; }
@@ -38,11 +39,13 @@
     .bal-val { font-family: monospace; font-weight: 800; font-size: 14px; color: #f3e5ab; }
     .card {
       background: linear-gradient(180deg, #111724 0%, #0b0f17 100%);
-      border: 1px solid #1c2436; border-radius: 14px; padding: 14px; margin-bottom: 12px;
+      border: 1px solid #1c2436; border-radius: 14px;
+      padding: 14px; margin-bottom: 12px;
     }
     .sec-title {
-      font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase;
-      margin-bottom: 10px; display: flex; justify-content: space-between;
+      font-size: 11px; font-weight: 700; color: #94a3b8;
+      text-transform: uppercase; margin-bottom: 10px;
+      display: flex; justify-content: space-between;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -51,7 +54,10 @@
       border-radius: 11px; padding: 11px 10px; color: #f8fafc; cursor: pointer;
     }
     .pill-btn { text-align: left; }
-    .stake-btn { text-align: center; font-family: monospace; font-weight: 800; font-size: 13px; }
+    .stake-btn {
+      text-align: center; font-family: monospace;
+      font-weight: 800; font-size: 13px;
+    }
     .pill-btn.active, .stake-btn.active {
       border-color: #d4af37; background: rgba(212, 175, 55, 0.14); color: #f3e5ab;
     }
@@ -59,13 +65,15 @@
     .pill-btn .s { font-size: 10px; color: #94a3b8; font-family: monospace; }
     .summary-row {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 7px 0; font-size: 12px; border-bottom: 1px dashed rgba(255,255,255,0.06);
+      padding: 7px 0; font-size: 12px;
+      border-bottom: 1px dashed rgba(255,255,255,0.06);
     }
     .summary-row:last-child { border-bottom: none; padding-top: 9px; font-weight: 800; }
     .btn-gold {
       width: 100%; padding: 13px; border-radius: 11px; border: none;
       background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 50%, #9a7414 100%);
-      color: #05070b; font-weight: 900; font-size: 13px; cursor: pointer; margin-top: 10px;
+      color: #05070b; font-weight: 900; font-size: 13px;
+      cursor: pointer; margin-top: 10px;
     }
     .btn-outline {
       width: 100%; padding: 12px; border-radius: 11px; border: 1px solid #d4af37;
@@ -208,7 +216,8 @@
       <div id="box-skins-list"></div>
     </div>
   </div>
-<div id="tab-club" class="hide">
+
+  <div id="tab-club" class="hide">
     <div class="pro-banner">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span style="font-weight:900;font-size:15px;color:#f3e5ab;">ПОДПИСКА ECHELON PRO</span>
@@ -220,15 +229,14 @@
         <li>★ +20% к заработку рейтинговых очков PTS за каждую победу</li>
         <li>★ Полный доступ ко всем 9 эксклюзивным 3D-шашкам и дамкам</li>
       </ul>
-      <button class="btn-gold" onclick="buyWithStars('pro_sub', 'Подписка ECHELON PRO (30 дней)', 450)">ОФОРМИТЬ ЗА 450 ★ TELEGRAM STARS</button>
+      <button class="btn-gold" onclick="buyProSub()">ОФОРМИТЬ ЗА 450 ★ TELEGRAM STARS</button>
     </div>
-
     <div class="card">
       <div class="sec-title"><span>ЕЖЕНЕДЕЛЬНЫЙ ТУРНИР ECHELON CUP</span><span class="mono" id="cup-status" style="color:#f3e5ab;">ПРОПУСК ПО PRO</span></div>
       <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">
         Сетка на 16 сильнейших игроков каждую субботу в 19:00 МСК. Доступ открыт по подписке <b>ECHELON PRO</b>.
       </div>
-      <button class="btn-outline" id="cup-btn" onclick="joinWeeklyCup()">ЗАПИСАТЬСЯ В ТУРНИР (16 МЕСТ)</button>
+      <button class="btn-outline" onclick="joinWeeklyCup()">ЗАПИСАТЬСЯ В ТУРНИР (16 МЕСТ)</button>
     </div>
   </div>
 
@@ -243,15 +251,14 @@
       </div>
       <div class="summary-row"><span style="color:#94a3b8;">Постоянный ID аккаунта:</span><span class="mono" id="uid-lbl" style="color:#f3e5ab;"></span></div>
       <div class="summary-row"><span style="color:#94a3b8;">Лига и рейтинг ELO:</span><span class="mono" id="elo-lbl">1200 ELO</span></div>
-      <div class="summary-row"><span style="color:#94a3b8;">Статус подписки PRO:</span><span class="mono" id="prof-pro-lbl">Не активна</span></div>
+      <div class="summary-row"><span style="color:#94a3b8;">Статус подписки PRO:</span><span class="mono" id="prof-pro-lbl">Базовый доступ</span></div>
       <div class="summary-row"><span style="color:#94a3b8;">Побед / Всего партий:</span><span class="mono" id="stats-lbl">0 / 0</span></div>
       <div class="summary-row"><span style="color:#94a3b8;">Активный 3D-набор:</span><span class="mono" id="prof-skin-lbl" style="color:#f3e5ab;">Чёрный Обсидиан</span></div>
     </div>
-
     <div class="card">
       <div class="sec-title"><span>БЕЗОПАСНОСТЬ И ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ</span><span>CLOUD</span></div>
       <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">
-        Все ваши покупки за <b>Telegram Stars</b>, подписка <b>ECHELON PRO</b> и рейтинг <b>PTS</b> автоматически сохраняются в облаке по вашему Telegram ID. При переустановке или входе с другого устройства всё восстановится само.
+        Все покупки за <b>Telegram Stars</b>, подписка <b>ECHELON PRO</b> и рейтинг <b>PTS</b> сохраняются в облаке по вашему Telegram ID и восстанавливаются автоматически на любом устройстве.
       </div>
       <button class="btn-gold" onclick="syncCloudAccount()">СИНХРОНИЗИРОВАТЬ И ВОССТАНОВИТЬ ПОКУПКИ</button>
       <button class="btn-outline" onclick="copyMyId()">СКОПИРОВАТЬ МОЙ ID АККАУНТА</button>
@@ -300,15 +307,24 @@
     var selMode = 'Шахматы FIDE', selTime = '3 мин', selStake = 100, tableKey = null, busy = false;
 
     var SKINS = [
-      { id: 'obsidian', name: 'Чёрный Обсидиан', desc: 'Глянцевый камень и серебро', c1: '#cbd5e1', c2: '#1e293b', cr: '#f8fafc', king: false, tier: 'box' },
-      { id: 'ruby', name: 'Имперский Рубин', desc: 'Глубокий гранат и золото', c1: '#fda4af', c2: '#be123c', cr: '#ffe4e6', king: false, tier: 'box' },
-      { id: 'emerald', name: 'Изумрудный Нефрит', desc: 'Полированный малахит', c1: '#6ee7b7', c2: '#047857', cr: '#d1fae5', king: false, tier: 'box' },
-      { id: 'gold24', name: 'Золотой Слиток 24K', desc: 'Литое золото высокой пробы', c1: '#fef08a', c2: '#b45309', cr: '#fef9c3', king: false, tier: 'prem' },
-      { id: 'platinum', name: 'Дамка: Платиновый Венец', desc: 'Объёмная 3D-дамка с рельефом', c1: '#f1f5f9', c2: '#334155', cr: '#ffffff', king: true, tier: 'prem' },
-      { id: 'crown', name: 'Дамка: Корона Суверена', desc: 'Золотая 3D-дамка с гравировкой', c1: '#fef08a', c2: '#92400e', cr: '#fef9c3', king: true, tier: 'prem' },
-      { id: 'sapphire', name: 'Императорский Сапфир', desc: 'Синий корунд и платина', c1: '#7dd3fc', c2: '#1d4ed8', cr: '#e0f2fe', king: false, tier: 'stars', stars: 150 },
-      { id: 'amethyst', name: 'Кровавый Аметист', desc: 'Королевский кристалл и золото', c1: '#f0abfc', c2: '#6b21a8', cr: '#fae8ff', king: false, tier: 'stars', stars: 200 },
-      { id: 'diamond', name: 'Дамка: Чёрный Бриллиант', desc: 'Двухъярусная алмазная дамка', c1: '#e2e8f0', c2: '#090d16', cr: '#38bdf8', king: true, tier: 'stars', stars: 350 }
+      { id: 'obsidian', name: 'Чёрный Обсидиан', desc: 'Глянцевый камень и серебро',
+        c1: '#cbd5e1', c2: '#1e293b', cr: '#f8fafc', king: false, tier: 'box', stars: 0 },
+      { id: 'ruby', name: 'Имперский Рубин', desc: 'Глубокий гранат и золото',
+        c1: '#fda4af', c2: '#be123c', cr: '#ffe4e6', king: false, tier: 'box', stars: 0 },
+      { id: 'emerald', name: 'Изумрудный Нефрит', desc: 'Полированный малахит',
+        c1: '#6ee7b7', c2: '#047857', cr: '#d1fae5', king: false, tier: 'box', stars: 0 },
+      { id: 'gold24', name: 'Золотой Слиток 24K', desc: 'Литое золото высокой пробы',
+        c1: '#fef08a', c2: '#b45309', cr: '#fef9c3', king: false, tier: 'prem', stars: 0 },
+      { id: 'platinum', name: 'Дамка: Платиновый Венец', desc: 'Объёмная 3D-дамка с рельефом',
+        c1: '#f1f5f9', c2: '#334155', cr: '#ffffff', king: true, tier: 'prem', stars: 0 },
+      { id: 'crown', name: 'Дамка: Корона Суверена', desc: 'Золотая 3D-дамка с гравировкой',
+        c1: '#fef08a', c2: '#92400e', cr: '#fef9c3', king: true, tier: 'prem', stars: 0 },
+      { id: 'sapphire', name: 'Императорский Сапфир', desc: 'Синий корунд и платина',
+        c1: '#7dd3fc', c2: '#1d4ed8', cr: '#e0f2fe', king: false, tier: 'stars', stars: 150 },
+      { id: 'amethyst', name: 'Кровавый Аметист', desc: 'Королевский кристалл и золото',
+        c1: '#f0abfc', c2: '#6b21a8', cr: '#fae8ff', king: false, tier: 'stars', stars: 200 },
+      { id: 'diamond', name: 'Дамка: Чёрный Бриллиант', desc: 'Двухъярусная алмазная дамка',
+        c1: '#e2e8f0', c2: '#090d16', cr: '#38bdf8', king: true, tier: 'stars', stars: 350 }
     ];
 
     function escHtml(str) {
@@ -328,7 +344,6 @@
       cv.width = 160; cv.height = 112;
       var ctx = cv.getContext('2d');
       var cx = 80, cy = isKing ? 34 : 44, rx = 64, ry = 25;
-
       ctx.save();
       ctx.beginPath();
       ctx.ellipse(cx, cy + (isKing ? 36 : 26), rx + 3, ry + 3, 0, 0, Math.PI * 2);
@@ -336,7 +351,6 @@
       ctx.filter = 'blur(5px)';
       ctx.fill();
       ctx.restore();
-
       var layers = isKing ? 2 : 1;
       for (var L = 0; L < layers; L++) {
         var offY = cy + (layers - 1 - L) * 15;
@@ -348,7 +362,6 @@
         sg.addColorStop(0.62, cRim);
         sg.addColorStop(0.84, cMid);
         sg.addColorStop(1, '#03050a');
-
         ctx.beginPath();
         ctx.ellipse(cx, offY, rx, ry, 0, 0, Math.PI);
         ctx.lineTo(cx - rx, offY + h);
@@ -359,7 +372,6 @@
         ctx.lineWidth = 1.6;
         ctx.strokeStyle = cRim;
         ctx.stroke();
-
         for (var k = 0; k <= 28; k++) {
           var ang = (Math.PI * k) / 28;
           var nx = cx + Math.cos(ang) * rx;
@@ -371,13 +383,11 @@
           ctx.lineTo(nx, ny + h);
           ctx.stroke();
         }
-
         var tgGrad = ctx.createRadialGradient(cx - 22, offY - 10, 2, cx, offY, rx);
         tgGrad.addColorStop(0, '#ffffff');
         tgGrad.addColorStop(0.18, cTop);
         tgGrad.addColorStop(0.68, cMid);
         tgGrad.addColorStop(1, '#070b14');
-
         ctx.beginPath();
         ctx.ellipse(cx, offY, rx, ry, 0, 0, Math.PI * 2);
         ctx.fillStyle = tgGrad;
@@ -385,20 +395,17 @@
         ctx.lineWidth = 2.4;
         ctx.strokeStyle = cRim;
         ctx.stroke();
-
         ctx.beginPath();
         ctx.ellipse(cx, offY, rx * 0.74, ry * 0.74, 0, 0, Math.PI * 2);
         ctx.lineWidth = 1.8;
         ctx.strokeStyle = 'rgba(255,255,255,0.5)';
         ctx.stroke();
-
         ctx.beginPath();
         ctx.ellipse(cx, offY, rx * 0.48, ry * 0.48, 0, 0, Math.PI * 2);
         ctx.lineWidth = 1.4;
         ctx.strokeStyle = 'rgba(0,0,0,0.6)';
         ctx.stroke();
       }
-
       if (isKing) {
         ctx.fillStyle = cRim;
         ctx.strokeStyle = '#05080f';
@@ -417,64 +424,3 @@
       }
       return cv.toDataURL('image/png');
     }
-
-    function save() {
-      try { localStorage.setItem('e64_v4_' + UID, JSON.stringify(st)); } catch (e) {}
-      db.ref('users_profiles/' + UID).update({
-        name: UNAME, pts: st.pts, elo: st.elo, wins: st.wins,
-        games: st.games, owned: st.owned, eq: st.eq, updated: Date.now()
-      });
-      renderUI();
-    }
-
-    function notify(msg) {
-      var el = document.getElementById('toast');
-      el.textContent = msg; el.classList.remove('hide');
-      clearTimeout(window._tt);
-      window._tt = setTimeout(function() { el.classList.add('hide'); }, 3200);
-    }
-
-    function buildSkinCard(sk) {
-      if (!ICON_CACHE[sk.id]) ICON_CACHE[sk.id] = renderIsoChip(sk.c1, sk.c2, sk.cr, sk.king);
-      var ok = st.pro || st.owned.indexOf(sk.id) !== -1;
-      var eq = st.eq === sk.id;
-      var cls = eq ? 'active' : (ok ? 'owned' : (sk.tier === 'stars' ? 'stars' : ''));
-      var txt = eq ? 'ВЫБРАНО' : (ok ? 'НАДЕТЬ' : (sk.tier === 'stars' ? (sk.stars + ' ★') : (sk.tier === 'prem' ? 'ПРЕМИУМ' : 'В БОКСЕ')));
-      var act = ok ? ("equipSkin('" + sk.id + "')") : (sk.tier === 'stars' ? ("buyWithStars('skin_" + sk.id + "','" + sk.name + "'," + sk.stars + ")") : ("equipSkin('" + sk.id + "')"));
-      var s = '<div class="skin-item' + (eq ? ' equipped' : '') + '" onclick="' + act + '">';
-      s += '<div class="skin-left"><div class="checker-icon" style="background:url(' + ICON_CACHE[sk.id] + ') center/contain no-repeat;"></div>';
-      s += '<div><div style="font-weight:800;font-size:13px;">' + sk.name + '</div>';
-      s += '<div style="font-size:11px;color:#94a3b8;">' + sk.desc + '</div></div></div>';
-      s += '<div class="skin-tag ' + cls + '">' + txt + '</div></div>';
-      return s;
-    }
-
-    function renderUI() {
-      document.getElementById('bal-num').textContent = st.pts;
-      document.getElementById('uid-lbl').textContent = UID;
-      document.getElementById('prof-name').textContent = UNAME;
-      document.getElementById('prof-ava').textContent = UNAME.charAt(0).toUpperCase();
-      document.getElementById('elo-lbl').textContent = st.elo + ' ELO';
-      document.getElementById('stats-lbl').textContent = st.wins + ' / ' + st.games;
-      document.getElementById('pro-badge').classList.toggle('hide', !st.pro);
-      document.getElementById('prof-pro-lbl').textContent = st.pro ? 'АКТИВНА (ECHELON PRO) ✓' : 'Базовый доступ';
-      document.getElementById('prof-pro-lbl').style.color = st.pro ? '#10b981' : '#94a3b8';
-      var eqObj = SKINS.filter(function(x) { return x.id === st.eq; })[0];
-      document.getElementById('prof-skin-lbl').textContent = eqObj ? eqObj.name : 'Чёрный Обсидиан';
-      document.getElementById('cup-status').textContent = st.cupJoined ? 'ВЫ УЧАСТВУЕТЕ ✓' : (st.pro ? 'ДОСТУП ОТКРЫТ ✓' : 'НУЖЕН PRO');
-      var pot = selStake * 2;
-      document.getElementById('sum-pot').textContent = pot + ' PTS';
-      document.getElementById('sum-win').textContent = (st.pro ? Math.round(pot * 1.1) : pot) + ' PTS';
-      document.getElementById('owned-cnt').textContent = (st.pro ? SKINS.length : st.owned.length) + ' / ' + SKINS.length;
-      var hStars = '', hBox = '';
-      for (var i = 0; i < SKINS.length; i++) {
-        if (SKINS[i].tier === 'stars') hStars += buildSkinCard(SKINS[i]);
-        else hBox += buildSkinCard(SKINS[i]);
-      }
-      document.getElementById('stars-skins-list').innerHTML = hStars;
-      document.getElementById('box-skins-list').innerHTML = hBox;
-    }
-
-    function selectMode(b) {
-      var l = document.querySelectorAll('#modes-grid .pill-btn');
-      for (var i = 0; i < l.length; i++) l[i].classList.remove('active');
