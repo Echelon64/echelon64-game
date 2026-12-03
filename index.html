@@ -1270,11 +1270,7 @@ var disc = Math.min(40, Math.max(0, Number(st.proDisc || 0)));
       document.head.appendChild(s1);
     }
     renderUI(); startCloud();
-        document.addEventListener('click', function(e) {
-      var b = e.target.closest('button, .pill-btn, .stake-btn, .nav-btn, .skin-item');
-      if (b) notify('Клик: ' + (b.textContent || '').trim().slice(0, 20));
-    });
-
+        
   </script>
 </body>
 </html>
