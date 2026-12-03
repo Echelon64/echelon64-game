@@ -194,6 +194,7 @@
       </div>
     </div>
   </div>
+
   <div id="tab-sets" class="hide">
     <div class="grid-2" style="margin-bottom:12px;">
       <button class="btn-outline" style="margin-top:0;" onclick="openBox(100, false)">БОКС • 100 PTS</button>
@@ -201,9 +202,59 @@
     </div>
     <div class="card">
       <div class="sec-title"><span>КОЛЛЕКЦИЯ 3D-ШАШЕК И ДАМОК</span><span class="mono" id="owned-cnt">1 / 6</span></div>
-      <div id="skins-container"></div>
+      <div id="skins-container">
+        <div class="skin-item equipped" id="sk-obsidian" onclick="equipSkin('obsidian')">
+          <div class="skin-left">
+            <div class="checker-3d" style="--top1:#475569;--top2:#0f172a;--rim:#020617;"></div>
+            <div><div style="font-weight:800;font-size:13px;">Чёрный Обсидиан</div>
+            <div style="font-size:11px;color:#94a3b8;">Глянцевый камень и серебро</div></div>
+          </div>
+          <div class="skin-tag active" id="tg-obsidian">ВЫБРАНО</div>
+        </div>
+        <div class="skin-item" id="sk-ruby" onclick="equipSkin('ruby')">
+          <div class="skin-left">
+            <div class="checker-3d" style="--top1:#f87171;--top2:#991b1b;--rim:#450a0a;"></div>
+            <div><div style="font-weight:800;font-size:13px;">Имперский Рубин</div>
+            <div style="font-size:11px;color:#94a3b8;">Глубокий гранат и золото</div></div>
+          </div>
+          <div class="skin-tag" id="tg-ruby">В БОКСЕ</div>
+        </div>
+        <div class="skin-item" id="sk-emerald" onclick="equipSkin('emerald')">
+          <div class="skin-left">
+            <div class="checker-3d" style="--top1:#34d399;--top2:#065f46;--rim:#022c22;"></div>
+            <div><div style="font-weight:800;font-size:13px;">Изумрудный Нефрит</div>
+            <div style="font-size:11px;color:#94a3b8;">Полированный малахит</div></div>
+          </div>
+          <div class="skin-tag" id="tg-emerald">В БОКСЕ</div>
+        </div>
+        <div class="skin-item" id="sk-gold24" onclick="equipSkin('gold24')">
+          <div class="skin-left">
+            <div class="checker-3d" style="--top1:#fef08a;--top2:#ca8a04;--rim:#713f12;"></div>
+            <div><div style="font-weight:800;font-size:13px;">Золотой Слиток 24K</div>
+            <div style="font-size:11px;color:#94a3b8;">Литое золото высокой пробы</div></div>
+          </div>
+          <div class="skin-tag" id="tg-gold24">ПРЕМИУМ</div>
+        </div>
+        <div class="skin-item" id="sk-platinum" onclick="equipSkin('platinum')">
+          <div class="skin-left">
+            <div class="checker-3d" style="--top1:#f8fafc;--top2:#94a3b8;--rim:#334155;"></div>
+            <div><div style="font-weight:800;font-size:13px;">Дамка: Платиновый Венец</div>
+            <div style="font-size:11px;color:#94a3b8;">Объёмная 3D-дамка с рельефом</div></div>
+          </div>
+          <div class="skin-tag" id="tg-platinum">ПРЕМИУМ</div>
+        </div>
+        <div class="skin-item" id="sk-crown" onclick="equipSkin('crown')">
+          <div class="skin-left">
+            <div class="checker-3d" style="--top1:#fde047;--top2:#b45309;--rim:#451a03;"></div>
+            <div><div style="font-weight:800;font-size:13px;">Дамка: Корона Суверена</div>
+            <div style="font-size:11px;color:#94a3b8;">Золотая 3D-дамка с гравировкой</div></div>
+          </div>
+          <div class="skin-tag" id="tg-crown">ПРЕМИУМ</div>
+        </div>
+      </div>
     </div>
   </div>
+
   <div id="tab-club" class="hide">
     <div class="pro-banner">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -226,6 +277,7 @@
       <button class="btn-outline" onclick="buyStarsItem('Премиум-набор 3D-фигур', 250)">КУПИТЬ ВСЕ 3D-НАБОРЫ (250 STARS)</button>
     </div>
   </div>
+
   <nav class="nav">
     <button class="nav-btn active" onclick="switchTab('tables', this)"><span>▦</span><span>СТОЛЫ</span></button>
     <button class="nav-btn" onclick="switchTab('sets', this)"><span>❖</span><span>НАБОРЫ</span></button>
@@ -236,29 +288,46 @@
     var H1 = ['echelon-64-default-rtdb', 'firebaseio', 'com'].join('.');
     firebase.initializeApp({ databaseURL: 'https://' + H1 });
     var db = firebase.database();
+
     var tg = (window.Telegram && window.Telegram.WebApp) || null;
     if (tg) { tg.ready(); tg.expand(); }
     var uObj = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
-    var uid = localStorage.getItem('e64_uid') || ('G_' + Math.floor(10000 + Math.random() * 90000));
-    localStorage.setItem('e64_uid', uid);
+    var uid = localStorage.getItem('e64_uid');
+    if (!uid) {
+      uid = 'G_' + Math.floor(10000 + Math.random() * 90000);
+      localStorage.setItem('e64_uid', uid);
+    }
     var UID = uObj ? ('TG_' + uObj.id) : uid;
     var UNAME = uObj ? (uObj.first_name || 'Игрок') : ('Игрок #' + UID.slice(-4));
+
     var raw = localStorage.getItem('e64_v3_' + UID);
-    var st = raw ? JSON.parse(raw) : { pts: 1000, elo: 1200, wins: 0, games: 0, pro: false, bonus: 0, owned: ['obsidian'], eq: 'obsidian' };
+    var st = raw ? JSON.parse(raw) : {
+      pts: 1000, elo: 1200, wins: 0, games: 0, pro: false, bonus: 0,
+      owned: ['obsidian'], eq: 'obsidian'
+    };
+
     var selMode = 'Шахматы FIDE', selTime = '3 мин', selStake = 100, tableKey = null;
     var SKINS = [
-      { id: 'obsidian', name: 'Чёрный Обсидиан', desc: 'Глянцевый камень и серебро', c1: '#475569', c2: '#0f172a', rim: '#020617', prem: false },
-      { id: 'ruby', name: 'Имперский Рубин', desc: 'Глубокий гранат и золото', c1: '#f87171', c2: '#991b1b', rim: '#450a0a', prem: false },
-      { id: 'emerald', name: 'Изумрудный Нефрит', desc: 'Полированный малахит', c1: '#34d399', c2: '#065f46', rim: '#022c22', prem: false },
-      { id: 'gold24', name: 'Золотой Слиток 24K', desc: 'Литое золото высокой пробы', c1: '#fef08a', c2: '#ca8a04', rim: '#713f12', prem: true },
-      { id: 'platinum', name: 'Дамка: Платиновый Венец', desc: 'Объёмная 3D-дамка', c1: '#f8fafc', c2: '#94a3b8', rim: '#334155', prem: true },
-      { id: 'crown', name: 'Дамка: Корона Суверена', desc: 'Золотая 3D-дамка', c1: '#fde047', c2: '#b45309', rim: '#451a03', prem: true }
+      { id: 'obsidian', name: 'Чёрный Обсидиан', prem: false },
+      { id: 'ruby', name: 'Имперский Рубин', prem: false },
+      { id: 'emerald', name: 'Изумрудный Нефрит', prem: false },
+      { id: 'gold24', name: 'Золотой Слиток 24K', prem: true },
+      { id: 'platinum', name: 'Дамка: Платиновый Венец', prem: true },
+      { id: 'crown', name: 'Дамка: Корона Суверена', prem: true }
     ];
-    function save() { localStorage.setItem('e64_v3_' + UID, JSON.stringify(st)); renderUI(); }
-    function notify(msg) {
-      var el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hide');
-      clearTimeout(window._tt); window._tt = setTimeout(function() { el.classList.add('hide'); }, 3000);
+
+    function save() {
+      localStorage.setItem('e64_v3_' + UID, JSON.stringify(st));
+      renderUI();
     }
+
+    function notify(msg) {
+      var el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hide');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(function() { el.classList.add('hide'); }, 3000);
+    }
+
     function renderUI() {
       document.getElementById('bal-num').textContent = st.pts;
       document.getElementById('uid-lbl').textContent = UID;
@@ -269,25 +338,44 @@
       document.getElementById('sum-pot').textContent = pot + ' PTS';
       document.getElementById('sum-win').textContent = (st.pro ? Math.round(pot * 1.1) : pot) + ' PTS';
       document.getElementById('owned-cnt').textContent = st.owned.length + ' / ' + SKINS.length;
-      var h = '';
       for (var i = 0; i < SKINS.length; i++) {
-        var s = SKINS[i], ok = st.pro || st.owned.indexOf(s.id) !== -1, eq = st.eq === s.id;
-        var cls = eq ? 'active' : (ok ? 'owned' : ''), txt = eq ? 'ВЫБРАНО' : (ok ? 'НАДЕТЬ' : (s.prem ? 'ПРЕМИУМ' : 'В БОКСЕ'));
-        h += '<div class="skin-item ' + (eq ? 'equipped' : '') + '" onclick="equipSkin(\'' + s.id + '\')">';
-        h += '<div class="skin-left"><div class="checker-3d" style="--top1:' + s.c1 + ';--top2:' + s.c2 + ';--rim:' + s.rim + ';"></div>';
-        h += '<div><div style="font-weight:800;font-size:13px;">' + s.name + '</div><div style="font-size:11px;color:#94a3b8;">' + s.desc + '</div></div></div>';
-        h += '<div class="skin-tag ' + cls + '">' + txt + '</div></div>';
+        var sid = SKINS[i].id;
+        var ok = st.pro || st.owned.indexOf(sid) !== -1;
+        var eq = st.eq === sid;
+        var card = document.getElementById('sk-' + sid);
+        var tag = document.getElementById('tg-' + sid);
+        if (card) card.className = 'skin-item' + (eq ? ' equipped' : '');
+        if (tag) {
+          tag.className = 'skin-tag' + (eq ? ' active' : (ok ? ' owned' : ''));
+          tag.textContent = eq ? 'ВЫБРАНО' : (ok ? 'НАДЕТЬ' : (SKINS[i].prem ? 'ПРЕМИУМ' : 'В БОКСЕ'));
+        }
       }
-      document.getElementById('skins-container').innerHTML = h;
     }
-    function selectMode(b) { var l = document.querySelectorAll('#modes-grid .pill-btn'); for (var i = 0; i < l.length; i++) l[i].classList.remove('active'); b.classList.add('active'); selMode = b.dataset.mode; }
-    function selectTime(b) { var l = document.querySelectorAll('#time-grid .stake-btn'); for (var i = 0; i < l.length; i++) l[i].classList.remove('active'); b.classList.add('active'); selTime = b.dataset.time; }
-    function selectStake(b) { var l = document.querySelectorAll('#stake-grid .stake-btn'); for (var i = 0; i < l.length; i++) l[i].classList.remove('active'); b.classList.add('active'); selStake = parseInt(b.dataset.val, 10); renderUI(); }
+
+    function selectMode(b) {
+      var l = document.querySelectorAll('#modes-grid .pill-btn');
+      for (var i = 0; i < l.length; i++) l[i].classList.remove('active');
+      b.classList.add('active'); selMode = b.dataset.mode;
+    }
+    function selectTime(b) {
+      var l = document.querySelectorAll('#time-grid .stake-btn');
+      for (var i = 0; i < l.length; i++) l[i].classList.remove('active');
+      b.classList.add('active'); selTime = b.dataset.time;
+    }
+    function selectStake(b) {
+      var l = document.querySelectorAll('#stake-grid .stake-btn');
+      for (var i = 0; i < l.length; i++) l[i].classList.remove('active');
+      b.classList.add('active'); selStake = parseInt(b.dataset.val, 10); renderUI();
+    }
     function switchTab(n, b) {
-      var t = ['tables', 'sets', 'club']; for (var i = 0; i < t.length; i++) document.getElementById('tab-' + t[i]).classList.add('hide');
+      var t = ['tables', 'sets', 'club'];
+      for (var i = 0; i < t.length; i++) document.getElementById('tab-' + t[i]).classList.add('hide');
       document.getElementById('tab-' + n).classList.remove('hide');
-      var nav = document.querySelectorAll('.nav-btn'); for (var j = 0; j < nav.length; j++) nav[j].classList.remove('active'); b.classList.add('active');
+      var nav = document.querySelectorAll('.nav-btn');
+      for (var j = 0; j < nav.length; j++) nav[j].classList.remove('active');
+      b.classList.add('active');
     }
+
     function createMatch() {
       if (st.pts < selStake) { notify('Недостаточно PTS! Заберите бонус в Клуб PRO.'); return; }
       st.pts -= selStake; save();
@@ -295,28 +383,50 @@
       ref.set({ uid: UID, name: UNAME, elo: st.elo, pro: st.pro, mode: selMode, time: selTime, stake: selStake });
       document.getElementById('w-mode').textContent = selMode + ' (' + selTime + ')';
       document.getElementById('w-stake').textContent = selStake + ' PTS';
-      document.getElementById('setup-card').classList.add('hide'); document.getElementById('wait-card').classList.remove('hide');
+      document.getElementById('setup-card').classList.add('hide');
+      document.getElementById('wait-card').classList.remove('hide');
     }
     function cancelSearch() {
       if (tableKey) { db.ref('pvp_open_tables/' + tableKey).remove(); tableKey = null; }
-      st.pts += selStake; save(); document.getElementById('wait-card').classList.add('hide'); document.getElementById('setup-card').classList.remove('hide'); notify('Поиск отменён.');
+      st.pts += selStake; save();
+      document.getElementById('wait-card').classList.add('hide');
+      document.getElementById('setup-card').classList.remove('hide');
+      notify('Поиск отменён.');
     }
     function inviteFriend() {
-      var h = ['t', 'me'].join('.'), l = 'https://' + h + '/' + BOT + '?startapp=ref_' + encodeURIComponent(UID);
-      var u = 'https://' + h + '/share/url?url=' + encodeURIComponent(l) + '&text=' + encodeURIComponent('Вызываю на дуэль в ECHELON 64 (' + selMode + ', ' + selStake + ' PTS)!');
+      var h = ['t', 'me'].join('.');
+      var l = 'https://' + h + '/' + BOT + '?startapp=ref_' + encodeURIComponent(UID);
+      var txt = 'Вызываю на дуэль в ECHELON 64 (' + selMode + ', ' + selStake + ' PTS)!';
+      var u = 'https://' + h + '/share/url?url=' + encodeURIComponent(l) + '&text=' + encodeURIComponent(txt);
       if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, '_blank');
     }
     function openBox(cost, isPrem) {
       if (st.pts < cost) { notify('Не хватает PTS для бокса!'); return; }
-      var pool = []; for (var i = 0; i < SKINS.length; i++) { var s = SKINS[i]; if (s.prem === isPrem && st.owned.indexOf(s.id) === -1) pool.push(s); }
+      var pool = [];
+      for (var i = 0; i < SKINS.length; i++) {
+        var s = SKINS[i];
+        if (s.prem === isPrem && st.owned.indexOf(s.id) === -1) pool.push(s);
+      }
       if (!pool.length) { notify('Все наборы этой категории открыты!'); return; }
-      st.pts -= cost; var won = pool[Math.floor(Math.random() * pool.length)]; st.owned.push(won.id); st.eq = won.id; save(); notify('Открыт 3D-набор: ' + won.name + '!');
+      st.pts -= cost;
+      var won = pool[Math.floor(Math.random() * pool.length)];
+      st.owned.push(won.id); st.eq = won.id; save();
+      notify('Открыт 3D-набор: ' + won.name + '!');
     }
-    function equipSkin(id) { if (!st.pro && st.owned.indexOf(id) === -1) { notify('Откройте набор в боксе или включите PRO.'); return; } st.eq = id; save(); notify('Набор применён!'); }
-    function claimDailyBonus() { if (Date.now() - st.bonus < 86400000) { notify('Бонус уже получен!'); return; } st.bonus = Date.now(); st.pts += 250; save(); notify('Начислено +250 PTS!'); }
+    function equipSkin(id) {
+      if (!st.pro && st.owned.indexOf(id) === -1) { notify('Откройте набор в боксе или включите PRO.'); return; }
+      st.eq = id; save(); notify('Набор применён!');
+    }
+    function claimDailyBonus() {
+      if (Date.now() - st.bonus < 86400000) { notify('Бонус уже получен!'); return; }
+      st.bonus = Date.now(); st.pts += 250; save(); notify('Начислено +250 PTS!');
+    }
     function buyStarsItem(title, stars) { notify('Счёт на «' + title + '» (' + stars + ' Stars) подключим далее!'); }
+
     var pRef = db.ref('presence/' + UID); pRef.set(true); pRef.onDisconnect().remove();
-    db.ref('presence').on('value', function(s) { document.getElementById('online-cnt').textContent = Math.max(1, s.numChildren()); });
+    db.ref('presence').on('value', function(s) {
+      document.getElementById('online-cnt').textContent = Math.max(1, s.numChildren());
+    });
     db.ref('pvp_open_tables').on('value', function(snap) {
       var list = document.getElementById('live-tables-list'), items = [];
       snap.forEach(function(c) { var v = c.val(); if (v && v.uid !== UID) items.push({ k: c.key, d: v }); });
@@ -325,13 +435,18 @@
       var th = '';
       for (var j = 0; j < items.length; j++) {
         var t = items[j].d, k = items[j].k;
-        th += '<div class="skin-item" style="margin-bottom:6px;"><div style="text-align:left;"><div style="font-weight:800;font-size:12px;">' + t.name + ' (' + t.elo + ')</div><div style="font-size:11px;color:#94a3b8;">' + t.mode + ' • ' + t.stake + ' PTS</div></div><button class="skin-tag active" style="border:none;cursor:pointer;" onclick="joinTable(\'' + k + '\',' + t.stake + ')">ИГРАТЬ</button></div>';
+        th += '<div class="skin-item" style="margin-bottom:6px;"><div style="text-align:left;">';
+        th += '<div style="font-weight:800;font-size:12px;">' + t.name + ' (' + t.elo + ')</div>';
+        th += '<div style="font-size:11px;color:#94a3b8;">' + t.mode + ' • ' + t.stake + ' PTS</div></div>';
+        th += '<button class="skin-tag active" style="border:none;cursor:pointer;" onclick="joinTable(\'' + k + '\',' + t.stake + ')">ИГРАТЬ</button></div>';
       }
       list.innerHTML = th;
     });
-    function joinTable(key, stake) { if (st.pts < stake) { notify('Недостаточно PTS!'); return; } db.ref('pvp_open_tables/' + key).remove(); notify('Подключение к столу...'); }
+    function joinTable(key, stake) {
+      if (st.pts < stake) { notify('Недостаточно PTS!'); return; }
+      db.ref('pvp_open_tables/' + key).remove(); notify('Подключение к столу...');
+    }
     renderUI();
   </script>
 </body>
 </html>
-
