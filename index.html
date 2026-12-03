@@ -348,7 +348,6 @@
     } catch (e) {}
 
     var selMode = 'Шахматы FIDE', selTime = '3 мин', selStake = 100, tableKey = null, busy = false;
-
     var SKINS = [
       { id: 'obsidian', name: 'Чёрный Обсидиан', desc: 'Глянцевый камень и серебро',
         c1: '#cbd5e1', c2: '#1e293b', cr: '#f8fafc', king: false, tier: 'box', stars: 0 },
@@ -356,19 +355,33 @@
         c1: '#fda4af', c2: '#be123c', cr: '#ffe4e6', king: false, tier: 'box', stars: 0 },
       { id: 'emerald', name: 'Изумрудный Нефрит', desc: 'Полированный малахит',
         c1: '#6ee7b7', c2: '#047857', cr: '#d1fae5', king: false, tier: 'box', stars: 0 },
+      { id: 'amber', name: 'Королевский Янтарь', desc: 'Медовый камень и бронза',
+        c1: '#fcd34d', c2: '#b45309', cr: '#fef3c7', king: false, tier: 'box', stars: 0 },
+      { id: 'quartz', name: 'Арктический Кварц', desc: 'Ледяной кристалл и сталь',
+        c1: '#e0f2fe', c2: '#0369a1', cr: '#f0f9ff', king: false, tier: 'box', stars: 0 },
       { id: 'gold24', name: 'Золотой Слиток 24K', desc: 'Литое золото высокой пробы',
         c1: '#fef08a', c2: '#b45309', cr: '#fef9c3', king: false, tier: 'prem', stars: 0 },
+      { id: 'magma', name: 'Вулканический Магматит', desc: 'Базальт и раскалённое золото',
+        c1: '#fdba74', c2: '#7c2d12', cr: '#fb923c', king: false, tier: 'prem', stars: 0 },
       { id: 'platinum', name: 'Дамка: Платиновый Венец', desc: 'Объёмная 3D-дамка с рельефом',
         c1: '#f1f5f9', c2: '#334155', cr: '#ffffff', king: true, tier: 'prem', stars: 0 },
       { id: 'crown', name: 'Дамка: Корона Суверена', desc: 'Золотая 3D-дамка с гравировкой',
         c1: '#fef08a', c2: '#92400e', cr: '#fef9c3', king: true, tier: 'prem', stars: 0 },
+      { id: 'jadeking', name: 'Дамка: Имперский Нефрит', desc: 'Двухъярусная малахитовая дамка',
+        c1: '#6ee7b7', c2: '#064e3b', cr: '#fde047', king: true, tier: 'prem', stars: 0 },
       { id: 'sapphire', name: 'Императорский Сапфир', desc: 'Синий корунд и платина',
         c1: '#7dd3fc', c2: '#1d4ed8', cr: '#e0f2fe', king: false, tier: 'stars', stars: 150 },
       { id: 'amethyst', name: 'Кровавый Аметист', desc: 'Королевский кристалл и золото',
         c1: '#f0abfc', c2: '#6b21a8', cr: '#fae8ff', king: false, tier: 'stars', stars: 200 },
+      { id: 'topaz', name: 'Солнечный Топаз', desc: 'Огненный самоцвет и платина',
+        c1: '#fed7aa', c2: '#c2410c', cr: '#ffedd5', king: false, tier: 'stars', stars: 250 },
       { id: 'diamond', name: 'Дамка: Чёрный Бриллиант', desc: 'Двухъярусная алмазная дамка',
-        c1: '#e2e8f0', c2: '#090d16', cr: '#38bdf8', king: true, tier: 'stars', stars: 350 }
+        c1: '#e2e8f0', c2: '#090d16', cr: '#38bdf8', king: true, tier: 'stars', stars: 350 },
+      { id: 'titan', name: 'Дамка: Титан Суверена', desc: 'Редчайший титан и алмазный венец',
+        c1: '#f8fafc', c2: '#1e1b4b', cr: '#c084fc', king: true, tier: 'stars', stars: 500 }
     ];
+
+    
 
     function escHtml(str) {
       var map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
