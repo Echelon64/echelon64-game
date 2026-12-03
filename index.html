@@ -359,42 +359,49 @@
       document.getElementById('tab-' + n).classList.remove('hide');
       document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active')); b.classList.add('active');
     }
-
-    function createMatch() {
-      if (state.pts < selStake) { notify('Недостаточно PTS! Заберите бонус в разделе «Клуб PRO».'); return; }
+          function createMatch() {
+      if (state.pts < selStake) { notify('Недостаточно PTS! Заберите бонус в разделе Клуб PRO.'); return; }
       state.pts -= selStake; save();
-      const ref = db.ref('pvp_open_tables').push(); activeTableKey = ref.key;
-      ref.set({ uid: UID, name: UNAME, elo: state.elo, pro: state.pro, mode: selMode, time: selTime, stake: selStake, ts: Date.now() });
+      var ref = db.ref('pvp_open_tables').push(); activeTableKey = ref.key;
+      ref.set({ uid: UID, name: UNAME, elo: state.elo, pro: state.pro, mode: selMode, time: selTime, stake: selStake });
       document.getElementById('w-mode').textContent = selMode + ' (' + selTime + ')';
       document.getElementById('w-stake').textContent = selStake + ' PTS';
-      document.getElementById('setup-card').classList.add('hide'); document.getElementById('wait-card').classList.remove('hide');
+      document.getElementById('setup-card').classList.add('hide');
+      document.getElementById('wait-card').classList.remove('hide');
     }
-
     function cancelSearch() {
       if (activeTableKey) { db.ref('pvp_open_tables/' + activeTableKey).remove(); activeTableKey = null; }
       state.pts += selStake; save();
-      document.getElementById('wait-card').classList.add('hide'); document.getElementById('setup-card').classList.remove('hide');
+      document.getElementById('wait-card').classList.add('hide');
+      document.getElementById('setup-card').classList.remove('hide');
       notify('Поиск отменён, ' + selStake + ' PTS возвращены.');
     }
 
     function inviteFriend() {
-      const h = ['t', 'me'].join('.');
-      const link = 'https://' + h + '/' + BOT_USERNAME + '?startapp=ref_' + encodeURIComponent(UID);
-      const text = 'Вызываю тебя на рейтинговую PvP-дуэль в ECHELON 64 (' + selMode + ', ставка ' + selStake + ' PTS)!';
-      const url = 'https://' + h + '/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text);
+      var h = ['t', 'me'].join('.');
+      var link = 'https://' + h + '/' + BOT_USERNAME + '?startapp=ref_' + encodeURIComponent(UID);
+      var text = 'Вызываю тебя на PvP-дуэль в ECHELON 64 (' + selMode + ', ' + selStake + ' PTS)!';
+      var url = 'https://' + h + '/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text);
       if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
     }
 
     function openBox(cost, isPrem) {
       if (state.pts < cost) { notify('Не хватает PTS для бокса!'); return; }
-      const pool = SKINS.filter(s => s.premium === isPrem && !state.ownedSkins.includes(s.id));
+      var pool = SKINS.filter(function(s) { return s.premium === isPrem && state.ownedSkins.indexOf(s.id) === -1; });
       if (!pool.length) { notify('Все наборы этой категории уже открыты!'); return; }
-      state.pts -= cost; const won = pool[Math.floor(Math.random() * pool.length)];
-      state.ownedSkins.push(won.id); state.equipped = won.id; save(); notify('Открыт 3D-набор: ' + won.name + '!');
+      state.pts -= cost;
+      var won = pool[Math.floor(Math.random() * pool.length)];
+      state.ownedSkins.push(won.id);
+      state.equipped = won.id;
+      save();
+      notify('Открыт 3D-набор: ' + won.name + '!');
     }
 
     function equipSkin(id) {
-      if (!state.pro && !state.ownedSkins.includes(id)) { notify('Откройте набор в боксе или активируйте ECHELON PRO.'); return; }
+      if (!state.pro && state.ownedSkins.indexOf(id) === -1) {
+        notify('Откройте набор в боксе или активируйте ECHELON PRO.');
+        return;
+      }
       state.equipped = id; save(); notify('Набор применён!');
     }
 
@@ -403,21 +410,35 @@
       state.lastBonus = Date.now(); state.pts += 250; save(); notify('Начислено +250 PTS!');
     }
 
-    function buyStarsItem(title, stars) { notify('Оплата «' + title + '» (' + stars + ' Stars): подключим счёт XTR следующим шагом!'); }
+    function buyStarsItem(title, stars) {
+      notify('Оплата «' + title + '» (' + stars + ' Stars): подключим счёт XTR следующим шагом!');
+    }
 
-    const presRef = db.ref('presence/' + UID); presRef.set(true); presRef.onDisconnect().remove();
-    db.ref('presence').on('value', s => { document.getElementById('online-cnt').textContent = Math.max(1, s.numChildren()); });
-    db.ref('pvp_open_tables').on('value', snap => {
-      const list = document.getElementById('live-tables-list'), items = [];
-      snap.forEach(c => { const v = c.val(); if (v && v.uid !== UID) items.push({ key: c.key, ...v }); });
+    var presRef = db.ref('presence/' + UID); presRef.set(true); presRef.onDisconnect().remove();
+    db.ref('presence').on('value', function(s) {
+      document.getElementById('online-cnt').textContent = Math.max(1, s.numChildren());
+    });
+
+    db.ref('pvp_open_tables').on('value', function(snap) {
+      var list = document.getElementById('live-tables-list'), items = [];
+      snap.forEach(function(c) { var v = c.val(); if (v && v.uid !== UID) items.push({ key: c.key, data: v }); });
       document.getElementById('live-count').textContent = items.length;
       if (!items.length) { list.innerHTML = 'Пока нет активных столов — создайте первый или пригласите друга!'; return; }
-      list.innerHTML = items.map(t => `<div class="skin-item" style="margin-bottom:6px;"><div style="text-align:left;"><div style="font-weight:800;font-size:12px;">${t.name} <span class="mono" style="color:var(--gold-primary);">(${t.elo} ELO)</span></div><div style="font-size:11px;color:var(--text-secondary);">${t.mode} • ${t.time} • <b style="color:#fff;">${t.stake} PTS</b></div></div><button class="skin-tag active" style="border:none;cursor:pointer;" onclick="joinTable('${t.key}', ${t.stake})">ИГРАТЬ</button></div>`).join('');
+      var tHtml = '';
+      for (var j = 0; j < items.length; j++) {
+        var t = items[j].data, k = items[j].key;
+        tHtml += '<div class="skin-item" style="margin-bottom:6px;"><div style="text-align:left;">';
+        tHtml += '<div style="font-weight:800;font-size:12px;">' + t.name + ' (' + t.elo + ' ELO)</div>';
+        tHtml += '<div style="font-size:11px;color:var(--text-secondary);">' + t.mode + ' • ' + t.time + ' • ' + t.stake + ' PTS</div></div>';
+        tHtml += '<button class="skin-tag active" style="border:none;cursor:pointer;" onclick="joinTable(\'' + k + '\',' + t.stake + ')">ИГРАТЬ</button></div>';
+      }
+      list.innerHTML = tHtml;
     });
 
     function joinTable(key, stake) {
       if (state.pts < stake) { notify('Недостаточно PTS для входа!'); return; }
-      db.ref('pvp_open_tables/' + key).remove(); notify('Подключение к столу на ' + stake + ' PTS...');
+      db.ref('pvp_open_tables/' + key).remove();
+      notify('Подключение к столу на ' + stake + ' PTS...');
     }
 
     renderUI();
