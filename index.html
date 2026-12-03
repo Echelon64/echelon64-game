@@ -424,3 +424,206 @@
       }
       return cv.toDataURL('image/png');
     }
+function save() {
+      try { localStorage.setItem('e64_v4_' + UID, JSON.stringify(st)); } catch (e) {}
+      db.ref('users_profiles/' + UID).update({
+        name: UNAME, pts: st.pts, elo: st.elo, wins: st.wins,
+        games: st.games, owned: st.owned, eq: st.eq, updated: Date.now()
+      });
+      renderUI();
+    }
+
+    function notify(msg) {
+      var el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hide');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(function() { el.classList.add('hide'); }, 3200);
+    }
+
+    function clickSkin(idx) {
+      var sk = SKINS[idx];
+      if (!sk) return;
+      var ok = st.pro || st.owned.indexOf(sk.id) !== -1;
+      if (ok) {
+        st.eq = sk.id; save(); notify('Набор применён!');
+      } else if (sk.tier === 'stars') {
+        buyWithStars('skin_' + sk.id, sk.stars);
+      } else {
+        notify('Откройте набор в боксе или активируйте PRO.');
+      }
+    }
+
+    function buildSkinCard(sk, idx) {
+      if (!ICON_CACHE[sk.id]) ICON_CACHE[sk.id] = renderIsoChip(sk.c1, sk.c2, sk.cr, sk.king);
+      var ok = st.pro || st.owned.indexOf(sk.id) !== -1;
+      var eq = st.eq === sk.id;
+      var cls = eq ? 'active' : (ok ? 'owned' : (sk.tier === 'stars' ? 'stars' : ''));
+      var txt = eq ? 'ВЫБРАНО' : (ok ? 'НАДЕТЬ' : (sk.tier === 'stars' ? (sk.stars + ' ★') : (sk.tier === 'prem' ? 'ПРЕМИУМ' : 'В БОКСЕ')));
+      var s = '<div class="skin-item' + (eq ? ' equipped' : '') + '" onclick="clickSkin(' + idx + ')">';
+      s += '<div class="skin-left">';
+      s += '<div class="checker-icon" style="background:url(' + ICON_CACHE[sk.id] + ') center/contain no-repeat;"></div>';
+      s += '<div><div style="font-weight:800;font-size:13px;">' + sk.name + '</div>';
+      s += '<div style="font-size:11px;color:#94a3b8;">' + sk.desc + '</div></div></div>';
+      s += '<div class="skin-tag ' + cls + '">' + txt + '</div></div>';
+      return s;
+    }
+
+    function renderUI() {
+      document.getElementById('bal-num').textContent = st.pts;
+      document.getElementById('uid-lbl').textContent = UID;
+      document.getElementById('prof-name').textContent = UNAME;
+      document.getElementById('prof-ava').textContent = UNAME.charAt(0).toUpperCase();
+      document.getElementById('elo-lbl').textContent = st.elo + ' ELO';
+      document.getElementById('stats-lbl').textContent = st.wins + ' / ' + st.games;
+      document.getElementById('pro-badge').classList.toggle('hide', !st.pro);
+      document.getElementById('prof-pro-lbl').textContent = st.pro ? 'АКТИВНА (ECHELON PRO) ✓' : 'Базовый доступ';
+      document.getElementById('prof-pro-lbl').style.color = st.pro ? '#10b981' : '#94a3b8';
+      var eqObj = SKINS.filter(function(x) { return x.id === st.eq; })[0];
+      document.getElementById('prof-skin-lbl').textContent = eqObj ? eqObj.name : 'Чёрный Обсидиан';
+      document.getElementById('cup-status').textContent = st.cupJoined ? 'ВЫ УЧАСТВУЕТЕ ✓' : (st.pro ? 'ДОСТУП ОТКРЫТ ✓' : 'НУЖЕН PRO');
+      var pot = selStake * 2;
+      document.getElementById('sum-pot').textContent = pot + ' PTS';
+      document.getElementById('sum-win').textContent = (st.pro ? Math.round(pot * 1.1) : pot) + ' PTS';
+      document.getElementById('owned-cnt').textContent = (st.pro ? SKINS.length : st.owned.length) + ' / ' + SKINS.length;
+      var hStars = '', hBox = '';
+      for (var i = 0; i < SKINS.length; i++) {
+        if (SKINS[i].tier === 'stars') hStars += buildSkinCard(SKINS[i], i);
+        else hBox += buildSkinCard(SKINS[i], i);
+      }
+      document.getElementById('stars-skins-list').innerHTML = hStars;
+      document.getElementById('box-skins-list').innerHTML = hBox;
+    }
+
+    function selectMode(b) {
+      var l = document.querySelectorAll('#modes-grid .pill-btn');
+      for (var i = 0; i < l.length; i++) l[i].classList.remove('active');
+      b.classList.add('active'); selMode = b.dataset.mode;
+    }
+    function selectTime(b) {
+      var l = document.querySelectorAll('#time-grid .stake-btn');
+      for (var i = 0; i < l.length; i++) l[i].classList.remove('active');
+      b.classList.add('active'); selTime = b.dataset.time;
+    }
+    function selectStake(b) {
+      var l = document.querySelectorAll('#stake-grid .stake-btn');
+      for (var i = 0; i < l.length; i++) l[i].classList.remove('active');
+      b.classList.add('active'); selStake = parseInt(b.dataset.val, 10); renderUI();
+    }
+    function switchTab(n, b) {
+      var t = ['tables', 'sets', 'club', 'profile'];
+      for (var i = 0; i < t.length; i++) document.getElementById('tab-' + t[i]).classList.add('hide');
+      document.getElementById('tab-' + n).classList.remove('hide');
+      var nav = document.querySelectorAll('.nav-btn');
+      for (var j = 0; j < nav.length; j++) nav[j].classList.remove('active');
+      b.classList.add('active');
+    }
+
+    function createMatch() {
+      if (busy) return;
+      if (st.pts < selStake) { notify('Недостаточно PTS! Заберите бонус в Профиле.'); return; }
+      busy = true; st.pts -= selStake; save();
+      var ref = db.ref('pvp_open_tables').push(); tableKey = ref.key;
+      ref.set({ uid: UID, name: UNAME, elo: st.elo, pro: st.pro, skin: st.eq, mode: selMode, time: selTime, stake: selStake })
+        .finally(function() { busy = false; });
+      document.getElementById('w-mode').textContent = selMode + ' (' + selTime + ')';
+      document.getElementById('w-stake').textContent = selStake + ' PTS';
+      document.getElementById('setup-card').classList.add('hide');
+      document.getElementById('wait-card').classList.remove('hide');
+    }
+    function cancelSearch() {
+      if (tableKey) { db.ref('pvp_open_tables/' + tableKey).remove(); tableKey = null; }
+      st.pts += selStake; save();
+      document.getElementById('wait-card').classList.add('hide');
+      document.getElementById('setup-card').classList.remove('hide');
+      notify('Поиск отменён.');
+    }
+    function inviteFriend() {
+      var h = ['t', 'me'].join('.');
+      var l = 'https://' + h + '/' + BOT + '?startapp=ref_' + encodeURIComponent(UID);
+      var txt = 'Вызываю на дуэль в ECHELON 64 (' + selMode + ', ' + selStake + ' PTS)!';
+      var u = 'https://' + h + '/share/url?url=' + encodeURIComponent(l) + '&text=' + encodeURIComponent(txt);
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, '_blank');
+    }
+    function openBox(cost, isPrem) {
+      if (st.pts < cost) { notify('Не хватает PTS для бокса!'); return; }
+      var target = isPrem ? 'prem' : 'box';
+      var pool = [];
+      for (var i = 0; i < SKINS.length; i++) {
+        var s = SKINS[i];
+        if (s.tier === target && st.owned.indexOf(s.id) === -1) pool.push(s);
+      }
+      if (!pool.length) { notify('Все наборы этой категории открыты!'); return; }
+      st.pts -= cost;
+      var won = pool[Math.floor(Math.random() * pool.length)];
+      st.owned.push(won.id); st.eq = won.id; save();
+      notify('Открыт 3D-набор: ' + won.name + '!');
+    }
+    function claimDailyBonus() {
+      if (Date.now() - st.bonus < 86400000) { notify('Бонус уже получен! Приходите завтра.'); return; }
+      st.bonus = Date.now(); st.pts += 250; save(); notify('Начислено +250 PTS!');
+    }
+    function copyMyId() {
+      if (navigator.clipboard) navigator.clipboard.writeText(UID);
+      notify('ID аккаунта скопирован: ' + UID);
+    }
+    function syncCloudAccount() {
+      notify('Синхронизация профиля и покупок с облаком...');
+      db.ref('users_profiles/' + UID).once('value').then(function(s) {
+        var p = s.val();
+        if (p) {
+          if (typeof p.pts === 'number' && p.pts > st.pts) st.pts = p.pts;
+          if (typeof p.elo === 'number') st.elo = p.elo;
+          if (Array.isArray(p.owned)) {
+            for (var i = 0; i < p.owned.length; i++) {
+              if (st.owned.indexOf(p.owned[i]) === -1) st.owned.push(p.owned[i]);
+            }
+          }
+        }
+        return db.ref('users_verified/' + UID).once('value');
+      }).then(function(vs) {
+        var v = vs.val();
+        if (v) {
+          if (v.pro) st.pro = true;
+          if (v.skins) {
+            for (var k in v.skins) {
+              if (v.skins[k] && st.owned.indexOf(k) === -1) st.owned.push(k);
+            }
+          }
+        }
+        save();
+        notify('Аккаунт и покупки успешно синхронизированы!');
+      });
+    }
+    function joinWeeklyCup() {
+      if (!st.pro) { notify('Пропуск в турнир на 16 игроков входит в подписку ECHELON PRO!'); return; }
+      if (st.cupJoined) { notify('Вы уже зарегистрированы в сетке на 16 игроков!'); return; }
+      st.cupJoined = true;
+      db.ref('weekly_cup_16/' + UID).set({ uid: UID, name: UNAME, elo: st.elo, ts: Date.now() });
+      save(); notify('Вы записаны в турнир ECHELON CUP (16 мест)!');
+    }
+    function buyProSub() { buyWithStars('pro_sub', 450); }
+    function applyStarsPurchase(itemCode) {
+      if (itemCode === 'pro_sub') st.pro = true;
+      else if (itemCode.indexOf('skin_') === 0) {
+        var sid = itemCode.replace('skin_', '');
+        if (st.owned.indexOf(sid) === -1) st.owned.push(sid);
+        st.eq = sid;
+      }
+      save();
+      notify('Оплата Telegram Stars подтверждена! Доступ открыт.');
+    }
+    function buyWithStars(itemCode, stars) {
+      if (busy) return;
+      busy = true;
+      notify('Создаём защищённый счёт на ' + stars + ' ★ Stars...');
+      fetch(API_URL + '/create-stars-invoice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: UID, item: itemCode, initData: (tg && tg.initData) ? tg.initData : '' })
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        busy = false;
+        if (data && data.invoice_link && tg && tg.openInvoice) {
+          tg.openInvoice(data.invoice_link, function(status) {
+            if (status === 'paid') applyStarsPurchase(itemCode);
