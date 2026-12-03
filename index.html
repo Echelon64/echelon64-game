@@ -148,6 +148,48 @@
     .r-cell.win {
       border-color: #d4af37; background: rgba(212, 175, 55, 0.16);
     }
+    .arena-modal {
+      position: fixed; inset: 0; z-index: 110;
+      background: radial-gradient(circle at 50% 0%, #111827, #05070b 75%);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 12px;
+    }
+    .player-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #0b0f17; border: 1px solid #1c2436;
+      border-radius: 12px; padding: 8px 12px;
+    }
+    .player-bar.turn { border-color: #d4af37; box-shadow: 0 0 14px rgba(212,175,55,0.2); }
+    .clock-box {
+      font-family: monospace; font-weight: 900; font-size: 15px;
+      background: #111724; border: 1px solid #2b3752;
+      padding: 5px 10px; border-radius: 8px; color: #f3e5ab;
+    }
+    .board-wrap {
+      width: 100%; max-width: 360px; aspect-ratio: 1 / 1; margin: 0 auto;
+      border: 3px solid #9a7414; border-radius: 10px; overflow: hidden;
+      display: grid; box-shadow: 0 12px 35px rgba(0,0,0,0.85);
+    }
+    .sq {
+      display: flex; align-items: center; justify-content: center;
+      position: relative; cursor: pointer;
+    }
+    .sq.light { background: #cbd5e1; }
+    .sq.dark { background: #1e293b; }
+    .sq.sel { box-shadow: inset 0 0 0 3px #facc15; }
+    .sq.hint::after {
+      content: ''; width: 28%; height: 28%; border-radius: 50%;
+      background: rgba(250, 204, 21, 0.75);
+    }
+    .piece-3d {
+      width: 88%; height: 88%; background-size: contain;
+      background-position: center; background-repeat: no-repeat;
+      pointer-events: none;
+    }
+    .chess-pc {
+      font-size: 26px; line-height: 1; font-weight: 900;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.8); pointer-events: none;
+    }
 
   </style>
 </head>
@@ -323,6 +365,35 @@
     </button>
   </div>
 
+  <div id="arena-modal" class="arena-modal hide">
+    <div class="player-bar" id="opp-bar">
+      <div>
+        <div style="font-weight:800;font-size:13px;" id="opp-name">Соперник</div>
+        <div style="font-size:10px;color:#94a3b8;" id="opp-sub">ELO 1200</div>
+      </div>
+      <div class="clock-box" id="opp-clock">03:00</div>
+    </div>
+
+    <div style="text-align:center;">
+      <div id="match-banner" style="font-size:11px;font-weight:800;color:#f3e5ab;margin-bottom:6px;">
+        ВАШ ХОД
+      </div>
+      <div id="board-grid" class="board-wrap"></div>
+    </div>
+
+    <div>
+      <div class="player-bar" id="my-bar" style="margin-bottom:8px;">
+        <div>
+          <div style="font-weight:800;font-size:13px;" id="my-arena-name">Вы</div>
+          <div style="font-size:10px;color:#10b981;" id="my-arena-sub">Банк: 200 PTS</div>
+        </div>
+        <div class="clock-box" id="my-clock">03:00</div>
+      </div>
+      <button class="btn-danger" style="margin-top:0;" onclick="resignMatch()">
+        СДАТЬСЯ И ЗАВЕРШИТЬ ПАРТИЮ
+      </button>
+    </div>
+  </div>
 
   <nav class="nav">
     <button class="nav-btn active" onclick="switchTab('tables', this)"><span>▦</span><span>СТОЛЫ</span></button>
@@ -331,13 +402,7 @@
     <button class="nav-btn" onclick="switchTab('profile', this)"><span>◉</span><span>ПРОФИЛЬ</span></button>
   </nav>
   <script>
-    window.onerror = function(msg, url, line) {
-      var el = document.getElementById('toast');
-      if (el) {
-        el.textContent = 'ОШИБКА СТРОКА ' + line + ': ' + msg;
-        el.classList.remove('hide');
-      }
-    };
+    
     var db = null;
     var BOT = 'echelon64_pvp_bot';
     var API_URL = 'https://' + ['echelon-pay', 'onrender', 'com'].join('.');
@@ -697,21 +762,7 @@
       for (var j = 0; j < nav.length; j++) nav[j].classList.remove('active');
       b.classList.add('active');
     }
-    function createMatch() {
-      if (busy) return;
-      if (st.pts < selStake) { notify('Недостаточно PTS! Заберите бонус в Профиле.'); return; }
-      st.pts -= selStake; save();
-      if (db) {
-        busy = true;
-        var ref = db.ref('pvp_open_tables').push(); tableKey = ref.key;
-        ref.set({ uid: UID, name: UNAME, elo: st.elo, pro: st.pro, skin: st.eq, mode: selMode, time: selTime, stake: selStake })
-          .finally(function() { busy = false; });
-      }
-      document.getElementById('w-mode').textContent = selMode + ' (' + selTime + ')';
-      document.getElementById('w-stake').textContent = selStake + ' PTS';
-      document.getElementById('setup-card').classList.add('hide');
-      document.getElementById('wait-card').classList.remove('hide');
-    }
+   
     function cancelSearch() {
       if (db && tableKey) { db.ref('pvp_open_tables/' + tableKey).remove(); tableKey = null; }
       st.pts += selStake; save();
@@ -873,11 +924,270 @@
       })
       .catch(function() { busy = false; notify('Сервер оплаты просыпается!'); });
     }
-    function joinTable(key, stake) {
-      if (st.pts < stake) { notify('Недостаточно PTS!'); return; }
-      if (db) db.ref('pvp_open_tables/' + key).remove();
-      notify('Подключение к столу...');
+        var matchId = null, matchRef = null, mState = null, mySide = 'w';
+    var selCell = null, legalMoves = [], clockTimer = null;
+
+    function parseSec(tStr) {
+      if (tStr.indexOf('1') === 0) return 60;
+      if (tStr.indexOf('5') === 0) return 300;
+      return 180;
     }
+
+    function fmtClock(sec) {
+      var s = Math.max(0, Math.floor(sec));
+      var m = Math.floor(s / 60), r = s % 60;
+      return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+    }
+
+    function initBoardData(mode) {
+      var is100 = (mode === 'Международные');
+      var N = is100 ? 10 : 8, rows = is100 ? 4 : 3, board = [];
+      for (var r = 0; r < N; r++) {
+        var row = [];
+        for (var c = 0; c < N; c++) {
+          var dark = ((r + c) % 2 === 1);
+          if (mode.indexOf('Шахматы') === 0) {
+            var back = ['R','N','B','Q','K','B','N','R'];
+            if (r === 0) row.push('b' + back[c]);
+            else if (r === 1) row.push('bP');
+            else if (r === 6) row.push('wP');
+            else if (r === 7) row.push('w' + back[c]);
+            else row.push('');
+          } else {
+            if (dark && r < rows) row.push('b');
+            else if (dark && r >= N - rows) row.push('w');
+            else row.push('');
+          }
+        }
+        board.push(row);
+      }
+      return { size: N, board: board, isChess: (mode.indexOf('Шахматы') === 0) };
+    }
+
+    function createMatch() {
+      if (busy) return;
+      if (st.pts < selStake) { notify('Недостаточно PTS! Заберите бонус в Профиле.'); return; }
+      st.pts -= selStake; save();
+      if (db) {
+        busy = true;
+        var ref = db.ref('pvp_open_tables').push(); tableKey = ref.key;
+        ref.set({
+          uid: UID, name: UNAME, elo: st.elo, pro: st.pro,
+          skin: st.eq, mode: selMode, time: selTime, stake: selStake, matchId: ''
+        }).finally(function() { busy = false; });
+
+        ref.on('value', function(snap) {
+          var v = snap.val();
+          if (v && v.matchId && !matchId) {
+            ref.off(); ref.remove(); tableKey = null;
+            document.getElementById('wait-card').classList.add('hide');
+            document.getElementById('setup-card').classList.remove('hide');
+            openArena(v.matchId, 'w');
+          }
+        });
+      }
+      document.getElementById('w-mode').textContent = selMode + ' (' + selTime + ')';
+      document.getElementById('w-stake').textContent = selStake + ' PTS';
+      document.getElementById('setup-card').classList.add('hide');
+      document.getElementById('wait-card').classList.remove('hide');
+    }
+
+    function joinTable(key, stake) {
+      if (!db) { notify('Подключение к облаку...'); return; }
+      if (st.pts < stake) { notify('Недостаточно PTS!'); return; }
+      db.ref('pvp_open_tables/' + key).once('value').then(function(snap) {
+        var t = snap.val();
+        if (!t || t.matchId) { notify('Стол уже занят!'); return; }
+        st.pts -= stake; save();
+        var mRef = db.ref('pvp_matches').push(), mid = mRef.key;
+        var skins = resolveMatchSkins(t.skin || 'obsidian', st.eq || 'gold24');
+        var initB = initBoardData(t.mode), sec = parseSec(t.time || '3 мин');
+        mRef.set({
+          mode: t.mode, stake: stake, size: initB.size, isChess: initB.isChess,
+          board: initB.board, turn: 'w', winner: '',
+          w: { uid: t.uid, name: t.name, elo: t.elo || 1200, skin: skins.mine, sec: sec },
+          b: { uid: UID, name: UNAME, elo: st.elo, skin: skins.opp, sec: sec }
+        }).then(function() {
+          db.ref('pvp_open_tables/' + key).update({ matchId: mid });
+          openArena(mid, 'b');
+        });
+      });
+    }
+    function openArena(mid, side) {
+      matchId = mid; mySide = side; selCell = null; legalMoves = [];
+      document.getElementById('arena-modal').classList.remove('hide');
+      matchRef = db.ref('pvp_matches/' + mid);
+      matchRef.on('value', function(snap) {
+        var d = snap.val();
+        if (!d) return;
+        mState = d; renderArena();
+        if (d.winner) finishArena(d.winner);
+      });
+      clearInterval(clockTimer);
+      clockTimer = setInterval(function() {
+        if (!mState || mState.winner) return;
+        if (mState.turn === mySide) {
+          var nextSec = (mState[mySide].sec || 0) - 1;
+          if (nextSec <= 0) matchRef.update({ winner: (mySide === 'w' ? 'b' : 'w') });
+          else matchRef.child(mySide + '/sec').set(nextSec);
+        }
+      }, 1000);
+    }
+
+    function getSkinUrl(skinId, isKing) {
+      var base = null;
+      for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === skinId) base = SKINS[i];
+      if (!base) base = SKINS[0];
+      var key = skinId + (isKing ? '_K' : '_N');
+      if (!ICON_CACHE[key]) {
+        var copy = { id: key, c1: base.c1, c2: base.c2, cr: base.cr, king: isKing, tier: base.tier };
+        ICON_CACHE[key] = renderIsoChip(copy);
+      }
+      return ICON_CACHE[key];
+    }
+
+    function getMovesFor(r, c) {
+      var N = mState.size, b = mState.board, p = b[r][c];
+      if (!p || p.charAt(0) !== mySide) return [];
+      var res = [];
+      if (mState.isChess) {
+        var dirs = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+        var kind = p.charAt(1);
+        if (kind === 'P') {
+          var step = (mySide === 'w') ? -1 : 1;
+          if (r + step >= 0 && r + step < N && !b[r + step][c]) res.push({ r: r + step, c: c });
+          for (var dc = -1; dc <= 1; dc += 2) {
+            var nr = r + step, nc = c + dc;
+            if (nr >= 0 && nr < N && nc >= 0 && nc < N && b[nr][nc] && b[nr][nc].charAt(0) !== mySide) res.push({ r: nr, c: nc });
+          }
+        } else if (kind === 'N') {
+          var kn = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+          for (var k = 0; k < kn.length; k++) {
+            var kr = r + kn[k][0], kc = c + kn[k][1];
+            if (kr >= 0 && kr < N && kc >= 0 && kc < N && (!b[kr][kc] || b[kr][kc].charAt(0) !== mySide)) res.push({ r: kr, c: kc });
+          }
+        } else {
+          var maxS = (kind === 'K') ? 1 : N;
+          for (var d = 0; d < dirs.length; d++) {
+            if (kind === 'R' && dirs[d][0] !== 0 && dirs[d][1] !== 0) continue;
+            if (kind === 'B' && (dirs[d][0] === 0 || dirs[d][1] === 0)) continue;
+            for (var s = 1; s <= maxS; s++) {
+              var tr = r + dirs[d][0] * s, tc = c + dirs[d][1] * s;
+              if (tr < 0 || tr >= N || tc < 0 || tc >= N) break;
+              if (!b[tr][tc]) res.push({ r: tr, c: tc });
+              else { if (b[tr][tc].charAt(0) !== mySide) res.push({ r: tr, c: tc }); break; }
+            }
+          }
+        }
+        return res;
+      }
+      var isK = (p.length > 1), cDirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
+      for (var i = 0; i < cDirs.length; i++) {
+        var dr = cDirs[i][0], dc2 = cDirs[i][1];
+        var jr = r + dr * 2, jc = c + dc2 * 2, mr = r + dr, mc = c + dc2;
+        if (jr >= 0 && jr < N && jc >= 0 && jc < N && !b[jr][jc] && b[mr][mc] && b[mr][mc].charAt(0) !== mySide) {
+          res.push({ r: jr, c: jc, capR: mr, capC: mc });
+        }
+        if (!isK && ((mySide === 'w' && dr > 0) || (mySide === 'b' && dr < 0))) continue;
+        if (mr >= 0 && mr < N && mc >= 0 && mc < N && !b[mr][mc]) res.push({ r: mr, c: mc });
+      }
+      return res;
+    }
+    function tapCell(r, c) {
+      if (!mState || mState.winner || mState.turn !== mySide) return;
+      for (var i = 0; i < legalMoves.length; i++) {
+        var mv = legalMoves[i];
+        if (mv.r === r && mv.c === c && selCell) {
+          var b = mState.board, N = mState.size, pc = b[selCell.r][selCell.c];
+          b[selCell.r][selCell.c] = '';
+          if (typeof mv.capR === 'number') b[mv.capR][mv.capC] = '';
+          if (!mState.isChess && ((mySide === 'w' && r === 0) || (mySide === 'b' && r === N - 1))) pc = mySide + 'K';
+          b[r][c] = pc;
+          var opp = (mySide === 'w' ? 'b' : 'w'), oppCnt = 0, oppKing = false;
+          for (var rr = 0; rr < N; rr++) {
+            for (var cc = 0; cc < N; cc++) {
+              if (b[rr][cc] && b[rr][cc].charAt(0) === opp) {
+                oppCnt++;
+                if (b[rr][cc] === opp + 'K') oppKing = true;
+              }
+            }
+          }
+          var winSide = '';
+          if (mState.isChess && !oppKing) winSide = mySide;
+          if (!mState.isChess && oppCnt === 0) winSide = mySide;
+          selCell = null; legalMoves = [];
+          matchRef.update({ board: b, turn: opp, winner: winSide });
+          return;
+        }
+      }
+      selCell = { r: r, c: c };
+      legalMoves = getMovesFor(r, c);
+      renderArena();
+    }
+
+    function renderArena() {
+      var opp = (mySide === 'w' ? 'b' : 'w'), N = mState.size;
+      document.getElementById('opp-name').textContent = mState[opp].name;
+      document.getElementById('opp-sub').textContent = 'ELO ' + mState[opp].elo;
+      document.getElementById('opp-clock').textContent = fmtClock(mState[opp].sec);
+      document.getElementById('my-arena-name').textContent = UNAME;
+      document.getElementById('my-arena-sub').textContent = 'Банк: ' + (mState.stake * 2) + ' PTS';
+      document.getElementById('my-clock').textContent = fmtClock(mState[mySide].sec);
+      document.getElementById('opp-bar').classList.toggle('turn', mState.turn === opp);
+      document.getElementById('my-bar').classList.toggle('turn', mState.turn === mySide);
+      document.getElementById('match-banner').textContent = (mState.turn === mySide) ? 'ВАШ ХОД' : 'ХОД СОПЕРНИКА...';
+
+      var grid = document.getElementById('board-grid');
+      grid.style.gridTemplateColumns = 'repeat(' + N + ', 1fr)';
+      var C_MAP = { wK:'♔', wQ:'♕', wR:'♖', wB:'♗', wN:'♘', wP:'♙', bK:'♚', bQ:'♛', bR:'♜', bB:'♝', bN:'♞', bP:'♟' };
+      var h = '';
+      for (var idxR = 0; idxR < N; idxR++) {
+        var r = (mySide === 'w') ? idxR : (N - 1 - idxR);
+        for (var idxC = 0; idxC < N; idxC++) {
+          var c = (mySide === 'w') ? idxC : (N - 1 - idxC);
+          var dark = ((r + c) % 2 === 1);
+          var isSel = selCell && selCell.r === r && selCell.c === c;
+          var isHint = false;
+          for (var m = 0; m < legalMoves.length; m++) if (legalMoves[m].r === r && legalMoves[m].c === c) isHint = true;
+          h += '<div class="sq ' + (dark ? 'dark' : 'light') + (isSel ? ' sel' : '') + (isHint ? ' hint' : '') + '" ';
+          h += 'onclick="tapCell(' + r + ',' + c + ')">';
+          var p = mState.board[r][c];
+          if (p) {
+            if (mState.isChess) {
+              var col = (p.charAt(0) === 'w') ? '#f8fafc' : '#f59e0b';
+              h += '<span class="chess-pc" style="color:' + col + ';">' + C_MAP[p] + '</span>';
+            } else {
+              var skId = (p.charAt(0) === mySide) ? mState[mySide].skin : mState[opp].skin;
+              var u = getSkinUrl(skId, p.length > 1);
+              h += '<div class="piece-3d" style="background-image:url(' + u + ');"></div>';
+            }
+          }
+          h += '</div>';
+        }
+      }
+      grid.innerHTML = h;
+    }
+
+    function resignMatch() {
+      if (matchRef && mState && !mState.winner) matchRef.update({ winner: (mySide === 'w' ? 'b' : 'w') });
+    }
+
+    function finishArena(winSide) {
+      clearInterval(clockTimer);
+      if (matchRef) { matchRef.off(); matchRef = null; }
+      document.getElementById('arena-modal').classList.add('hide');
+      st.games = (st.games || 0) + 1;
+      if (winSide === mySide) {
+        var pot = mState.stake * 2, reward = st.pro ? Math.round(pot * 1.1) : pot;
+        st.pts += reward; st.elo += 18; st.wins = (st.wins || 0) + 1;
+        notify('ПОБЕДА! +' + reward + ' PTS и +18 ELO!');
+      } else {
+        st.elo = Math.max(800, st.elo - 12);
+        notify('Поражение (-12 ELO). Попробуйте реванш!');
+      }
+      matchId = null; mState = null; save();
+    }
+
     function startCloud() {
       var s1 = document.createElement('script');
       s1.src = 'https://www.gstatic.' + 'com/firebasejs/9.23.0/firebase-app-compat.js';
