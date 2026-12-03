@@ -11134,6 +11134,39 @@ window.setInterval(function () {
     }
   }
 }, 200);
+  /* Section 184: Safe PTS Economy & Starter Bonus (No Real-Money Betting) */
+(function () {
+  var granted = false;
+
+  window.setInterval(function () {
+    if (!granted && typeof st !== 'undefined') {
+      granted = true;
+      if (!st.ptsStarterGiven) {
+        st.ptsStarterGiven = true;
+        st.bal = 1000;
+        if (typeof saveState === 'function') saveState();
+        if (typeof renderAll === 'function') renderAll();
+      }
+    }
+
+    document.querySelectorAll('div, span, b, strong, button').forEach(function (el) {
+      if (el.children.length === 0) {
+        var t = el.textContent || '';
+        if (t.indexOf('USDT') !== -1) {
+          el.textContent = t.replace(/USDT/g, 'PTS');
+        }
+        var trimmed = t.trim();
+        if (trimmed === 'ПОПОЛНИТЬ' || trimmed === 'ПОПОЛНИТЬ СЧЁТ') {
+          el.textContent = 'ПОЛУЧИТЬ PTS / STARS';
+        }
+        if (trimmed === 'ВЫВЕСТИ' || trimmed === 'ВЫВОД СРЕДСТВ') {
+          el.style.display = 'none';
+        }
+      }
+    });
+  }, 300);
+})();
+
   
 var bootStep = 15;
 var bootTimer = setInterval(function () {
