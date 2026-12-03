@@ -199,6 +199,14 @@
   </style>
 </head>
 <body>
+    <script>
+        window.onerror = function(m, u, line) {
+      var el = document.getElementById('online-cnt');
+      if (el) el.innerHTML = '<b style="color:#ef4444;">ERR ' + line + ': ' + m + '</b>';
+    };
+
+  </script>
+
   <div id="toast" class="toast hide"></div>
   <div class="topbar">
     <div class="brand">
