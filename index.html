@@ -405,7 +405,7 @@
         СДАТЬСЯ И ЗАВЕРШИТЬ ПАРТИЮ
       </button>
   </div>
-
+    </div>
   <nav class="nav">
     <button class="nav-btn active" onclick="switchTab('tables', this)"><span>▦</span><span>СТОЛЫ</span></button>
     <button class="nav-btn" onclick="switchTab('sets', this)"><span>❖</span><span>НАБОРЫ</span></button>
@@ -413,7 +413,7 @@
     <button class="nav-btn" onclick="switchTab('profile', this)"><span>◉</span><span>ПРОФИЛЬ</span></button>
   </nav>
   <script>
-    
+    window.onerror = function(m, u, line) { if (line) alert('Ошибка строка ' + line + ': ' + m); };
     var db = null;
     var BOT = 'echelon64_pvp_bot';
     var API_URL = 'https://' + ['echelon-pay', 'onrender', 'com'].join('.');
