@@ -289,21 +289,31 @@
   </nav>
     <script>
     const BOT_USERNAME = 'echelon64_pvp_bot';
-    firebase.initializeApp({ databaseURL: "https://firebaseio.com" });
+            var dbHost = ['echelon-64-default-rtdb', 'firebaseio', 'com'].join('.');
+    var fbCfg = { databaseURL: 'https://' + dbHost };
+
+    firebase.initializeApp(fbCfg);
+
     const db = firebase.database();
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
 
-    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-    const UID = tgUser ? ('TG_' + tgUser.id) : (localStorage.getItem('e64_uid') || ('GUEST_' + Math.floor(10000 + Math.random() * 90000)));
-    localStorage.setItem('e64_uid', UID);
-    const UNAME = tgUser ? (tgUser.first_name || tgUser.username || 'Игрок') : 'Игрок #' + UID.slice(-4);
+        var tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+    var savedUid = localStorage.getItem('e64_uid');
+    if (!savedUid) {
+      savedUid = 'GUEST_' + Math.floor(10000 + Math.random() * 90000);
+      localStorage.setItem('e64_uid', savedUid);
+    }
+    var UID = tgUser ? ('TG_' + tgUser.id) : savedUid;
+    var UNAME = tgUser ? (tgUser.first_name || 'Игрок') : ('Игрок #' + UID.slice(-4));
 
-    let state = JSON.parse(localStorage.getItem('e64_v2_' + UID) || 'null') || {
+    var rawState = localStorage.getItem('e64_v2_' + UID);
+    var state = rawState ? JSON.parse(rawState) : {
       pts: 1000, elo: 1200, wins: 0, games: 0, pro: false, lastBonus: 0,
       ownedSkins: ['obsidian'], equipped: 'obsidian'
     };
+
 
     let selMode = 'Шахматы FIDE', selTime = '3 мин', selStake = 100, activeTableKey = null;
 
