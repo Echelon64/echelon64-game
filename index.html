@@ -1017,7 +1017,8 @@ else if (itemCode.indexOf('pts_') === 0) {
             if (status === 'paid') applyStarsPurchase(itemCode);
             else notify('Оплата отменена.');
           });
-        } else { notify('Подключите /create-stars-invoice в server.py!'); }
+              } else { notify((data && data.error) ? ('Ошибка: ' + data.error) : 'Нет ссылки invoice_link'); }
+
       })
       .catch(function() { busy = false; notify('Сервер оплаты просыпается!'); });
     }
