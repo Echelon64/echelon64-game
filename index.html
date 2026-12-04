@@ -1020,7 +1020,8 @@ else if (itemCode.indexOf('pts_') === 0) {
               } else { notify((data && data.error) ? ('Ошибка: ' + data.error) : 'Нет ссылки invoice_link'); }
 
       })
-      .catch(function() { busy = false; notify('Сервер оплаты просыпается!'); });
+            .catch(function(err) { busy = false; notify('Сеть (' + API_URL + '): ' + (err && err.message ? err.message : 'ошибка')); });
+
     }
         var matchId = null, matchRef = null, mState = null, mySide = 'w';
     var selCell = null, legalMoves = [], clockTimer = null;
