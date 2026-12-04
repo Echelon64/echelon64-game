@@ -393,10 +393,13 @@
   <div id="tab-profile" class="hide">
     <div class="card">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-        <div class="avatar-circle" id="prof-ava">И</div>
-        <div>
-          <div style="font-weight:900;font-size:16px;" id="prof-name">Игрок</div>
-          <div class="mono" style="font-size:11px;color:#10b981;">● Привязан к Telegram ID (Облако ВКЛ)</div>
+        <div class="avatar-circle" id="prof-ava" style="overflow:hidden;flex-shrink:0;">И</div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="prof-name">Игрок</span>
+            <button onclick="editPlayerName()" style="background:rgba(243,229,171,0.12);border:1px solid rgba(243,229,171,0.4);color:#f3e5ab;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:800;cursor:pointer;">✏️ Ник</button>
+          </div>
+          <div class="mono" style="font-size:11px;color:#10b981;margin-top:2px;">● Привязан к Telegram ID (Облако ВКЛ)</div>
         </div>
       </div>
       <div class="summary-row"><span style="color:#94a3b8;">Постоянный ID:</span><span class="mono" id="uid-lbl" style="color:#f3e5ab;"></span></div>
@@ -1426,6 +1429,33 @@ var disc = Math.min(40, Math.max(0, Number(st.proDisc || 0)));
     renderUI = function() {
       _origRenderUI();
       updateCupScheduleAndUI();
+    };
+    function editPlayerName() {
+      var cur = st.customName || UNAME || '';
+      var n = prompt('Введите новый игровой ник (от 2 до 16 символов):', cur);
+      if (n === null) return;
+      n = n.replace(/[<>]/g, '').trim().slice(0, 16);
+      if (n.length < 2) { notify('Ник должен быть не короче 2 символов'); return; }
+      st.customName = n;
+      UNAME = n;
+      save(); renderUI();
+      if (db) db.ref('users_profiles/' + UID).update({ name: n });
+      notify('Игровой ник обновлён: ' + n);
+    }
+
+    var _prevRenderUI2 = renderUI;
+    renderUI = function() {
+      if (st.customName) UNAME = st.customName;
+      _prevRenderUI2();
+      var pn = document.getElementById('prof-name');
+      if (pn && st.customName) pn.textContent = st.customName;
+      var ava = document.getElementById('prof-ava');
+      var uTg = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+      if (ava && uTg && uTg.photo_url) {
+        ava.innerHTML = '<img src="' + uTg.photo_url + '" style="width:100%;height:100%;object-fit:cover;display:block;">';
+      } else if (ava && (st.customName || UNAME)) {
+        ava.textContent = (st.customName || UNAME).charAt(0).toUpperCase();
+      }
     };
 
     renderUI(); startCloud();
