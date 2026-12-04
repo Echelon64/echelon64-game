@@ -414,6 +414,24 @@
       <button class="btn-outline" onclick="copyMyId()">СКОПИРОВАТЬ МОЙ ID АККАУНТА</button>
       <button class="btn-outline" onclick="claimDailyBonus()">ЗАБРАТЬ ЕЖЕДНЕВНЫЙ БОНУС (+250 PTS)</button>
     </div>
+        <div class="card">
+      <div class="sec-title"><span>ПОПОЛНЕНИЕ БАНКА PTS</span><span style="color:#38bdf8;">★ TELEGRAM STARS</span></div>
+      <div class="grid-3">
+        <button class="stake-btn" onclick="buyWithStars('pts_2500', 50)">
+          <div style="font-weight:900;color:#f3e5ab;">2 500 PTS</div>
+          <div style="font-size:10px;color:#38bdf8;margin-top:2px;">50 ★</div>
+        </button>
+        <button class="stake-btn" onclick="buyWithStars('pts_10000', 150)">
+          <div style="font-weight:900;color:#f3e5ab;">10 000 PTS</div>
+          <div style="font-size:10px;color:#38bdf8;margin-top:2px;">150 ★</div>
+        </button>
+        <button class="stake-btn" onclick="buyWithStars('pts_30000', 350)">
+          <div style="font-weight:900;color:#f3e5ab;">30 000 PTS</div>
+          <div style="font-size:10px;color:#38bdf8;margin-top:2px;">350 ★</div>
+        </button>
+      </div>
+    </div>
+
   </div>
     <div id="case-modal" class="case-modal hide">
     <div style="font-size:12px;color:#94a3b8;font-weight:800;">
@@ -973,7 +991,11 @@ var disc = Math.min(40, Math.max(0, Number(st.proDisc || 0)));
     function applyStarsPurchase(itemCode) {
       
             if (itemCode === 'pro_sub') { st.pro = true; st.tickets = (st.tickets || 0) + 3; st.proDisc = 0; if (db) db.ref('users_verified/' + UID).update({ pro: true, tickets: st.tickets, pro_discount: 0 }); }
-
+else if (itemCode.indexOf('pts_') === 0) {
+        var addPts = parseInt(itemCode.replace('pts_', ''), 10) || 0;
+        st.pts = (st.pts || 0) + addPts;
+        if (db) db.ref('users_profiles/' + UID).update({ pts: st.pts });
+}
       else if (itemCode.indexOf('skin_') === 0) {
         var sid = itemCode.replace('skin_', '');
         if (st.owned.indexOf(sid) === -1) st.owned.push(sid);
