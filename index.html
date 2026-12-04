@@ -302,26 +302,46 @@
   <div id="tab-club" class="hide">
 
     <div class="pro-banner">
-      <div style="display:flex;justify-content:space-between;">
-        <span style="font-weight:900;color:#f3e5ab;">ECHELON PRO</span>
-                <span class="mono" id="pro-price-lbl" style="font-weight:900;color:#38bdf8;">450 ★ / МЕС</span>
-
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:900;color:#f3e5ab;">ECHELON PRO · 3 ТУРНИРА</span>
+        <span class="mono" id="pro-price-lbl" style="font-weight:900;color:#38bdf8;">450 ★ / 3 ТУРНИРА</span>
+      </div>
+      <div style="margin-top:8px;background:rgba(243,229,171,0.08);border:1px solid rgba(243,229,171,0.35);border-radius:10px;padding:8px 10px;font-size:11px;line-height:1.45;color:#f8fafc;">
+        <div style="font-weight:900;color:#f3e5ab;margin-bottom:3px;">💰 ТВОЯ ВЫГОДА ЗА 3 ТУРНИРА:</div>
+        <div>• <b>3 победы (1 место):</b> до <b>3 000 ★</b> подарками + <b>15 000 PTS</b> (окуп ×6.6!)</div>
+        <div>• <b>Даже одно 3 место (250 ★):</b> окупает >55% абонемента с одной игры</div>
       </div>
       <ul class="pro-list">
-        <li>★ Пропуск в еженедельный турнир ECHELON CUP (16 мест)</li>
-        <li>★ Золотой бейдж [PRO] и закрепление столов в топе</li>
-        <li>★ +20% к заработку PTS за каждую победу</li>
-        <li>★ Полный доступ ко всем 9 эксклюзивным 3D-шашкам</li>
+        <li>★ <b>3 официальных турнирных билета</b> (не сгорают по времени)</li>
+        <li>★ Золотой бейдж <b>[PRO]</b> + повышенный бонус <b>+500 PTS/день</b></li>
+        <li>★ Полный доступ ко всем <b>9 эксклюзивным 3D-шашкам</b></li>
+        <li>★ Защита от тильта: <b>+10% скидки</b> за турнир без призов (до <b>40%</b>)</li>
       </ul>
-            <button class="btn-gold" id="pro-buy-btn" onclick="buyProSub()">ОФОРМИТЬ ЗА 450 ★ TELEGRAM STARS</button>
-
-    </div>
-    <div class="card">
-      <div class="sec-title"><span>ТУРНИР ECHELON CUP (16 ИГРОКОВ)</span><span class="mono" id="cup-status" style="color:#f3e5ab;">PRO</span></div>
-      <div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">
-        Еженедельный турнир каждую субботу в 19:00 МСК. Доступ открыт по подписке ECHELON PRO.
+      <div id="pro-tickets-bar" class="hide" style="margin-bottom:8px;padding:7px 10px;border-radius:8px;background:#080b12;border:1px solid #10b981;font-size:11px;font-weight:800;color:#10b981;text-align:center;">
+        🎟 АБОНЕМЕНТ АКТИВЕН · ОСТАЛОСЬ БИЛЕТОВ: <span id="pro-tickets-cnt">3</span>
       </div>
-            <div style="background:#080b12;border:1px solid #1c2436;border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+      <button class="btn-gold" id="pro-buy-btn" onclick="buyProSub()">ОФОРМИТЬ ЗА 450 ★ TELEGRAM STARS</button>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <span>ТУРНИР ECHELON CUP</span>
+        <span class="mono" id="cup-status" style="color:#10b981;">ЗАПИСАНО: 0 / 16</span>
+      </div>
+      <div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.3);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:11px;line-height:1.5;">
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:#94a3b8;">🔥 Дисциплина этой субботы:</span>
+          <b id="cup-now-disc" style="color:#f3e5ab;">Русские шашки</b>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:2px;">
+          <span style="color:#94a3b8;">📅 Следующая неделя:</span>
+          <b id="cup-next-disc" style="color:#38bdf8;">Шахматы блиц</b>
+        </div>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;line-height:1.45;">
+        Старт каждую субботу в <b>19:00 МСК</b>. Игры чередуются по кругу (Русские шашки → Шахматы блиц → Международные), чтобы весь клуб собирался в одной общей сетке. Контроль: <b>3 мин на партию</b> (макс. 30 сек на ход).
+      </div>
+      <div style="background:#080b12;border:1px solid #1c2436;border-radius:10px;padding:10px 12px;margin-bottom:10px;">
         <div class="summary-row">
           <span>🥇 1 место (Чемпион):</span>
           <span class="mono" style="color:#f3e5ab;">🎁 Подарок (1000 ★) + 5000 PTS</span>
@@ -334,27 +354,39 @@
           <span>🥉 3 место (Призёр):</span>
           <span class="mono" style="color:#10b981;">🎁 Подарок (250 ★) + 1000 PTS</span>
         </div>
-                      <div class="summary-row" style="margin-top:4px;padding-top:6px;border-top:1px dashed #1c2436;">
-          <span>🎖 4–16 места:</span>
+        <div class="summary-row" style="margin-top:4px;padding-top:6px;border-top:1px dashed #1c2436;">
+          <span>4–16 места:</span>
           <span class="mono" style="color:#94a3b8;">+10% скидка на след. PRO (до 40%)</span>
         </div>
-
       </div>
 
+      <div id="cup-pro-only-box" class="hide">
+        <button class="btn-gold" id="cup-join-btn" onclick="joinWeeklyCup()">⚔️ УЧАСТВОВАТЬ В СОРЕВНОВАНИИ</button>
+      </div>
+      <div id="cup-locked-msg" style="text-align:center;font-size:11px;color:#94a3b8;padding:8px;border:1px dashed #1c2436;border-radius:10px;">
+        🔒 Кнопка регистрации в соревновании откроется сразу после активации абонемента <b>ECHELON PRO</b>
+      </div>
 
-      <button class="btn-outline" onclick="joinWeeklyCup()">ЗАПИСАТЬСЯ В ТУРНИР (16 МЕСТ)</button>
-            <details style="margin-top:10px;background:#080b12;border:1px solid #1c2436;border-radius:10px;padding:10px 12px;">
+      <details style="margin-top:10px;background:#080b12;border:1px solid #1c2436;border-radius:10px;padding:10px 12px;">
         <summary style="font-size:12px;font-weight:800;color:#f3e5ab;cursor:pointer;outline:none;">
           📖 ПОДРОБНЕЕ И ПРАВИЛА ТУРНИРА
         </summary>
         <div style="margin-top:8px;font-size:11px;line-height:1.5;color:#cbd5e1;">
-          <p style="margin:0 0 6px;"><b>1. Формат (Олимпийская система):</b> 16 участников с подпиской ECHELON PRO играют на выбывание (1/8, 1/4, полуфинал и финал). Контроль времени — 3 мин на партию.</p>
-          <p style="margin:0 0 6px;"><b>2. Как получить приз:</b> сразу после финала администратор отправляет победителям (1–3 места) официальные Telegram-подарки на 1000 ★, 500 ★ и 250 ★ прямо в личные сообщения Telegram, а PTS начисляются на баланс.</p>
-          <p style="margin:0 0 6px;"><b>3. Защита от тильта (скидка до 40%):</b> если вы не заняли призовое 1–3 место, за каждое участие начисляется <b>+10% скидки</b> на продление ECHELON PRO. За 4 турнира без побед за месяц скидка достигнет <b>40% (270 ★ вместо 450 ★)</b>. При победе в призах или оформлении подписки со скидкой счётчик обнуляется.</p>
-          <p style="margin:0;color:#94a3b8;"><b>4. Честная игра:</b> использование шахматных/шашечных движков и подсказок запрещено и ведёт к дисквалификации без возврата взноса.</p>
+          <p style="margin:0 0 6px;"><b>1. Формат и календарь:</b> 16 владельцев абонемента ECHELON PRO играют на выбывание (1/8, 1/4, полуфинал и финал). Дисциплины чередуются по неделям: Русские шашки → Шахматы блиц → Международные шашки. Контроль — 3 мин на партию (не более 30 сек на один ход).</p>
+          <p style="margin:0 0 6px;"><b>2. Как получить приз:</b> сразу после финала администратор отправляет победителям (1–3 места) официальные Telegram-подарки на 1000 ★, 500 ★ и 250 ★ в личные сообщения Telegram, а PTS начисляются на баланс.</p>
+          <p style="margin:0 0 6px;"><b>3. Страховка от тильта (скидка до 40%):</b> за каждый турнир без призов начисляется <b>+10% скидки</b> на следующий абонемент (до <b>40%</b> = 270 ★ за 3 турнира).</p>
+          <p style="margin:0;color:#94a3b8;"><b>4. Честная игра:</b> использование движков, подсказок или частые сворачивания экрана ведут к автоматической дисквалификации.</p>
         </div>
       </details>
-
+      <details style="margin-top:8px;background:#080b12;border:1px solid #1c2436;border-radius:10px;padding:10px 12px;">
+        <summary style="font-size:12px;font-weight:800;color:#38bdf8;cursor:pointer;outline:none;">
+          🏆 ЗАЛ СЛАВЫ · ПРОШЛЫЕ ПОБЕДИТЕЛИ
+        </summary>
+        <div id="cup-hof-list" style="margin-top:8px;font-size:11px;line-height:1.55;color:#cbd5e1;">
+          <div style="color:#94a3b8;">Первый официальный турнир стартует в ближайшую субботу в 19:00 МСК. Имена чемпионов появятся здесь сразу после финала!</div>
+        </div>
+      </details>
+    </div>
     </div>
   </div>
 
@@ -930,25 +962,20 @@ var disc = Math.min(40, Math.max(0, Number(st.proDisc || 0)));
         save(); notify('Аккаунт и покупки восстановлены!');
       });
     }
-    function joinWeeklyCup() {
-      if (!st.pro) { notify('Пропуск в турнир на 16 игроков входит в ECHELON PRO!'); return; }
-      if (st.cupJoined) { notify('Вы уже записаны в турнир на 16 игроков!'); return; }
-      st.cupJoined = true;
-      if (db) db.ref('weekly_cup_16/' + UID).set({ uid: UID, name: UNAME, elo: st.elo, ts: Date.now() });
-      save(); notify('Вы записаны в турнир ECHELON CUP (16 мест)!');
-    }
+    
         function buyProSub() {
       var disc = Math.min(40, Math.max(0, Number(st.proDisc || 0)));
       buyWithStars('pro_sub', Math.round(450 * (100 - disc) / 100));
     }
     function applyStarsPurchase(itemCode) {
-      if (itemCode === 'pro_sub') { st.pro = true; st.proDisc = 0; }
+      
+            if (itemCode === 'pro_sub') { st.pro = true; st.tickets = (st.tickets || 0) + 3; st.proDisc = 0; if (db) db.ref('users_verified/' + UID).update({ pro: true, tickets: st.tickets, pro_discount: 0 }); }
+
       else if (itemCode.indexOf('skin_') === 0) {
         var sid = itemCode.replace('skin_', '');
         if (st.owned.indexOf(sid) === -1) st.owned.push(sid);
         st.eq = sid;
       }
-      save(); notify('Оплата Telegram Stars подтверждена!');
     }
     function buyWithStars(itemCode, stars) {
       if (busy) return; busy = true;
@@ -1296,6 +1323,38 @@ var disc = Math.min(40, Math.max(0, Number(st.proDisc || 0)));
             list.innerHTML = th;
           });
         };
+                db.ref('cup_entries').on('value', function(snap) {
+          var cnt = 0, joined = false;
+          snap.forEach(function(c) {
+            cnt++;
+            if (c.key === String(UID)) joined = true;
+          });
+          var cs = document.getElementById('cup-status');
+          if (cs) cs.textContent = 'ЗАПИСАНО: ' + cnt + ' / 16';
+          var jb = document.getElementById('cup-join-btn');
+          if (jb) {
+            jb.textContent = joined ? '✅ ВЫ В СПИСКЕ УЧАСТНИКОВ (' + cnt + '/16)' : '⚔️ УЧАСТВОВАТЬ В СОРЕВНОВАНИИ';
+            jb.disabled = joined;
+          }
+        });
+
+        db.ref('cup_hall_of_fame').limitToLast(5).on('value', function(snap) {
+          var list = document.getElementById('cup-hof-list');
+          if (!list) return;
+          var arr = [];
+          snap.forEach(function(c) { var v = c.val(); if (v) arr.unshift(v); });
+          if (!arr.length) return;
+          var h = '';
+          for (var i = 0; i < arr.length; i++) {
+            var r = arr[i];
+            h += '<div style="padding:6px 0;border-bottom:1px dashed #1c2436;">' +
+                 '<div style="color:#f3e5ab;font-weight:800;">🏆 ' + (r.date || 'Субботний кубок') + ' · ' + (r.disc || 'ECHELON CUP') + '</div>' +
+                 '<div>🥇 ' + (r.p1 || '—') + ' (1000 ★) · 🥈 ' + (r.p2 || '—') + ' (500 ★) · 🥉 ' + (r.p3 || '—') + ' (250 ★)</div>' +
+                 '</div>';
+          }
+          list.innerHTML = h;
+        });
+
         document.head.appendChild(s2);
         try {
         var savedM = JSON.parse(localStorage.getItem('echelon_active_match') || 'null');
@@ -1310,6 +1369,65 @@ var disc = Math.min(40, Math.max(0, Number(st.proDisc || 0)));
       };
       document.head.appendChild(s1);
     }
+        function updateCupScheduleAndUI() {
+      var discs = ['Русские шашки', 'Шахматы блиц', 'Международные шашки'];
+      var weekIdx = Math.floor((Date.now() / 1000 - 1704067200) / 604800);
+      var curD = discs[((weekIdx % 3) + 3) % 3];
+      var nxtD = discs[(((weekIdx + 1) % 3) + 3) % 3];
+      var elNow = document.getElementById('cup-now-disc');
+      var elNxt = document.getElementById('cup-next-disc');
+      if (elNow) elNow.textContent = curD;
+      if (elNxt) elNxt.textContent = nxtD;
+
+      var tickets = typeof st.tickets === 'number' ? st.tickets : (st.pro ? 3 : 0);
+      var hasAccess = st.pro || tickets > 0;
+      var tBar = document.getElementById('pro-tickets-bar');
+      var tCnt = document.getElementById('pro-tickets-cnt');
+      var proBox = document.getElementById('cup-pro-only-box');
+      var lockMsg = document.getElementById('cup-locked-msg');
+      if (tBar && tCnt) {
+        if (hasAccess) { tBar.classList.remove('hide'); tCnt.textContent = tickets; }
+        else { tBar.classList.add('hide'); }
+      }
+      if (proBox && lockMsg) {
+        if (hasAccess) { proBox.classList.remove('hide'); lockMsg.classList.add('hide'); }
+        else { proBox.classList.add('hide'); lockMsg.classList.remove('hide'); }
+      }
+    }
+
+    function joinWeeklyCup() {
+      var tickets = typeof st.tickets === 'number' ? st.tickets : (st.pro ? 3 : 0);
+      if (!st.pro && tickets <= 0) {
+        notify('Доступно только владельцам абонемента ECHELON PRO');
+        return;
+      }
+      if (!db) { notify('Нет связи с сервером турнира'); return; }
+      var uInfo = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {};
+      var uname = uInfo.username ? ('@' + uInfo.username) : (st.name || 'Игрок');
+      db.ref('cup_entries/' + UID).once('value').then(function(s) {
+        if (s.exists()) { notify('Вы уже зарегистрированы в турнире!'); return; }
+        var newT = Math.max(0, tickets - 1);
+        st.tickets = newT;
+        if (newT === 0) st.pro = false;
+        save(); updateCupScheduleAndUI();
+        db.ref('cup_entries/' + UID).set({
+          uid: String(UID),
+          name: st.name || 'Игрок',
+          username: uname,
+          elo: st.elo || 1200,
+          ts: Date.now()
+        });
+        db.ref('users_verified/' + UID).update({ tickets: newT, pro: newT > 0 });
+        notify('Вы записаны в ECHELON CUP! Списан 1 турнирный билет.');
+      });
+    }
+
+    var _origRenderUI = renderUI;
+    renderUI = function() {
+      _origRenderUI();
+      updateCupScheduleAndUI();
+    };
+
     renderUI(); startCloud();
         
   </script>
