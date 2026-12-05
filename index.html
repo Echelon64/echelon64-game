@@ -1236,7 +1236,7 @@ else if (itemCode.indexOf('pts_') === 0) {
     tabBlurCount = 0;
     var mySkin = st.eq || 'obsidian';
     var initB = initBoardData(selMode);
-    var sec = parseSec(selTime || '3 мин');
+    var sec = (String(selMode).toLowerCase().indexOf('bullet') !== -1 || String(selMode).toLowerCase().indexOf('пуля') !== -1) ? 60 : parseSec(selTime || '3 мин');
     mState = {
       mode: selMode,
       stake: 0,
