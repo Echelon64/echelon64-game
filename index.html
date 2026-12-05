@@ -1489,6 +1489,7 @@ else if (itemCode.indexOf('pts_') === 0) {
       }).catch(function() {});
   }
   setTimeout(syncViaServer, 1200);
+  setInterval(syncViaServer, 4000);
 
         function updateCupScheduleAndUI() {
       var discs = ['Русские шашки', 'Шахматы блиц', 'Международные шашки'];
