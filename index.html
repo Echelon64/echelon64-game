@@ -1493,6 +1493,15 @@ else if (itemCode.indexOf('pts_') === 0) {
           jb.disabled = true;
         }
         if (res.bracket && typeof renderCupBracket === 'function') renderCupBracket(res.bracket);
+                if (typeof res.online === 'number') {
+          var spans = document.querySelectorAll('span, div, b');
+          for (var j = 0; j < spans.length; j++) {
+            if (spans[j].children.length === 0 && spans[j].textContent.indexOf('PVP АРЕНА ОНЛАЙН:') !== -1) {
+              spans[j].textContent = '● PVP АРЕНА ОНЛАЙН: ' + res.online;
+            }
+          }
+        }
+
         save();
         renderUI();
         if (typeof updateCupScheduleAndUI === 'function') updateCupScheduleAndUI();
