@@ -1595,9 +1595,9 @@ else if (itemCode.indexOf('pts_') === 0) {
     var box = document.getElementById('leaderboard-list');
     var myVal = document.getElementById('my-rank-val');
     if (!box) return;
-    box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:18px;font-size:12px;">Обновляем таблицу лидеров...</div>';
-    if (!db) { box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:16px;">Нет связи с базой рейтинга</div>'; return; }
-    db.ref('users_profiles').once('value').then(function(snap) {
+    var rdb = (typeof db !== 'undefined' && db) ? db : ((window.firebase && firebase.apps && firebase.apps.length) ? firebase.database() : null);
+    if (!rdb) { setTimeout(renderLeaderboard, 800); return; }
+    rdb.ref('users_profiles').once('value').then(function(snap) {
       var raw = snap.val() || {};
       var arr = [];
       for (var k in raw) {
