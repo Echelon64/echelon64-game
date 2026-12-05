@@ -1013,13 +1013,20 @@ else if (itemCode.indexOf('pts_') === 0) {
 
       .then(function(data) {
         busy = false;
-        if (data && data.invoice_link && tg && tg.openInvoice) {
+              if (data && data.invoice_link) {
+        if (tg && tg.openInvoice) {
           tg.openInvoice(data.invoice_link, function(status) {
             if (status === 'paid') applyStarsPurchase(itemCode);
             else notify('Оплата отменена.');
           });
-              } else { notify((data && data.error) ? ('Ошибка: ' + data.error) : 'Нет ссылки invoice_link'); }
+        } else if (tg && tg.openTelegramLink) {
+          tg.openTelegramLink(data.invoice_link);
+        } else {
+          window.location.href = data.invoice_link;
+        }
+      } else { notify((data && data.error) ? ('Ошибка: ' + data.error) : 'Нет ссылки invoice_link'); }
 
+      
       })
             .catch(function(err) { busy = false; notify('Сеть (' + API_URL + '): ' + (err && err.message ? err.message : 'ошибка')); });
 
