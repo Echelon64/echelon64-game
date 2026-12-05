@@ -261,6 +261,8 @@
         <div class="summary-row"><span>Награда победителю:</span><span class="mono" style="color:#f3e5ab;" id="sum-win">200 PTS</span></div>
       </div>
       <button class="btn-gold" onclick="createMatch()">СОЗДАТЬ ЖИВОЙ СТОЛ</button>
+              <button class="btn-outline" style="margin-top:8px;" onclick="startTrainingMatch()">ТРЕНИРОВОЧНЫЙ МАТЧ С ИИ (БЕЗ РЕЙТИНГА)</button>
+
       <button class="btn-outline" onclick="inviteFriend()">ПРИГЛАСИТЬ ДРУГА НА ДУЭЛЬ</button>
     </div>
     <div class="card">
@@ -1194,6 +1196,119 @@ else if (itemCode.indexOf('pts_') === 0) {
             var am = document.getElementById('arena-modal'); am.classList.remove('hide'); am.style.display = 'flex';
 
       matchRef = db.ref('pvp_matches/' + mid);
+        var isTrainingMode = false;
+  var aiMoveTimer = null;
+
+  function startTrainingMatch() {
+    isTrainingMode = true;
+    matchId = 'training_local';
+    mySide = 'w';
+    selCell = null;
+    legalMoves = [];
+    tabBlurCount = 0;
+    var skins = resolveMatchSkins(st.eq || 'obsidian', 'obsidian');
+    var initB = initBoardData(selMode);
+    var sec = parseSec(selTime || '3 мин');
+    mState = {
+      mode: selMode,
+      stake: 0,
+      size: initB.size,
+      isChess: initB.isChess,
+      board: initB.board,
+      turn: 'w',
+      winner: '',
+      w: { uid: UID, name: UNAME, elo: st.elo || 1200, skin: skins.mine, sec: sec },
+      b: { uid: 'ECHELON_AI', name: 'ECHELON AI · СПАРРИНГ', elo: 1500, skin: skins.opp, sec: sec }
+    };
+    matchRef = {
+      update: function(patch) {
+        if (!mState) return;
+        for (var k in patch) mState[k] = patch[k];
+        renderArena();
+        if (mState.winner) {
+          clearInterval(clockTimer);
+          clearTimeout(aiMoveTimer);
+          notify(mState.winner === 'w' ? 'Тренировочная партия завершена: победа.' : 'Тренировочная партия завершена: поражение.');
+          setTimeout(closeTrainingArena, 1800);
+          return;
+        }
+        if (mState.turn === 'b') {
+          clearTimeout(aiMoveTimer);
+          aiMoveTimer = setTimeout(makeTrainingAiMove, 650);
+        }
+      },
+      child: function(path) {
+        return {
+          set: function(val) {
+            if (!mState) return;
+            var parts = path.split('/');
+            if (parts.length === 2 && mState[parts[0]]) mState[parts[0]][parts[1]] = val;
+            renderArena();
+          }
+        };
+      }
+    };
+    var an = document.getElementById('arena-modal');
+    if (an) { an.classList.remove('hide'); an.style.display = 'flex'; }
+    renderArena();
+    clearInterval(clockTimer);
+    clockTimer = setInterval(function() {
+      if (!mState || mState.winner) return;
+      var side = mState.turn;
+      var nextSec = (mState[side].sec || 0) - 1;
+      if (nextSec <= 0) {
+        matchRef.update({ winner: side === 'w' ? 'b' : 'w' });
+      } else {
+        mState[side].sec = nextSec;
+        renderArena();
+      }
+    }, 1000);
+  }
+
+  function closeTrainingArena() {
+    isTrainingMode = false;
+    clearInterval(clockTimer);
+    clearTimeout(aiMoveTimer);
+    mState = null;
+    matchId = null;
+    matchRef = null;
+    var an = document.getElementById('arena-modal');
+    if (an) { an.classList.add('hide'); an.style.display = 'none'; }
+  }
+
+  function makeTrainingAiMove() {
+    if (!isTrainingMode || !mState || mState.winner || mState.turn !== 'b') return;
+    var prevSide = mySide;
+    mySide = 'b';
+    var n = mState.size, b = mState.board, all = [];
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        if (b[r][c] && b[r][c][0] === 'b') {
+          var ms = getMovesFor(r, c) || [];
+          for (var i = 0; i < ms.length; i++) all.push({ fr: r, fc: c, m: ms[i] });
+        }
+      }
+    }
+    mySide = prevSide;
+    if (!all.length) { matchRef.update({ winner: 'w' }); return; }
+    var caps = all.filter(function(x) { return x.m.cap || x.m.capture || b[x.m.r][x.m.c]; });
+    var pool = caps.length ? caps : all;
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    var piece = b[pick.fr][pick.fc];
+    b[pick.fr][pick.fc] = '';
+    if (pick.m.cap) {
+      if (Array.isArray(pick.m.cap)) {
+        for (var j = 0; j < pick.m.cap.length; j++) b[pick.m.cap[j][0]][pick.m.cap[j][1]] = '';
+      } else if (typeof pick.m.cap.r === 'number') {
+        b[pick.m.cap.r][pick.m.cap.c] = '';
+      }
+    }
+    if (!mState.isChess && piece === 'b' && pick.m.r === n - 1) piece = 'bK';
+    if (mState.isChess && piece === 'bP' && pick.m.r === n - 1) piece = 'bQ';
+    b[pick.m.r][pick.m.c] = piece;
+    matchRef.update({ board: b, turn: 'w' });
+  }
+
       matchRef.on('value', function(snap) {
         var d = snap.val();
         if (!d) return;
