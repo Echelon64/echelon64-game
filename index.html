@@ -503,13 +503,13 @@
       </button>
   </div>
     </div>
-      <nav class="nav" style="display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 4px;">
-    <button class="nav-btn active" onclick="switchTab('tables', this)" style="font-size:9px;padding:6px 2px;"><span>▦</span><span>СТОЛЫ</span></button>
-    <button class="nav-btn" onclick="switchTab('sets', this)" style="font-size:9px;padding:6px 2px;"><span>❖</span><span>НАБОРЫ</span></button>
-    <button class="nav-btn" onclick="switchTab('rating', this); renderLeaderboard();" style="font-size:9px;padding:6px 2px;"><span>🏆</span><span>РЕЙТИНГ</span></button>
-    <button class="nav-btn" onclick="switchTab('club', this)" style="font-size:9px;padding:6px 2px;"><span>★</span><span>КЛУБ PRO</span></button>
-    <button class="nav-btn" onclick="switchTab('profile', this)" style="font-size:9px;padding:6px 2px;"><span>●</span><span>ПРОФИЛЬ</span></button>
+        <nav class="nav">
+    <button class="nav-btn active" onclick="switchTab('tables', this)"><span>▦</span><span>СТОЛЫ</span></button>
+    <button class="nav-btn" onclick="switchTab('sets', this)"><span>❖</span><span>НАБОРЫ</span></button>
+    <button class="nav-btn" onclick="switchTab('club', this)"><span>★</span><span>КЛУБ PRO</span></button>
+    <button class="nav-btn" onclick="switchTab('profile', this); renderLeaderboard();"><span>●</span><span>ПРОФИЛЬ</span></button>
   </nav>
+
 
   <script>
 
@@ -1513,6 +1513,8 @@ else if (itemCode.indexOf('pts_') === 0) {
       } else if (ava && (st.customName || UNAME)) {
         ava.textContent = (st.customName || UNAME).charAt(0).toUpperCase();
       }
+          if (typeof renderLeaderboard === 'function') renderLeaderboard();
+
     };
 
     renderUI(); startCloud();
