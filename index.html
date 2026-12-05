@@ -1491,17 +1491,55 @@ else if (itemCode.indexOf('pts_') === 0) {
         st.tickets = newT;
         if (newT === 0) st.pro = false;
         save(); updateCupScheduleAndUI();
-        db.ref('cup_entries/' + UID).set({
-          uid: String(UID),
-          name: st.name || 'Игрок',
-          username: uname,
-          elo: st.elo || 1200,
-          ts: Date.now()
-        });
-        db.ref('users_verified/' + UID).update({ tickets: newT, pro: newT > 0 });
-        notify('Вы записаны в ECHELON CUP! Списан 1 турнирный билет.');
+              var curWeekId = Math.floor((Date.now() / 1000 - 1704067200) / 604800);
+      db.ref('cup_entries/' + UID).set({
+        uid: String(UID),
+        name: st.name || 'Игрок',
+        username: uname,
+        elo: st.elo || 1200,
+        weekId: curWeekId,
+        tiltClaimed: false,
+        ts: Date.now()
       });
-    }
+      db.ref('users_verified/' + UID).update({ tickets: newT, pro: newT > 0 });
+      notify('Вы записаны в ECHELON CUP! Списан 1 турнирный билет.');
+    });
+  }
+
+  function checkAutoTiltDiscount() {
+    if (!db || !UID) return;
+    var nowWeek = Math.floor((Date.now() / 1000 - 1704067200) / 604800);
+    db.ref('cup_entries/' + UID).once('value').then(function(snap) {
+      var ent = snap.val();
+      if (!ent || !ent.weekId || ent.tiltClaimed || ent.weekId >= nowWeek) return;
+      db.ref('cup_hof_fame').limitToLast(5).once('value').then(function(hSnap) {
+        var isWinner = false;
+        var myName = (st.customName || UNAME || '').toLowerCase();
+        hSnap.forEach(function(c) {
+          var v = c.val() || {};
+          if (v.weekId === ent.weekId) {
+            var winners = [v.p1, v.p2, v.p3, v.p1_uid, v.p2_uid, v.p3_uid].join(' ').toLowerCase();
+            if (winners.indexOf(String(UID).toLowerCase()) !== -1 || (myName && winners.indexOf(myName) !== -1)) {
+              isWinner = true;
+            }
+          }
+        });
+        if (!isWinner) {
+          fetch(API_URL + '/claim-tilt-discount?uid=' + encodeURIComponent(UID) + '&week=' + encodeURIComponent(ent.weekId))
+            .then(function(r) { return r.json(); })
+            .then(function(res) {
+              if (res && res.ok) {
+                st.proDisc = res.pro_discount;
+                save();
+                notify('Защита от тильта: начислено +10% скидки на PRO (текущая: ' + res.pro_discount + '%)!');
+              }
+            });
+        }
+      });
+    });
+  }
+  setTimeout(checkAutoTiltDiscount, 4000);
+
 
     var _origRenderUI = renderUI;
     renderUI = function() {
