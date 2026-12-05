@@ -1610,35 +1610,40 @@ var cupCountStarted = false;
   }
   setInterval(initCupBracketWatcher, 2000);
 
-    function joinWeeklyCup() {
-      var tickets = typeof st.tickets === 'number' ? st.tickets : (st.pro ? 3 : 0);
-      if (!st.pro && tickets <= 0) {
-        notify('Доступно только владельцам абонемента ECHELON PRO');
+      function joinWeeklyCup() {
+    var tickets = typeof st.tickets === 'number' ? st.tickets : (st.pro ? 3 : 0);
+    if (!st.pro && tickets <= 0) {
+      notify('Доступно только владельцам абонемента ECHELON PRO');
+      return;
+    }
+    var uinfo = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {};
+    var uname = uinfo.username ? ('@' + uinfo.username) : (st.name || 'Игрок');
+    fetch(API_URL + '/cup/join', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uid: String(UID), name: st.name || 'Игрок', username: uname, elo: st.elo || 1200 })
+    }).then(function(r) { return r.json(); }).then(function(res) {
+      if (!res || !res.ok) {
+        notify((res && res.msg) || 'Ошибка регистрации');
         return;
       }
-      if (!db) { notify('Нет связи с сервером турнира'); return; }
-      var uInfo = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {};
-      var uname = uInfo.username ? ('@' + uInfo.username) : (st.name || 'Игрок');
-      db.ref('cup_entries/' + UID).once('value').then(function(s) {
-        if (s.exists()) { notify('Вы уже зарегистрированы в турнире!'); return; }
-        var newT = Math.max(0, tickets - 1);
-        st.tickets = newT;
-        if (newT === 0) st.pro = false;
-        save(); updateCupScheduleAndUI();
-              var curWeekId = Math.floor((Date.now() / 1000 - 1704067200) / 604800);
-      db.ref('cup_entries/' + UID).set({
-        uid: String(UID),
-        name: st.name || 'Игрок',
-        username: uname,
-        elo: st.elo || 1200,
-        weekId: curWeekId,
-        tiltClaimed: false,
-        ts: Date.now()
-      });
-      db.ref('users_verified/' + UID).update({ tickets: newT, pro: newT > 0 });
+      st.tickets = Number(res.tickets || 0);
+      if (st.tickets === 0) st.pro = false;
+      save();
+      updateCupScheduleAndUI();
+      var cntEl = document.getElementById('cup-public-cnt');
+      if (cntEl && typeof res.count === 'number') cntEl.textContent = res.count + ' / 16';
+      var jb = document.getElementById('cup-join-btn');
+      if (jb) {
+        jb.textContent = '✓ ВЫ В СПИСКЕ УЧАСТНИКОВ (' + (res.count || 1) + '/16)';
+        jb.disabled = true;
+      }
       notify('Вы записаны в ECHELON CUP! Списан 1 турнирный билет.');
+    }).catch(function() {
+      notify('Ошибка связи с сервером турнира');
     });
   }
+
 
   function checkAutoTiltDiscount() {
     if (!db || !UID) return;
