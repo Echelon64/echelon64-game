@@ -1657,11 +1657,12 @@ else if (itemCode.indexOf('pts_') === 0) {
           '<div class="mono" style="font-weight:900;font-size:12px;color:#38bdf8;white-space:nowrap;margin-left:8px;">' + valStr + '</div>' +
         '</div>';
       }
-            box.innerHTML = html || '<div style="text-align:center;color:#94a3b8;padding:16px;">Список лидеров пока пуст</div>';
+                  box.innerHTML = html || '<div style="text-align:center;color:#94a3b8;padding:16px;">Список лидеров пока пуст</div>';
     }
-    var dbUrl = (window.firebaseConfig && firebaseConfig.databaseURL) ? firebaseConfig.databaseURL : '';
+    var dbUrl = (window.firebaseConfig && firebaseConfig.databaseURL) ? String(firebaseConfig.databaseURL) : '';
     if (dbUrl) {
-      fetch(dbUrl.replace(/\/$/, '') + '/users_profiles.json')
+      if (dbUrl.slice(-1) === '/') dbUrl = dbUrl.slice(0, -1);
+      fetch(dbUrl + '/users_profiles.json')
         .then(function(r) { return r.json(); })
         .then(function(data) { drawLb(data && !data.error ? data : {}); })
         .catch(function() { drawLb({}); });
@@ -1669,6 +1670,7 @@ else if (itemCode.indexOf('pts_') === 0) {
       drawLb({});
     }
   }
+
 
   }
 
