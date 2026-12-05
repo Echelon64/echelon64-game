@@ -334,48 +334,49 @@
       <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;line-height:1.45;">
         Старт каждую субботу в <b>19:00 МСК</b>. Игры чередуются по кругу (Русские шашки → Шахматы блиц → Международные), чтобы весь клуб собирался в одной общей сетке. Контроль: <b>3 мин на партию</b> (макс. 30 сек на ход).
       </div>
-      <div style="background:#080b12;border:1px solid #1c2436;border-radius:10px;padding:10px 12px;margin-bottom:10px;">
-        <div class="summary-row">
-          <span>🥇 1 место (Чемпион):</span>
-          <span class="mono" style="color:#f3e5ab;">🎁 Подарок (1000 ★) + 5000 PTS</span>
+              <div style="background:#080b12;border:1px solid #1e293b;border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+          <div class="summary-row">
+            <span>🥇 1 место (Чемпион):</span>
+            <span class="mono" style="color:#f3e5ab;">🎁 до 1000 ★ + 5000 PTS</span>
+          </div>
+          <div class="summary-row">
+            <span>🥈 2 место (Финалист):</span>
+            <span class="mono" style="color:#38bdf8;">🎁 до 500 ★ + 2500 PTS</span>
+          </div>
+          <div class="summary-row">
+            <span>🥉 3 место (Призёр):</span>
+            <span class="mono" style="color:#10b981;">🎁 до 250 ★ + 1000 PTS</span>
+          </div>
+          <div class="summary-row" style="margin-top:4px;padding-top:6px;border-top:1px dashed #1e293b;">
+            <span>4–16 места:</span>
+            <span class="mono" style="color:#94a3b8;">+10% скидка на след. PRO (до 30%)</span>
+          </div>
         </div>
-        <div class="summary-row">
-          <span>🥈 2 место (Финалист):</span>
-          <span class="mono" style="color:#38bdf8;">🎁 Подарок (500 ★) + 2500 PTS</span>
-        </div>
-        <div class="summary-row">
-          <span>🥉 3 место (Призёр):</span>
-          <span class="mono" style="color:#10b981;">🎁 Подарок (250 ★) + 1000 PTS</span>
-        </div>
-        <div class="summary-row" style="margin-top:4px;padding-top:6px;border-top:1px dashed #1c2436;">
-          <span>4–16 места:</span>
-          <span class="mono" style="color:#94a3b8;">+10% скидка на след. PRO (до 30%)</span>
-        </div>
-      </div>
+
         <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:8px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);border-radius:10px;font-size:12px;">
           <span style="color:#cbd5e1;font-weight:700;">👥 Записано в сетку турнира:</span>
           <span id="cup-public-cnt" class="mono" style="color:#38bdf8;font-weight:900;">0 / 16</span>
         </div>
 
-      <div id="cup-pro-only-box" class="hide">
-        <button class="btn-gold" id="cup-join-btn" onclick="joinWeeklyCup()">⚔️ УЧАСТВОВАТЬ В СОРЕВНОВАНИИ</button>
-      </div>
-      <div id="cup-locked-msg" style="text-align:center;font-size:11px;color:#94a3b8;padding:8px;border:1px dashed #1c2436;border-radius:10px;">
-        🔒 Кнопка регистрации в соревновании откроется сразу после активации абонемента <b>ECHELON PRO</b>
-      </div>
-
-      <details style="margin-top:10px;background:#080b12;border:1px solid #1c2436;border-radius:10px;padding:10px 12px;">
-        <summary style="font-size:12px;font-weight:800;color:#f3e5ab;cursor:pointer;outline:none;">
-          📖 ПОДРОБНЕЕ И ПРАВИЛА ТУРНИРА
-        </summary>
-        <div style="margin-top:8px;font-size:11px;line-height:1.5;color:#cbd5e1;">
-                    <p style="margin:0 0 6px;"><b>1. Формат и календарь:</b> 16 владельцев билетов ECHELON PRO играют на выбывание (1/8, 1/4, полуфинал и финал). Дисциплины чередуются по субботам: Русские шашки → Шахматы блиц → Международные шашки. Контроль — 3 мин на партию (не более 30 сек на ход).</p>
-          <p style="margin:0 0 6px;"><b>2. Выдача призов:</b> сразу после финала администратор отправляет призёрам (1–3 места) официальные Telegram-подарки на 1000 ★, 500 ★ и 250 ★ в личные сообщения Telegram, а бонусные PTS начисляются на баланс.</p>
-          <p style="margin:0 0 6px;"><b>3. Страховка от тильта (до 30%):</b> за каждый турнир без призов система автоматически начисляет +10% скидки на следующий пакет ECHELON PRO (максимум до 30%).</p>
-          <p style="margin:0;"><b>4. Честная игра:</b> использование движков, подсказок, передача аккаунта или намеренное затягивание времени ведут к дисквалификации без возврата билета.</p>
-
+        <div id="cup-pro-only-box" class="hide">
+          <button class="btn-gold" id="cup-join-btn" onclick="joinWeeklyCup()">⚔ УЧАСТВОВАТЬ В СОРЕВНОВАНИИ</button>
         </div>
-      </details>
+        <div id="cup-locked-msg" style="text-align:center;font-size:11px;color:#94a3b8;padding:8px;border:1px dashed #1e293b;border-radius:10px;">
+          🔒 Кнопка регистрации в соревновании откроется сразу после активации абонемента <b>ECHELON PRO</b>
+        </div>
+
+        <details style="margin-top:10px;background:#080b12;border:1px solid #1e293b;border-radius:10px;padding:10px 12px;">
+          <summary style="font-size:12px;font-weight:800;color:#f3e5ab;cursor:pointer;outline:none;">
+            📖 ПОДРОБНЕЕ И ПРАВИЛА ТУРНИРА
+          </summary>
+          <div style="margin-top:8px;font-size:11px;line-height:1.5;color:#cbd5e1;">
+            <p style="margin:0 0 6px;"><b>1. Формат и сетка:</b> старт каждую субботу в 19:00 МСК (от 4 до 16 игроков на выбывание). При неполной сетке лидеры рейтинга ELO получают автопроход в следующий круг. Дисциплины чередуются: Русские шашки → Шахматы блиц → Международные шашки (3 мин на партию, макс. 30 сек на ход). Если записалось меньше 4 игроков, старт переносится на следующую субботу с сохранением билетов.</p>
+            <p style="margin:0 0 6px;"><b>2. Призовой фонд (зависит от числа участников):</b><br>• <b>16 игроков:</b> 1 место — 1000 ★ + 5000 PTS, 2 место — 500 ★ + 2500 PTS, 3 место — 250 ★ + 1000 PTS.<br>• <b>12–15 игроков:</b> 1 место — 750 ★ + 4000 PTS, 2 место — 350 ★ + 2000 PTS, 3 место — 150 ★ + 1000 PTS.<br>• <b>8–11 игроков:</b> 1 место — 500 ★ + 3000 PTS, 2 место — 250 ★ + 1500 PTS, 3 место — 100 ★ + 750 PTS.<br>• <b>4–7 игроков:</b> 1 место — 250 ★ + 2000 PTS, 2 место — 100 ★ + 1000 PTS, 3 место — 1 билет PRO + 500 PTS.<br>Подарки отправляются в ЛС Telegram сразу после финала.</p>
+            <p style="margin:0 0 6px;"><b>3. Страховка от тильта (до 30%):</b> за каждый турнир без призов система автоматически начисляет +10% скидки на следующий пакет ECHELON PRO (максимум до 30%).</p>
+            <p style="margin:0;"><b>4. Честная игра:</b> использование движков, подсказок, передача аккаунта или намеренное затягивание времени ведут к дисквалификации без возврата билета.</p>
+          </div>
+        </details>
+
       <details style="margin-top:8px;background:#080b12;border:1px solid #1c2436;border-radius:10px;padding:10px 12px;">
         <summary style="font-size:12px;font-weight:800;color:#38bdf8;cursor:pointer;outline:none;">
           🏆 ЗАЛ СЛАВЫ · ПРОШЛЫЕ ПОБЕДИТЕЛИ
