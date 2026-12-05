@@ -493,7 +493,8 @@
       <div id="match-banner" style="font-size:11px;font-weight:800;color:#f3e5ab;margin-bottom:8px;letter-spacing:0.6px;">
         ВАШ ХОД
       </div>
-      <div id="board-grid" class="board-wrap" style="width:min(92vw,370px);height:min(92vw,370px);aspect-ratio:1/1;flex-shrink:0;"></div>
+            <div id="board-grid" class="board-wrap" style="width:88vw;height:88vw;max-width:360px;max-height:360px;flex-shrink:0;"></div>
+
     </div>
 
     <div>
@@ -1481,9 +1482,11 @@ else if (itemCode.indexOf('pts_') === 0) {
               var col = (p.charAt(0) === 'w') ? '#f8fafc' : '#f59e0b';
               h += '<span class="chess-pc" style="color:' + col + ';">' + C_MAP[p] + '</span>';
             } else {
-              var skId = (p.charAt(0) === mySide) ? mState[mySide].skin : mState[opp].skin;
-              var u = getSkinUrl(skId, p.length > 1);
-              h += '<div class="piece-3d" style="background-image:url(' + u + ');"></div>';
+              var skid = (p.charAt(0) === mySide) ? mState[mySide].skin : mState[opp].skin;
+var u = getSkinUrl(skid, p.length > 1);
+var sideFilter = (p.charAt(0) === 'w') ? 'brightness(1.85) contrast(1.1) drop-shadow(0 2px 3px rgba(0,0,0,0.6))' : 'brightness(0.75) contrast(1.25) drop-shadow(0 2px 4px rgba(0,0,0,0.85))';
+h += '<div class="piece-3d" style="background-image:url(\'' + u + '\');aspect-ratio:1/1;filter:' + sideFilter + ';"></div>';
+
             }
           }
           h += '</div>';
