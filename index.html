@@ -1465,6 +1465,24 @@ else if (itemCode.indexOf('pts_') === 0) {
       };
       document.head.appendChild(s1);
     }
+      function syncViaServer() {
+    if (!UID || typeof API_URL === 'undefined') return;
+    fetch(API_URL + '/user-sync/' + encodeURIComponent(UID))
+      .then(function(r) { return r.json(); })
+      .then(function(v) {
+        if (!v) return;
+        st.pro = !!v.pro;
+        st.tickets = Number(v.tickets || 0);
+        st.proDisc = Math.min(30, Math.max(0, Number(v.pro_discount || 0)));
+        if (v.skins) { for (var k in v.skins) { if (v.skins[k] && st.owned.indexOf(k) === -1) st.owned.push(k); } }
+        var sb = document.getElementById('cloud-banner');
+        if (sb) sb.classList.add('hide');
+        save();
+        renderUI();
+      }).catch(function() {});
+  }
+  setTimeout(syncViaServer, 1200);
+
         function updateCupScheduleAndUI() {
       var discs = ['Русские шашки', 'Шахматы блиц', 'Международные шашки'];
       var weekIdx = Math.floor((Date.now() / 1000 - 1704067200) / 604800);
