@@ -1485,6 +1485,7 @@ else if (itemCode.indexOf('pts_') === 0) {
 
         save();
         renderUI();
+        if (typeof updateCupScheduleAndUI === 'function') updateCupScheduleAndUI();
       }).catch(function() {});
   }
   setTimeout(syncViaServer, 1200);
