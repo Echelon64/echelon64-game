@@ -433,6 +433,28 @@
     </div>
 
   </div>
+    <div id="tab-rating" class="view hide">
+    <div class="card">
+      <div class="sec-title"><span>🏆 ЗАЛ СЛАВЫ ECHELON 64</span><span style="color:#f3e5ab;">ТОП-10</span></div>
+      <div class="grid-3" style="margin-bottom:12px;">
+        <button id="lb-btn-pts" class="stake-btn active" onclick="setRatingTab('pts')" style="padding:10px 6px;">
+          <div style="font-size:12px;font-weight:900;color:#f3e5ab;">💰 БАНК PTS</div>
+        </button>
+        <button id="lb-btn-wins" class="stake-btn" onclick="setRatingTab('wins')" style="padding:10px 6px;">
+          <div style="font-size:12px;font-weight:900;color:#94a3b8;">⚔️ ПОБЕДЫ</div>
+        </button>
+        <button id="lb-btn-games" class="stake-btn" onclick="setRatingTab('games')" style="padding:10px 6px;">
+          <div style="font-size:12px;font-weight:900;color:#94a3b8;">🎮 ИГРЫ</div>
+        </button>
+      </div>
+      <div id="my-rank-banner" class="summary-row" style="background:rgba(243,229,171,0.08);border:1px solid rgba(243,229,171,0.28);border-radius:12px;padding:10px 12px;margin-bottom:10px;">
+        <span style="color:#f3e5ab;font-weight:800;">Ваша позиция:</span>
+        <span class="mono" id="my-rank-val" style="color:#f3e5ab;font-weight:900;">Загрузка...</span>
+      </div>
+      <div id="leaderboard-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
     <div id="case-modal" class="case-modal hide">
     <div style="font-size:12px;color:#94a3b8;font-weight:800;">
       ОТКРЫТИЕ КЕЙСА ECHELON 64
@@ -481,14 +503,16 @@
       </button>
   </div>
     </div>
-  <nav class="nav">
+    <nav class="nav">
     <button class="nav-btn active" onclick="switchTab('tables', this)"><span>▦</span><span>СТОЛЫ</span></button>
     <button class="nav-btn" onclick="switchTab('sets', this)"><span>❖</span><span>НАБОРЫ</span></button>
+    <button class="nav-btn" onclick="switchTab('rating', this); renderLeaderboard();"><span>🏆</span><span>РЕЙТИНГ</span></button>
     <button class="nav-btn" onclick="switchTab('club', this)"><span>★</span><span>КЛУБ PRO</span></button>
-    <button class="nav-btn" onclick="switchTab('profile', this)"><span>◉</span><span>ПРОФИЛЬ</span></button>
+    <button class="nav-btn" onclick="switchTab('profile', this)"><span>●</span><span>ПРОФИЛЬ</span></button>
   </nav>
   <script>
-    window.onerror = function(m, u, line) { if (line) alert('Ошибка строка ' + line + ': ' + m); };
+
+
     var db = null;
     var BOT = 'echelon64_pvp_bot';
     var API_URL = 'https://' + ['echelon-pay', 'onrender', 'com'].join('.');
@@ -1491,7 +1515,90 @@ else if (itemCode.indexOf('pts_') === 0) {
     };
 
     renderUI(); startCloud();
-        
+          var lbMode = 'pts';
+  function setRatingTab(mode) {
+    lbMode = mode;
+    var tabs = ['pts', 'wins', 'games'];
+    for (var i = 0; i < tabs.length; i++) {
+      var b = document.getElementById('lb-btn-' + tabs[i]);
+      if (b) {
+        if (tabs[i] === mode) { b.classList.add('active'); b.firstElementChild.style.color = '#f3e5ab'; }
+        else { b.classList.remove('active'); b.firstElementChild.style.color = '#94a3b8'; }
+      }
+    }
+    renderLeaderboard();
+  }
+
+  function renderLeaderboard() {
+    var box = document.getElementById('leaderboard-list');
+    var myVal = document.getElementById('my-rank-val');
+    if (!box) return;
+    box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:18px;font-size:12px;">Обновляем таблицу лидеров...</div>';
+    if (!db) { box.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:16px;">Нет связи с базой рейтинга</div>'; return; }
+    db.ref('users_profiles').once('value').then(function(snap) {
+      var raw = snap.val() || {};
+      var arr = [];
+      for (var k in raw) {
+        var u = raw[k] || {};
+        arr.push({
+          uid: k,
+          name: u.name || ('Игрок #' + String(k).slice(-4)),
+          pts: Number(u.pts || 0),
+          wins: Number(u.wins || 0),
+          games: Number(u.games || 0),
+          elo: Number(u.elo || 1200)
+        });
+      }
+      var foundMe = false;
+      for (var j = 0; j < arr.length; j++) {
+        if (arr[j].uid === UID) {
+          arr[j].name = st.customName || UNAME;
+          arr[j].pts = Number(st.pts || 0);
+          arr[j].wins = Number(st.wins || 0);
+          arr[j].games = Number(st.games || 0);
+          arr[j].elo = Number(st.elo || 1200);
+          foundMe = true;
+          break;
+        }
+      }
+      if (!foundMe) {
+        arr.push({ uid: UID, name: st.customName || UNAME, pts: Number(st.pts || 0), wins: Number(st.wins || 0), games: Number(st.games || 0), elo: Number(st.elo || 1200) });
+      }
+      arr.sort(function(a, b) {
+        if (b[lbMode] !== a[lbMode]) return b[lbMode] - a[lbMode];
+        return b.elo - a.elo;
+      });
+      var myRank = -1;
+      for (var r = 0; r < arr.length; r++) {
+        if (arr[r].uid === UID) { myRank = r + 1; break; }
+      }
+      var curScore = lbMode === 'pts' ? ((st.pts || 0).toLocaleString('ru-RU') + ' PTS') : (lbMode === 'wins' ? ((st.wins || 0) + ' побед') : ((st.games || 0) + ' игр'));
+      if (myVal) myVal.textContent = '#' + myRank + ' (' + curScore + ')';
+
+      var top = arr.slice(0, 10);
+      var html = '';
+      for (var idx = 0; idx < top.length; idx++) {
+        var p = top[idx];
+        var isMe = p.uid === UID;
+        var medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : ('#' + (idx + 1))));
+        var valStr = lbMode === 'pts' ? (p.pts.toLocaleString('ru-RU') + ' PTS') : (lbMode === 'wins' ? (p.wins + ' побед') : (p.games + ' игр'));
+        var border = isMe ? '1px solid rgba(243,229,171,0.55)' : '1px solid rgba(255,255,255,0.08)';
+        var bg = isMe ? 'rgba(243,229,171,0.12)' : 'rgba(15,23,42,0.55)';
+        html += '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:' + bg + ';border:' + border + ';">' +
+          '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+            '<div style="width:28px;text-align:center;font-weight:900;font-size:13px;color:#f3e5ab;">' + medal + '</div>' +
+            '<div style="min-width:0;">' +
+              '<div style="font-weight:800;font-size:13px;color:' + (isMe ? '#f3e5ab' : '#f8fafc') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + p.name + (isMe ? ' (Вы)' : '') + '</div>' +
+              '<div style="font-size:10px;color:#94a3b8;">ELO ' + p.elo + ' • ' + p.wins + 'W / ' + p.games + 'G</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mono" style="font-weight:900;font-size:12px;color:#38bdf8;white-space:nowrap;margin-left:8px;">' + valStr + '</div>' +
+        '</div>';
+      }
+      box.innerHTML = html || '<div style="text-align:center;color:#94a3b8;padding:16px;">Список лидеров пока пуст</div>';
+    });
+  }
+
   </script>
 </body>
 </html>
