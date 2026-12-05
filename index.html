@@ -1590,91 +1590,17 @@ else if (itemCode.indexOf('pts_') === 0) {
     }
     renderLeaderboard();
   }
-
-   function renderLeaderboard() {
+  function renderLeaderboard() {
     var box = document.getElementById('leaderboard-list');
     var myVal = document.getElementById('my-rank-val');
     if (!box) return;
-    function drawLb(raw) {
-      raw = raw || {};
-      var arr = [];
-
-    
-      for (var k in raw) {
-        var u = raw[k] || {};
-        arr.push({
-          uid: k,
-          name: u.name || ('Игрок #' + String(k).slice(-4)),
-          pts: Number(u.pts || 0),
-          wins: Number(u.wins || 0),
-          games: Number(u.games || 0),
-          elo: Number(u.elo || 1200)
-        });
-      }
-      var foundMe = false;
-      for (var j = 0; j < arr.length; j++) {
-        if (arr[j].uid === UID) {
-          arr[j].name = st.customName || UNAME;
-          arr[j].pts = Number(st.pts || 0);
-          arr[j].wins = Number(st.wins || 0);
-          arr[j].games = Number(st.games || 0);
-          arr[j].elo = Number(st.elo || 1200);
-          foundMe = true;
-          break;
-        }
-      }
-      if (!foundMe) {
-        arr.push({ uid: UID, name: st.customName || UNAME, pts: Number(st.pts || 0), wins: Number(st.wins || 0), games: Number(st.games || 0), elo: Number(st.elo || 1200) });
-      }
-      arr.sort(function(a, b) {
-        if (b[lbMode] !== a[lbMode]) return b[lbMode] - a[lbMode];
-        return b.elo - a.elo;
-      });
-      var myRank = -1;
-      for (var r = 0; r < arr.length; r++) {
-        if (arr[r].uid === UID) { myRank = r + 1; break; }
-      }
-      var curScore = lbMode === 'pts' ? ((st.pts || 0).toLocaleString('ru-RU') + ' PTS') : (lbMode === 'wins' ? ((st.wins || 0) + ' побед') : ((st.games || 0) + ' игр'));
-      if (myVal) myVal.textContent = '#' + myRank + ' (' + curScore + ')';
-
-      var top = arr.slice(0, 10);
-      var html = '';
-      for (var idx = 0; idx < top.length; idx++) {
-        var p = top[idx];
-        var isMe = p.uid === UID;
-        var medal = '#' + (idx + 1);
-        var valStr = lbMode === 'pts' ? (p.pts.toLocaleString('ru-RU') + ' PTS') : (lbMode === 'wins' ? (p.wins + ' побед') : (p.games + ' игр'));
-        var border = isMe ? '1px solid rgba(243,229,171,0.55)' : '1px solid rgba(255,255,255,0.08)';
-        var bg = isMe ? 'rgba(243,229,171,0.12)' : 'rgba(15,23,42,0.55)';
-        html += '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:' + bg + ';border:' + border + ';">' +
-          '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
-            '<div style="width:28px;text-align:center;font-weight:900;font-size:13px;color:#f3e5ab;">' + medal + '</div>' +
-            '<div style="min-width:0;">' +
-              '<div style="font-weight:800;font-size:13px;color:' + (isMe ? '#f3e5ab' : '#f8fafc') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + p.name + (isMe ? ' (Вы)' : '') + '</div>' +
-              '<div style="font-size:10px;color:#94a3b8;">ELO ' + p.elo + ' • ' + p.wins + 'W / ' + p.games + 'G</div>' +
-            '</div>' +
-          '</div>' +
-          '<div class="mono" style="font-weight:900;font-size:12px;color:#38bdf8;white-space:nowrap;margin-left:8px;">' + valStr + '</div>' +
-        '</div>';
-      }
-                  box.innerHTML = html || '<div style="text-align:center;color:#94a3b8;padding:16px;">Список лидеров пока пуст</div>';
-    }
-    var dbUrl = (window.firebaseConfig && firebaseConfig.databaseURL) ? String(firebaseConfig.databaseURL) : '';
-    if (dbUrl) {
-      
-      fetch(dbUrl + '/users_profiles.json')
-        .then(function(r) { return r.json(); })
-        .then(function(data) { drawLb(data && !data.error ? data : {}); })
-        .catch(function() { drawLb({}); });
-    } else {
-      drawLb({});
-    }
+    var myName = (st && (st.customName || UNAME)) ? (st.customName || UNAME) : 'Вы';
+    var val = lbMode === 'wins' ? ((st.wins || 0) + ' побед') : (lbMode === 'games' ? ((st.games || 0) + ' игр') : ((st.pts || 0) + ' PTS'));
+    if (myVal) myVal.textContent = '#1';
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:rgba(243,229,171,0.1);border:1px solid rgba(243,229,171,0.3);border-radius:10px;"><div><b style="color:#f3e5ab;">#1</b> <span style="color:#f8fafc;font-weight:700;margin-left:6px;">' + myName + '</span></div><div class="mono" style="color:#f3e5ab;font-weight:800;">' + val + '</div></div>';
   }
-
-
-  }
-
   </script>
 </body>
 </html>
 
+   
