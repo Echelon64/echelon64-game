@@ -261,7 +261,15 @@
         <div class="summary-row"><span>Награда победителю:</span><span class="mono" style="color:#f3e5ab;" id="sum-win">200 PTS</span></div>
       </div>
       <button class="btn-gold" onclick="createMatch()">СОЗДАТЬ ЖИВОЙ СТОЛ</button>
-              <button class="btn-outline" style="margin-top:8px;" onclick="startTrainingMatch()">ТРЕНИРОВОЧНЫЙ МАТЧ С ИИ (БЕЗ РЕЙТИНГА)</button>
+                     <div style="margin-top:8px;background:#0b101b;border:1px solid #1e293b;border-radius:10px;padding:8px;">
+          <div style="font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:0.6px;margin-bottom:6px;text-align:center;">ТРЕНИРОВОЧНЫЙ МАТЧ С ИИ (БЕЗ РЕЙТИНГА)</div>
+          <div class="grid-3" style="gap:6px;">
+            <button class="btn-outline" style="padding:8px 4px;font-size:10px;margin:0;" onclick="startTrainingMatch(1)">УРОВЕНЬ I</button>
+            <button class="btn-outline" style="padding:8px 4px;font-size:10px;margin:0;" onclick="startTrainingMatch(2)">УРОВЕНЬ II</button>
+            <button class="btn-outline" style="padding:8px 4px;font-size:10px;margin:0;" onclick="startTrainingMatch(3)">УРОВЕНЬ III</button>
+          </div>
+        </div>
+
 
       <button class="btn-outline" onclick="inviteFriend()">ПРИГЛАСИТЬ ДРУГА НА ДУЭЛЬ</button>
     </div>
@@ -1211,11 +1219,15 @@ else if (itemCode.indexOf('pts_') === 0) {
     }, 1000);
   }
 
-  var isTrainingMode = false;
+    var isTrainingMode = false;
   var aiMoveTimer = null;
+  var trainingAiLevel = 2;
 
-  function startTrainingMatch() {
+  function startTrainingMatch(lvl) {
     isTrainingMode = true;
+    trainingAiLevel = lvl || 2;
+    var lvlNames = { 1: 'УРОВЕНЬ I · БАЗОВЫЙ', 2: 'УРОВЕНЬ II · КЛУБНЫЙ', 3: 'УРОВЕНЬ III · МАСТЕР' };
+    var lvlElo = { 1: 1100, 2: 1500, 3: 1950 };
     matchId = 'training_local';
     mySide = 'w';
     selCell = null;
@@ -1233,9 +1245,8 @@ else if (itemCode.indexOf('pts_') === 0) {
       turn: 'w',
       winner: '',
       w: { uid: UID, name: UNAME, elo: st.elo || 1200, skin: mySkin, sec: sec },
-      b: { uid: 'ECHELON_AI', name: 'ECHELON AI', elo: 1500, skin: 'obsidian', sec: sec }
+      b: { uid: 'ECHELON_AI', name: 'ECHELON AI · ' + (lvlNames[trainingAiLevel] || 'КЛУБНЫЙ'), elo: lvlElo[trainingAiLevel] || 1500, skin: 'obsidian', sec: sec }
     };
-
     matchRef = {
       update: function(patch) {
         if (!mState) return;
@@ -1250,7 +1261,7 @@ else if (itemCode.indexOf('pts_') === 0) {
         }
         if (mState.turn === 'b') {
           clearTimeout(aiMoveTimer);
-          aiMoveTimer = setTimeout(makeTrainingAiMove, 650);
+          aiMoveTimer = setTimeout(makeTrainingAiMove, trainingAiLevel === 3 ? 500 : 650);
         }
       },
       child: function(path) {
@@ -1264,9 +1275,8 @@ else if (itemCode.indexOf('pts_') === 0) {
         };
       }
     };
-        window._origResign = window._origResign || resignMatch;
+    window._origResign = window._origResign || resignMatch;
     resignMatch = function() { if (isTrainingMode) { closeTrainingArena(); return; } window._origResign(); };
-
     var an = document.getElementById('arena-modal');
     if (an) { an.classList.remove('hide'); an.style.display = 'flex'; }
     renderArena();
@@ -1300,33 +1310,49 @@ else if (itemCode.indexOf('pts_') === 0) {
     var prevSide = mySide;
     mySide = 'b';
     var n = mState.size, b = mState.board, all = [];
+    var pVal = { P: 10, N: 30, B: 32, R: 50, Q: 90, K: 900 };
     for (var r = 0; r < n; r++) {
       for (var c = 0; c < n; c++) {
-        if (b[r][c] && b[r][c][0] === 'b') {
+        if (b[r][c] && b[r][c].charAt(0) === 'b') {
           var ms = getMovesFor(r, c) || [];
-          for (var i = 0; i < ms.length; i++) all.push({ fr: r, fc: c, m: ms[i] });
+          for (var i = 0; i < ms.length; i++) {
+            var mv = ms[i], sc = Math.random() * 4;
+            var target = b[mv.r][mv.c];
+            if (target && target.charAt(0) === 'w') {
+              sc += mState.isChess ? (pVal[target.charAt(1)] || 15) : 40;
+            }
+            if (typeof mv.capR === 'number') sc += 45;
+            if (mv.r >= 2 && mv.r <= n - 3 && mv.c >= 2 && mv.c <= n - 3) sc += 3;
+            all.push({ fr: r, fc: c, m: mv, score: sc });
+          }
         }
       }
     }
     mySide = prevSide;
     if (!all.length) { matchRef.update({ winner: 'w' }); return; }
-    var caps = all.filter(function(x) { return x.m.cap || x.m.capture || b[x.m.r][x.m.c]; });
-    var pool = caps.length ? caps : all;
-    var pick = pool[Math.floor(Math.random() * pool.length)];
+    all.sort(function(a, b) { return b.score - a.score; });
+    var pick = trainingAiLevel === 1
+      ? all[Math.floor(Math.random() * all.length)]
+      : (trainingAiLevel === 2 ? all[Math.floor(Math.random() * Math.min(3, all.length))] : all[0]);
     var piece = b[pick.fr][pick.fc];
     b[pick.fr][pick.fc] = '';
-    if (pick.m.cap) {
-      if (Array.isArray(pick.m.cap)) {
-        for (var j = 0; j < pick.m.cap.length; j++) b[pick.m.cap[j][0]][pick.m.cap[j][1]] = '';
-      } else if (typeof pick.m.cap.r === 'number') {
-        b[pick.m.cap.r][pick.m.cap.c] = '';
-      }
-    }
+    if (typeof pick.m.capR === 'number') b[pick.m.capR][pick.m.capC] = '';
     if (!mState.isChess && piece === 'b' && pick.m.r === n - 1) piece = 'bK';
     if (mState.isChess && piece === 'bP' && pick.m.r === n - 1) piece = 'bQ';
     b[pick.m.r][pick.m.c] = piece;
-    matchRef.update({ board: b, turn: 'w' });
+    var wCnt = 0, wKing = false;
+    for (var rr = 0; rr < n; rr++) {
+      for (var cc = 0; cc < n; cc++) {
+        if (b[rr][cc] && b[rr][cc].charAt(0) === 'w') {
+          wCnt++;
+          if (b[rr][cc] === 'wK') wKing = true;
+        }
+      }
+    }
+    var winSide = (mState.isChess && !wKing) || (!mState.isChess && wCnt === 0) ? 'b' : '';
+    matchRef.update({ board: b, turn: 'w', winner: winSide });
   }
+
 
       
     function getSkinUrl(skinId, isKing) {
@@ -1434,6 +1460,9 @@ else if (itemCode.indexOf('pts_') === 0) {
 
       var grid = document.getElementById('board-grid');
       grid.style.gridTemplateColumns = 'repeat(' + N + ', 1fr)';
+    grid.style.gridTemplateRows = 'repeat(' + N + ', 1fr)';
+
+
       var C_MAP = { wK:'♔', wQ:'♕', wR:'♖', wB:'♗', wN:'♘', wP:'♙', bK:'♚', bQ:'♛', bR:'♜', bB:'♝', bN:'♞', bP:'♟' };
       var h = '';
       for (var idxR = 0; idxR < N; idxR++) {
