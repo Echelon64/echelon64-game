@@ -432,16 +432,16 @@
       </div>
     </div>
     <div class="card">
-      <div class="sec-title"><span>🏆 ЗАЛ СЛАВЫ ECHELON 64</span><span style="color:#f3e5ab;">ТОП-10</span></div>
+      <div class="sec-title"><span> ЗАЛ СЛАВЫ ECHELON 64</span><span style="color:#f3e5ab;">ТОП-10</span></div>
       <div class="grid-3" style="margin-bottom:12px;">
         <button id="lb-btn-pts" class="stake-btn active" onclick="setRatingTab('pts')" style="padding:10px 6px;">
-          <div style="font-size:12px;font-weight:900;color:#f3e5ab;">💰 БАНК PTS</div>
+          <div style="font-size:12px;font-weight:900;color:#f3e5ab;"> БАНК PTS</div>
         </button>
         <button id="lb-btn-wins" class="stake-btn" onclick="setRatingTab('wins')" style="padding:10px 6px;">
-          <div style="font-size:12px;font-weight:900;color:#94a3b8;">⚔️ ПОБЕДЫ</div>
+          <div style="font-size:12px;font-weight:900;color:#94a3b8;"> ПОБЕДЫ</div>
         </button>
         <button id="lb-btn-games" class="stake-btn" onclick="setRatingTab('games')" style="padding:10px 6px;">
-          <div style="font-size:12px;font-weight:900;color:#94a3b8;">🎮 ИГРЫ</div>
+          <div style="font-size:12px;font-weight:900;color:#94a3b8;"> ИГРЫ</div>
         </button>
       </div>
       <div id="my-rank-banner" class="summary-row" style="background:rgba(243,229,171,0.08);border:1px solid rgba(243,229,171,0.28);border-radius:12px;padding:10px 12px;margin-bottom:10px;">
@@ -1580,7 +1580,7 @@ else if (itemCode.indexOf('pts_') === 0) {
       for (var idx = 0; idx < top.length; idx++) {
         var p = top[idx];
         var isMe = p.uid === UID;
-        var medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : ('#' + (idx + 1))));
+        var medal = '#' + (idx + 1);
         var valStr = lbMode === 'pts' ? (p.pts.toLocaleString('ru-RU') + ' PTS') : (lbMode === 'wins' ? (p.wins + ' побед') : (p.games + ' игр'));
         var border = isMe ? '1px solid rgba(243,229,171,0.55)' : '1px solid rgba(255,255,255,0.08)';
         var bg = isMe ? 'rgba(243,229,171,0.12)' : 'rgba(15,23,42,0.55)';
