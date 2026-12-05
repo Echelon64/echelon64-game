@@ -1538,10 +1538,34 @@ else if (itemCode.indexOf('pts_') === 0) {
     function renderArena() {
       var opp = (mySide === 'w' ? 'b' : 'w'), N = mState.size;
       document.getElementById('opp-name').textContent = mState[opp].name;
-      document.getElementById('opp-sub').textContent = 'ELO ' + mState[opp].elo;
-      document.getElementById('opp-clock').textContent = fmtClock(mState[opp].sec);
-      document.getElementById('my-arena-name').textContent = UNAME;
-      document.getElementById('my-arena-sub').textContent = 'Банк: ' + (mState.stake * 2) + ' PTS';
+          var myCnt = 0, oppCnt = 0, myMat = 0, oppMat = 0;
+    var valMap = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
+    for (var rr = 0; rr < N; rr++) {
+      for (var cc = 0; cc < N; cc++) {
+        var cellP = mState.board[rr][cc];
+        if (!cellP) continue;
+        var isMine = (cellP.charAt(0) === mySide);
+        if (mState.isChess) {
+          var v = valMap[cellP.charAt(1)] || 0;
+          if (isMine) myMat += v; else oppMat += v;
+        } else {
+          if (isMine) myCnt++; else oppCnt++;
+        }
+      }
+    }
+    var oppExtra = '', myExtra = '';
+    if (mState.isChess) {
+      if (oppMat > myMat) oppExtra = '  ·  +' + (oppMat - myMat);
+      if (myMat > oppMat) myExtra = '  ·  +' + (myMat - oppMat);
+    } else if (N === 10) {
+      oppExtra = '  ·  Шашек: ' + oppCnt + (oppCnt > myCnt ? ' (+' + (oppCnt - myCnt) + ')' : '');
+      myExtra = '  ·  Шашек: ' + myCnt + (myCnt > oppCnt ? ' (+' + (myCnt - oppCnt) + ')' : '');
+    }
+    document.getElementById('opp-sub').textContent = 'ELO ' + mState[opp].elo + oppExtra;
+    document.getElementById('opp-clock').textContent = fmtClock(mState[opp].sec);
+    document.getElementById('my-arena-name').textContent = UNAME;
+    document.getElementById('my-arena-sub').textContent = 'Банк: ' + (mState.stake * 2) + ' PTS' + myExtra;
+
       document.getElementById('my-clock').textContent = fmtClock(mState[mySide].sec);
       document.getElementById('opp-bar').classList.toggle('turn', mState.turn === opp);
       document.getElementById('my-bar').classList.toggle('turn', mState.turn === mySide);
