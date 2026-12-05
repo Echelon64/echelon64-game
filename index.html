@@ -1325,23 +1325,7 @@ else if (itemCode.indexOf('pts_') === 0) {
     matchRef.update({ board: b, turn: 'w' });
   }
 
-      matchRef.on('value', function(snap) {
-        var d = snap.val();
-        if (!d) return;
-        mState = d; renderArena();
-        if (d.winner) finishArena(d.winner);
-      });
-      clearInterval(clockTimer);
-      clockTimer = setInterval(function() {
-        if (!mState || mState.winner) return;
-        if (mState.turn === mySide) {
-          var nextSec = (mState[mySide].sec || 0) - 1;
-          if (nextSec <= 0) matchRef.update({ winner: (mySide === 'w' ? 'b' : 'w') });
-          else matchRef.child(mySide + '/sec').set(nextSec);
-        }
-      }, 1000);
-    }
-
+      
     function getSkinUrl(skinId, isKing) {
       var base = null;
       for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === skinId) base = SKINS[i];
