@@ -1465,7 +1465,7 @@ else if (itemCode.indexOf('pts_') === 0) {
       };
       document.head.appendChild(s1);
     }
-      function syncViaServer() {
+        function syncViaServer(showMsg) {
     if (!UID || typeof API_URL === 'undefined') return;
     fetch(API_URL + '/user-sync/' + encodeURIComponent(UID))
       .then(function(r) { return r.json(); })
@@ -1475,21 +1475,21 @@ else if (itemCode.indexOf('pts_') === 0) {
         st.tickets = Number(v.tickets || 0);
         st.proDisc = Math.min(30, Math.max(0, Number(v.pro_discount || 0)));
         if (v.skins) { for (var k in v.skins) { if (v.skins[k] && st.owned.indexOf(k) === -1) st.owned.push(k); } }
-                var divs = document.getElementsByTagName('div');
-        for (var i = 0; i < divs.length; i++) {
-          if (divs[i].textContent.trim() === 'Облако подключается...') {
-            divs[i].style.display = 'none';
-            break;
-          }
+        var pBox = document.getElementById('cup-pro-only-box');
+        var lMsg = document.getElementById('cup-locked-msg');
+        if (pBox && lMsg) {
+          if (st.pro || st.tickets > 0) { pBox.classList.remove('hide'); lMsg.classList.add('hide'); }
+          else { pBox.classList.add('hide'); lMsg.classList.remove('hide'); }
         }
-
         save();
         renderUI();
         if (typeof updateCupScheduleAndUI === 'function') updateCupScheduleAndUI();
+        if (showMsg && typeof notify === 'function') notify('Подписка и покупки синхронизированы!');
       }).catch(function() {});
   }
   setTimeout(syncViaServer, 1200);
   setInterval(syncViaServer, 4000);
+
 
         function updateCupScheduleAndUI() {
       var discs = ['Русские шашки', 'Шахматы блиц', 'Международные шашки'];
@@ -1709,6 +1709,11 @@ var cupCountStarted = false;
           if (typeof renderLeaderboard === 'function') renderLeaderboard();
 
     };
+  var _origSyncCloud = window.syncCloud;
+  window.syncCloud = function() {
+    if (typeof syncViaServer === 'function') syncViaServer(true);
+    if (db && typeof _origSyncCloud === 'function') _origSyncCloud();
+  };
 
     renderUI(); startCloud();
           var lbMode = 'pts';
