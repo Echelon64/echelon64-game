@@ -352,6 +352,10 @@
           <span class="mono" style="color:#94a3b8;">+10% скидка на след. PRO (до 30%)</span>
         </div>
       </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:8px;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);border-radius:10px;font-size:12px;">
+          <span style="color:#cbd5e1;font-weight:700;">👥 Записано в сетку турнира:</span>
+          <span id="cup-public-cnt" class="mono" style="color:#38bdf8;font-weight:900;">0 / 16</span>
+        </div>
 
       <div id="cup-pro-only-box" class="hide">
         <button class="btn-gold" id="cup-join-btn" onclick="joinWeeklyCup()">⚔️ УЧАСТВОВАТЬ В СОРЕВНОВАНИИ</button>
@@ -1475,7 +1479,22 @@ else if (itemCode.indexOf('pts_') === 0) {
         else { proBox.classList.add('hide'); lockMsg.classList.remove('hide'); }
       }
     }
-
+var cupCountStarted = false;
+  function initCupCounter() {
+    if (cupCountStarted || !db) return;
+    cupCountStarted = true;
+    var curW = Math.floor((Date.now() / 1000 - 1704067200) / 604800);
+    db.ref('cup_entries').on('value', function(snap) {
+      var cnt = 0;
+      snap.forEach(function(c) {
+        var v = c.val() || {};
+        if (!v.weekId || v.weekId === curW) cnt++;
+      });
+      var el = document.getElementById('cup-public-cnt');
+      if (el) el.textContent = cnt + ' / 16';
+    });
+  }
+  setInterval(initCupCounter, 1500);
     function joinWeeklyCup() {
       var tickets = typeof st.tickets === 'number' ? st.tickets : (st.pro ? 3 : 0);
       if (!st.pro && tickets <= 0) {
