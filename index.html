@@ -1005,8 +1005,9 @@ else if (itemCode.indexOf('pts_') === 0) {
     function buyWithStars(itemCode, stars) {
       if (busy) return; busy = true;
       notify('Создаём счёт на ' + stars + ' ★ Stars...');
-            var initD = (tg && tg.initData) ? tg.initData : '';
-      var qUrl = API_URL + '/create-stars-invoice?uid=' + encodeURIComponent(UID) + '&item=' + encodeURIComponent(itemCode) + '&initData=' + encodeURIComponent(initD);
+                  var initD = '';
+      var qUrl = API_URL + '/create-stars-invoice?uid=' + encodeURIComponent(UID) + '&item=' + encodeURIComponent(itemCode);
+
       fetch(qUrl)
       .then(function(r) { return r.text().then(function(t) { try { return JSON.parse(t); } catch(e) { return { error: 'HTTP ' + r.status }; } }); })
 
