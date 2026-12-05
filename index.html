@@ -1661,7 +1661,7 @@ else if (itemCode.indexOf('pts_') === 0) {
     }
     var dbUrl = (window.firebaseConfig && firebaseConfig.databaseURL) ? String(firebaseConfig.databaseURL) : '';
     if (dbUrl) {
-      if (dbUrl.slice(-1) === '/') dbUrl = dbUrl.slice(0, -1);
+      
       fetch(dbUrl + '/users_profiles.json')
         .then(function(r) { return r.json(); })
         .then(function(data) { drawLb(data && !data.error ? data : {}); })
