@@ -1335,12 +1335,23 @@ else if (itemCode.indexOf('pts_') === 0) {
     var pick = trainingAiLevel === 1
       ? all[Math.floor(Math.random() * all.length)]
       : (trainingAiLevel === 2 ? all[Math.floor(Math.random() * Math.min(3, all.length))] : all[0]);
-    var piece = b[pick.fr][pick.fc];
-    b[pick.fr][pick.fc] = '';
-    if (typeof pick.m.capR === 'number') b[pick.m.capR][pick.m.capC] = '';
-    if (!mState.isChess && piece === 'b' && pick.m.r === n - 1) piece = 'bK';
-    if (mState.isChess && piece === 'bP' && pick.m.r === n - 1) piece = 'bQ';
-    b[pick.m.r][pick.m.c] = piece;
+        var curR = pick.fr, curC = pick.fc, curM = pick.m;
+    var piece = b[curR][curC];
+    while (curM) {
+      b[curR][curC] = '';
+      var didAiCap = (typeof curM.capR === 'number');
+      if (didAiCap) b[curM.capR][curM.capC] = '';
+      if (!mState.isChess && piece === 'b' && curM.r === n - 1) piece = 'bK';
+      if (mState.isChess && piece === 'bP' && curM.r === n - 1) piece = 'bQ';
+      b[curM.r][curM.c] = piece;
+      curR = curM.r;
+      curC = curM.c;
+      curM = null;
+      if (!mState.isChess && didAiCap) {
+        var chain = getPieceMovesRaw(curR, curC, 'b').filter(function(m) { return typeof m.capR === 'number'; });
+        if (chain.length > 0) curM = chain[0];
+      }
+    }
     var wCnt = 0, wKing = false;
     for (var rr = 0; rr < n; rr++) {
       for (var cc = 0; cc < n; cc++) {
@@ -1353,6 +1364,7 @@ else if (itemCode.indexOf('pts_') === 0) {
     var winSide = (mState.isChess && !wKing) || (!mState.isChess && wCnt === 0) ? 'b' : '';
     matchRef.update({ board: b, turn: 'w', winner: winSide });
   }
+
 
 
       
