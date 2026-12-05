@@ -1491,7 +1491,7 @@ else if (itemCode.indexOf('pts_') === 0) {
         if (jb && res.in_cup) {
           jb.textContent = '✓ ВЫ В СПИСКЕ УЧАСТНИКОВ (' + (res.cup_count || 1) + '/16)';
           jb.disabled = true;
-        
+                            }
         if (res.bracket && typeof renderCupBracket === 'function') renderCupBracket(res.bracket);
                 if (typeof res.online === 'number') {
           var spans = document.querySelectorAll('span, div, b');
