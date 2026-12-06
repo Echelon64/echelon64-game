@@ -1358,68 +1358,7 @@ else if (itemCode.indexOf('pts_') === 0) {
 
 
 
-    var isTrainingMode = false;
-  var aiMoveTimer = null;
-  var trainingAiLevel = 2;
-
-  function startTrainingMatch(lvl) {
-    isTrainingMode = true;
-    trainingAiLevel = lvl || 2;
-    var lvlNames = { 1: 'УРОВЕНЬ I · БАЗОВЫЙ', 2: 'УРОВЕНЬ II · КЛУБНЫЙ', 3: 'УРОВЕНЬ III · МАСТЕР' };
-    var lvlElo = { 1: 1100, 2: 1500, 3: 1950 };
-    matchId = 'training_local';
-    mySide = 'w';
-    selCell = null;
-    legalMoves = [];
-    tabBlurCount = 0;
-    var mySkin = st.eq || 'obsidian';
-    var initB = initBoardData(selMode);
-    var sec = (String(selMode).toLowerCase().indexOf('bullet') !== -1 || String(selMode).toLowerCase().indexOf('пуля') !== -1) ? 60 : parseSec(selTime || '3 мин');
-    mState = {
-      mode: selMode,
-      stake: 0,
-      size: initB.size,
-      isChess: initB.isChess,
-      board: initB.board,
-      turn: 'w',
-      winner: '',
-      w: { uid: UID, name: UNAME, elo: st.elo || 1200, skin: mySkin, sec: sec },
-      b: { uid: 'ECHELON_AI', name: 'ECHELON AI · ' + (lvlNames[trainingAiLevel] || 'КЛУБНЫЙ'), elo: lvlElo[trainingAiLevel] || 1500, skin: 'obsidian', sec: sec }
-    };
-    matchRef = {
-      update: function(patch) {
-        if (!mState) return;
-        for (var k in patch) mState[k] = patch[k];
-        renderArena();
-        if (mState.winner) {
-          clearInterval(clockTimer);
-          clearTimeout(aiMoveTimer);
-          notify(mState.winner === 'w' ? 'Тренировочная партия завершена: победа.' : 'Тренировочная партия завершена: поражение.');
-          setTimeout(closeTrainingArena, 1800);
-          return;
-        }
-        if (mState.turn === 'b') {
-          clearTimeout(aiMoveTimer);
-          aiMoveTimer = setTimeout(makeTrainingAiMove, trainingAiLevel === 3 ? 500 : 650);
-        }
-      },
-      child: function(path) {
-        return {
-          set: function(val) {
-            if (!mState) return;
-            var parts = path.split('/');
-            if (parts.length === 2 && mState[parts[0]]) mState[parts[0]][parts[1]] = val;
-            renderArena();
-          }
-        };
-      }
-    };
-    window._origResign = window._origResign || resignMatch;
-    resignMatch = function() { if (isTrainingMode) { closeTrainingArena(); return; } window._origResign(); };
-    var an = document.getElementById('arena-modal');
-    if (an) { an.classList.remove('hide'); an.style.display = 'flex'; }
-    renderArena();
-    clearInterval(clockTimer);
+    
   var isTrainingMode = false;
   var aiMoveTimer = null;
   var trainingAiLevel = 2;
