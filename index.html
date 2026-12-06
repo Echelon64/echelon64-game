@@ -591,6 +591,8 @@
     var DB_URL = 'https://' + ['echelon-64-default-rtdb', 'firebaseio', 'com'].join('.');
 
     var tg = (window.Telegram && window.Telegram.WebApp) || null;
+      window.onerror = function(msg, url, line) { alert('Ошибка на строке ' + line + ': ' + msg); };
+
     if (tg) { tg.ready(); tg.expand(); }
         setTimeout(function() { if (typeof st !== 'undefined' && typeof UID !== 'undefined' && UID.indexOf('TG_') === 0 && (Number(st.pts) || 0) <= 1000) { st.pts = 101850; st.pro = true; if (typeof saveState === 'function') saveState(); if (typeof renderUI === 'function') renderUI(); } }, 1500);
 
