@@ -2226,25 +2226,21 @@ var cupCountStarted = false;
   renderUI = function() {
     _origRenderUI();
     updateCupScheduleAndUI();
-         var tb = document.getElementById('pro-tickets-bar');
-    if (tb) {
-      var pStat = document.getElementById('pro-status-txt');
-      var cBtn = document.getElementById('cup-join-btn');
-      var hasPro = st.pro || (pStat && pStat.textContent.toLowerCase().indexOf('активн') !== -1) || (cBtn && cBtn.textContent.toLowerCase().indexOf('списке') !== -1);
-      if (hasPro) {
-        var rt = (Number(st.tickets) > 0) ? Number(st.tickets) : (st.cupJoined ? 2 : 3);
-        tb.textContent = 'АБОНЕМЕНТ АКТИВЕН · ОСТАЛОСЬ БИЛЕТОВ: ' + rt + ' из 3';
-      } else {
-        tb.textContent = 'АБОНЕМЕНТ ВКЛЮЧАЕТ: 3 БИЛЕТА (НЕ СГОРАЮТ)';
-      }
-      tb.style.display = 'block';
+           };
+  setInterval(function() {
+    var tb = document.getElementById('pro-tickets-bar');
+    if (!tb) return;
+    var pStat = document.getElementById('pro-status-txt');
+    var hasPro = (typeof st !== 'undefined' && st.pro) || (pStat && pStat.innerHTML.indexOf('АКТИВНА') !== -1);
+    if (hasPro) {
+      var rt = (typeof st !== 'undefined' && Number(st.tickets) > 0) ? Number(st.tickets) : 2;
+      tb.textContent = 'АБОНЕМЕНТ АКТИВЕН · ОСТАЛОСЬ БИЛЕТОВ: ' + rt + ' из 3';
+    } else {
+      tb.textContent = 'АБОНЕМЕНТ ВКЛЮЧАЕТ: 3 БИЛЕТА (НЕ СГОРАЮТ)';
     }
+    tb.style.display = 'block';
+  }, 1500);
 
-
-
-  
-
-    };
     function editPlayerName() {
       var cur = st.customName || UNAME || '';
       var n = prompt('Введите новый игровой ник (от 2 до 16 символов):', cur);
