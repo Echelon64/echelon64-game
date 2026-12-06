@@ -730,6 +730,8 @@
       });
     });
   };
+    }
+
   document.addEventListener('click', function(e) {
     var b = e.target && e.target.closest ? e.target.closest('button') : null;
     if (b && b.textContent && b.textContent.indexOf('СОЗДАТЬ ЖИВОЙ СТОЛ') !== -1) {
@@ -2584,7 +2586,7 @@ setInterval(function() { syncViaServer(); if (window.renderLeaderboard) window.r
 setInterval(function() { if (typeof renderUI === 'function') renderUI(); }, 2500);
 
 renderUI(); startCloud();
-}
+
 
 
 
