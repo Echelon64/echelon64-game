@@ -604,7 +604,7 @@
     setTimeout(function() {
       var list = document.getElementById('live-tables-list');
       var cnt = document.getElementById('live-count');
-      if (list && typeof tableKey !== 'undefined' && tableKey) {
+      if (list) {
         if (cnt) cnt.textContent = '1';
         list.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.35);border-radius:10px;text-align:left;"><div><div style="color:#f3e5ab;font-weight:700;font-size:13px;">' + modeName + ' · ' + timeName + '</div><div style="color:#94a3b8;font-size:11px;">Ставка: ' + stakeVal + ' PTS · Ожидание соперника...</div></div><button class="btn-danger" style="width:auto;padding:8px 12px;margin:0;font-size:11px;" onclick="if(typeof cancelSearch===\'function\')cancelSearch();document.getElementById(\'live-tables-list\').innerHTML=\'Пока нет активных столов — создайте первый!\';document.getElementById(\'live-count\').textContent=\'0\';">ОТМЕНИТЬ</button></div>';
         list.scrollIntoView({ behavior: 'smooth', block: 'center' });
