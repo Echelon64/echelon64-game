@@ -2577,34 +2577,7 @@ setInterval(function() { syncViaServer(); if (window.renderLeaderboard) window.r
 setInterval(function() { if (typeof renderUI === 'function') renderUI(); }, 2500);
 
 renderUI(); startCloud();
-var lbMode = 'pts';
-window.setRatingTab = function(mode) {
-  lbMode = mode;
-  var tabs = ['pts', 'wins', 'games'];
-  for (var i = 0; i < tabs.length; i++) {
-    var b = document.getElementById('lb-btn-' + tabs[i]);
-    if (b) {
-      if (tabs[i] === mode) { b.classList.add('active'); b.firstElementChild.style.color = '#f3e5ab'; }
-      else { b.classList.remove('active'); b.firstElementChild.style.color = '#94a3b8'; }
-    }
-  }
-  window.renderLeaderboard();
-};
-window.renderLeaderboard = function() {
-  var box = document.getElementById('leaderboard-list');
-  var myVal = document.getElementById('my-rank-val');
-  if (!box) return;
-  var myName = (typeof st !== 'undefined' && (st.customName || UNAME)) ? (st.customName || UNAME) : 'Вы';
-  var pts = (typeof st !== 'undefined' && st.pts) ? st.pts : 0;
-  var wins = (typeof st !== 'undefined' && st.wins) ? st.wins : 0;
-  var games = (typeof st !== 'undefined' && st.games) ? st.games : 0;
-  var val = lbMode === 'wins' ? (wins + ' побед') : (lbMode === 'games' ? (games + ' игр') : (pts + ' PTS'));
-  if (myVal) myVal.textContent = '#1';
-  box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.35);border-radius:10px;margin-top:8px;"><span style="color:#f3e5ab;font-weight:700;">#1 · ' + myName + '</span><span style="color:#10b981;font-weight:700;">' + val + '</span></div>';
-};
-renderLeaderboard = window.renderLeaderboard;
-setInterval(window.renderLeaderboard, 2000);
-});
+
 
   </script>
 </body>
