@@ -1079,13 +1079,10 @@ setInterval(window.renderLeaderboard, 1500);
       return s;
     }
 
-}</script><script>
-var st = window.st || JSON.parse(localStorage.getItem('e64_v4_' + (window.UID || 'G_96686')) || '{"pts":101850,"elo":1200,"wins":0,"games":0,"pro":true,"owned":["obsidian"],"eq":"obsidian"}');
-var UID = window.UID || 'G_96686';
-var UNAME = window.UNAME || 'Игрок';
-var SKINS = window.SKINS || [{id:'obsidian',name:'Чёрный Обсидиан',tier:'box'}];
-  var selStake = window.selStake || 100, selMode = window.selMode || 'Шахматы FIDE', selTime = window.selTime || '3 мин', busy = false;
-    window.renderUI = function() {
+  
+
+    function renderUI() {
+
 
       document.getElementById('bal-num').textContent = st.pts;
       document.getElementById('uid-lbl').textContent = UID;
