@@ -675,7 +675,7 @@
       stake: stakeVal,
       matchid: ''
     };
-    window.myActiveTable = { key: 'pending', stake: stakeVal };
+        window.myActiveTable = { key: 'pending', stake: stakeVal };
     renderTablesHtml({ pending: payload });
     fetch(DB_URL + '/pvp_open_tables.json', {
       method: 'POST',
@@ -685,9 +685,12 @@
       if (res && res.name) {
         window.myActiveTable = { key: res.name, stake: stakeVal };
         if (typeof tableKey !== 'undefined') tableKey = res.name;
+      } else {
+        window.myActiveTable = null;
+        alert('Ответ базы: ' + JSON.stringify(res));
       }
-    }).catch(function(e) { alert('Ошибка сети при создании стола: ' + e); });
-  }
+    }).catch(function(e) { window.myActiveTable = null; alert('Ошибка сети: ' + e); });
+
   window.joinLiveTable = function(key, stake) {
     var stakeVal = Number(stake || 100);
     if (typeof st === 'undefined' || (Number(st.pts) || 0) < stakeVal) {
