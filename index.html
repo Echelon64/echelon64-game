@@ -2237,12 +2237,21 @@ var cupCountStarted = false;
     if (!tb) return;
     var pStat = document.getElementById('pro-status-txt');
     var hasPro = (typeof st !== 'undefined' && st.pro) || (pStat && pStat.innerHTML.indexOf('АКТИВНА') !== -1);
-    if (hasPro) {
+        if (hasPro) {
       var rt = (typeof st !== 'undefined' && Number(st.tickets) > 0) ? Number(st.tickets) : 2;
       tb.textContent = 'АБОНЕМЕНТ АКТИВЕН · ОСТАЛОСЬ БИЛЕТОВ: ' + rt + ' из 3';
+      var jBox = document.getElementById('cup-join-box');
+      var lMsg = document.getElementById('cup-locked-msg');
+      if (jBox) jBox.style.display = 'block';
+      if (lMsg) lMsg.style.display = 'none';
     } else {
       tb.textContent = 'АБОНЕМЕНТ ВКЛЮЧАЕТ: 3 БИЛЕТА (НЕ СГОРАЮТ)';
+      var jBox2 = document.getElementById('cup-join-box');
+      var lMsg2 = document.getElementById('cup-locked-msg');
+      if (jBox2) jBox2.style.display = 'none';
+      if (lMsg2) lMsg2.style.display = 'block';
     }
+
     tb.style.display = 'block';
   }, 1500);
 
