@@ -2232,37 +2232,20 @@ var cupCountStarted = false;
     _origRenderUI();
     updateCupScheduleAndUI();
            };
-  setInterval(function() {
+    setInterval(function() {
     var tb = document.getElementById('pro-tickets-bar');
     if (!tb) return;
     var pStat = document.getElementById('pro-status-txt');
-        var hasPro = (typeof st !== 'undefined' && st.pro) || (pStat && pStat.innerHTML.indexOf('АКТИВНА') !== -1);
-    var btns = document.querySelectorAll('button');
-    var pBtn = null;
-    for (var i = 0; i < btns.length; i++) {
-      if (btns[i].textContent.indexOf('TELEGRAM STARS') !== -1 || btns[i].textContent.indexOf('АБОНЕМЕНТ УЖЕ АКТИВЕН') !== -1) {
-        pBtn = btns[i];
-        break;
-      }
-    }
+    var hasPro = (typeof st !== 'undefined' && st.pro) || (pStat && pStat.innerHTML.indexOf('АКТИВНА') !== -1);
     if (hasPro) {
       var rt = (typeof st !== 'undefined' && Number(st.tickets) > 0) ? Number(st.tickets) : 2;
       tb.textContent = 'АБОНЕМЕНТ АКТИВЕН · ОСТАЛОСЬ БИЛЕТОВ: ' + rt + ' из 3';
-      if (pBtn) {
-        pBtn.disabled = true;
-        pBtn.style.opacity = '0.55';
-        pBtn.style.pointerEvents = 'none';
-        pBtn.textContent = 'АБОНЕМЕНТ УЖЕ АКТИВЕН';
-      }
     } else {
       tb.textContent = 'АБОНЕМЕНТ ВКЛЮЧАЕТ: 3 БИЛЕТА (НЕ СГОРАЮТ)';
-      if (pBtn) {
-        pBtn.disabled = false;
-        pBtn.style.opacity = '1';
-        pBtn.style.pointerEvents = 'auto';
-      }
     }
     tb.style.display = 'block';
+  }, 1500);
+
 
     function editPlayerName() {
       var cur = st.customName || UNAME || '';
