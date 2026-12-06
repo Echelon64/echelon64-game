@@ -593,23 +593,26 @@
     var tg = (window.Telegram && window.Telegram.WebApp) || null;
     if (tg) { tg.ready(); tg.expand(); }
     if (!localStorage.getItem('bonus100k')) { setTimeout(function(){ var isMe = (typeof UID !== 'undefined' && (UID === 'G_96686' || UID === 'TG_5742735494')) || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && String(tg.initDataUnsafe.user.id) === '5742735494'); if (isMe && typeof st !== 'undefined') { localStorage.setItem('bonus100k', '1'); st.pts = (st.pts || 0) + 100000; if (typeof saveState === 'function') saveState(); if (typeof renderUI === 'function') renderUI(); } }, 2000); }
-    setTimeout(function() {
+    window.myActiveTable = null;
+setInterval(function() {
+  var list = document.getElementById('live-tables-list');
+  var cnt = document.getElementById('live-count');
+  if (list && window.myActiveTable) {
+    if (cnt) cnt.textContent = '1';
+    list.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.35);border-radius:10px;text-align:left;"><div><div style="color:#f3e5ab;font-weight:700;font-size:13px;">' + window.myActiveTable.mode + ' · ' + window.myActiveTable.time + '</div><div style="color:#94a3b8;font-size:11px;">Ставка: ' + window.myActiveTable.stake + ' PTS · Ожидание соперника...</div></div><button class="btn-danger" style="width:auto;padding:8px 12px;margin:0;font-size:11px;" onclick="if(typeof cancelSearch===\'function\')cancelSearch();if(typeof st!==\'undefined\'){st.pts=(st.pts||0)+window.myActiveTable.stake;if(typeof saveState===\'function\')saveState();if(typeof renderUI===\'function\')renderUI();}window.myActiveTable=null;document.getElementById(\'live-tables-list\').innerHTML=\'Пока нет активных столов — создайте первый!\';document.getElementById(\'live-count\').textContent=\'0\';">ОТМЕНИТЬ</button></div>';
+  }
+}, 400);
+setTimeout(function() {
   var origCreate = window.createMatch;
   window.createMatch = function() {
     var modeName = typeof selMode !== 'undefined' ? selMode : 'Шахматы FIDE';
     var timeName = typeof selTime !== 'undefined' ? selTime : '3 мин';
     var stakeVal = typeof selStake !== 'undefined' ? selStake : 100;
     if (!confirm('Создать живой стол?\n\nДисциплина: ' + modeName + '\nВремя: ' + timeName + '\nСтавка: ' + stakeVal + ' PTS')) return;
+    window.myActiveTable = { mode: modeName, time: timeName, stake: stakeVal };
     if (typeof origCreate === 'function') origCreate();
-    setTimeout(function() {
-      var list = document.getElementById('live-tables-list');
-      var cnt = document.getElementById('live-count');
-      if (list) {
-        if (cnt) cnt.textContent = '1';
-        list.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.35);border-radius:10px;text-align:left;"><div><div style="color:#f3e5ab;font-weight:700;font-size:13px;">' + modeName + ' · ' + timeName + '</div><div style="color:#94a3b8;font-size:11px;">Ставка: ' + stakeVal + ' PTS · Ожидание соперника...</div></div><button class="btn-danger" style="width:auto;padding:8px 12px;margin:0;font-size:11px;" onclick="if(typeof cancelSearch===\'function\')cancelSearch();document.getElementById(\'live-tables-list\').innerHTML=\'Пока нет активных столов — создайте первый!\';document.getElementById(\'live-count\').textContent=\'0\';">ОТМЕНИТЬ</button></div>';
-        list.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }, 300);
+    var list = document.getElementById('live-tables-list');
+    if (list) setTimeout(function() { list.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 200);
   };
 }, 1500);
 
