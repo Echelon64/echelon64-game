@@ -1411,7 +1411,8 @@ else if (itemCode.indexOf('pts_') === 0) {
       update: function(patch) {
         if (!mState) return;
         for (var k in patch) mState[k] = patch[k];
-        renderArena();
+        if (window.renderArena) window.renderArena();
+
         if (mState.winner) {
           clearInterval(clockTimer);
           clearTimeout(aiMoveTimer);
@@ -1430,7 +1431,7 @@ else if (itemCode.indexOf('pts_') === 0) {
             if (!mState) return;
             var parts = path.split('/');
             if (parts.length === 2 && mState[parts[0]]) mState[parts[0]][parts[1]] = val;
-            renderArena();
+            if (window.renderArena) window.renderArena();
           }
         };
       }
@@ -1440,7 +1441,7 @@ else if (itemCode.indexOf('pts_') === 0) {
 
     var an = document.getElementById('arena-modal');
     if (an) { an.classList.remove('hide'); an.style.display = 'flex'; }
-    renderArena();
+    if (window.renderArena) window.renderArena();
     clearInterval(clockTimer);
     clockTimer = setInterval(function() {
       if (!mState || mState.winner) return;
@@ -1450,7 +1451,7 @@ else if (itemCode.indexOf('pts_') === 0) {
         matchRef.update({ winner: side === 'w' ? 'b' : 'w' });
       } else {
         mState[side].sec = nextSec;
-        renderArena();
+        if (window.renderArena) window.renderArena();
       }
     }, 1000);
   }
