@@ -1607,19 +1607,12 @@ function applySimMove(b, side, item, n, isChess) {
         ? all[Math.floor(Math.random() * all.length)]
         : (trainingAiLevel === 2 ? all[Math.floor(Math.random() * Math.min(3, all.length))] : all[0]);
     }
-      var didCap = (typeof pick.capR === 'number') || Boolean(b[pick.r][pick.c]);
+        var didCap = (typeof pick.m.capR === 'number') || Boolean(b[pick.m.r][pick.m.c]);
   var nextBoard = applySimMove(b, 'b', pick, n, isChess);
-  if (isChess && pick.castle) {
-    if (pick.c === 6) { nextBoard[0][5] = nextBoard[0][7]; nextBoard[0][7] = ''; }
-    if (pick.c === 2) { nextBoard[0][3] = nextBoard[0][0]; nextBoard[0][0] = ''; }
-  }
-  var wCnt = 0, wKing = false;
+  var wCnt = 0;
   for (var rr = 0; rr < n; rr++) {
     for (var cc = 0; cc < n; cc++) {
-      if (nextBoard[rr][cc] && nextBoard[rr][cc].charAt(0) === 'w') {
-        wCnt++;
-        if (nextBoard[rr][cc] === 'wK') wKing = true;
-      }
+      if (nextBoard[rr][cc] && nextBoard[rr][cc].charAt(0) === 'w') wCnt++;
     }
   }
   var winSide = '';
@@ -1629,7 +1622,7 @@ function applySimMove(b, side, item, n, isChess) {
   } else if (wCnt === 0) {
     winSide = 'b';
   }
-  var nextEp = (isChess && pick.epTarget) ? pick.epTarget : null;
+  var nextEp = (isChess && pick.m.epTarget) ? pick.m.epTarget : null;
   playClubSound(winSide ? 'win' : (didCap ? 'capture' : 'move'));
   matchRef.update({ board: nextBoard, turn: 'w', winner: winSide, ep: nextEp });
 
