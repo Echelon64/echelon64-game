@@ -1435,8 +1435,9 @@ else if (itemCode.indexOf('pts_') === 0) {
         };
       }
     };
-    window._origResign = window._origResign || resignMatch;
-    resignMatch = function() { if (isTrainingMode) { closeTrainingArena(); return; } window._origResign(); };
+      window._origResign = window._origResign || window.resignMatch;
+  window.resignMatch = function() { if (isTrainingMode) { closeTrainingArena(); return; } if (window._origResign) window._origResign(); };
+
     var an = document.getElementById('arena-modal');
     if (an) { an.classList.remove('hide'); an.style.display = 'flex'; }
     renderArena();
