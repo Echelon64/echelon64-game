@@ -1079,7 +1079,11 @@ setInterval(window.renderLeaderboard, 1500);
       return s;
     }
 
-
+}</script><script>
+var st = window.st || JSON.parse(localStorage.getItem('e64_v4_' + (window.UID || 'G_96686')) || '{"pts":101850,"elo":1200,"wins":0,"games":0,"pro":true,"owned":["obsidian"],"eq":"obsidian"}');
+var UID = window.UID || 'G_96686';
+var UNAME = window.UNAME || 'Игрок';
+var SKINS = window.SKINS || [{id:'obsidian',name:'Чёрный Обсидиан',tier:'box'}];
     window.renderUI = function() {
 
       document.getElementById('bal-num').textContent = st.pts;
@@ -1144,7 +1148,7 @@ var disc = Math.min(30, Math.max(0, Number(st.proDisc || 0)));
 
     }
   }
-</script><script>
+
     function selectMode(b) {
       var l = document.querySelectorAll('#modes-grid .pill-btn');
       for (var i = 0; i < l.length; i++) l[i].classList.remove('active');
