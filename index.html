@@ -583,11 +583,9 @@
 
 <script>
 window.onerror = function(msg, url, line) {
-  setTimeout(function() {
-    var b = document.querySelector('button');
-    if (b) b.textContent = 'ОШИБКА СТР ' + line + ': ' + msg;
-  }, 500);
+  alert('ОШИБКА СТР ' + line + ': ' + msg);
 };
+
 </script>
 
   <script>
