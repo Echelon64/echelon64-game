@@ -1868,7 +1868,7 @@ function tapCell(r, c) {
       matchRef.update({ board: b, turn: opp, winner: winSide, ep: nextEp });
       return;
     
-  
+    }
 
 
     if (!mState.isChess && forcedChainCell && (forcedChainCell.r !== r || forcedChainCell.c !== c)) {
@@ -2406,7 +2406,7 @@ var cupCountStarted = false;
     }
     renderLeaderboard();
   }
-  function renderLeaderboard() {
+  window.renderLeaderboard = function() {
     var box = document.getElementById('leaderboard-list');
     var myVal = document.getElementById('my-rank-val');
     if (!box) return;
