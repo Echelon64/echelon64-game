@@ -2289,6 +2289,8 @@ var cupCountStarted = false;
   };
   setTimeout(syncViaServer, 1200);
   setInterval(syncViaServer, 4000);
+      setInterval(function() { if (typeof renderUI === 'function') renderUI(); }, 2500);
+
 
     renderUI(); startCloud();
           var lbMode = 'pts';
