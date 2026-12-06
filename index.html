@@ -261,14 +261,16 @@
         <div class="summary-row"><span>Награда победителю:</span><span class="mono" style="color:#f3e5ab;" id="sum-win">200 PTS</span></div>
       </div>
       <button class="btn-gold" onclick="createMatch()">СОЗДАТЬ ЖИВОЙ СТОЛ</button>
-                     <div style="margin-top:8px;background:#0b101b;border:1px solid #1e293b;border-radius:10px;padding:8px;">
+                             <div style="margin-top:8px;background:#0b101b;border:1px solid #1e293b;border-radius:10px;padding:8px;">
           <div style="font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:0.6px;margin-bottom:6px;text-align:center;">ТРЕНИРОВОЧНЫЙ МАТЧ С ИИ (БЕЗ РЕЙТИНГА)</div>
-          <div class="grid-3" style="gap:6px;">
-            <button class="btn-outline" style="padding:8px 4px;font-size:10px;margin:0;" onclick="startTrainingMatch(1)">УРОВЕНЬ I</button>
-            <button class="btn-outline" style="padding:8px 4px;font-size:10px;margin:0;" onclick="startTrainingMatch(2)">УРОВЕНЬ II</button>
-            <button class="btn-outline" style="padding:8px 4px;font-size:10px;margin:0;" onclick="startTrainingMatch(3)">УРОВЕНЬ III</button>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+            <button class="btn-outline" style="padding:8px 2px;font-size:9.5px;margin:0;" onclick="startTrainingMatch(1)">УРОВЕНЬ I</button>
+            <button class="btn-outline" style="padding:8px 2px;font-size:9.5px;margin:0;" onclick="startTrainingMatch(2)">УРОВЕНЬ II</button>
+            <button class="btn-outline" style="padding:8px 2px;font-size:9.5px;margin:0;" onclick="startTrainingMatch(3)">УРОВЕНЬ III</button>
+            <button class="btn-gold" style="padding:8px 2px;font-size:9.5px;margin:0;border-radius:8px;" onclick="startTrainingMatch(4)">УРОВЕНЬ IV</button>
           </div>
         </div>
+
 
 
       <button class="btn-outline" onclick="inviteFriend()">ПРИГЛАСИТЬ ДРУГА НА ДУЭЛЬ</button>
@@ -1418,6 +1420,68 @@ else if (itemCode.indexOf('pts_') === 0) {
     if (an) { an.classList.remove('hide'); an.style.display = 'flex'; }
     renderArena();
     clearInterval(clockTimer);
+  var isTrainingMode = false;
+  var aiMoveTimer = null;
+  var trainingAiLevel = 2;
+
+  function startTrainingMatch(lvl) {
+    isTrainingMode = true;
+    trainingAiLevel = lvl || 2;
+    var lvlNames = { 1: 'УРОВЕНЬ I · БАЗОВЫЙ', 2: 'УРОВЕНЬ II · КЛУБНЫЙ', 3: 'УРОВЕНЬ III · МАСТЕР', 4: 'УРОВЕНЬ IV · АБСОЛЮТ' };
+    var lvlElo = { 1: 1100, 2: 1500, 3: 1950, 4: 2850 };
+    matchId = 'training_local';
+    mySide = 'w';
+    selCell = null;
+    legalMoves = [];
+    tabBlurCount = 0;
+    var mySkin = st.eq || 'obsidian';
+    var initB = initBoardData(selMode);
+    var sec = (String(selMode).toLowerCase().indexOf('bullet') !== -1 || String(selMode).toLowerCase().indexOf('пуля') !== -1) ? 60 : parseSec(selTime || '3 мин');
+    mState = {
+      mode: selMode,
+      stake: 0,
+      size: initB.size,
+      isChess: initB.isChess,
+      board: initB.board,
+      turn: 'w',
+      winner: '',
+      w: { uid: UID, name: UNAME, elo: st.elo || 1200, skin: mySkin, sec: sec },
+      b: { uid: 'ECHELON_AI', name: 'ECHELON AI · ' + (lvlNames[trainingAiLevel] || 'КЛУБНЫЙ'), elo: lvlElo[trainingAiLevel] || 1500, skin: 'obsidian', sec: sec }
+    };
+    matchRef = {
+      update: function(patch) {
+        if (!mState) return;
+        for (var k in patch) mState[k] = patch[k];
+        renderArena();
+        if (mState.winner) {
+          clearInterval(clockTimer);
+          clearTimeout(aiMoveTimer);
+          notify(mState.winner === 'w' ? 'Тренировочная партия завершена: победа.' : 'Тренировочная партия завершена: поражение.');
+          setTimeout(closeTrainingArena, 1800);
+          return;
+        }
+        if (mState.turn === 'b') {
+          clearTimeout(aiMoveTimer);
+          aiMoveTimer = setTimeout(makeTrainingAiMove, trainingAiLevel >= 3 ? 420 : 600);
+        }
+      },
+      child: function(path) {
+        return {
+          set: function(val) {
+            if (!mState) return;
+            var parts = path.split('/');
+            if (parts.length === 2 && mState[parts[0]]) mState[parts[0]][parts[1]] = val;
+            renderArena();
+          }
+        };
+      }
+    };
+    window._origResign = window._origResign || resignMatch;
+    resignMatch = function() { if (isTrainingMode) { closeTrainingArena(); return; } window._origResign(); };
+    var an = document.getElementById('arena-modal');
+    if (an) { an.classList.remove('hide'); an.style.display = 'flex'; }
+    renderArena();
+    clearInterval(clockTimer);
     clockTimer = setInterval(function() {
       if (!mState || mState.winner) return;
       var side = mState.turn;
@@ -1442,65 +1506,163 @@ else if (itemCode.indexOf('pts_') === 0) {
     if (an) { an.classList.add('hide'); an.style.display = 'none'; }
   }
 
-  function makeTrainingAiMove() {
-    if (!isTrainingMode || !mState || mState.winner || mState.turn !== 'b') return;
-    var prevSide = mySide;
-    mySide = 'b';
-    var n = mState.size, b = mState.board, all = [];
-    var pVal = { P: 10, N: 30, B: 32, R: 50, Q: 90, K: 900 };
+  function cloneGrid(b) {
+    var out = new Array(b.length);
+    for (var i = 0; i < b.length; i++) out[i] = b[i].slice();
+    return out;
+  }
+
+  function evalPosition(b, n, isChess) {
+    var pVal = { P: 100, N: 320, B: 335, R: 510, Q: 920, K: 20000 };
+    var score = 0;
     for (var r = 0; r < n; r++) {
       for (var c = 0; c < n; c++) {
-        if (b[r][c] && b[r][c].charAt(0) === 'b') {
+        var p = b[r][c];
+        if (!p) continue;
+        var isB = (p.charAt(0) === 'b');
+        var v = 0;
+        if (isChess) {
+          var k = p.charAt(1);
+          v = pVal[k] || 0;
+          if (k === 'P') v += isB ? r * 14 : (n - 1 - r) * 14;
+          if (r >= 2 && r <= n - 3 && c >= 2 && c <= n - 3) v += 18;
+        } else {
+          v = (p.length > 1) ? 340 : 100;
+          if (p.length === 1) v += isB ? r * 9 : (n - 1 - r) * 9;
+          if (c >= 2 && c <= n - 3) v += 10;
+        }
+        score += isB ? v : -v;
+      }
+    }
+    return score;
+  }
+
+  function getSideAllMoves(b, side, n, isChess) {
+    var savedB = mState.board, savedSide = mySide;
+    mState.board = b; mySide = side;
+    var list = [];
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        if (b[r][c] && b[r][c].charAt(0) === side) {
           var ms = getMovesFor(r, c) || [];
-          for (var i = 0; i < ms.length; i++) {
-            var mv = ms[i], sc = Math.random() * 4;
-            var target = b[mv.r][mv.c];
-            if (target && target.charAt(0) === 'w') {
-              sc += mState.isChess ? (pVal[target.charAt(1)] || 15) : 40;
-            }
-            if (typeof mv.capR === 'number') sc += 45;
-            if (mv.r >= 2 && mv.r <= n - 3 && mv.c >= 2 && mv.c <= n - 3) sc += 3;
-            all.push({ fr: r, fc: c, m: mv, score: sc });
-          }
+          for (var i = 0; i < ms.length; i++) list.push({ fr: r, fc: c, m: ms[i] });
         }
       }
     }
-    mySide = prevSide;
-    if (!all.length) { matchRef.update({ winner: 'w' }); return; }
-    all.sort(function(a, b) { return b.score - a.score; });
-    var pick = trainingAiLevel === 1
-      ? all[Math.floor(Math.random() * all.length)]
-      : (trainingAiLevel === 2 ? all[Math.floor(Math.random() * Math.min(3, all.length))] : all[0]);
-        var curR = pick.fr, curC = pick.fc, curM = pick.m;
-    var piece = b[curR][curC];
+    mState.board = savedB; mySide = savedSide;
+    return list;
+  }
+
+  function applySimMove(b, side, item, n, isChess) {
+    var nb = cloneGrid(b);
+    var curR = item.fr, curC = item.fc, curM = item.m;
+    var piece = nb[curR][curC];
     while (curM) {
-      b[curR][curC] = '';
-      var didAiCap = (typeof curM.capR === 'number');
-      if (didAiCap) b[curM.capR][curM.capC] = '';
-      if (!mState.isChess && piece === 'b' && curM.r === n - 1) piece = 'bK';
-      if (mState.isChess && piece === 'bP' && curM.r === n - 1) piece = 'bQ';
-      b[curM.r][curM.c] = piece;
-      curR = curM.r;
-      curC = curM.c;
-      curM = null;
-      if (!mState.isChess && didAiCap) {
-        var chain = getPieceMovesRaw(curR, curC, 'b').filter(function(m) { return typeof m.capR === 'number'; });
+      nb[curR][curC] = '';
+      var didCap = (typeof curM.capR === 'number');
+      if (didCap) nb[curM.capR][curM.capC] = '';
+      if (!isChess && ((side === 'b' && curM.r === n - 1) || (side === 'w' && curM.r === 0))) piece = side + 'K';
+      if (isChess && piece === side + 'P' && ((side === 'b' && curM.r === n - 1) || (side === 'w' && curM.r === 0))) piece = side + 'Q';
+      nb[curM.r][curM.c] = piece;
+      curR = curM.r; curC = curM.c; curM = null;
+      if (!isChess && didCap) {
+        var savedB = mState.board;
+        mState.board = nb;
+        var chain = getPieceMovesRaw(curR, curC, side).filter(function(m) { return typeof m.capR === 'number'; });
+        mState.board = savedB;
         if (chain.length > 0) curM = chain[0];
       }
     }
+    return nb;
+  }
+
+  function minimaxSearch(b, depth, alpha, beta, maximizing, n, isChess) {
+    var side = maximizing ? 'b' : 'w';
+    var moves = getSideAllMoves(b, side, n, isChess);
+    if (depth === 0 || !moves.length) {
+      if (!moves.length) return maximizing ? (-50000 - depth * 100) : (50000 + depth * 100);
+      return evalPosition(b, n, isChess);
+    }
+    moves.sort(function(x, y) {
+      var cx = (typeof x.m.capR === 'number' || b[x.m.r][x.m.c]) ? 1 : 0;
+      var cy = (typeof y.m.capR === 'number' || b[y.m.r][y.m.c]) ? 1 : 0;
+      return cy - cx;
+    });
+    if (maximizing) {
+      var maxEval = -999999;
+      for (var i = 0; i < moves.length; i++) {
+        var nb = applySimMove(b, 'b', moves[i], n, isChess);
+        var ev = minimaxSearch(nb, depth - 1, alpha, beta, false, n, isChess);
+        if (ev > maxEval) maxEval = ev;
+        if (ev > alpha) alpha = ev;
+        if (beta <= alpha) break;
+      }
+      return maxEval;
+    } else {
+      var minEval = 999999;
+      for (var j = 0; j < moves.length; j++) {
+        var nb2 = applySimMove(b, 'w', moves[j], n, isChess);
+        var ev2 = minimaxSearch(nb2, depth - 1, alpha, beta, true, n, isChess);
+        if (ev2 < minEval) minEval = ev2;
+        if (ev2 < beta) beta = ev2;
+        if (beta <= alpha) break;
+      }
+      return minEval;
+    }
+  }
+
+  function makeTrainingAiMove() {
+    if (!isTrainingMode || !mState || mState.winner || mState.turn !== 'b') return;
+    var n = mState.size, b = mState.board, isChess = mState.isChess;
+    var all = getSideAllMoves(b, 'b', n, isChess);
+    if (!all.length) { matchRef.update({ winner: 'w' }); return; }
+    var pick = all[0];
+    if (trainingAiLevel === 4) {
+      var bestVal = -999999, bestList = [];
+      var searchDepth = (n === 10) ? 3 : 4;
+      all.sort(function(x, y) {
+        var cx = (typeof x.m.capR === 'number' || b[x.m.r][x.m.c]) ? 1 : 0;
+        var cy = (typeof y.m.capR === 'number' || b[y.m.r][y.m.c]) ? 1 : 0;
+        return cy - cx;
+      });
+      for (var i = 0; i < all.length; i++) {
+        var simB = applySimMove(b, 'b', all[i], n, isChess);
+        var val = minimaxSearch(simB, searchDepth - 1, -999999, 999999, false, n, isChess);
+        if (val > bestVal) { bestVal = val; bestList = [all[i]]; }
+        else if (val === bestVal) { bestList.push(all[i]); }
+      }
+      pick = bestList[Math.floor(Math.random() * bestList.length)];
+    } else {
+      var pVal = { P: 10, N: 30, B: 32, R: 50, Q: 90, K: 900 };
+      for (var j = 0; j < all.length; j++) {
+        var mv = all[j].m, sc = Math.random() * 4;
+        var target = b[mv.r][mv.c];
+        if (target && target.charAt(0) === 'w') sc += isChess ? (pVal[target.charAt(1)] || 15) : 40;
+        if (typeof mv.capR === 'number') sc += 45;
+        if (mv.r >= 2 && mv.r <= n - 3 && mv.c >= 2 && mv.c <= n - 3) sc += 3;
+        all[j].score = sc;
+      }
+      all.sort(function(a, c) { return c.score - a.score; });
+      pick = trainingAiLevel === 1
+        ? all[Math.floor(Math.random() * all.length)]
+        : (trainingAiLevel === 2 ? all[Math.floor(Math.random() * Math.min(3, all.length))] : all[0]);
+    }
+    var didAnyCap = (typeof pick.m.capR === 'number') || Boolean(b[pick.m.r][pick.m.c]);
+    var nextBoard = applySimMove(b, 'b', pick, n, isChess);
     var wCnt = 0, wKing = false;
     for (var rr = 0; rr < n; rr++) {
       for (var cc = 0; cc < n; cc++) {
-        if (b[rr][cc] && b[rr][cc].charAt(0) === 'w') {
+        if (nextBoard[rr][cc] && nextBoard[rr][cc].charAt(0) === 'w') {
           wCnt++;
-          if (b[rr][cc] === 'wK') wKing = true;
+          if (nextBoard[rr][cc] === 'wK') wKing = true;
         }
       }
     }
-    var winSide = (mState.isChess && !wKing) || (!mState.isChess && wCnt === 0) ? 'b' : '';
-    playClubSound(winSide ? 'win' : (typeof pick.m.capR === 'number' ? 'capture' : 'move'));
-    matchRef.update({ board: b, turn: 'w', winner: winSide });
+    var winSide = (isChess && !wKing) || (!isChess && wCnt === 0) ? 'b' : '';
+    playClubSound(winSide ? 'win' : (didAnyCap ? 'capture' : 'move'));
+    matchRef.update({ board: nextBoard, turn: 'w', winner: winSide });
   }
+
 
 
 
