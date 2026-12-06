@@ -379,9 +379,9 @@
             </div>
           </div>
 
-          <div id="pro-tickets-bar" class="hide" style="margin-bottom:10px;padding:8px 10px;border-radius:8px;background:#080b12;border:1px solid rgba(243,229,171,0.3);font-size:11px;font-weight:800;color:#f3e5ab;text-align:center;">
-            АБОНЕМЕНТ АКТИВЕН · ОСТАЛОСЬ БИЛЕТОВ: <span id="pro-tickets-cnt">3</span>
-          </div>
+<div id="pro-tickets-bar" style="margin-bottom:10px;padding:9px 10px;border-radius:8px;background:#080b12;border:1px solid rgba(243,229,171,0.45);font-size:11px;font-weight:900;color:#f3e5ab;text-align:center;">
+            АБОНЕМЕНТ ВКЛЮЧАЕТ: <span id="pro-tickets-cnt" style="color:#fff;">3 БИЛЕТА</span>
+</div>
           <button class="btn-gold" id="pro-buy-btn" onclick="buyProSub()" style="box-shadow:0 4px 20px rgba(212,175,55,0.35);">ОФОРМИТЬ ЗА 450 ★ TELEGRAM STARS</button>
         </div>
 
@@ -2240,7 +2240,9 @@ var cupCountStarted = false;
         tb.className = '';
         tb.style.cssText = 'display:block;margin-bottom:10px;padding:9px 10px;border-radius:8px;background:#080b12;border:1px solid rgba(243,229,171,0.5);font-size:11px;font-weight:900;color:#f3e5ab;text-align:center;';
       } else {
-        tb.style.display = 'none';
+                tb.textContent = 'АБОНЕМЕНТ ВКЛЮЧАЕТ: 3 БИЛЕТА (НЕ СГОРАЮТ)';
+        tb.style.display = 'block';
+
       }
     }
 
