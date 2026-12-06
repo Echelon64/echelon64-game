@@ -600,6 +600,8 @@
       window.myActiveTable = null;
   window.cancelMyTable = function(k, stake) {
     var key = k || (window.myActiveTable && window.myActiveTable.key);
+    if (key) window._ignoreTableKey = key;
+
     var refAmt = Number(stake || (window.myActiveTable && window.myActiveTable.stake) || 100);
     if (key) {
       fetch(DB_URL + '/pvp_open_tables/' + key + '.json', { method: 'DELETE' });
@@ -634,7 +636,8 @@
       var k = keys[i];
       var t = val[k];
       if (!t) continue;
-      var isMine = (typeof UID !== 'undefined' && t.uid === UID);
+      var isMine = (typeof UID !== 'undefined' && t.uid === UID && k !== window._ignoreTableKey);
+
       if (isMine && t.matchid && typeof openArena === 'function' && (typeof matchId === 'undefined' || !matchId)) {
         fetch(DB_URL + '/pvp_open_tables/' + k + '.json', { method: 'DELETE' });
         window.myActiveTable = null;
@@ -658,7 +661,7 @@
   function runCreateLiveTable() {
     var stakeVal = Number(typeof selStake !== 'undefined' ? selStake : 100);
     var listEl = document.getElementById('live-tables-list');
-    if (window.myActiveTable || (listEl && listEl.innerHTML.indexOf('(Вы)') !== -1)) {
+    if (window.myActiveTable) {
       alert('У вас уже открыт стол! Сначала отмените его или дождитесь соперника.');
       return;
     }
