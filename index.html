@@ -369,7 +369,8 @@
             <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(8,12,20,0.65);border:1px solid rgba(255,255,255,0.07);border-left:2px solid #a855f7;border-radius:7px;padding:8px 10px;">
               <div>
                 <div style="font-size:12px;font-weight:800;color:#f8fafc;">Защита от серии поражений</div>
-                <div style="font-size:10.5px;color:#94a3b8;">+10% скидка за каждый турнир без призов</div>
+                                <div style="font-size:10.5px;color:#94a3b8;">+10% скидка на следующий абонемент за турнир без призов</div>
+
               </div>
               <span class="mono" style="font-size:11px;font-weight:900;color:#c084fc;background:rgba(168,85,247,0.15);padding:3px 7px;border-radius:5px;white-space:nowrap;">ДО -30%</span>
             </div>
@@ -1276,7 +1277,7 @@ else if (itemCode.indexOf('pts_') === 0) {
       }
     }, 1000);
   }
-  var _audioCtx = null;
+    var _audioCtx = null;
   function playClubSound(type) {
     try {
       var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1284,35 +1285,58 @@ else if (itemCode.indexOf('pts_') === 0) {
       if (!_audioCtx) _audioCtx = new Ctx();
       if (_audioCtx.state === 'suspended') _audioCtx.resume();
       var now = _audioCtx.currentTime;
-      var osc = _audioCtx.createOscillator();
-      var gain = _audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(_audioCtx.destination);
       if (type === 'move') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(240, now);
-        osc.frequency.exponentialRampToValueAtTime(95, now + 0.055);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-        osc.start(now); osc.stop(now + 0.065);
+        var o1 = _audioCtx.createOscillator(), g1 = _audioCtx.createGain();
+        o1.type = 'triangle';
+        o1.frequency.setValueAtTime(520, now);
+        o1.frequency.exponentialRampToValueAtTime(140, now + 0.065);
+        g1.gain.setValueAtTime(0.65, now);
+        g1.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        o1.connect(g1); g1.connect(_audioCtx.destination);
+        o1.start(now); o1.stop(now + 0.075);
+
+        var o2 = _audioCtx.createOscillator(), g2 = _audioCtx.createGain();
+        o2.type = 'sine';
+        o2.frequency.setValueAtTime(190, now);
+        o2.frequency.exponentialRampToValueAtTime(75, now + 0.08);
+        g2.gain.setValueAtTime(0.75, now);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+        o2.connect(g2); g2.connect(_audioCtx.destination);
+        o2.start(now); o2.stop(now + 0.09);
       } else if (type === 'capture') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(190, now);
-        osc.frequency.exponentialRampToValueAtTime(65, now + 0.11);
-        gain.gain.setValueAtTime(0.24, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-        osc.start(now); osc.stop(now + 0.125);
+        var c1 = _audioCtx.createOscillator(), cg1 = _audioCtx.createGain();
+        c1.type = 'triangle';
+        c1.frequency.setValueAtTime(740, now);
+        c1.frequency.exponentialRampToValueAtTime(160, now + 0.09);
+        cg1.gain.setValueAtTime(0.8, now);
+        cg1.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+        c1.connect(cg1); cg1.connect(_audioCtx.destination);
+        c1.start(now); c1.stop(now + 0.1);
+
+        var c2 = _audioCtx.createOscillator(), cg2 = _audioCtx.createGain();
+        c2.type = 'square';
+        c2.frequency.setValueAtTime(260, now + 0.025);
+        c2.frequency.exponentialRampToValueAtTime(85, now + 0.13);
+        cg2.gain.setValueAtTime(0.45, now + 0.025);
+        cg2.gain.exponentialRampToValueAtTime(0.001, now + 0.135);
+        c2.connect(cg2); cg2.connect(_audioCtx.destination);
+        c2.start(now + 0.025); c2.stop(now + 0.14);
       } else if (type === 'win') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.setValueAtTime(659.25, now + 0.09);
-        osc.frequency.setValueAtTime(783.99, now + 0.18);
-        gain.gain.setValueAtTime(0.16, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-        osc.start(now); osc.stop(now + 0.37);
+        var notes = [523.25, 659.25, 783.99, 1046.5];
+        for (var i = 0; i < notes.length; i++) {
+          var wo = _audioCtx.createOscillator(), wg = _audioCtx.createGain();
+          wo.type = 'triangle';
+          wo.frequency.setValueAtTime(notes[i], now + i * 0.08);
+          wg.gain.setValueAtTime(0.45, now + i * 0.08);
+          wg.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+          wo.connect(wg); wg.connect(_audioCtx.destination);
+          wo.start(now + i * 0.08); wo.stop(now + i * 0.08 + 0.3);
+        }
       }
     } catch (e) {}
   }
+
+
 
     var isTrainingMode = false;
   var aiMoveTimer = null;
