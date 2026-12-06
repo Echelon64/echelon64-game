@@ -620,42 +620,51 @@
       tg.openTelegramLink(base + 'share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text));
     }
   };
-  setTimeout(function() {
-    window.createMatch = function() {
-      var stakeVal = Number(typeof selStake !== 'undefined' ? selStake : 100);
-      if (typeof st === 'undefined' || (Number(st.pts) || 0) < stakeVal) {
-        alert('Недостаточно PTS для этой ставки!');
-        return;
-      }
-      if (window.myActiveTable) {
-        alert('У вас уже открыт стол! Сначала отмените его или дождитесь соперника.');
-        return;
-      }
-      st.pts = (Number(st.pts) || 0) - stakeVal;
-      if (typeof saveState === 'function') saveState();
-      if (typeof renderUI === 'function') renderUI();
-      var payload = {
-        uid: typeof UID !== 'undefined' ? UID : 'anon',
-        name: (st && (st.customName || UNAME)) ? (st.customName || UNAME) : 'Игрок',
-        elo: (st && st.elo) || 1200,
-        pro: !!(st && st.pro),
-        mode: typeof selMode !== 'undefined' ? selMode : 'Шахматы FIDE',
-        time: typeof selTime !== 'undefined' ? selTime : '3 мин',
-        stake: stakeVal,
-        matchid: ''
-      };
-      fetch(DB_URL + '/pvp_open_tables.json', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }).then(function(r) { return r.json(); }).then(function(res) {
-        if (res && res.name) {
-          window.myActiveTable = { key: res.name, stake: stakeVal };
-          if (typeof tableKey !== 'undefined') tableKey = res.name;
-        }
-      });
+    function runCreateLiveTable() {
+    var stakeVal = Number(typeof selStake !== 'undefined' ? selStake : 100);
+    var listEl = document.getElementById('live-tables-list');
+    if (window.myActiveTable || (listEl && listEl.innerHTML.indexOf('(Вы)') !== -1)) {
+      alert('У вас уже открыт стол! Сначала отмените его или дождитесь соперника.');
+      return;
+    }
+    if (typeof st === 'undefined' || (Number(st.pts) || 0) < stakeVal) {
+      alert('Недостаточно PTS для этой ставки!');
+      return;
+    }
+    st.pts = (Number(st.pts) || 0) - stakeVal;
+    if (typeof saveState === 'function') saveState();
+    if (typeof renderUI === 'function') renderUI();
+    var payload = {
+      uid: typeof UID !== 'undefined' ? UID : 'anon',
+      name: (st && (st.customName || UNAME)) ? (st.customName || UNAME) : 'Игрок',
+      elo: (st && st.elo) || 1200,
+      pro: !!(st && st.pro),
+      mode: typeof selMode !== 'undefined' ? selMode : 'Шахматы FIDE',
+      time: typeof selTime !== 'undefined' ? selTime : '3 мин',
+      stake: stakeVal,
+      matchid: ''
     };
-  }, 800);
+    fetch(DB_URL + '/pvp_open_tables.json', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function(r) { return r.json(); }).then(function(res) {
+      if (res && res.name) {
+        window.myActiveTable = { key: res.name, stake: stakeVal };
+        if (typeof tableKey !== 'undefined') tableKey = res.name;
+      }
+    });
+  }
+  setInterval(function() {
+    window.createMatch = runCreateLiveTable;
+    var btns = document.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].textContent && btns[i].textContent.indexOf('СОЗДАТЬ ЖИВОЙ СТОЛ') !== -1) {
+        btns[i].onclick = runCreateLiveTable;
+      }
+    }
+  }, 1000);
+
   var _deepLinkHandled = false;
   setInterval(function() {
     fetch(DB_URL + '/pvp_open_tables.json').then(function(r) { return r.json(); }).then(function(val) {
