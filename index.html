@@ -665,7 +665,7 @@
     }
   }, 1000);
 
-  var _deepLinkHandled = false;
+    var _deepLinkHandled = false;
   setInterval(function() {
     fetch(DB_URL + '/pvp_open_tables.json').then(function(r) { return r.json(); }).then(function(val) {
       val = val || {};
@@ -679,7 +679,7 @@
         var t = val[k];
         if (!t) continue;
         var isMine = (typeof UID !== 'undefined' && t.uid === UID);
-        if (isMine && t.matchid && typeof openArena === 'function' && (!typeof matchId !== 'undefined' || !matchId)) {
+        if (isMine && t.matchid && typeof openArena === 'function' && (typeof matchId === 'undefined' || !matchId)) {
           fetch(DB_URL + '/pvp_open_tables/' + k + '.json', { method: 'DELETE' });
           window.myActiveTable = null;
           openArena(t.matchid, 'w');
@@ -699,7 +699,7 @@
       if (cnt) cnt.textContent = String(openCount);
       if (list) list.innerHTML = openCount > 0 ? html : 'Пока нет активных столов — создайте первый!';
     }).catch(function() {});
-  }, 1500);
+  }, 600);
 
 
 
