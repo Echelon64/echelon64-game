@@ -2234,7 +2234,10 @@ var cupCountStarted = false;
         tb.id = 'pro-tickets-bar';
         pBtn.parentNode.insertBefore(tb, pBtn);
       }
-      if (st.pro) {
+            var pStat = document.getElementById('pro-status-txt');
+      var hasPro = st.pro || (pStat && pStat.textContent.indexOf('АКТИВНА') !== -1);
+      if (hasPro) {
+
         var rt = (Number(st.tickets) > 0) ? Number(st.tickets) : (st.cupJoined ? 2 : 3);
         tb.textContent = 'АБОНЕМЕНТ АКТИВЕН · ОСТАЛОСЬ БИЛЕТОВ: ' + rt + ' из 3';
         tb.className = '';
