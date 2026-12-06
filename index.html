@@ -1277,7 +1277,7 @@ else if (itemCode.indexOf('pts_') === 0) {
       }
     }, 1000);
   }
-    var _audioCtx = null;
+      var _audioCtx = null;
   function playClubSound(type) {
     try {
       var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1285,56 +1285,58 @@ else if (itemCode.indexOf('pts_') === 0) {
       if (!_audioCtx) _audioCtx = new Ctx();
       if (_audioCtx.state === 'suspended') _audioCtx.resume();
       var now = _audioCtx.currentTime;
+      var comp = _audioCtx.createDynamicsCompressor();
+      comp.threshold.setValueAtTime(-18, now);
+      comp.ratio.setValueAtTime(12, now);
+      comp.connect(_audioCtx.destination);
+
+      function woodTap(t, freq, vol, dur) {
+        var len = Math.floor(_audioCtx.sampleRate * dur);
+        var buf = _audioCtx.createBuffer(1, len, _audioCtx.sampleRate);
+        var data = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
+        var noise = _audioCtx.createBufferSource();
+        noise.buffer = buf;
+        var flt = _audioCtx.createBiquadFilter();
+        flt.type = 'bandpass';
+        flt.frequency.setValueAtTime(freq, t);
+        flt.Q.setValueAtTime(2.4, t);
+        var ng = _audioCtx.createGain();
+        ng.gain.setValueAtTime(vol, t);
+        ng.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        noise.connect(flt); flt.connect(ng); ng.connect(comp);
+        noise.start(t);
+
+        var body = _audioCtx.createOscillator(), bg = _audioCtx.createGain();
+        body.type = 'sine';
+        body.frequency.setValueAtTime(175, t);
+        body.frequency.exponentialRampToValueAtTime(52, t + dur);
+        bg.gain.setValueAtTime(vol * 1.1, t);
+        bg.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        body.connect(bg); bg.connect(comp);
+        body.start(t); body.stop(t + dur + 0.01);
+      }
+
       if (type === 'move') {
-        var o1 = _audioCtx.createOscillator(), g1 = _audioCtx.createGain();
-        o1.type = 'triangle';
-        o1.frequency.setValueAtTime(520, now);
-        o1.frequency.exponentialRampToValueAtTime(140, now + 0.065);
-        g1.gain.setValueAtTime(0.65, now);
-        g1.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-        o1.connect(g1); g1.connect(_audioCtx.destination);
-        o1.start(now); o1.stop(now + 0.075);
-
-        var o2 = _audioCtx.createOscillator(), g2 = _audioCtx.createGain();
-        o2.type = 'sine';
-        o2.frequency.setValueAtTime(190, now);
-        o2.frequency.exponentialRampToValueAtTime(75, now + 0.08);
-        g2.gain.setValueAtTime(0.75, now);
-        g2.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
-        o2.connect(g2); g2.connect(_audioCtx.destination);
-        o2.start(now); o2.stop(now + 0.09);
+        woodTap(now, 1050, 1.4, 0.065);
       } else if (type === 'capture') {
-        var c1 = _audioCtx.createOscillator(), cg1 = _audioCtx.createGain();
-        c1.type = 'triangle';
-        c1.frequency.setValueAtTime(740, now);
-        c1.frequency.exponentialRampToValueAtTime(160, now + 0.09);
-        cg1.gain.setValueAtTime(0.8, now);
-        cg1.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
-        c1.connect(cg1); cg1.connect(_audioCtx.destination);
-        c1.start(now); c1.stop(now + 0.1);
-
-        var c2 = _audioCtx.createOscillator(), cg2 = _audioCtx.createGain();
-        c2.type = 'square';
-        c2.frequency.setValueAtTime(260, now + 0.025);
-        c2.frequency.exponentialRampToValueAtTime(85, now + 0.13);
-        cg2.gain.setValueAtTime(0.45, now + 0.025);
-        cg2.gain.exponentialRampToValueAtTime(0.001, now + 0.135);
-        c2.connect(cg2); cg2.connect(_audioCtx.destination);
-        c2.start(now + 0.025); c2.stop(now + 0.14);
+        woodTap(now, 920, 1.6, 0.06);
+        woodTap(now + 0.055, 1280, 1.8, 0.075);
       } else if (type === 'win') {
-        var notes = [523.25, 659.25, 783.99, 1046.5];
-        for (var i = 0; i < notes.length; i++) {
+        var notes = [220.0, 277.18, 329.63];
+        for (var k = 0; k < notes.length; k++) {
           var wo = _audioCtx.createOscillator(), wg = _audioCtx.createGain();
           wo.type = 'triangle';
-          wo.frequency.setValueAtTime(notes[i], now + i * 0.08);
-          wg.gain.setValueAtTime(0.45, now + i * 0.08);
-          wg.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
-          wo.connect(wg); wg.connect(_audioCtx.destination);
-          wo.start(now + i * 0.08); wo.stop(now + i * 0.08 + 0.3);
+          wo.frequency.setValueAtTime(notes[k], now + k * 0.11);
+          wg.gain.setValueAtTime(0.65, now + k * 0.11);
+          wg.gain.exponentialRampToValueAtTime(0.001, now + k * 0.11 + 0.42);
+          wo.connect(wg); wg.connect(comp);
+          wo.start(now + k * 0.11); wo.stop(now + k * 0.11 + 0.45);
         }
       }
     } catch (e) {}
   }
+
 
 
 
