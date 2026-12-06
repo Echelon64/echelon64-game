@@ -1885,7 +1885,8 @@ function tapCell(r, c) {
   }
 
 
-    function renderArena() {
+    window.renderArena = function() {
+
       var opp = (mySide === 'w' ? 'b' : 'w'), N = mState.size;
       document.getElementById('opp-name').textContent = mState[opp].name;
           var myCnt = 0, oppCnt = 0, myMat = 0, oppMat = 0;
