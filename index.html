@@ -2234,9 +2234,11 @@ var cupCountStarted = false;
         tb.id = 'pro-tickets-bar';
         pBtn.parentNode.insertBefore(tb, pBtn);
       }
-            var pStat = document.getElementById('pro-status-txt');
-      var hasPro = st.pro || (pStat && pStat.textContent.indexOf('АКТИВНА') !== -1);
+                  var pStat = document.getElementById('pro-status-txt');
+      var cBtn = document.getElementById('cup-join-btn');
+      var hasPro = st.pro || (pStat && pStat.textContent.indexOf('АКТИВНА') !== -1) || (cBtn && cBtn.textContent.indexOf('В СПИСКЕ') !== -1);
       if (hasPro) {
+
 
         var rt = (Number(st.tickets) > 0) ? Number(st.tickets) : (st.cupJoined ? 2 : 3);
         tb.textContent = 'АБОНЕМЕНТ АКТИВЕН · ОСТАЛОСЬ БИЛЕТОВ: ' + rt + ' из 3';
