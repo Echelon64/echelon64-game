@@ -626,7 +626,14 @@
       tg.openTelegramLink(base + 'share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text));
     }
   };
-      function renderTablesHtml(val) {
+      var _lastTablesJson = '';
+function renderTablesHtml(val) {
+  var curJson = JSON.stringify(val || {});
+  if (curJson === _lastTablesJson) return;
+  _lastTablesJson = curJson;
+  var list = document.getElementById('live-tables-list');
+
+
     var list = document.getElementById('live-tables-list');
     var cnt = document.getElementById('live-count');
     var keys = Object.keys(val || {});
