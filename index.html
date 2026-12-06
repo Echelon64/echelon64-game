@@ -2221,10 +2221,25 @@ var cupCountStarted = false;
   setTimeout(checkAutoTiltDiscount, 4000);
 
 
-    var _origRenderUI = renderUI;
-    renderUI = function() {
-      _origRenderUI();
-      updateCupScheduleAndUI();
+    
+        var _origRenderUI = renderUI;
+  renderUI = function() {
+    _origRenderUI();
+    updateCupScheduleAndUI();
+    var tb = document.getElementById('pro-tickets-bar');
+    if (tb) {
+      if (st.pro) {
+        var rt = (Number(st.tickets) > 0) ? Number(st.tickets) : (st.cupJoined ? 2 : 3);
+        tb.innerHTML = 'АБОНЕМЕНТ АКТИВЕН · ОСТАЛОСЬ БИЛЕТОВ: <span style="color:#fff;">' + rt + ' из 3</span>';
+        tb.style.cssText = 'display:block !important;margin-bottom:10px;padding:9px 10px;border-radius:8px;background:#080b12;border:1px solid rgba(243,229,171,0.5);font-size:11px;font-weight:900;color:#f3e5ab;text-align:center;';
+        tb.classList.remove('hide');
+      } else {
+        tb.classList.add('hide');
+        tb.style.display = 'none';
+      }
+    }
+  };
+
     };
     function editPlayerName() {
       var cur = st.customName || UNAME || '';
