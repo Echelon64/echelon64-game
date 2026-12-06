@@ -1080,7 +1080,8 @@ setInterval(window.renderLeaderboard, 1500);
     }
 
 
-    function renderUI() {
+    window.renderUI = function() {
+
       document.getElementById('bal-num').textContent = st.pts;
       document.getElementById('uid-lbl').textContent = UID;
       document.getElementById('prof-name').textContent = UNAME;
