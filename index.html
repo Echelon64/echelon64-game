@@ -1088,44 +1088,20 @@ var disc = Math.min(30, Math.max(0, Number(st.proDisc || 0)));
     notify('ID аккаунта скопирован: ' + UID);
   }
 
-  function syncCloudAccount() {
-    notify('Синхронизация профиля с облаком...');
-    Promise.all([
-      fetch(DB_URL + '/users_profiles/' + encodeURIComponent(UID) + '.json').then(function(r) { return r.json(); }).catch(function() { return null; }),
-      fetch(DB_URL + '/users_verified/' + encodeURIComponent(UID) + '.json').then(function(r) { return r.json(); }).catch(function() { return null; })
-    ]).then(function(res) {
-      var p = res[0], v = res[1];
-      if (!p && !v) {
-        notify('Облако проверено: профиль актуален.');
-        save();
-        return;
-      }
-      if (p) {
-        if (typeof p.pts === 'number' && p.pts > st.pts) st.pts = p.pts;
-        if (typeof p.elo === 'number') st.elo = p.elo;
-        if (Array.isArray(p.owned)) {
-          for (var i = 0; i < p.owned.length; i++) {
-            if (st.owned.indexOf(p.owned[i]) === -1) st.owned.push(p.owned[i]);
-          }
-        }
-      }
-      if (v) {
-        st.pro = Boolean(v.pro);
-        st.proDisc = Math.min(30, Math.max(0, Number(v.pro_discount || 0)));
-        if (typeof v.tickets === 'number') st.tickets = v.tickets;
-        if (v.skins) {
-          for (var k in v.skins) {
-            if (v.skins[k] && st.owned.indexOf(k) === -1) st.owned.push(k);
-          }
-        }
-      }
+   function syncCloudAccount() {
+    notify('Синхронизация профиля с сервером...');
+    if (typeof syncViaServer === 'function') {
+      syncViaServer(true);
+      setTimeout(function() {
+        updateBonusTimer();
+        notify('Аккаунт и покупки синхронизированы!');
+      }, 600);
+    } else {
       save();
-      updateBonusTimer();
-      notify('Аккаунт и покупки синхронизированы!');
-    }).catch(function() {
-      notify('Ошибка сети при синхронизации.');
-    });
+      notify('Профиль сохранён.');
+    }
   }
+
 
     
         function buyProSub() {
