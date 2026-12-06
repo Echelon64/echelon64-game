@@ -620,7 +620,38 @@
       tg.openTelegramLink(base + 'share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text));
     }
   };
-    function runCreateLiveTable() {
+      function renderTablesHtml(val) {
+    var list = document.getElementById('live-tables-list');
+    var cnt = document.getElementById('live-count');
+    var keys = Object.keys(val || {});
+    var html = '';
+    var openCount = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var t = val[k];
+      if (!t) continue;
+      var isMine = (typeof UID !== 'undefined' && t.uid === UID);
+      if (isMine && t.matchid && typeof openArena === 'function' && (typeof matchId === 'undefined' || !matchId)) {
+        fetch(DB_URL + '/pvp_open_tables/' + k + '.json', { method: 'DELETE' });
+        window.myActiveTable = null;
+        openArena(t.matchid, 'w');
+        continue;
+      }
+      if (t.matchid) continue;
+      openCount++;
+      if (isMine) window.myActiveTable = { key: k, stake: t.stake || 100 };
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:12px;margin-bottom:8px;">' +
+        '<div><div style="color:#f3e5ab;font-weight:700;font-size:13px;">' + (t.name || 'Игрок') + (isMine ? ' (Вы)' : '') + '</div>' +
+        '<div style="color:#94a3b8;font-size:11px;margin-top:2px;">' + (t.mode || 'Шахматы FIDE') + ' · ' + (t.time || '3 мин') + ' · Ставка: <b style="color:#10b981;">' + (t.stake || 100) + ' PTS</b></div></div>' +
+        (isMine
+          ? '<button onclick="window.cancelMyTable(\'' + k + '\',' + (t.stake || 100) + ')" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:7px 11px;font-weight:700;font-size:11px;">ОТМЕНИТЬ</button>'
+          : '<button onclick="window.joinLiveTable(\'' + k + '\',' + (t.stake || 100) + ')" style="background:linear-gradient(135deg,#f3e5ab,#d4af37);color:#090b10;border:none;border-radius:8px;padding:7px 14px;font-weight:800;font-size:11px;">ИГРАТЬ</button>') +
+        '</div>';
+    }
+    if (cnt) cnt.textContent = String(openCount);
+    if (list) list.innerHTML = openCount > 0 ? html : 'Пока нет активных столов — создайте первый!';
+  }
+  function runCreateLiveTable() {
     var stakeVal = Number(typeof selStake !== 'undefined' ? selStake : 100);
     var listEl = document.getElementById('live-tables-list');
     if (window.myActiveTable || (listEl && listEl.innerHTML.indexOf('(Вы)') !== -1)) {
@@ -644,6 +675,8 @@
       stake: stakeVal,
       matchid: ''
     };
+    window.myActiveTable = { key: 'pending', stake: stakeVal };
+    renderTablesHtml({ pending: payload });
     fetch(DB_URL + '/pvp_open_tables.json', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -653,54 +686,68 @@
         window.myActiveTable = { key: res.name, stake: stakeVal };
         if (typeof tableKey !== 'undefined') tableKey = res.name;
       }
-    });
+    }).catch(function(e) { alert('Ошибка сети при создании стола: ' + e); });
   }
+  window.joinLiveTable = function(key, stake) {
+    var stakeVal = Number(stake || 100);
+    if (typeof st === 'undefined' || (Number(st.pts) || 0) < stakeVal) {
+      alert('Недостаточно PTS для входа за стол!');
+      return;
+    }
+    fetch(DB_URL + '/pvp_open_tables/' + key + '.json').then(function(r) { return r.json(); }).then(function(t) {
+      if (!t || t.matchid) { alert('Стол уже занят или закрыт!'); return; }
+      st.pts = (Number(st.pts) || 0) - stakeVal;
+      if (typeof saveState === 'function') saveState();
+      if (typeof renderUI === 'function') renderUI();
+      var mid = 'm_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+      var mData = {
+        mode: t.mode || 'Шахматы FIDE',
+        time: t.time || '3 мин',
+        stake: stakeVal,
+        w_uid: t.uid, w_name: t.name,
+        b_uid: UID, b_name: (st && (st.customName || UNAME)) || 'Игрок 2',
+        fen: 'start', turn: 'w', status: 'active'
+      };
+      fetch(DB_URL + '/pvp_matches/' + mid + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(mData)
+      }).then(function() {
+        return fetch(DB_URL + '/pvp_open_tables/' + key + '.json', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ matchid: mid })
+        });
+      }).then(function() {
+        if (typeof openArena === 'function') openArena(mid, 'b');
+      });
+    });
+  };
+  document.addEventListener('click', function(e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (b && b.textContent && b.textContent.indexOf('СОЗДАТЬ ЖИВОЙ СТОЛ') !== -1) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      runCreateLiveTable();
+    }
+  }, true);
+  var _deepLinkHandled = false;
   setInterval(function() {
     window.createMatch = runCreateLiveTable;
-    var btns = document.querySelectorAll('button');
-    for (var i = 0; i < btns.length; i++) {
-      if (btns[i].textContent && btns[i].textContent.indexOf('СОЗДАТЬ ЖИВОЙ СТОЛ') !== -1) {
-        btns[i].onclick = runCreateLiveTable;
-      }
-    }
-  }, 1000);
-
-    var _deepLinkHandled = false;
-  setInterval(function() {
     fetch(DB_URL + '/pvp_open_tables.json').then(function(r) { return r.json(); }).then(function(val) {
-      val = val || {};
-      var list = document.getElementById('live-tables-list');
-      var cnt = document.getElementById('live-count');
-      var keys = Object.keys(val);
-      var html = '';
-      var openCount = 0;
-      for (var i = 0; i < keys.length; i++) {
-        var k = keys[i];
-        var t = val[k];
-        if (!t) continue;
-        var isMine = (typeof UID !== 'undefined' && t.uid === UID);
-        if (isMine && t.matchid && typeof openArena === 'function' && (typeof matchId === 'undefined' || !matchId)) {
-          fetch(DB_URL + '/pvp_open_tables/' + k + '.json', { method: 'DELETE' });
-          window.myActiveTable = null;
-          openArena(t.matchid, 'w');
-          continue;
+      renderTablesHtml(val || {});
+      if (!_deepLinkHandled && tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+        var sp = String(tg.initDataUnsafe.start_param);
+        if (sp.indexOf('tbl_') === 0) {
+          _deepLinkHandled = true;
+          var targetKey = sp.slice(4);
+          if (val && val[targetKey] && !val[targetKey].matchid && val[targetKey].uid !== UID) {
+            window.joinLiveTable(targetKey, val[targetKey].stake || 100);
+          }
         }
-        if (t.matchid) continue;
-        openCount++;
-        if (isMine) window.myActiveTable = { key: k, stake: t.stake || 100 };
-        html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:12px;margin-bottom:8px;">' +
-          '<div><div style="color:#f3e5ab;font-weight:700;font-size:13px;">' + (t.name || 'Игрок') + (isMine ? ' (Вы)' : '') + '</div>' +
-          '<div style="color:#94a3b8;font-size:11px;margin-top:2px;">' + (t.mode || 'Шахматы FIDE') + ' · ' + (t.time || '3 мин') + ' · Ставка: <b style="color:#10b981;">' + (t.stake || 100) + ' PTS</b></div></div>' +
-          (isMine
-            ? '<button onclick="window.cancelMyTable(\'' + k + '\',' + (t.stake || 100) + ')" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:7px 11px;font-weight:700;font-size:11px;">ОТМЕНИТЬ</button>'
-            : '<button onclick="joinTable(\'' + k + '\',' + (t.stake || 100) + ')" style="background:linear-gradient(135deg,#f3e5ab,#d4af37);color:#090b10;border:none;border-radius:8px;padding:7px 14px;font-weight:800;font-size:11px;">ИГРАТЬ</button>') +
-          '</div>';
       }
-      if (cnt) cnt.textContent = String(openCount);
-      if (list) list.innerHTML = openCount > 0 ? html : 'Пока нет активных столов — создайте первый!';
     }).catch(function() {});
-  }, 600);
-
+  }, 800);
 
 
 
