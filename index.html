@@ -689,21 +689,25 @@ function renderTablesHtml(val) {
       stake: stakeVal,
       matchid: ''
     };
-        window.myActiveTable = { key: 'pending', stake: stakeVal };
-    renderTablesHtml({ pending: payload });
-    fetch(DB_URL + '/pvp_open_tables.json', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).then(function(r) { return r.json(); }).then(function(res) {
-      if (res && res.name) {
-        window.myActiveTable = { key: res.name, stake: stakeVal };
-        if (typeof tableKey !== 'undefined') tableKey = res.name;
-      } else {
-        window.myActiveTable = null;
-        alert('Ответ базы: ' + JSON.stringify(res));
-      }
-    }).catch(function(e) { window.myActiveTable = null; alert('Ошибка сети: ' + e); });
+          var tableId = 'tbl_' + UID + '_' + Date.now();
+  window.myActiveTable = { key: tableId, stake: stakeVal };
+  var initialMap = {};
+  initialMap[tableId] = payload;
+  renderTablesHtml(initialMap);
+  fetch(DB_URL + '/pvp_open_tables/' + tableId + '.json', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).then(function(r) {
+    if (!r.ok) {
+      r.text().then(function(t) { alert('Ошибка базы: ' + r.status + ' ' + t); });
+      window.myActiveTable = null;
+    }
+  }).catch(function(e) {
+    window.myActiveTable = null;
+    alert('Ошибка сети: ' + e);
+  });
+
 
   window.joinLiveTable = function(key, stake) {
     var stakeVal = Number(stake || 100);
