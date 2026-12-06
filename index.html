@@ -2373,42 +2373,41 @@ var cupCountStarted = false;
       } else if (ava && (st.customName || UNAME)) {
         ava.textContent = (st.customName || UNAME).charAt(0).toUpperCase();
       }
-          if (typeof renderLeaderboard === 'function') renderLeaderboard();
+            if (typeof window.renderLeaderboard === 'function') window.renderLeaderboard();
+};
+var _origSyncCloud = window.syncCloud;
+window.syncCloud = function() {
+  if (typeof syncViaServer === 'function') syncViaServer(true);
+  if (db && typeof _origSyncCloud === 'function') _origSyncCloud();
+};
+setTimeout(syncViaServer, 1200);
+setInterval(syncViaServer, 4000);
+setInterval(function() { if (typeof renderUI === 'function') renderUI(); }, 2500);
 
-    };
-  var _origSyncCloud = window.syncCloud;
-  window.syncCloud = function() {
-    if (typeof syncViaServer === 'function') syncViaServer(true);
-    if (db && typeof _origSyncCloud === 'function') _origSyncCloud();
-  };
-  setTimeout(syncViaServer, 1200);
-  setInterval(syncViaServer, 4000);
-      setInterval(function() { if (typeof renderUI === 'function') renderUI(); }, 2500);
-
-
-    renderUI(); startCloud();
-          var lbMode = 'pts';
-  function setRatingTab(mode) {
-    lbMode = mode;
-    var tabs = ['pts', 'wins', 'games'];
-    for (var i = 0; i < tabs.length; i++) {
-      var b = document.getElementById('lb-btn-' + tabs[i]);
-      if (b) {
-        if (tabs[i] === mode) { b.classList.add('active'); b.firstElementChild.style.color = '#f3e5ab'; }
-        else { b.classList.remove('active'); b.firstElementChild.style.color = '#94a3b8'; }
-      }
+renderUI(); startCloud();
+var lbMode = 'pts';
+window.setRatingTab = function(mode) {
+  lbMode = mode;
+  var tabs = ['pts', 'wins', 'games'];
+  for (var i = 0; i < tabs.length; i++) {
+    var b = document.getElementById('lb-btn-' + tabs[i]);
+    if (b) {
+      if (tabs[i] === mode) { b.classList.add('active'); b.firstElementChild.style.color = '#f3e5ab'; }
+      else { b.classList.remove('active'); b.firstElementChild.style.color = '#94a3b8'; }
     }
-    renderLeaderboard();
   }
-  window.renderLeaderboard = function() {
-    var box = document.getElementById('leaderboard-list');
-    var myVal = document.getElementById('my-rank-val');
-    if (!box) return;
-    var myName = (st && (st.customName || UNAME)) ? (st.customName || UNAME) : 'Вы';
-    var val = lbMode === 'wins' ? ((st.wins || 0) + ' побед') : (lbMode === 'games' ? ((st.games || 0) + ' игр') : ((st.pts || 0) + ' PTS'));
-    if (myVal) myVal.textContent = '#1';
-    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:rgba(243,229,171,0.1);border:1px solid rgba(243,229,171,0.3);border-radius:10px;"><div><b style="color:#f3e5ab;">#1</b> <span style="color:#f8fafc;font-weight:700;margin-left:6px;">' + myName + '</span></div><div class="mono" style="color:#f3e5ab;font-weight:800;">' + val + '</div></div>';
-  }
+  window.renderLeaderboard();
+};
+window.renderLeaderboard = function() {
+  var box = document.getElementById('leaderboard-list');
+  var myVal = document.getElementById('my-rank-val');
+  if (!box) return;
+  var myName = (st && (st.customName || UNAME)) ? (st.customName || UNAME) : 'Вы';
+  var val = lbMode === 'wins' ? ((st.wins || 0) + ' побед') : (lbMode === 'games' ? ((st.games || 0) + ' игр') : ((st.pts || 0) + ' PTS'));
+  if (myVal) myVal.textContent = '#1';
+  box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.35);border-radius:10px;margin-top:8px;"><span style="color:#f3e5ab;font-weight:700;">#1 · ' + myName + '</span><span style="color:#10b981;font-weight:700;">' + val + '</span></div>';
+};
+
   
   </script>
 </body>
