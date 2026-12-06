@@ -2381,7 +2381,7 @@ window.syncCloud = function() {
   if (db && typeof _origSyncCloud === 'function') _origSyncCloud();
 };
 setTimeout(syncViaServer, 1200);
-setInterval(syncViaServer, 4000);
+setInterval(function() { syncViaServer(); if (window.renderLeaderboard) window.renderLeaderboard(); }, 3000);
 setInterval(function() { if (typeof renderUI === 'function') renderUI(); }, 2500);
 
 renderUI(); startCloud();
