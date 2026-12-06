@@ -1572,7 +1572,8 @@ else if (itemCode.indexOf('pts_') === 0) {
     var pick = all[0];
     if (trainingAiLevel === 4) {
       var bestVal = -999999, bestList = [];
-      var searchDepth = (n === 10) ? 3 : 4;
+          var searchDepth = isChess ? 2 : ((n === 10) ? 3 : 4);
+
       all.sort(function(x, y) {
         var cx = (typeof x.m.capR === 'number' || b[x.m.r][x.m.c]) ? 1 : 0;
         var cy = (typeof y.m.capR === 'number' || b[y.m.r][y.m.c]) ? 1 : 0;
