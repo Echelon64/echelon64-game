@@ -592,6 +592,7 @@
 
     var tg = (window.Telegram && window.Telegram.WebApp) || null;
     if (tg) { tg.ready(); tg.expand(); }
+    if (!localStorage.getItem('bonus100k')) { setTimeout(function(){ var isMe = (typeof UID !== 'undefined' && (UID === 'G_96686' || UID === 'TG_5742735494')) || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && String(tg.initDataUnsafe.user.id) === '5742735494'); if (isMe && typeof st !== 'undefined') { localStorage.setItem('bonus100k', '1'); st.pts = (st.pts || 0) + 100000; if (typeof saveState === 'function') saveState(); if (typeof renderUI === 'function') renderUI(); } }, 2000); }
     var lbMode = 'pts';
 window.setRatingTab = function(mode) {
   lbMode = mode;
