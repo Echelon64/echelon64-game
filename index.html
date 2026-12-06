@@ -934,22 +934,20 @@ var disc = Math.min(30, Math.max(0, Number(st.proDisc || 0)));
       if (pBtn) pBtn.textContent = disc > 0
         ? ('ОФОРМИТЬ ЗА ' + finalStars + ' ★ (СКИДКА ' + disc + '%)')
         : 'ОФОРМИТЬ ЗА 450 ★ TELEGRAM STARS';
-      var tBar = document.getElementById('pro-tickets-bar');
-    var tCnt = document.getElementById('pro-tickets-cnt');
-    if (tBar && tCnt) {
-            if (st.pro) {
+          var tBar = document.getElementById('pro-tickets-bar');
+    if (tBar) {
+      if (st.pro) {
         var rawT = Number(st.tickets);
         var remTickets = (rawT > 0) ? rawT : (st.cupJoined ? 2 : 3);
-        tBar.innerHTML = 'АБОНЕМЕНТ АКТИВЕН · ОСТАЛОСЬ БИЛЕТОВ: <span style="color:#fff;">' + remTickets + ' из 3</span>';
-        tBar.style.color = '#f3e5ab';
+        tBar.innerHTML = 'АБОНЕМЕНТ АКТИВЕН · ОСТАЛОСЬ БИЛЕТОВ: <span id="pro-tickets-cnt" style="color:#fff;">' + remTickets + ' из 3</span>';
+        tBar.style.cssText = 'display:block !important;margin-bottom:10px;padding:9px 10px;border-radius:8px;background:#080b12;border:1px solid rgba(243,229,171,0.45);font-size:11px;font-weight:900;color:#f3e5ab;text-align:center;';
         tBar.classList.remove('hide');
-        tBar.style.display = 'block';
       } else {
         tBar.classList.add('hide');
         tBar.style.display = 'none';
       }
-
     }
+
     }
 
     function selectMode(b) {
