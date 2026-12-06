@@ -1060,7 +1060,8 @@ var disc = Math.min(30, Math.max(0, Number(st.proDisc || 0)));
       btn.textContent = 'БОНУС ПОЛУЧЕН • СЛЕДУЮЩИЙ ЧЕРЕЗ ' + pad(h) + ':' + pad(m) + ':' + pad(s);
       btn.style.opacity = '0.6';
     } else {
-      btn.textContent = 'ЗАБРАТЬ ЕЖЕДНЕВНЫЙ БОНУС (+250 PTS)';
+            var dAmt = st.pro ? 500 : 250;
+      btn.textContent = 'ЗАБРАТЬ ЕЖЕДНЕВНЫЙ БОНУС (+' + dAmt + ' PTS)';
       btn.style.opacity = '1';
     }
   }
@@ -1074,48 +1075,58 @@ var disc = Math.min(30, Math.max(0, Number(st.proDisc || 0)));
       notify('Следующий бонус через ' + h + ' ч ' + m + ' мин');
       return;
     }
+    var dAmt = st.pro ? 500 : 250;
     st.bonus = Date.now();
-    st.pts += 250;
+    st.pts += dAmt;
     save();
     updateBonusTimer();
-    notify('Начислено +250 PTS!');
+    notify('Начислено +' + dAmt + ' PTS!');
   }
 
-    
-    function copyMyId() {
-      if (navigator.clipboard) navigator.clipboard.writeText(UID);
-      notify('ID аккаунта скопирован: ' + UID);
-    }
-    function syncCloudAccount() {
-      if (!db) { notify('Облако подключается...'); return; }
-      notify('Синхронизация профиля с облаком...');
-      db.ref('users_profiles/' + UID).once('value').then(function(s) {
-        var p = s.val();
-        if (p) {
-          if (typeof p.pts === 'number' && p.pts > st.pts) st.pts = p.pts;
-          if (typeof p.elo === 'number') st.elo = p.elo;
-          if (Array.isArray(p.owned)) {
-            for (var i = 0; i < p.owned.length; i++) {
-              if (st.owned.indexOf(p.owned[i]) === -1) st.owned.push(p.owned[i]);
-            }
-          }
-        }
-        return db.ref('users_verified/' + UID).once('value');
-      }).then(function(vs) {
-        var v = vs.val();
-        if (v) {
-          if (v.pro) st.pro = true;
-                    st.proDisc = Math.min(30, Math.max(0, Number(v.pro_discount || 0)));
+  function copyMyId() {
+    if (navigator.clipboard) navigator.clipboard.writeText(UID);
+    notify('ID аккаунта скопирован: ' + UID);
+  }
 
-          if (v.skins) {
-            for (var k in v.skins) {
-              if (v.skins[k] && st.owned.indexOf(k) === -1) st.owned.push(k);
-            }
+  function syncCloudAccount() {
+    notify('Синхронизация профиля с облаком...');
+    Promise.all([
+      fetch(DB_URL + '/users_profiles/' + encodeURIComponent(UID) + '.json').then(function(r) { return r.json(); }).catch(function() { return null; }),
+      fetch(DB_URL + '/users_verified/' + encodeURIComponent(UID) + '.json').then(function(r) { return r.json(); }).catch(function() { return null; })
+    ]).then(function(res) {
+      var p = res[0], v = res[1];
+      if (!p && !v) {
+        notify('Облако проверено: профиль актуален.');
+        save();
+        return;
+      }
+      if (p) {
+        if (typeof p.pts === 'number' && p.pts > st.pts) st.pts = p.pts;
+        if (typeof p.elo === 'number') st.elo = p.elo;
+        if (Array.isArray(p.owned)) {
+          for (var i = 0; i < p.owned.length; i++) {
+            if (st.owned.indexOf(p.owned[i]) === -1) st.owned.push(p.owned[i]);
           }
         }
-        save(); notify('Аккаунт и покупки восстановлены!');
-      });
-    }
+      }
+      if (v) {
+        st.pro = Boolean(v.pro);
+        st.proDisc = Math.min(30, Math.max(0, Number(v.pro_discount || 0)));
+        if (typeof v.tickets === 'number') st.tickets = v.tickets;
+        if (v.skins) {
+          for (var k in v.skins) {
+            if (v.skins[k] && st.owned.indexOf(k) === -1) st.owned.push(k);
+          }
+        }
+      }
+      save();
+      updateBonusTimer();
+      notify('Аккаунт и покупки синхронизированы!');
+    }).catch(function() {
+      notify('Ошибка сети при синхронизации.');
+    });
+  }
+
     
         function buyProSub() {
       var disc = Math.min(30, Math.max(0, Number(st.proDisc || 0)));
