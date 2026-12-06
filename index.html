@@ -1506,27 +1506,33 @@ else if (itemCode.indexOf('pts_') === 0) {
     return list;
   }
 
-  function applySimMove(b, side, item, n, isChess) {
-    var nb = cloneGrid(b);
-    var curR = item.fr, curC = item.fc, curM = item.m;
-    var piece = nb[curR][curC];
-    while (curM) {
-      nb[curR][curC] = '';
-      var didCap = (typeof curM.capR === 'number');
-      if (didCap) nb[curM.capR][curM.capC] = '';
-      if (!isChess && ((side === 'b' && curM.r === n - 1) || (side === 'w' && curM.r === 0))) piece = side + 'K';
-      if (isChess && piece === side + 'P' && ((side === 'b' && curM.r === n - 1) || (side === 'w' && curM.r === 0))) piece = side + 'Q';
-      nb[curM.r][curM.c] = piece;
-      curR = curM.r; curC = curM.c; curM = null;
-      if (!isChess && didCap) {
-        var savedB = mState.board;
-        mState.board = nb;
-        var chain = getPieceMovesRaw(curR, curC, side).filter(function(m) { return typeof m.capR === 'number'; });
-        mState.board = savedB;
-        if (chain.length > 0) curM = chain[0];
-      }
+function applySimMove(b, side, item, n, isChess) {
+  var nb = cloneGrid(b);
+  var curR = item.fr, curC = item.fc, curM = item.m;
+  var piece = nb[curR][curC];
+  var safety = 0;
+  while (curM && safety < 12) {
+    safety++;
+    nb[curR][curC] = '';
+    var didCap = (typeof curM.capR === 'number');
+    if (didCap) nb[curM.capR][curM.capC] = '';
+    if (!isChess && ((side === 'b' && curM.r === n - 1) || (side === 'w' && curM.r === 0))) piece = side + 'K';
+    if (isChess && piece === side + 'P' && ((side === 'b' && curM.r === n - 1) || (side === 'w' && curM.r === 0))) piece = side + 'Q';
+    nb[curM.r][curM.c] = piece;
+    if (isChess && curM.castle === 'K') { nb[curR][5] = side + 'R'; nb[curR][7] = ''; }
+    if (isChess && curM.castle === 'Q') { nb[curR][3] = side + 'R'; nb[curR][0] = ''; }
+    curR = curM.r; curC = curM.c; curM = null;
+    if (!isChess && didCap) {
+      var savedB = mState.board;
+      mState.board = nb;
+      var chain = getPieceMovesRaw(curR, curC, side).filter(function(m) { return typeof m.capR === 'number'; });
+      mState.board = savedB;
+      if (chain.length > 0) curM = chain[0];
     }
-    return nb;
+  }
+  return nb;
+}
+
   }
 
   function minimaxSearch(b, depth, alpha, beta, maximizing, n, isChess) {
