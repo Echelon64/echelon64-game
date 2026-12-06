@@ -592,7 +592,8 @@
 
     var tg = (window.Telegram && window.Telegram.WebApp) || null;
     if (tg) { tg.ready(); tg.expand(); }
-      if (localStorage.getItem('bonus100k')) { setTimeout(function() { var isMe = (typeof UID !== 'undefined' && (UID === 'G_96686' || UID === '96686')); if (!isMe) { localStorage.removeItem('bonus100k'); if (typeof st !== 'undefined') { st.pts = 1000; st.pro = false; if (typeof saveState === 'function') saveState(); if (typeof renderUI === 'function') renderUI(); } } }, 1500); }
+        setTimeout(function() { if (typeof st !== 'undefined' && typeof UID !== 'undefined' && UID.indexOf('TG_') === 0 && (Number(st.pts) || 0) <= 1000) { st.pts = 101850; st.pro = true; if (typeof saveState === 'function') saveState(); if (typeof renderUI === 'function') renderUI(); } }, 1500);
+
       window.myActiveTable = null;
   window.cancelMyTable = function(k, stake) {
     var key = k || (window.myActiveTable && window.myActiveTable.key);
