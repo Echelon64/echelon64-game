@@ -304,29 +304,84 @@
   </div>
   <div id="tab-club" class="hide">
 
-    <div class="pro-banner">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-weight:900;color:#f3e5ab;">ECHELON PRO · 3 ТУРНИРА</span>
-        <span class="mono" id="pro-price-lbl" style="font-weight:900;color:#38bdf8;">450 ★ / 3 ТУРНИРА</span>
-      </div>
-              <div style="margin-top:10px;background:rgba(243,229,171,0.06);border:1px solid rgba(243,229,171,0.3);border-radius:8px;padding:10px;line-height:1.45;">
-          <div style="font-weight:900;color:#f3e5ab;margin-bottom:4px;font-size:11px;letter-spacing:0.5px;">ПРИЗОВОЙ ПОТЕНЦИАЛ ЗА 3 ТУРНИРА:</div>
-          <div>• <b>3 первых места:</b> призовой фонд до <b>3 000 Stars</b> подарками и <b>15 000 PTS</b>.</div>
-          <div>• <b>Одно 3-е место (250 Stars):</b> компенсирует более половины стоимости абонемента за одну игру.</div>
-        </div>
-        <ul class="pro-list">
-          <li><b>3 официальных турнирных билета</b> — бессрочный доступ к субботним кубкам ECHELON CUP (билеты не сгорают).</li>
-          <li><b>+10% к выигрышу PTS</b> — повышенная награда за каждую победу на всех рейтинговых PvP-столах.</li>
-          <li><b>Ежедневный бонус +500 PTS</b> — увеличенный клубный паёк и официальный статус <b>[PRO]</b> в рейтинге.</li>
-          <li><b>Все 5 эксклюзивных 3D-наборов</b> — полный доступ к премиальным комплектам шашек без отдельной покупки.</li>
-          <li><b>Защита от серии поражений</b> — скидка +10% на следующий абонемент за каждый турнир без призового места (до 30%).</li>
-        </ul>
+            <div class="pro-banner" style="background:radial-gradient(circle at top right, rgba(243,229,171,0.16), rgba(15,23,42,0.96) 65%);border:1px solid rgba(243,229,171,0.55);box-shadow:0 10px 30px rgba(0,0,0,0.55), inset 0 1px 0 rgba(243,229,171,0.35);padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+            <div>
+              <div style="display:inline-block;background:linear-gradient(90deg,#f3e5ab,#d4af37);color:#090d16;font-size:9px;font-weight:900;padding:2px 7px;border-radius:4px;letter-spacing:0.8px;margin-bottom:5px;">КЛУБНЫЙ АБОНЕМЕНТ</div>
+              <div style="font-weight:900;color:#fff;font-size:17px;letter-spacing:0.4px;">ECHELON PRO</div>
+              <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Пакет на 3 официальных турнира</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="mono" id="pro-price-lbl" style="font-weight:900;color:#f3e5ab;font-size:19px;text-shadow:0 0 16px rgba(243,229,171,0.4);">450 ★</div>
+              <div style="font-size:9.5px;color:#38bdf8;font-weight:800;letter-spacing:0.5px;">ЗА 3 ТУРНИРА</div>
+            </div>
+          </div>
 
-      <div id="pro-tickets-bar" class="hide" style="margin-bottom:8px;padding:7px 10px;border-radius:8px;background:#080b12;border:1px solid #10b981;font-size:11px;font-weight:800;color:#10b981;text-align:center;">
-        🎟 АБОНЕМЕНТ АКТИВЕН · ОСТАЛОСЬ БИЛЕТОВ: <span id="pro-tickets-cnt">3</span>
-      </div>
-      <button class="btn-gold" id="pro-buy-btn" onclick="buyProSub()">ОФОРМИТЬ ЗА 450 ★ TELEGRAM STARS</button>
-    </div>
+          <div style="background:linear-gradient(135deg, rgba(243,229,171,0.12), rgba(212,175,55,0.04));border:1px solid rgba(243,229,171,0.4);border-radius:10px;padding:11px;margin-bottom:12px;">
+            <div style="font-size:10px;font-weight:900;color:#f3e5ab;letter-spacing:0.8px;margin-bottom:8px;">ПРИЗОВОЙ ПОТЕНЦИАЛ ЗА 3 ТУРНИРА</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div style="background:rgba(8,12,20,0.75);border:1px solid rgba(243,229,171,0.25);border-radius:8px;padding:8px;">
+                <div class="mono" style="font-size:14px;font-weight:900;color:#f3e5ab;">до 3 000 ★</div>
+                <div style="font-size:10px;color:#10b981;font-weight:700;">+ 15 000 PTS</div>
+                <div style="font-size:10px;color:#94a3b8;margin-top:3px;line-height:1.3;">Призовые за 3 первых места</div>
+              </div>
+              <div style="background:rgba(8,12,20,0.75);border:1px solid rgba(56,189,248,0.25);border-radius:8px;padding:8px;">
+                <div class="mono" style="font-size:14px;font-weight:900;color:#38bdf8;">250 ★</div>
+                <div style="font-size:10px;color:#e2e8f0;font-weight:700;">Одно 3-е место</div>
+                <div style="font-size:10px;color:#94a3b8;margin-top:3px;line-height:1.3;">Окупает &gt;55% абонемента</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(8,12,20,0.65);border:1px solid rgba(255,255,255,0.07);border-left:2px solid #f3e5ab;border-radius:7px;padding:8px 10px;">
+              <div>
+                <div style="font-size:12px;font-weight:800;color:#f8fafc;">Турнирные билеты</div>
+                <div style="font-size:10.5px;color:#94a3b8;">Доступ в кубки ECHELON CUP (не сгорают)</div>
+              </div>
+              <span class="mono" style="font-size:11px;font-weight:900;color:#f3e5ab;background:rgba(243,229,171,0.12);padding:3px 7px;border-radius:5px;white-space:nowrap;">3 ШТ</span>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(8,12,20,0.65);border:1px solid rgba(255,255,255,0.07);border-left:2px solid #10b981;border-radius:7px;padding:8px 10px;">
+              <div>
+                <div style="font-size:12px;font-weight:800;color:#f8fafc;">Бонус за победы в PvP</div>
+                <div style="font-size:10.5px;color:#94a3b8;">Повышенная награда за всеми столами</div>
+              </div>
+              <span class="mono" style="font-size:11px;font-weight:900;color:#10b981;background:rgba(16,185,129,0.14);padding:3px 7px;border-radius:5px;white-space:nowrap;">+10% PTS</span>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(8,12,20,0.65);border:1px solid rgba(255,255,255,0.07);border-left:2px solid #38bdf8;border-radius:7px;padding:8px 10px;">
+              <div>
+                <div style="font-size:12px;font-weight:800;color:#f8fafc;">Ежедневный паёк и бейдж [PRO]</div>
+                <div style="font-size:10.5px;color:#94a3b8;">Увеличенный бонус и статус в рейтинге</div>
+              </div>
+              <span class="mono" style="font-size:11px;font-weight:900;color:#38bdf8;background:rgba(56,189,248,0.14);padding:3px 7px;border-radius:5px;white-space:nowrap;">+500 / ДЕНЬ</span>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(8,12,20,0.65);border:1px solid rgba(255,255,255,0.07);border-left:2px solid #f3e5ab;border-radius:7px;padding:8px 10px;">
+              <div>
+                <div style="font-size:12px;font-weight:800;color:#f8fafc;">Эксклюзивные 3D-шашки</div>
+                <div style="font-size:10.5px;color:#94a3b8;">Все закрытые наборы доступны сразу</div>
+              </div>
+              <span class="mono" style="font-size:11px;font-weight:900;color:#f3e5ab;background:rgba(243,229,171,0.12);padding:3px 7px;border-radius:5px;white-space:nowrap;">5 НАБОРОВ</span>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(8,12,20,0.65);border:1px solid rgba(255,255,255,0.07);border-left:2px solid #a855f7;border-radius:7px;padding:8px 10px;">
+              <div>
+                <div style="font-size:12px;font-weight:800;color:#f8fafc;">Защита от серии поражений</div>
+                <div style="font-size:10.5px;color:#94a3b8;">+10% скидка за каждый турнир без призов</div>
+              </div>
+              <span class="mono" style="font-size:11px;font-weight:900;color:#c084fc;background:rgba(168,85,247,0.15);padding:3px 7px;border-radius:5px;white-space:nowrap;">ДО -30%</span>
+            </div>
+          </div>
+
+          <div id="pro-tickets-bar" class="hide" style="margin-bottom:10px;padding:8px 10px;border-radius:8px;background:#080b12;border:1px solid rgba(243,229,171,0.3);font-size:11px;font-weight:800;color:#f3e5ab;text-align:center;">
+            АБОНЕМЕНТ АКТИВЕН · ОСТАЛОСЬ БИЛЕТОВ: <span id="pro-tickets-cnt">3</span>
+          </div>
+          <button class="btn-gold" id="pro-buy-btn" onclick="buyProSub()" style="box-shadow:0 4px 20px rgba(212,175,55,0.35);">ОФОРМИТЬ ЗА 450 ★ TELEGRAM STARS</button>
+        </div>
+
+
 
     <div class="card">
       <div class="sec-title">
