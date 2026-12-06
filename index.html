@@ -905,6 +905,14 @@
       }
       document.getElementById('prof-skin-lbl').textContent = eqName;
       document.getElementById('cup-status').textContent = st.cupJoined ? 'ВЫ УЧАСТВУЕТЕ ✓' : (st.pro ? 'ОТКРЫТ ✓' : 'PRO');
+          var cupCycle = ['Русские шашки', 'Шахматы блиц', 'Международные шашки'];
+    var mskNow = new Date(Date.now() + 3 * 3600000);
+    var weekIdx = Math.floor((mskNow.getTime() - Date.UTC(2026, 0, 4)) / (7 * 86400000));
+    var nowEl = document.getElementById('cup-now-disc');
+    var nextEl = document.getElementById('cup-next-disc');
+    if (nowEl) nowEl.textContent = cupCycle[((weekIdx % 3) + 3) % 3];
+    if (nextEl) nextEl.textContent = cupCycle[(((weekIdx + 1) % 3) + 3) % 3];
+
       var pot = selStake * 2;
       document.getElementById('sum-pot').textContent = pot + ' PTS';
       document.getElementById('sum-win').textContent = (st.pro ? Math.round(pot * 1.1) : pot) + ' PTS';
