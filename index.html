@@ -1600,20 +1600,32 @@ else if (itemCode.indexOf('pts_') === 0) {
         ? all[Math.floor(Math.random() * all.length)]
         : (trainingAiLevel === 2 ? all[Math.floor(Math.random() * Math.min(3, all.length))] : all[0]);
     }
-    var didAnyCap = (typeof pick.m.capR === 'number') || Boolean(b[pick.m.r][pick.m.c]);
-    var nextBoard = applySimMove(b, 'b', pick, n, isChess);
-    var wCnt = 0, wKing = false;
-    for (var rr = 0; rr < n; rr++) {
-      for (var cc = 0; cc < n; cc++) {
-        if (nextBoard[rr][cc] && nextBoard[rr][cc].charAt(0) === 'w') {
-          wCnt++;
-          if (nextBoard[rr][cc] === 'wK') wKing = true;
-        }
+      var didCap = (typeof pick.capR === 'number') || Boolean(b[pick.r][pick.c]);
+  var nextBoard = applySimMove(b, 'b', pick, n, isChess);
+  if (isChess && pick.castle) {
+    if (pick.c === 6) { nextBoard[0][5] = nextBoard[0][7]; nextBoard[0][7] = ''; }
+    if (pick.c === 2) { nextBoard[0][3] = nextBoard[0][0]; nextBoard[0][0] = ''; }
+  }
+  var wCnt = 0, wKing = false;
+  for (var rr = 0; rr < n; rr++) {
+    for (var cc = 0; cc < n; cc++) {
+      if (nextBoard[rr][cc] && nextBoard[rr][cc].charAt(0) === 'w') {
+        wCnt++;
+        if (nextBoard[rr][cc] === 'wK') wKing = true;
       }
     }
-    var winSide = (isChess && !wKing) || (!isChess && wCnt === 0) ? 'b' : '';
-    playClubSound(winSide ? 'win' : (didAnyCap ? 'capture' : 'move'));
-    matchRef.update({ board: nextBoard, turn: 'w', winner: winSide });
+  }
+  var winSide = '';
+  if (isChess) {
+    var oppMoves = getSideAllMoves(nextBoard, 'w', n, true);
+    if (oppMoves.length === 0) winSide = isKingAttacked(nextBoard, 'w', n) ? 'b' : 'draw';
+  } else if (wCnt === 0) {
+    winSide = 'b';
+  }
+  var nextEp = (isChess && pick.epTarget) ? pick.epTarget : null;
+  playClubSound(winSide ? 'win' : (didCap ? 'capture' : 'move'));
+  matchRef.update({ board: nextBoard, turn: 'w', winner: winSide, ep: nextEp });
+
   }
 
 
@@ -1634,147 +1646,223 @@ else if (itemCode.indexOf('pts_') === 0) {
 
       var forcedChainCell = null;
 
-  function getPieceMovesRaw(r, c, side) {
-    var N = mState.size, b = mState.board, p = b[r][c];
-    if (!p || p.charAt(0) !== side) return [];
-    var res = [];
-    if (mState.isChess) {
-      var dirs = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
-      var kind = p.charAt(1);
-            if (kind === 'P') {
-        var step = (side === 'w') ? -1 : 1;
-        var startRow = (side === 'w') ? N - 2 : 1;
-        if (r + step >= 0 && r + step < N && !b[r + step][c]) {
-          res.push({ r: r + step, c: c });
-          if (r === startRow && !b[r + step * 2][c]) res.push({ r: r + step * 2, c: c });
-        }
-        for (var dc = -1; dc <= 1; dc += 2) {
-          var nr = r + step, nc = c + dc;
-          if (nr >= 0 && nr < N && nc >= 0 && nc < N && b[nr][nc] && b[nr][nc].charAt(0) !== side) res.push({ r: nr, c: nc });
-        }
-      } else if (kind === 'N') {
+  function isKingAttacked(b, side, n) {
+  var kr = -1, kc = -1, opp = (side === 'w' ? 'b' : 'w');
+  for (var r = 0; r < n; r++) {
+    for (var c = 0; c < n; c++) {
+      if (b[r][c] === side + 'K') { kr = r; kc = c; break; }
+    }
+    if (kr !== -1) break;
+  }
+  if (kr === -1) return true;
+  var pDir = (opp === 'w' ? -1 : 1);
+  if (kr - pDir >= 0 && kr - pDir < n) {
+    if (kc - 1 >= 0 && b[kr - pDir][kc - 1] === opp + 'P') return true;
+    if (kc + 1 < n && b[kr - pDir][kc + 1] === opp + 'P') return true;
+  }
+  var kn = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+  for (var k = 0; k < kn.length; k++) {
+    var nr = kr + kn[k][0], nc = kc + kn[k][1];
+    if (nr >= 0 && nr < n && nc >= 0 && nc < n && b[nr][nc] === opp + 'N') return true;
+  }
+  var dirs = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+  for (var d = 0; d < dirs.length; d++) {
+    for (var s = 1; s < n; s++) {
+      var tr = kr + dirs[d][0] * s, tc = kc + dirs[d][1] * s;
+      if (tr < 0 || tr >= n || tc < 0 || tc >= n) break;
+      var pc = b[tr][tc];
+      if (!pc) continue;
+      if (pc.charAt(0) === opp) {
+        var tp = pc.charAt(1);
+        if (s === 1 && tp === 'K') return true;
+        if (d < 4 && (tp === 'R' || tp === 'Q')) return true;
+        if (d >= 4 && (tp === 'B' || tp === 'Q')) return true;
+      }
+      break;
+    }
+  }
+  return false;
+}
 
-        var kn = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
-        for (var k = 0; k < kn.length; k++) {
-          var kr = r + kn[k][0], kc = c + kn[k][1];
-          if (kr >= 0 && kr < N && kc >= 0 && kc < N && (!b[kr][kc] || b[kr][kc].charAt(0) !== side)) res.push({ r: kr, c: kc });
+function getPieceMovesRaw(r, c, side, skipCastle) {
+  var n = mState.size, b = mState.board, p = b[r][c];
+  if (!p || p.charAt(0) !== side) return [];
+  var res = [];
+  if (mState.isChess) {
+    var dirs = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+    var kind = p.charAt(1);
+    if (kind === 'P') {
+      var step = (side === 'w') ? -1 : 1;
+      var startRow = (side === 'w') ? n - 2 : 1;
+      if (r + step >= 0 && r + step < n && !b[r + step][c]) {
+        res.push({ r: r + step, c: c });
+        if (r === startRow && !b[r + step * 2][c]) {
+          res.push({ r: r + step * 2, c: c, epTarget: { r: r + step, c: c, capR: r + step * 2, capC: c } });
         }
-      } else {
-        var maxS = (kind === 'K') ? 1 : N;
-        for (var d = 0; d < dirs.length; d++) {
-          if (kind === 'R' && dirs[d][0] !== 0 && dirs[d][1] !== 0) continue;
-          if (kind === 'B' && (dirs[d][0] === 0 || dirs[d][1] === 0)) continue;
-          for (var s = 1; s <= maxS; s++) {
-            var tr = r + dirs[d][0] * s, tc = c + dirs[d][1] * s;
-            if (tr < 0 || tr >= N || tc < 0 || tc >= N) break;
-            if (!b[tr][tc]) res.push({ r: tr, c: tc });
-            else { if (b[tr][tc].charAt(0) !== side) res.push({ r: tr, c: tc }); break; }
+      }
+      for (var dc = -1; dc <= 1; dc += 2) {
+        var nr = r + step, nc = c + dc;
+        if (nr >= 0 && nr < n && nc >= 0 && nc < n) {
+          if (b[nr][nc] && b[nr][nc].charAt(0) !== side) res.push({ r: nr, c: nc });
+          else if (mState.ep && mState.ep.r === nr && mState.ep.c === nc) {
+            res.push({ r: nr, c: nc, capR: mState.ep.capR, capC: mState.ep.capC });
           }
         }
       }
-      return res;
-    }
-    var isK = (p.length > 1), cDirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
-    for (var i = 0; i < cDirs.length; i++) {
-      var dr = cDirs[i][0], dc2 = cDirs[i][1];
-      if (!isK) {
-        var jr = r + dr, jc = c + dc2, nr2 = r + dr * 2, nc2 = c + dc2 * 2;
-        if (jr >= 0 && jr < N && jc >= 0 && jc < N && b[jr][jc] && b[jr][jc].charAt(0) !== side) {
-          if (nr2 >= 0 && nr2 < N && nc2 >= 0 && nc2 < N && !b[nr2][nc2]) {
-            res.push({ r: nr2, c: nc2, capR: jr, capC: jc });
-          }
-        } else if (!((side === 'w' && dr > 0) || (side === 'b' && dr < 0))) {
-          if (jr >= 0 && jr < N && jc >= 0 && jc < N && !b[jr][jc]) {
-            res.push({ r: jr, c: jc });
-          }
+    } else if (kind === 'N') {
+      var kn = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+      for (var k = 0; k < kn.length; k++) {
+        var kr = r + kn[k][0], kc = c + kn[k][1];
+        if (kr >= 0 && kr < n && kc >= 0 && kc < n && (!b[kr][kc] || b[kr][kc].charAt(0) !== side)) res.push({ r: kr, c: kc });
+      }
+    } else {
+      var maxS = (kind === 'K') ? 1 : n;
+      for (var d = 0; d < dirs.length; d++) {
+        if (kind === 'R' && dirs[d][0] !== 0 && dirs[d][1] !== 0) continue;
+        if (kind === 'B' && (dirs[d][0] === 0 || dirs[d][1] === 0)) continue;
+        for (var s = 1; s <= maxS; s++) {
+          var tr = r + dirs[d][0] * s, tc = c + dirs[d][1] * s;
+          if (tr < 0 || tr >= n || tc < 0 || tc >= n) break;
+          if (!b[tr][tc]) res.push({ r: tr, c: tc });
+          else { if (b[tr][tc].charAt(0) !== side) res.push({ r: tr, c: tc }); break; }
         }
-      } else {
-        var capR = -1, capC = -1;
-        for (var dist = 1; dist < N; dist++) {
-          var sr = r + dr * dist, sc = c + dc2 * dist;
-          if (sr < 0 || sr >= N || sc < 0 || sc >= N) break;
-          if (!b[sr][sc]) {
-            if (capR === -1) res.push({ r: sr, c: sc });
-            else res.push({ r: sr, c: sc, capR: capR, capC: capC });
-          } else if (b[sr][sc].charAt(0) === side) {
-            break;
-          } else {
-            if (capR !== -1) break;
-            capR = sr; capC = sc;
+      }
+      if (kind === 'K' && !skipCastle && c === 4 && ((side === 'w' && r === 7) || (side === 'b' && r === 0))) {
+        if (!isKingAttacked(b, side, n)) {
+          if (b[r][7] === side + 'R' && !b[r][5] && !b[r][6]) {
+            var b1 = cloneGrid(b); b1[r][5] = side + 'K'; b1[r][4] = '';
+            if (!isKingAttacked(b1, side, n)) res.push({ r: r, c: 6, castle: 'K' });
+          }
+          if (b[r][0] === side + 'R' && !b[r][1] && !b[r][2] && !b[r][3]) {
+            var b2 = cloneGrid(b); b2[r][3] = side + 'K'; b2[r][4] = '';
+            if (!isKingAttacked(b2, side, n)) res.push({ r: r, c: 2, castle: 'Q' });
           }
         }
       }
     }
-    return res;
+    var legal = [];
+    for (var i = 0; i < res.length; i++) {
+      var m = res[i];
+      var sim = cloneGrid(b);
+      var pc = sim[r][c];
+      sim[r][c] = '';
+      if (typeof m.capR === 'number') sim[m.capR][m.capC] = '';
+      if ((side === 'w' && m.r === 0 && pc === 'wP') || (side === 'b' && m.r === n - 1 && pc === 'bP')) pc = side + 'Q';
+      sim[m.r][m.c] = pc;
+      if (m.castle === 'K') { sim[r][5] = side + 'R'; sim[r][7] = ''; }
+      if (m.castle === 'Q') { sim[r][3] = side + 'R'; sim[r][0] = ''; }
+      if (!isKingAttacked(sim, side, n)) legal.push(m);
+    }
+    return legal;
+  }
+  var isk = (p.length > 1), cdirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
+  for (var i = 0; i < cdirs.length; i++) {
+    var dr = cdirs[i][0], dc2 = cdirs[i][1];
+    if (!isk) {
+      var jr = r + dr, jc = c + dc2, nr2 = r + dr * 2, nc2 = c + dc2 * 2;
+      if (jr >= 0 && jr < n && jc >= 0 && jc < n && b[jr][jc] && b[jr][jc].charAt(0) !== side) {
+        if (nr2 >= 0 && nr2 < n && nc2 >= 0 && nc2 < n && !b[nr2][nc2]) {
+          res.push({ r: nr2, c: nc2, capR: jr, capC: jc });
+        }
+      } else if (((side === 'w' && dr < 0) || (side === 'b' && dr > 0))) {
+        if (jr >= 0 && jr < n && jc >= 0 && jc < n && !b[jr][jc]) {
+          res.push({ r: jr, c: jc });
+        }
+      }
+    } else {
+      var capR = -1, capC = -1;
+      for (var dist = 1; dist < n; dist++) {
+        var sr = r + dr * dist, sc = c + dc2 * dist;
+        if (sr < 0 || sr >= n || sc < 0 || sc >= n) break;
+        if (!b[sr][sc]) {
+          if (capR === -1) res.push({ r: sr, c: sc });
+          else res.push({ r: sr, c: sc, capR: capR, capC: capC });
+        } else if (b[sr][sc].charAt(0) === side) {
+          break;
+        } else {
+          if (capR !== -1) break;
+          capR = sr; capC = sc;
+        }
+      }
+    }
+  }
+  return res;
+}
+
+function hasAnySideCapture(side) {
+  if (!mState || mState.isChess) return false;
+  var n = mState.size, b = mState.board;
+  for (var r = 0; r < n; r++) {
+    for (var c = 0; c < n; c++) {
+      if (b[r][c] && b[r][c].charAt(0) === side) {
+        var ms = getPieceMovesRaw(r, c, side);
+        for (var i = 0; i < ms.length; i++) if (typeof ms[i].capR === 'number') return true;
+      }
+    }
+  }
+  return false;
+}
+
+function getMovesFor(r, c) {
+  if (!mState) return [];
+  if (!mState.isChess && forcedChainCell && (forcedChainCell.r !== r || forcedChainCell.c !== c)) return [];
+  var raw = getPieceMovesRaw(r, c, mySide);
+  if (mState.isChess) return raw;
+  if (hasAnySideCapture(mySide)) {
+    return raw.filter(function(m) { return typeof m.capR === 'number'; });
+  }
+  return raw;
+}
+
+function tapCell(r, c) {
+  if (!mState || mState.winner || mState.turn !== mySide) return;
+  for (var i = 0; i < legalMoves.length; i++) {
+    var mv = legalMoves[i];
+    if (mv.r === r && mv.c === c && selCell) {
+      var b = cloneGrid(mState.board), n = mState.size, pc = b[selCell.r][selCell.c];
+      b[selCell.r][selCell.c] = '';
+      var didCap = (typeof mv.capR === 'number') || Boolean(b[r][c]);
+      if (typeof mv.capR === 'number') b[mv.capR][mv.capC] = '';
+      if (!mState.isChess && ((mySide === 'w' && r === 0) || (mySide === 'b' && r === n - 1))) pc = mySide + 'K';
+      if (mState.isChess && ((mySide === 'w' && r === 0 && pc === 'wP') || (mySide === 'b' && r === n - 1 && pc === 'bP'))) pc = mySide + 'Q';
+      b[r][c] = pc;
+      if (mState.isChess && mv.castle === 'K') { b[r][5] = mySide + 'R'; b[r][7] = ''; }
+      if (mState.isChess && mv.castle === 'Q') { b[r][3] = mySide + 'R'; b[r][0] = ''; }
+      if (!mState.isChess && didCap) {
+        mState.board = b;
+        var nextCaps = getPieceMovesRaw(r, c, mySide).filter(function(m) { return typeof m.capR === 'number'; });
+        if (nextCaps.length > 0) {
+          forcedChainCell = { r: r, c: c };
+          selCell = { r: r, c: c };
+          legalMoves = nextCaps;
+          playClubSound('capture');
+          renderArena();
+          return;
+        }
+      }
+      forcedChainCell = null;
+      var opp = (mySide === 'w' ? 'b' : 'w'), oppCnt = 0;
+      for (var rr = 0; rr < n; rr++) {
+        for (var cc = 0; cc < n; cc++) {
+          if (b[rr][cc] && b[rr][cc].charAt(0) === opp) oppCnt++;
+        }
+      }
+      var winSide = '';
+      if (mState.isChess) {
+        var oppMoves = getSideAllMoves(b, opp, n, true);
+        if (oppMoves.length === 0) winSide = isKingAttacked(b, opp, n) ? mySide : 'draw';
+      } else if (oppCnt === 0) {
+        winSide = mySide;
+      }
+      var nextEp = (mState.isChess && mv.epTarget) ? mv.epTarget : null;
+      playClubSound(winSide ? 'win' : (didCap ? 'capture' : 'move'));
+      selCell = null; legalMoves = [];
+      matchRef.update({ board: b, turn: opp, winner: winSide, ep: nextEp });
+      return;
+    }
   }
 
-  function hasAnySideCapture(side) {
-    if (!mState || mState.isChess) return false;
-    var N = mState.size, b = mState.board;
-    for (var r = 0; r < N; r++) {
-      for (var c = 0; c < N; c++) {
-        if (b[r][c] && b[r][c].charAt(0) === side) {
-          var ms = getPieceMovesRaw(r, c, side);
-          for (var i = 0; i < ms.length; i++) if (typeof ms[i].capR === 'number') return true;
-        }
-      }
-    }
-    return false;
-  }
 
-  function getMovesFor(r, c) {
-    if (!mState) return [];
-    if (!mState.isChess && forcedChainCell && (forcedChainCell.r !== r || forcedChainCell.c !== c)) return [];
-    var raw = getPieceMovesRaw(r, c, mySide);
-    if (mState.isChess) return raw;
-    if (hasAnySideCapture(mySide)) {
-      return raw.filter(function(m) { return typeof m.capR === 'number'; });
-    }
-    return raw;
-  }
-
-  function tapCell(r, c) {
-    if (!mState || mState.winner || mState.turn !== mySide) return;
-    for (var i = 0; i < legalMoves.length; i++) {
-      var mv = legalMoves[i];
-      if (mv.r === r && mv.c === c && selCell) {
-        var b = mState.board, N = mState.size, pc = b[selCell.r][selCell.c];
-        b[selCell.r][selCell.c] = '';
-        var didCap = (typeof mv.capR === 'number');
-        if (didCap) b[mv.capR][mv.capC] = '';
-        if (!mState.isChess && ((mySide === 'w' && r === 0) || (mySide === 'b' && r === N - 1))) pc = mySide + 'K';
-        b[r][c] = pc;
-        if (!mState.isChess && didCap) {
-          var nextCaps = getPieceMovesRaw(r, c, mySide).filter(function(m) { return typeof m.capR === 'number'; });
-          if (nextCaps.length > 0) {
-            forcedChainCell = { r: r, c: c };
-            selCell = { r: r, c: c };
-            legalMoves = nextCaps;
-            playClubSound('capture');
-            renderArena();
-            return;
-          }
-        }
-        forcedChainCell = null;
-        var opp = (mySide === 'w' ? 'b' : 'w'), oppCnt = 0, oppKing = false;
-        for (var rr = 0; rr < N; rr++) {
-          for (var cc = 0; cc < N; cc++) {
-            if (b[rr][cc] && b[rr][cc].charAt(0) === opp) {
-              oppCnt++;
-              if (b[rr][cc] === opp + 'K') oppKing = true;
-            }
-          }
-        }
-        var winSide = '';
-        if (mState.isChess && !oppKing) winSide = mySide;
-        if (!mState.isChess && oppCnt === 0) winSide = mySide;
-                playClubSound(winSide ? 'win' : (didCap ? 'capture' : 'move'));
-
-        selCell = null; legalMoves = [];
-        matchRef.update({ board: b, turn: opp, winner: winSide });
-        return;
-      }
-    }
     if (!mState.isChess && forcedChainCell && (forcedChainCell.r !== r || forcedChainCell.c !== c)) {
       notify('Обязательное продолжение взятия этой шашкой.');
       return;
