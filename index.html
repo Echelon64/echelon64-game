@@ -2946,37 +2946,50 @@ for (var i = 0; i < SKINS.length; i++) {
     var lightCol = themeObj ? themeObj.c1 : '#f0ecd8';
     var darkCol  = themeObj ? themeObj.c2 : '#3f7644';
 
-    var cells = am.querySelectorAll('[data-r][data-c], .sq, .cell, .board-cell');
-    if (cells.length === 64) {
-      for (var k = 0; k < 64; k++) {
-        var r = Math.floor(k / 8), c = k % 8;
-        var isDark = ((r + c) % 2) === 1;
-        cells[k].style.backgroundColor = isDark ? darkCol : lightCol;
+        // Находим доску (контейнер, у которого ровно 64 дочерних элемента)
+    var allDivs = am.querySelectorAll('div');
+    var cells = null;
+    for (var d = 0; d < allDivs.length; d++) {
+      if (allDivs[d].children && allDivs[d].children.length === 64) {
+        cells = allDivs[d].children;
+        break;
       }
     }
 
-    var imgs = am.querySelectorAll('img');
-    for (var m = 0; m < imgs.length; m++) {
-      var src = imgs[m].getAttribute('src') || '';
-      var alt = imgs[m].getAttribute('alt') || '';
-      var match = (alt + ' ' + src).match(/\b([wb][PRNBQK])\b/);
-      if (match) {
-        var code = match[1];
-        var bg = getThemedChessSVG(code, eq);
-        if (imgs[m].dataset.themed !== eq + '_' + code) {
-          imgs[m].dataset.themed = eq + '_' + code;
-          imgs[m].style.opacity = '0';
-          var parent = imgs[m].parentElement;
-          if (parent) {
-            parent.style.backgroundImage = bg;
-            parent.style.backgroundSize = '88% 88%';
-            parent.style.backgroundPosition = 'center';
-            parent.style.backgroundRepeat = 'no-repeat';
+    if (cells && cells.length === 64 && mState.board) {
+      for (var k = 0; k < 64; k++) {
+        var r = Math.floor(k / 8), c = k % 8;
+        var cell = cells[k];
+        var isDark = ((r + c) % 2) === 1;
+
+        // Красим клетку под выбранный набор
+        cell.style.backgroundColor = isDark ? darkCol : lightCol;
+
+        // Берем точную фигуру из mState.board[r][c]
+        var code = (mState.board[r] && mState.board[r][c]) ? String(mState.board[r][c]) : '';
+        var oldSvg = cell.querySelector('svg');
+
+        if (code && /^[wb][PRNBQK]$/.test(code)) {
+          if (oldSvg) oldSvg.style.opacity = '0';
+          var bg = getThemedChessSVG(code, eq);
+          if (cell.dataset.themed !== eq + '_' + code) {
+            cell.dataset.themed = eq + '_' + code;
+            cell.style.backgroundImage = bg;
+            cell.style.backgroundSize = '88% 88%';
+            cell.style.backgroundPosition = 'center';
+            cell.style.backgroundRepeat = 'no-repeat';
+          }
+        } else {
+          if (cell.dataset.themed) {
+            delete cell.dataset.themed;
+            cell.style.backgroundImage = '';
           }
         }
       }
     }
-  }, 180);
+  }, 150);
+
+
 })();
 
 
