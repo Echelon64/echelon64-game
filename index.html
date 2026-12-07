@@ -3044,13 +3044,15 @@ setInterval(function() {
   hookRenderArena();
   window.addEventListener('load', hookRenderArena);
   setTimeout(hookRenderArena, 300);
-    var activeSkinCat = 'chess';
-
-  if (typeof SKINS !== 'undefined' && Array.isArray(SKINS)) {
-    var keepCheckers = ['classic', 'obsidian', 'emerald', 'ruby', 'sapphire', 'cyber'];
+      if (typeof SKINS !== 'undefined' && Array.isArray(SKINS)) {
+    var plainIds = ['classic', 'white', 'black', 'red', 'blue', 'green', 'yellow', 'gray', 'slate', 'mono'];
     for (var idx = SKINS.length - 1; idx >= 0; idx--) {
-      var sid = SKINS[idx].id || '';
-      if (sid.indexOf('chess_') !== 0 && keepCheckers.indexOf(sid) === -1 && idx > 5) {
+      var sObj = SKINS[idx];
+      var sid = (sObj.id || '').toLowerCase();
+      var sdesc = (sObj.desc || '').toLowerCase();
+      if (sid.indexOf('chess_') === 0) continue;
+      var isPlain = plainIds.indexOf(sid) !== -1 || (sdesc.indexOf('классич') !== -1 && !sObj.king);
+      if (isPlain && SKINS.length > 8) {
         SKINS.splice(idx, 1);
       }
     }
@@ -3062,138 +3064,28 @@ setInterval(function() {
     }
     if (st.eq && st.eq.indexOf('chess_') === 0) {
       st.eqChess = st.eq;
-      st.eq = 'classic';
     }
   }
 
   document.addEventListener('click', function(e) {
     var btn = e.target.closest('button');
     if (!btn) return;
-    var card = btn.closest('[data-skin-id]') || btn.parentElement;
-    if (!card) return;
-    var titleEl = card.querySelector('div, h3, h4, b, strong');
-    var titleTxt = titleEl ? titleEl.textContent : '';
-    if (titleTxt.indexOf('Шахматы:') !== -1 && typeof SKINS !== 'undefined') {
-      for (var i = 0; i < SKINS.length; i++) {
-        if (titleTxt.indexOf(SKINS[i].name) !== -1) {
-          if (typeof st !== 'undefined' && st) {
+    var card = btn.parentElement;
+    while (card && card !== document.body && card.querySelectorAll('button').length === 1) {
+      var txt = card.textContent || '';
+      if (txt.indexOf('Шахматы:') !== -1 && typeof SKINS !== 'undefined') {
+        for (var i = 0; i < SKINS.length; i++) {
+          if (txt.indexOf(SKINS[i].name) !== -1 && typeof st !== 'undefined' && st) {
             st.eqChess = SKINS[i].id;
             if (typeof saveState === 'function') saveState();
-            setTimeout(filterSkinsMenu, 30);
-          }
-          break;
-        }
-      }
-    }
-  }, true);
-  
-  function filterSkinsMenu() {
-    var tabSkins = document.getElementById('tab-skins') || document.querySelector('[id*="skin"]');
-    if (!tabSkins) return;
-
-    var cards = [];
-    var allDivs = tabSkins.querySelectorAll('div');
-    for (var c = 0; c < allDivs.length; c++) {
-      var el = allDivs[c];
-      if (el.id === 'skin-cat-tabs') continue;
-      var btns = el.querySelectorAll('button');
-      if (btns.length !== 1) continue;
-      if (!el.querySelector('svg, img, canvas')) continue;
-      if (el.querySelectorAll('svg, img, canvas').length > 2) continue;
-      cards.push(el);
-    }
-
-    var bar = document.getElementById('skin-cat-tabs');
-    if (!bar && cards.length > 0) {
-      bar = document.createElement('div');
-      bar.id = 'skin-cat-tabs';
-      bar.style.cssText = 'display:flex;gap:8px;margin:12px 0 14px 0;padding:4px;background:rgba(15,23,42,0.95);border-radius:12px;border:1px solid rgba(255,255,255,0.1);';
-      bar.innerHTML =
-        '<button id="btn-cat-checkers" style="flex:1;padding:10px 12px;border-radius:9px;border:none;font-weight:800;font-size:13px;letter-spacing:1px;cursor:pointer;transition:0.2s;">ШАШКИ</button>' +
-        '<button id="btn-cat-chess" style="flex:1;padding:10px 12px;border-radius:9px;border:none;font-weight:800;font-size:13px;letter-spacing:1px;cursor:pointer;transition:0.2s;">ШАХМАТЫ</button>';
-
-      var firstSection = cards[0];
-      while (firstSection.parentElement && firstSection.parentElement !== tabSkins && firstSection.parentElement.querySelectorAll('button').length < 15) {
-        if ((firstSection.parentElement.textContent || '').indexOf('БОКС') !== -1) break;
-        firstSection = firstSection.parentElement;
-      }
-      firstSection.parentElement.insertBefore(bar, firstSection);
-
-      document.getElementById('btn-cat-checkers').onclick = function() {
-        activeSkinCat = 'checkers';
-        filterSkinsMenu();
-      };
-      document.getElementById('btn-cat-chess').onclick = function() {
-        activeSkinCat = 'chess';
-        filterSkinsMenu();
-      };
-    }
-
-    var bChk = document.getElementById('btn-cat-checkers');
-    var bChs = document.getElementById('btn-cat-chess');
-    if (bChk && bChs) {
-      bChk.style.background = activeSkinCat === 'checkers' ? 'linear-gradient(135deg,#eab308,#ca8a04)' : 'transparent';
-      bChk.style.color = activeSkinCat === 'checkers' ? '#090d16' : '#94a3b8';
-      bChs.style.background = activeSkinCat === 'chess' ? 'linear-gradient(135deg,#eab308,#ca8a04)' : 'transparent';
-      bChs.style.color = activeSkinCat === 'chess' ? '#090d16' : '#94a3b8';
-    }
-
-    var sections = [];
-    for (var i = 0; i < cards.length; i++) {
-      var card = cards[i];
-      var txt = card.textContent || '';
-      var isChessCard = txt.indexOf('Шахматы:') !== -1;
-      card.style.display = (activeSkinCat === 'chess' ? isChessCard : !isChessCard) ? '' : 'none';
-
-      var sec = card.parentElement;
-      while (sec && sec !== tabSkins && sec.querySelectorAll('button').length < 2) {
-        sec = sec.parentElement;
-      }
-      if (sec && sec !== tabSkins && sections.indexOf(sec) === -1) sections.push(sec);
-
-      if (isChessCard && typeof SKINS !== 'undefined') {
-        for (var s = 0; s < SKINS.length; s++) {
-          if (txt.indexOf(SKINS[s].name) !== -1) {
-            var iconBox = card.querySelector('svg, img, canvas');
-            if (iconBox && iconBox.parentElement && iconBox.parentElement.dataset.richPrev !== SKINS[s].id) {
-              iconBox.parentElement.dataset.richPrev = SKINS[s].id;
-              iconBox.style.opacity = '0';
-              iconBox.parentElement.style.backgroundImage = getRichChessDataURI('wK', SKINS[s].id);
-              iconBox.parentElement.style.backgroundSize = '92% 92%';
-              iconBox.parentElement.style.backgroundPosition = 'center';
-              iconBox.parentElement.style.backgroundRepeat = 'no-repeat';
-            }
-            var cBtn = card.querySelector('button');
-            if (cBtn && typeof st !== 'undefined' && st) {
-              if (st.eqChess === SKINS[s].id) {
-                cBtn.textContent = 'ВЫБРАНО';
-                cBtn.style.background = '#eab308';
-                cBtn.style.color = '#090d16';
-              } else if (cBtn.textContent === 'ВЫБРАНО') {
-                cBtn.textContent = 'НАДЕТЬ';
-                cBtn.style.background = '';
-                cBtn.style.color = '';
-              }
-            }
             break;
           }
         }
+        break;
       }
+      card = card.parentElement;
     }
-
-    for (var g = 0; g < sections.length; g++) {
-      var sNode = sections[g];
-      if (bar && sNode.contains(bar)) continue;
-      var vis = false;
-      for (var k = 0; k < cards.length; k++) {
-        if (sNode.contains(cards[k]) && cards[k].style.display !== 'none') {
-          vis = true;
-          break;
-        }
-      }
-      sNode.style.display = vis ? '' : 'none';
-    }
-  }
+  }, true);
 
   var _prevApply = applyChessThemeNow;
   applyChessThemeNow = function() {
@@ -3206,16 +3098,6 @@ setInterval(function() {
       _prevApply();
     }
   };
-
-  if (typeof renderUI === 'function') {
-    var _origRUI = renderUI;
-    renderUI = function() {
-      var r = _origRUI.apply(this, arguments);
-      filterSkinsMenu();
-      return r;
-    };
-  }
-  setTimeout(filterSkinsMenu, 250);
 })();
 
   
