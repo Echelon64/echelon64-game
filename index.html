@@ -868,10 +868,10 @@ setInterval(window.renderLeaderboard, 1500);
         c1: '#38bdf8', c2: '#1e1b4b', cr: '#a5f3fc', king: false, tier: 'wins', reqWins: 15 },
       { id: 'legend', name: 'Дамка: Легенда Арены', desc: 'Награда за 50 побед в PvP',
         c1: '#f87171', c2: '#450a0a', cr: '#fef08a', king: true, tier: 'wins', reqWins: 50 },
-           { id: 'chess_green', name: 'Chess.com: Турнирный', desc: 'Классическая зелёно-кремовая доска и турнирные фигуры', c1: '#eeeed2', c2: '#769656', cr: '#f3e5ab', king: false, tier: 'box', stars: 0, boardLight: '#eeeed2', boardDark: '#769656', wFill: '#ffffff', wStroke: '#1a1a1a', bFill: '#262421', bStroke: '#000000' },
-  { id: 'chess_walnut', name: 'Chess.com: Ореховое дерево', desc: 'Благородный орех и фигуры с тёплой обводкой', c1: '#f0d9b5', c2: '#b58863', cr: '#f3e5ab', king: false, tier: 'prem', stars: 0, boardLight: '#f0d9b5', boardDark: '#b58863', wFill: '#fff8e7', wStroke: '#3d2817', bFill: '#3b2416', bStroke: '#1a0e08' },
-  { id: 'chess_icy', name: 'Chess.com: Ледяной океан', desc: 'Холодные бело-голубые клетки и ледяные фигуры', c1: '#eae9d2', c2: '#4b7399', cr: '#38bdf8', king: false, tier: 'stars', stars: 200, boardLight: '#eae9d2', boardDark: '#4b7399', wFill: '#f8fafc', wStroke: '#1e3a5f', bFill: '#1e293b', bStroke: '#38bdf8' },
-  { id: 'chess_noir', name: 'Chess.com: Обсидиан', desc: 'Элитная тёмная доска с золотыми фигурами ECHELON', c1: '#334155', c2: '#0f172a', cr: '#f3e5ab', king: true, tier: 'stars', stars: 400, boardLight: '#334155', boardDark: '#0f172a', wFill: '#f8fafc', wStroke: '#f3e5ab', bFill: '#090d16', bStroke: '#d4af37' }
+            { id: 'chess_green', name: 'Шахматы: Турнирный', desc: 'Классическая зелёно-кремовая доска и турнирные фигуры', c1: '#f0ecd8', c2: '#3f7644', cr: '#264d2a', king: false, tier: 'box', stars: 0 },
+  { id: 'chess_walnut', name: 'Шахматы: Ореховое дерево', desc: 'Благородный орех и фигуры с тёплой обводкой', c1: '#f6e7cc', c2: '#7a4b2a', cr: '#e8b968', king: false, tier: 'prem', stars: 0 },
+  { id: 'chess_icy', name: 'Шахматы: Ледяной океан', desc: 'Холодные бело-голубые клетки и ледяные фигуры', c1: '#eaf8ff', c2: '#4d92be', cr: '#bfe8ff', king: true, tier: 'stars', stars: 350 },
+  { id: 'chess_noir', name: 'Шахматы: Обсидиан', desc: 'Элитная тёмная доска с золотыми фигурами ECHELON', c1: '#314155', c2: '#0b0e14', cr: '#fde047', king: true, tier: 'wins', stars: 35 }
 
     ];
 
@@ -892,6 +892,53 @@ setInterval(window.renderLeaderboard, 1500);
       cv.width = 160; cv.height = 112;
       var ctx = cv.getContext('2d');
       var cx = 80, cy = isKing ? 34 : 44, rx = 64, ry = 25;
+  if (sk.id.indexOf('chess_') === 0) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(80, 95, 36, 11, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.85)';
+    ctx.filter = 'blur(4px)';
+    ctx.fill();
+    ctx.restore();
+
+    var cg = ctx.createLinearGradient(52, 18, 108, 96);
+    cg.addColorStop(0, cTop);
+    cg.addColorStop(0.55, cMid);
+    cg.addColorStop(1, '#090d16');
+
+    ctx.fillStyle = cg;
+    ctx.strokeStyle = cRim;
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+
+    ctx.beginPath();
+    ctx.moveTo(52, 92);
+    ctx.lineTo(108, 92);
+    ctx.lineTo(103, 82);
+    ctx.lineTo(92, 74);
+    ctx.quadraticCurveTo(88, 52, 95, 36);
+    ctx.lineTo(65, 36);
+    ctx.quadraticCurveTo(72, 52, 68, 74);
+    ctx.lineTo(57, 82);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(62, 36);
+    ctx.lineTo(98, 36);
+    ctx.lineTo(94, 28);
+    ctx.lineTo(66, 28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = cRim;
+    ctx.fillRect(78, 12, 4, 16);
+    ctx.fillRect(73, 17, 14, 4);
+
+    return cv.toDataURL();
+  }
 
       ctx.save();
       ctx.beginPath();
