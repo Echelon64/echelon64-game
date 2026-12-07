@@ -3164,25 +3164,7 @@ setInterval(function() {
     }
     return res;
   };
-  // ВРЕМЕННЫЙ СБРОС ТЕСТОВОЙ ПОДПИСКИ (удалить после 1 запуска)
-  if (typeof st !== 'undefined' && st) {
-    st.vip = false;
-    st.isVip = false;
-    st.sub = false;
-    st.hasSub = false;
-    st.premium = false;
-    st.pro = false;
-    st.vipUntil = 0;
-    st.subUntil = 0;
-    st.subExp = 0;
-    if (typeof saveState === 'function') saveState();
-    if (typeof save === 'function') save();
-  }
-  try {
-    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.CloudStorage) {
-      window.Telegram.WebApp.CloudStorage.removeItems(['vip', 'isVip', 'sub', 'hasSub', 'premium', 'vipUntil', 'subUntil']);
-    }
-  } catch (e) {}
+
 })();
 
   
