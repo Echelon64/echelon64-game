@@ -3044,6 +3044,154 @@ setInterval(function() {
   hookRenderArena();
   window.addEventListener('load', hookRenderArena);
   setTimeout(hookRenderArena, 300);
+    var activeSkinCat = 'chess';
+
+  if (typeof SKINS !== 'undefined' && Array.isArray(SKINS)) {
+    var keepCheckers = ['classic', 'obsidian', 'emerald', 'ruby', 'sapphire', 'cyber'];
+    for (var idx = SKINS.length - 1; idx >= 0; idx--) {
+      var sid = SKINS[idx].id || '';
+      if (sid.indexOf('chess_') !== 0 && keepCheckers.indexOf(sid) === -1 && idx > 5) {
+        SKINS.splice(idx, 1);
+      }
+    }
+  }
+
+  if (typeof st !== 'undefined' && st) {
+    if (!st.eqChess) {
+      st.eqChess = (st.eq && st.eq.indexOf('chess_') === 0) ? st.eq : 'chess_green';
+    }
+    if (st.eq && st.eq.indexOf('chess_') === 0) {
+      st.eqChess = st.eq;
+      st.eq = 'classic';
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    var card = btn.closest('[data-skin-id]') || btn.parentElement;
+    if (!card) return;
+    var titleEl = card.querySelector('div, h3, h4, b, strong');
+    var titleTxt = titleEl ? titleEl.textContent : '';
+    if (titleTxt.indexOf('Шахматы:') !== -1 && typeof SKINS !== 'undefined') {
+      for (var i = 0; i < SKINS.length; i++) {
+        if (titleTxt.indexOf(SKINS[i].name) !== -1) {
+          if (typeof st !== 'undefined' && st) {
+            st.eqChess = SKINS[i].id;
+            if (typeof saveState === 'function') saveState();
+            setTimeout(filterSkinsMenu, 30);
+          }
+          break;
+        }
+      }
+    }
+  }, true);
+
+  function filterSkinsMenu() {
+    var tabSkins = document.getElementById('tab-skins') || document.querySelector('[id*="skin"]');
+    if (!tabSkins) return;
+
+    var bar = document.getElementById('skin-cat-tabs');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'skin-cat-tabs';
+      bar.style.cssText = 'display:flex;gap:8px;margin:10px 0 14px 0;padding:4px;background:rgba(15,23,42,0.85);border-radius:12px;border:1px solid rgba(255,255,255,0.08);';
+      bar.innerHTML =
+        '<button id="btn-cat-checkers" style="flex:1;padding:10px 12px;border-radius:9px;border:none;font-weight:800;font-size:13px;letter-spacing:1px;cursor:pointer;transition:0.2s;">ШАШКИ</button>' +
+        '<button id="btn-cat-chess" style="flex:1;padding:10px 12px;border-radius:9px;border:none;font-weight:800;font-size:13px;letter-spacing:1px;cursor:pointer;transition:0.2s;">ШАХМАТЫ</button>';
+
+      var topBtns = tabSkins.querySelector('button');
+      var container = topBtns ? topBtns.parentElement : null;
+      if (container && container.parentElement) {
+        container.parentElement.insertBefore(bar, container.nextSibling);
+      } else {
+        tabSkins.insertBefore(bar, tabSkins.firstChild);
+      }
+
+      document.getElementById('btn-cat-checkers').onclick = function() {
+        activeSkinCat = 'checkers';
+        filterSkinsMenu();
+      };
+      document.getElementById('btn-cat-chess').onclick = function() {
+        activeSkinCat = 'chess';
+        filterSkinsMenu();
+      };
+    }
+
+    var bChk = document.getElementById('btn-cat-checkers');
+    var bChs = document.getElementById('btn-cat-chess');
+    if (bChk && bChs) {
+      bChk.style.background = activeSkinCat === 'checkers' ? 'linear-gradient(135deg,#eab308,#ca8a04)' : 'transparent';
+      bChk.style.color = activeSkinCat === 'checkers' ? '#090d16' : '#94a3b8';
+      bChs.style.background = activeSkinCat === 'chess' ? 'linear-gradient(135deg,#eab308,#ca8a04)' : 'transparent';
+      bChs.style.color = activeSkinCat === 'chess' ? '#090d16' : '#94a3b8';
+    }
+
+    var allCards = tabSkins.querySelectorAll('div');
+    for (var c = 0; c < allCards.length; c++) {
+      var el = allCards[c];
+      if (!el.querySelector('button')) continue;
+      if (el.id === 'skin-cat-tabs' || el.contains(bar)) continue;
+      var txt = el.textContent || '';
+      if (txt.indexOf('БОКС') !== -1 && txt.indexOf('ПРЕМИУМ') !== -1) continue;
+
+      var isChessCard = txt.indexOf('Шахматы:') !== -1;
+      var isCheckerCard = !isChessCard && (txt.indexOf('НАДЕТЬ') !== -1 || txt.indexOf('ВЫБРАНО') !== -1 || txt.indexOf('★') !== -1);
+
+      if (isChessCard || isCheckerCard) {
+        el.style.display = (activeSkinCat === 'chess' ? isChessCard : isCheckerCard) ? '' : 'none';
+      }
+
+      if (isChessCard && typeof SKINS !== 'undefined') {
+        for (var s = 0; s < SKINS.length; s++) {
+          if (txt.indexOf(SKINS[s].name) !== -1) {
+            var img = el.querySelector('img');
+            if (img && img.dataset.richPrev !== SKINS[s].id) {
+              img.dataset.richPrev = SKINS[s].id;
+              var uri = getRichChessDataURI('wK', SKINS[s].id);
+              img.src = uri.slice(5, -2);
+            }
+            var cBtn = el.querySelector('button');
+            if (cBtn && typeof st !== 'undefined' && st) {
+              if (st.eqChess === SKINS[s].id) {
+                cBtn.textContent = 'ВЫБРАНО';
+                cBtn.style.background = '#eab308';
+                cBtn.style.color = '#090d16';
+              } else if (cBtn.textContent === 'ВЫБРАНО') {
+                cBtn.textContent = 'НАДЕТЬ';
+                cBtn.style.background = '';
+                cBtn.style.color = '';
+              }
+            }
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  var _prevApply = applyChessThemeNow;
+  applyChessThemeNow = function() {
+    if (typeof st !== 'undefined' && st && st.eqChess) {
+      var savedMain = st.eq;
+      st.eq = st.eqChess;
+      _prevApply();
+      st.eq = savedMain;
+    } else {
+      _prevApply();
+    }
+  };
+
+  if (typeof renderUI === 'function') {
+    var _origRUI = renderUI;
+    renderUI = function() {
+      var r = _origRUI.apply(this, arguments);
+      filterSkinsMenu();
+      return r;
+    };
+  }
+  setTimeout(filterSkinsMenu, 250);
+
 })();
 
 
