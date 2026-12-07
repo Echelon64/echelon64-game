@@ -3086,32 +3086,38 @@ setInterval(function() {
       }
     }
   }, true);
+  
   function filterSkinsMenu() {
     var tabSkins = document.getElementById('tab-skins') || document.querySelector('[id*="skin"]');
     if (!tabSkins) return;
 
+    var cards = [];
+    var allDivs = tabSkins.querySelectorAll('div');
+    for (var c = 0; c < allDivs.length; c++) {
+      var el = allDivs[c];
+      if (el.id === 'skin-cat-tabs') continue;
+      var btns = el.querySelectorAll('button');
+      if (btns.length !== 1) continue;
+      if (!el.querySelector('svg, img, canvas')) continue;
+      if (el.querySelectorAll('svg, img, canvas').length > 2) continue;
+      cards.push(el);
+    }
+
     var bar = document.getElementById('skin-cat-tabs');
-    if (!bar) {
+    if (!bar && cards.length > 0) {
       bar = document.createElement('div');
       bar.id = 'skin-cat-tabs';
-      bar.style.cssText = 'display:flex;gap:8px;margin:12px 0 14px 0;padding:4px;background:rgba(15,23,42,0.9);border-radius:12px;border:1px solid rgba(255,255,255,0.08);';
+      bar.style.cssText = 'display:flex;gap:8px;margin:12px 0 14px 0;padding:4px;background:rgba(15,23,42,0.95);border-radius:12px;border:1px solid rgba(255,255,255,0.1);';
       bar.innerHTML =
         '<button id="btn-cat-checkers" style="flex:1;padding:10px 12px;border-radius:9px;border:none;font-weight:800;font-size:13px;letter-spacing:1px;cursor:pointer;transition:0.2s;">ШАШКИ</button>' +
         '<button id="btn-cat-chess" style="flex:1;padding:10px 12px;border-radius:9px;border:none;font-weight:800;font-size:13px;letter-spacing:1px;cursor:pointer;transition:0.2s;">ШАХМАТЫ</button>';
 
-      var boxRow = null;
-      var btns = tabSkins.querySelectorAll('button');
-      for (var b = 0; b < btns.length; b++) {
-        if ((btns[b].textContent || '').indexOf('БОКС') !== -1) {
-          boxRow = btns[b].parentElement;
-          break;
-        }
+      var firstSection = cards[0];
+      while (firstSection.parentElement && firstSection.parentElement !== tabSkins && firstSection.parentElement.querySelectorAll('button').length < 15) {
+        if ((firstSection.parentElement.textContent || '').indexOf('БОКС') !== -1) break;
+        firstSection = firstSection.parentElement;
       }
-      if (boxRow && boxRow.parentElement) {
-        boxRow.parentElement.insertBefore(bar, boxRow.nextSibling);
-      } else {
-        tabSkins.insertBefore(bar, tabSkins.firstChild);
-      }
+      firstSection.parentElement.insertBefore(bar, firstSection);
 
       document.getElementById('btn-cat-checkers').onclick = function() {
         activeSkinCat = 'checkers';
@@ -3132,29 +3138,32 @@ setInterval(function() {
       bChs.style.color = activeSkinCat === 'chess' ? '#090d16' : '#94a3b8';
     }
 
-    var allDivs = tabSkins.querySelectorAll('div');
-    for (var c = 0; c < allDivs.length; c++) {
-      var el = allDivs[c];
-      if (el.id === 'skin-cat-tabs' || el.contains(bar)) continue;
-      var cardBtns = el.querySelectorAll('button');
-      if (cardBtns.length !== 1) continue;
-      if (!el.querySelector('img, canvas')) continue;
-
-      var txt = el.textContent || '';
+    var sections = [];
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var txt = card.textContent || '';
       var isChessCard = txt.indexOf('Шахматы:') !== -1;
+      card.style.display = (activeSkinCat === 'chess' ? isChessCard : !isChessCard) ? '' : 'none';
 
-      el.style.display = (activeSkinCat === 'chess' ? isChessCard : !isChessCard) ? '' : 'none';
+      var sec = card.parentElement;
+      while (sec && sec !== tabSkins && sec.querySelectorAll('button').length < 2) {
+        sec = sec.parentElement;
+      }
+      if (sec && sec !== tabSkins && sections.indexOf(sec) === -1) sections.push(sec);
 
       if (isChessCard && typeof SKINS !== 'undefined') {
         for (var s = 0; s < SKINS.length; s++) {
           if (txt.indexOf(SKINS[s].name) !== -1) {
-            var img = el.querySelector('img');
-            if (img && img.dataset.richPrev !== SKINS[s].id) {
-              img.dataset.richPrev = SKINS[s].id;
-              var uri = getRichChessDataURI('wK', SKINS[s].id);
-              img.src = uri.slice(5, -2);
+            var iconBox = card.querySelector('svg, img, canvas');
+            if (iconBox && iconBox.parentElement && iconBox.parentElement.dataset.richPrev !== SKINS[s].id) {
+              iconBox.parentElement.dataset.richPrev = SKINS[s].id;
+              iconBox.style.opacity = '0';
+              iconBox.parentElement.style.backgroundImage = getRichChessDataURI('wK', SKINS[s].id);
+              iconBox.parentElement.style.backgroundSize = '92% 92%';
+              iconBox.parentElement.style.backgroundPosition = 'center';
+              iconBox.parentElement.style.backgroundRepeat = 'no-repeat';
             }
-            var cBtn = cardBtns[0];
+            var cBtn = card.querySelector('button');
             if (cBtn && typeof st !== 'undefined' && st) {
               if (st.eqChess === SKINS[s].id) {
                 cBtn.textContent = 'ВЫБРАНО';
@@ -3172,21 +3181,17 @@ setInterval(function() {
       }
     }
 
-    for (var g = 0; g < allDivs.length; g++) {
-      var sec = allDivs[g];
-      if (sec.id === 'skin-cat-tabs' || sec.contains(bar)) continue;
-      var innerCards = sec.querySelectorAll('img, canvas');
-      if (innerCards.length < 2) continue;
-      var hasVisible = false;
-      for (var v = 0; v < innerCards.length; v++) {
-        var cardNode = innerCards[v].closest('div');
-        while (cardNode && cardNode !== sec) {
-          if (cardNode.style.display === 'none') break;
-          cardNode = cardNode.parentElement;
+    for (var g = 0; g < sections.length; g++) {
+      var sNode = sections[g];
+      if (bar && sNode.contains(bar)) continue;
+      var vis = false;
+      for (var k = 0; k < cards.length; k++) {
+        if (sNode.contains(cards[k]) && cards[k].style.display !== 'none') {
+          vis = true;
+          break;
         }
-        if (cardNode === sec) { hasVisible = true; break; }
       }
-      sec.style.display = hasVisible ? '' : 'none';
+      sNode.style.display = vis ? '' : 'none';
     }
   }
 
