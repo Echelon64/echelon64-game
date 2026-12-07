@@ -3044,19 +3044,8 @@ setInterval(function() {
   hookRenderArena();
   window.addEventListener('load', hookRenderArena);
   setTimeout(hookRenderArena, 300);
-        if (typeof SKINS !== 'undefined' && Array.isArray(SKINS)) {
-    var smoothNames = [
-      'Чёрный Обсидиан', 'Имперский Рубин', 'Изумрудный Нефрит',
-      'Королевский Янтарь', 'Арктический Кварц'
-    ];
-    for (var idx = SKINS.length - 1; idx >= 0; idx--) {
-      if (smoothNames.indexOf(SKINS[idx].name || '') !== -1) {
-        SKINS.splice(idx, 1);
-      }
-    }
-  }
+          if (typeof SKINS !== 'undefined') SKINS = SKINS.filter(function(s) { return ['Чёрный Обсидиан', 'Имперский Рубин', 'Изумрудный Нефрит', 'Королевский Янтарь', 'Арктический Кварц'].indexOf(s.name) === -1; });
 
-  }
 
   if (typeof st !== 'undefined' && st) {
     if (!st.eqChess) {
