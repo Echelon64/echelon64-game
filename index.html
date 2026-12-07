@@ -3044,18 +3044,15 @@ setInterval(function() {
   hookRenderArena();
   window.addEventListener('load', hookRenderArena);
   setTimeout(hookRenderArena, 300);
-      if (typeof SKINS !== 'undefined' && Array.isArray(SKINS)) {
-    var plainIds = ['classic', 'white', 'black', 'red', 'blue', 'green', 'yellow', 'gray', 'slate', 'mono'];
+        if (typeof SKINS !== 'undefined' && Array.isArray(SKINS)) {
+    var smoothNames = ['Чёрный Обсидиан', 'Имперский Рубин', 'Изумрудный Нефрит', 'Королевский Янтарь', 'Арктический Кварц'];
     for (var idx = SKINS.length - 1; idx >= 0; idx--) {
-      var sObj = SKINS[idx];
-      var sid = (sObj.id || '').toLowerCase();
-      var sdesc = (sObj.desc || '').toLowerCase();
-      if (sid.indexOf('chess_') === 0) continue;
-      var isPlain = plainIds.indexOf(sid) !== -1 || (sdesc.indexOf('классич') !== -1 && !sObj.king);
-      if (isPlain && SKINS.length > 8) {
+      if (smoothNames.indexOf(SKINS[idx].name || '') !== -1) {
         SKINS.splice(idx, 1);
       }
     }
+  }
+
   }
 
   if (typeof st !== 'undefined' && st) {
