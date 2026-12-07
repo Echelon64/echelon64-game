@@ -427,6 +427,8 @@
         <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:10px;background:#080b12;border:1px solid #1e293b;border-radius:8px;">
           <span style="color:#cbd5e1;font-weight:700;">Записано в сетку турнира:</span>
           <span id="cup-public-cnt" class="mono" style="color:#38bdf8;font-weight:900;">0 / 16</span>
+
+
         </div>
         <div id="cup-bracket-box" class="hide" style="margin-bottom:10px;background:#080b12;border:1px solid #38bdf8;border-radius:8px;padding:8px;"></div>
         <div id="cup-pro-only-box" class="hide">
@@ -2485,13 +2487,15 @@ var cupCountStarted = false;
       if (st.tickets === 0) st.pro = false;
       save();
       updateCupScheduleAndUI();
-      var cntEl = document.getElementById('cup-public-cnt');
-      if (cntEl && typeof res.count === 'number') cntEl.textContent = res.count + ' / 16';
-      var jb = document.getElementById('cup-join-btn');
-      if (jb) {
-        jb.textContent = '✓ ВЫ В СПИСКЕ УЧАСТНИКОВ (' + (res.count || 1) + '/16)';
-        jb.disabled = true;
-      }
+              var cntEl = document.getElementById('cup-public-cnt');
+        var totalCnt = Number(res.count || 1);
+        if (cntEl) cntEl.textContent = totalCnt + ' / 16';
+        var jb = document.getElementById('cup-join-btn');
+        if (jb) {
+          jb.textContent = 'ВЫ В СПИСКЕ УЧАСТНИКОВ (' + totalCnt + '/16)';
+          jb.disabled = true;
+        }
+
       notify('Вы записаны в ECHELON CUP! Списан 1 турнирный билет.');
     }).catch(function() {
       notify('Ошибка связи с сервером турнира');
