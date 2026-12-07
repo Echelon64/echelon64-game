@@ -2793,97 +2793,200 @@ setInterval(function() {
     }
   }
 
-  function styleNativePieceSVG(svgEl, code, themeId) {
-    if (!svgEl) return;
+    var RICH_CHESS_CACHE = {};
+  function getRichChessDataURI(code, themeId) {
+    var key = themeId + '_' + code;
+    if (RICH_CHESS_CACHE[key]) return RICH_CHESS_CACHE[key];
+
     var isW = code.charAt(0) === 'w';
     var type = code.charAt(1);
 
-    var p = {
-      w1: '#ffffff', w2: '#f1f5f9', w3: '#cbd5e1', wSt: '#1e293b', wAc: '#d97706',
-      b1: '#475569', b2: '#1e293b', b3: '#090d16', bSt: '#f8fafc', bAc: '#fbbf24'
+    // Палитры: блик, основной тон, глубокая тень, контур, металл/акцент1, акцент2
+    var t = {
+      w1:'#ffffff', w2:'#e2e8f0', w3:'#94a3b8', wSt:'#1e293b', m1:'#fbbf24', m2:'#b45309',
+      b1:'#475569', b2:'#1e293b', b3:'#090d16', bSt:'#e2e8f0', bm1:'#fbbf24', bm2:'#92400e'
     };
     if (themeId === 'chess_xmas') {
-      p = {
-        w1: '#ffffff', w2: '#f0fdf4', w3: '#bbf7d0', wSt: '#14532d', wAc: '#dc2626',
-        b1: '#2d6a4f', b2: '#1b4332', b3: '#081c15', bSt: '#fde047', bAc: '#ef4444'
+      t = {
+        w1:'#ffffff', w2:'#ecfdf5', w3:'#a7f3d0', wSt:'#064e3b', m1:'#ef4444', m2:'#991b1b',
+        b1:'#15803d', b2:'#065f46', b3:'#022c22', bSt:'#fde047', bm1:'#ef4444', bm2:'#fde047'
       };
     } else if (themeId === 'chess_imperial') {
-      p = {
-        w1: '#fffbeb', w2: '#fef3c7', w3: '#f59e0b', wSt: '#451a03', wAc: '#b91c1c',
-        b1: '#881337', b2: '#4c0519', b3: '#1f020a', bSt: '#fde047', bAc: '#fbbf24'
+      t = {
+        w1:'#fffbeb', w2:'#fef3c7', w3:'#f59e0b', wSt:'#451a03', m1:'#dc2626', m2:'#fbbf24',
+        b1:'#881337', b2:'#4c0519', b3:'#1f020a', bSt:'#fde047', bm1:'#fbbf24', bm2:'#ef4444'
       };
     } else if (themeId === 'chess_cyber') {
-      p = {
-        w1: '#f0f9ff', w2: '#bae6fd', w3: '#38bdf8', wSt: '#0c4a6e', wAc: '#f43f5e',
-        b1: '#1e293b', b2: '#0f172a', b3: '#020617', bSt: '#38bdf8', bAc: '#22d3ee'
+      t = {
+        w1:'#f0f9ff', w2:'#bae6fd', w3:'#0284c7', wSt:'#0c4a6e', m1:'#f43f5e', m2:'#38bdf8',
+        b1:'#1e293b', b2:'#0f172a', b3:'#020617', bSt:'#38bdf8', bm1:'#22d3ee', bm2:'#f43f5e'
       };
     } else if (themeId === 'chess_icy') {
-      p = {
-        w1: '#ffffff', w2: '#e0f2fe', w3: '#7dd3fc', wSt: '#0369a1', wAc: '#0284c7',
-        b1: '#0284c7', b2: '#0369a1', b3: '#082f49', bSt: '#e0f2fe', bAc: '#7dd3fc'
+      t = {
+        w1:'#ffffff', w2:'#e0f2fe', w3:'#38bdf8', wSt:'#0369a1', m1:'#7dd3fc', m2:'#0284c7',
+        b1:'#0284c7', b2:'#075985', b3:'#082f49', bSt:'#e0f2fe', bm1:'#38bdf8', bm2:'#bae6fd'
       };
-    } else if (themeId === 'chess_walnut') {
-      p = {
-        w1: '#fffbeb', w2: '#fde68a', w3: '#d97706', wSt: '#451a03', wAc: '#92400e',
-        b1: '#78350f', b2: '#451a03', b3: '#1c0a00', bSt: '#fcd34d', bAc: '#f59e0b'
+    } else if (themeId === 'chess_noir') {
+      t = {
+        w1:'#fefce8', w2:'#fef08a', w3:'#ca8a04', wSt:'#422006', m1:'#f59e0b', m2:'#78350f',
+        b1:'#27272a', b2:'#18181b', b3:'#09090b', bSt:'#fde047', bm1:'#fde047', bm2:'#d97706'
       };
     }
-    var c1 = isW ? p.w1 : p.b1;
-    var c2 = isW ? p.w2 : p.b2;
-    var c3 = isW ? p.w3 : p.b3;
-    var st = isW ? p.wSt : p.bSt;
-    var ac = isW ? p.wAc : p.bAc;
-    var gid = 'nat3d_' + themeId + '_' + code;
 
-    var ns = 'ht' + 'tp://www.w3.' + 'org/2000/svg';
-    var defs = svgEl.querySelector('defs');
-    if (!defs) {
-      defs = document.createElementNS(ns, 'defs');
-      svgEl.insertBefore(defs, svgEl.firstChild);
-    }
-    if (!defs.querySelector('#' + gid)) {
-      var lg = document.createElementNS(ns, 'linearGradient');
-      lg.setAttribute('id', gid);
-      lg.setAttribute('x1', '15%'); lg.setAttribute('y1', '0%');
-      lg.setAttribute('x2', '85%'); lg.setAttribute('y2', '100%');
-      lg.innerHTML = '<stop offset="0%" stop-color="' + c1 + '"/>' +
-                     '<stop offset="55%" stop-color="' + c2 + '"/>' +
-                     '<stop offset="100%" stop-color="' + c3 + '"/>';
-      defs.appendChild(lg);
-    }
+    var c1 = isW ? t.w1 : t.b1, c2 = isW ? t.w2 : t.b2, c3 = isW ? t.w3 : t.b3;
+    var st = isW ? t.wSt : t.bSt, ac1 = isW ? t.m1 : t.bm1, ac2 = isW ? t.m2 : t.bm2;
+    var gBody = 'gb_' + key, gMet = 'gm_' + key;
 
-    svgEl.style.opacity = '1';
-    svgEl.style.filter = 'drop-shadow(0 2px 2px rgba(0,0,0,0.45))';
-    var shapes = svgEl.querySelectorAll('path, circle, rect, polygon, ellipse');
-    for (var s = 0; s < shapes.length; s++) {
-      if (shapes[s].closest('.theme-addon')) continue;
-      shapes[s].style.fill = 'url(#' + gid + ')';
-      shapes[s].style.stroke = st;
-      shapes[s].style.strokeWidth = '1.6px';
-    }
+    // Многоступенчатый 3D-пьедестал с тенью и золотым кольцом
+    var out = '<ellipse cx="60" cy="108" rx="38" ry="8" fill="rgba(0,0,0,0.48)"/>' +
+              '<path d="M26,103 C26,93 34,89 40,89 L80,89 C86,89 94,93 94,103 Z" fill="url(#' + gBody + ')" stroke="' + st + '" stroke-width="2"/>' +
+              '<ellipse cx="60" cy="103" rx="34" ry="4.5" fill="none" stroke="' + ac1 + '" stroke-width="1.3" opacity="0.75"/>' +
+              '<rect x="33" y="84" width="54" height="5.5" rx="2.7" fill="url(#' + gMet + ')" stroke="' + st + '" stroke-width="1.5"/>';
 
-    var oldAddon = svgEl.querySelector('.theme-addon');
-    if (oldAddon) oldAddon.remove();
-
-    var vb = svgEl.viewBox && svgEl.viewBox.baseVal && svgEl.viewBox.baseVal.width ? svgEl.viewBox.baseVal : { width: 45, height: 45 };
-    var w = vb.width, h = vb.height;
-    var g = document.createElementNS(ns, 'g');
-    g.setAttribute('class', 'theme-addon');
-
-    if (themeId === 'chess_xmas') {
-      if (type === 'K') {
-        g.innerHTML = '<path d="M' + (w*0.34) + ',' + (h*0.22) + ' Q' + (w*0.52) + ',' + (h*0.02) + ' ' + (w*0.72) + ',' + (h*0.18) + ' Z" fill="#dc2626" stroke="' + st + '" stroke-width="1.1"/>' +
-                      '<rect x="' + (w*0.32) + '" y="' + (h*0.19) + '" width="' + (w*0.36) + '" height="' + (h*0.06) + '" rx="2" fill="#ffffff" stroke="' + st + '" stroke-width="0.9"/>' +
-                      '<circle cx="' + (w*0.73) + '" cy="' + (h*0.19) + '" r="' + (w*0.045) + '" fill="#ffffff" stroke="' + st + '" stroke-width="0.9"/>';
-      } else if (type === 'Q') {
-        g.innerHTML = '<circle cx="' + (w*0.5) + '" cy="' + (h*0.12) + '" r="' + (w*0.055) + '" fill="#fde047" stroke="' + st + '" stroke-width="1"/>';
-      } else if (type === 'P') {
-        g.innerHTML = '<path d="M' + (w*0.5) + ',' + (h*0.54) + ' L' + (w*0.5) + ',' + (h*0.68) + ' M' + (w*0.43) + ',' + (h*0.61) + ' L' + (w*0.57) + ',' + (h*0.61) + '" stroke="#dc2626" stroke-width="1.4" stroke-linecap="round"/>';
+    if (type === 'P') {
+      // ПЕШКА
+      out += '<path d="M41,84 C44,64 49,54 52,49 L68,49 C71,54 76,64 79,84 Z" fill="url(#' + gBody + ')" stroke="' + st + '" stroke-width="2"/>' +
+             '<ellipse cx="60" cy="48.5" rx="14" ry="3.5" fill="url(#' + gMet + ')" stroke="' + st + '" stroke-width="1.5"/>' +
+             '<circle cx="60" cy="33" r="14.5" fill="url(#' + gBody + ')" stroke="' + st + '" stroke-width="2"/>' +
+             '<ellipse cx="54" cy="27" rx="5" ry="2.8" transform="rotate(-25 54 27)" fill="#ffffff" opacity="0.6"/>';
+      if (themeId === 'chess_xmas') {
+        // Снежинка внутри шара + красный бант на воротнике
+        out += '<path d="M60,24 L60,42 M51,33 L69,33 M53.5,26.5 L66.5,39.5 M66.5,26.5 L53.5,39.5" stroke="' + ac1 + '" stroke-width="2" stroke-linecap="round"/>' +
+               '<polygon points="60,51 51,46 51,56" fill="' + ac1 + '" stroke="' + st + '" stroke-width="1.2"/>' +
+               '<polygon points="60,51 69,46 69,56" fill="' + ac1 + '" stroke="' + st + '" stroke-width="1.2"/>' +
+               '<circle cx="60" cy="51" r="2.8" fill="' + ac2 + '"/>';
+      } else if (themeId === 'chess_imperial') {
+        // Золотой гербовый щит с рубином
+        out += '<path d="M52,58 L68,58 L66,73 L60,79 L54,73 Z" fill="url(#' + gMet + ')" stroke="' + st + '" stroke-width="1.4"/>' +
+               '<circle cx="60" cy="66" r="3.5" fill="' + ac1 + '"/>';
+      } else if (themeId === 'chess_cyber') {
+        // Неоновый визор и реактор
+        out += '<rect x="48" y="29" width="24" height="6" rx="3" fill="' + ac1 + '" stroke="' + st + '" stroke-width="1.2"/>' +
+               '<circle cx="60" cy="67" r="5" fill="' + ac2 + '" stroke="' + st + '" stroke-width="1.3"/>';
+      } else {
+        out += '<polygon points="60,58 66,67 60,76 54,67" fill="url(#' + gMet + ')" stroke="' + st + '" stroke-width="1.3"/>';
       }
-    } else if (themeId === 'chess_imperial' || themeId === 'chess_noir' || themeId === 'chess_cyber' || themeId === 'chess_icy') {
-      g.innerHTML = '<circle cx="' + (w*0.5) + '" cy="' + (h*0.64) + '" r="' + (w*0.045) + '" fill="' + ac + '" stroke="' + st + '" stroke-width="0.9"/>';
+    } else if (type === 'R') {
+      // ЛАДЬЯ
+      out += '<path d="M39,84 L44,40 L76,40 L81,84 Z" fill="url(#' + gBody + ')" stroke="' + st + '" stroke-width="2"/>' +
+             '<rect x="41" y="38" width="38" height="4.5" rx="2" fill="url(#' + gMet + ')" stroke="' + st + '" stroke-width="1.4"/>' +
+             '<path d="M35,38 L35,22 L44,22 L44,29 L55,29 L55,22 L65,22 L65,29 L76,29 L76,22 L85,22 L85,38 Z" fill="url(#' + gBody + ')" stroke="' + st + '" stroke-width="2" stroke-linejoin="round"/>';
+      if (themeId === 'chess_xmas') {
+        // Наряженная новогодняя ёлка с гирляндой и звездой на фасаде башни
+        out += '<polygon points="60,44 47,59 53,59 44,75 76,75 67,59 73,59" fill="#15803d" stroke="' + st + '" stroke-width="1.4"/>' +
+               '<circle cx="60" cy="43" r="3.5" fill="#fde047"/>' +
+               '<circle cx="56" cy="56" r="2.2" fill="#ef4444"/><circle cx="64" cy="64" r="2.2" fill="#fde047"/><circle cx="53" cy="69" r="2.2" fill="#38bdf8"/>';
+      } else if (themeId === 'chess_imperial') {
+        // Золотые ворота и королевский штандарт
+        out += '<path d="M53,84 L53,60 A7,7 0 0,1 67,60 L67,84 Z" fill="url(#' + gMet + ')" stroke="' + st + '" stroke-width="1.5"/>' +
+               '<circle cx="60" cy="48" r="4" fill="' + ac1 + '" stroke="' + st + '" stroke-width="1.2"/>';
+      } else if (themeId === 'chess_cyber') {
+        // Энерго-рельсы и силовое поле
+        out += '<line x1="51" y1="45" x2="51" y2="80" stroke="' + ac1 + '" stroke-width="3"/><line x1="69" y1="45" x2="69" y2="80" stroke="' + ac1 + '" stroke-width="3"/>' +
+               '<rect x="55" y="54" width="10" height="16" rx="2" fill="' + ac2 + '"/>';
+      } else {
+        out += '<path d="M54,84 L54,58 A6,6 0 0,1 66,58 L66,84 Z" fill="url(#' + gMet + ')" stroke="' + st + '" stroke-width="1.4"/>';
+      }
     }
-    if (g.innerHTML) svgEl.appendChild(g);
+} else if (type === 'N') {
+      // КОНЬ
+      out += '<path d="M40,84 C40,62 48,48 51,42 C42,38 37,31 39,25 C46,16 57,13 62,13 L66,7 L71,15 C82,22 82,42 79,84 Z" fill="url(#' + gBody + ')" stroke="' + st + '" stroke-width="2" stroke-linejoin="round"/>' +
+             '<path d="M67,18 C75,30 74,52 73,64" fill="none" stroke="url(#' + gMet + ')" stroke-width="4" stroke-linecap="round"/>' +
+             '<circle cx="52" cy="24" r="2.8" fill="' + ac1 + '" stroke="' + st + '" stroke-width="1"/>' +
+             '<path d="M42,35 L57,40" stroke="url(#' + gMet + ')" stroke-width="2.5" stroke-linecap="round"/>';
+      if (themeId === 'chess_xmas') {
+        // Красный новогодний шарфик и золотой бубенец
+        out += '<path d="M45,52 Q61,58 78,51 L80,58 Q61,64 43,58 Z" fill="#dc2626" stroke="' + st + '" stroke-width="1.3"/>' +
+               '<circle cx="54" cy="60" r="3.5" fill="#fde047" stroke="' + st + '" stroke-width="1"/>';
+      } else if (themeId === 'chess_imperial') {
+        // Золотой боевой налобник (шанфрон) с рубином
+        out += '<path d="M41,24 L54,16 L57,28 L44,33 Z" fill="url(#' + gMet + ')" stroke="' + st + '" stroke-width="1.2"/>' +
+               '<circle cx="49" cy="25" r="2.5" fill="' + ac1 + '"/>';
+      } else if (themeId === 'chess_cyber') {
+        // Оптический лазерный визор и энерго-пластины
+        out += '<rect x="44" y="21" width="14" height="5" rx="2" fill="' + ac1 + '"/>' +
+               '<line x1="52" y1="48" x2="72" y2="54" stroke="' + ac2 + '" stroke-width="2.5"/>';
+      }
+    } else if (type === 'B') {
+      // СЛОН
+      out += '<path d="M40,84 C44,62 48,51 51,46 L69,46 C72,51 76,62 80,84 Z" fill="url(#' + gBody + ')" stroke="' + st + '" stroke-width="2"/>' +
+             '<ellipse cx="60" cy="45.5" rx="15" ry="3.5" fill="url(#' + gMet + ')" stroke="' + st + '" stroke-width="1.4"/>' +
+             '<path d="M46,43 C43,25 53,15 60,12 C67,15 77,25 74,43 Z" fill="url(#' + gBody + ')" stroke="' + st + '" stroke-width="2"/>' +
+             '<circle cx="60" cy="8.5" r="4.2" fill="url(#' + gMet + ')" stroke="' + st + '" stroke-width="1.4"/>';
+      if (themeId === 'chess_xmas') {
+        // Леденцовый карамельный крест и золотая звезда
+        out += '<path d="M60,21 L60,35 M54,27 L66,27" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round"/>' +
+               '<path d="M60,21 L60,35 M54,27 L66,27" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="2,2"/>';
+      } else if (themeId === 'chess_imperial') {
+        // Кардинальский крест с рубином
+        out += '<path d="M60,20 L60,36 M53,27 L67,27" stroke="url(#' + gMet + ')" stroke-width="3.2" stroke-linecap="round"/>' +
+               '<circle cx="60" cy="27" r="2.8" fill="' + ac1 + '"/>';
+      } else if (themeId === 'chess_cyber') {
+        // Парящий голографический кристалл
+        out += '<polygon points="60,19 66,28 60,37 54,28" fill="' + ac1 + '" stroke="' + st + '" stroke-width="1.2"/>';
+      } else {
+        out += '<path d="M60,21 L60,34 M55,26 L65,26" stroke="url(#' + gMet + ')" stroke-width="2.6" stroke-linecap="round"/>';
+      }
+    } else if (type === 'Q') {
+      // ФЕРЗЬ
+      out += '<path d="M39,84 C44,58 47,44 49,38 L71,38 C73,44 76,58 81,84 Z" fill="url(#' + gBody + ')" stroke="' + st + '" stroke-width="2"/>' +
+             '<ellipse cx="60" cy="37.5" rx="14" ry="3.2" fill="url(#' + gMet + ')" stroke="' + st + '" stroke-width="1.3"/>' +
+             '<path d="M42,36 L35,18 L48,26 L60,15 L72,26 L85,18 L78,36 Z" fill="url(#' + gBody + ')" stroke="' + st + '" stroke-width="1.9" stroke-linejoin="round"/>';
+      if (themeId === 'chess_xmas') {
+        // Сияющая Вифлеемская звезда над диадемой + сапфир
+        out += '<polygon points="60,2 62.5,8.5 69.5,8.5 64,12.5 66,19 60,15 54,19 56,12.5 50.5,8.5 57.5,8.5" fill="#fde047" stroke="' + st + '" stroke-width="1.1"/>' +
+               '<polygon points="60,52 65,61 60,70 55,61" fill="#38bdf8" stroke="' + st + '" stroke-width="1.2"/>';
+      } else if (themeId === 'chess_imperial') {
+        // Жемчужины на зубцах + крупный рубин в золотой оправе
+        out += '<circle cx="35" cy="16" r="3" fill="#ffffff" stroke="' + st + '" stroke-width="1"/><circle cx="60" cy="13" r="3.5" fill="#ffffff" stroke="' + st + '" stroke-width="1"/><circle cx="85" cy="16" r="3" fill="#ffffff" stroke="' + st + '" stroke-width="1"/>' +
+               '<circle cx="60" cy="60" r="6" fill="url(#' + gMet + ')" stroke="' + st + '" stroke-width="1.3"/><circle cx="60" cy="60" r="3.2" fill="' + ac1 + '"/>';
+      } else if (themeId === 'chess_cyber') {
+        // Левитирующий неоновый обруч и энерго-ядро
+        out += '<ellipse cx="60" cy="11" rx="16" ry="3.5" fill="none" stroke="' + ac1 + '" stroke-width="2.4"/>' +
+               '<polygon points="60,50 67,61 60,72 53,61" fill="' + ac2 + '" stroke="' + st + '" stroke-width="1.2"/>';
+      } else {
+        out += '<circle cx="35" cy="16.5" r="2.8" fill="url(#' + gMet + ')"/><circle cx="60" cy="13.5" r="3.2" fill="url(#' + gMet + ')"/><circle cx="85" cy="16.5" r="2.8" fill="url(#' + gMet + ')"/>' +
+               '<circle cx="60" cy="60" r="4.5" fill="url(#' + gMet + ')"/>';
+      }
+    } else if (type === 'K') {
+      // КОРОЛЬ
+      out += '<path d="M38,84 C43,58 47,44 49,38 L71,38 C73,44 77,58 82,84 Z" fill="url(#' + gBody + ')" stroke="' + st + '" stroke-width="2"/>' +
+             '<ellipse cx="60" cy="37.5" rx="15" ry="3.5" fill="url(#' + gMet + ')" stroke="' + st + '" stroke-width="1.4"/>' +
+             '<path d="M43,36 L39,21 L52,26 L60,18 L68,26 L81,21 L77,36 Z" fill="url(#' + gBody + ')" stroke="' + st + '" stroke-width="1.9" stroke-linejoin="round"/>';
+      if (themeId === 'chess_xmas') {
+        // Объёмный бархатный колпак Санты с пушистым белым отворотом и помпоном + золотая пряжка
+        out += '<path d="M41,22 Q58,3 81,16 Q73,22 65,22 Z" fill="#dc2626" stroke="' + st + '" stroke-width="1.4"/>' +
+               '<rect x="39" y="19" width="42" height="6.5" rx="3.2" fill="#ffffff" stroke="' + st + '" stroke-width="1.2"/>' +
+               '<circle cx="83" cy="17.5" r="4.8" fill="#ffffff" stroke="' + st + '" stroke-width="1.2"/>' +
+               '<rect x="46" y="58" width="28" height="5" rx="2" fill="#1e293b"/><rect x="55" y="56.5" width="10" height="8" rx="1.5" fill="none" stroke="#fde047" stroke-width="2"/>';
+      } else if (themeId === 'chess_imperial') {
+        // Императорская держава с рубином и золотой крест
+        out += '<path d="M60,3 L60,16 M54,8.5 L66,8.5" stroke="url(#' + gMet + ')" stroke-width="3.5" stroke-linecap="round"/>' +
+               '<circle cx="60" cy="60" r="6.5" fill="url(#' + gMet + ')" stroke="' + st + '" stroke-width="1.4"/>' +
+               '<circle cx="60" cy="60" r="3.5" fill="' + ac1 + '"/>';
+      } else if (themeId === 'chess_cyber') {
+        // Голографический крест и энергетический щит
+        out += '<path d="M60,3 L60,16 M54,8.5 L66,8.5" stroke="' + ac1 + '" stroke-width="3.2" stroke-linecap="round"/>' +
+               '<polygon points="60,49 69,58 65,71 55,71 51,58" fill="' + ac2 + '" stroke="' + st + '" stroke-width="1.3"/>';
+      } else {
+        out += '<path d="M60,4 L60,16 M54,9 L66,9" stroke="url(#' + gMet + ')" stroke-width="3.2" stroke-linecap="round"/>' +
+               '<polygon points="60,51 66,60 60,69 54,60" fill="url(#' + gMet + ')" stroke="' + st + '" stroke-width="1.2"/>';
+      }
+    }
+
+    var svg = '<svg xmlns="ht' + 'tp://www.w3.' + 'org/2000/svg" viewBox="0 0 120 116">' +
+              '<defs>' +
+              '<linearGradient id="' + gBody + '" x1="15%" y1="0%" x2="85%" y2="100%">' +
+              '<stop offset="0%" stop-color="' + c1 + '"/><stop offset="50%" stop-color="' + c2 + '"/><stop offset="100%" stop-color="' + c3 + '"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="' + gMet + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+              '<stop offset="0%" stop-color="' + ac1 + '"/><stop offset="100%" stop-color="' + ac2 + '"/>' +
+              '</linearGradient>' +
+              '</defs>' + out + '</svg>';
+
+    var uri = 'url("data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '")';
+    RICH_CHESS_CACHE[key] = uri;
+    return uri;
   }
 
   function applyChessThemeNow() {
@@ -2920,19 +3023,27 @@ setInterval(function() {
       var r = Math.floor(k / 8), c = k % 8;
       var cell = cells[k];
       var isDark = ((r + c) % 2) === 1;
+
       cell.style.backgroundColor = isDark ? darkCol : lightCol;
-      cell.style.backgroundImage = '';
+      cell.style.boxShadow = isDark
+        ? 'inset 0 2px 6px rgba(0,0,0,0.35), inset 0 -1px 2px rgba(255,255,255,0.08)'
+        : 'inset 0 2px 5px rgba(255,255,255,0.6), inset 0 -2px 5px rgba(0,0,0,0.12)';
 
       var code = (mState.board[r] && mState.board[r][c]) ? String(mState.board[r][c]) : '';
-      var svgEl = cell.querySelector('svg');
-      if (svgEl && code && /^[wb][PRNBQK]$/.test(code)) {
+      var oldSvg = cell.querySelector('svg');
+      if (code && /^[wb][PRNBQK]$/.test(code)) {
+        if (oldSvg) oldSvg.style.opacity = '0';
         var pieceSide = code.charAt(0);
         var activeTheme = (pieceSide === mySide) ? myEq : oppEq;
-        styleNativePieceSVG(svgEl, code, activeTheme);
+        cell.style.backgroundImage = getRichChessDataURI(code, activeTheme);
+        cell.style.backgroundSize = '94% 94%';
+        cell.style.backgroundPosition = 'center';
+        cell.style.backgroundRepeat = 'no-repeat';
+      } else {
+        cell.style.backgroundImage = '';
       }
     }
-  }
-
+}
   var _hookedArena = false;
   function hookRenderArena() {
     if (_hookedArena) return;
