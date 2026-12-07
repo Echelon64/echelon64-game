@@ -2767,58 +2767,7 @@ setInterval(function() {
   }
 }, 400);
 
-(function() {
-  // 1. Добавляем новые тематические шахматные наборы в SKINS
-  if (typeof SKINS !== 'undefined' && Array.isArray(SKINS)) {
-    var extraChess = [
-      { id: 'chess_xmas', name: 'Шахматы: Новогодние', desc: 'Праздничная доска: шапка Санты, ёлки, звёзды и снежинки', c1: '#f0fdf4', c2: '#15803d', cr: '#ef4444', king: true, tier: 'box', stars: 0 },
-      { id: 'chess_imperial', name: 'Шахматы: Императорские', desc: 'Мрамор, рубины, золотые гербы и императорские короны', c1: '#fef3c7', c2: '#7f1d1d', cr: '#fbbf24', king: true, tier: 'prem', stars: 0 },
-      { id: 'chess_cyber', name: 'Шахматы: Кибер-Неон', desc: 'Голографические визоры, неоновые контуры и энерго-ядра', c1: '#1e293b', c2: '#090d16', cr: '#38bdf8', king: true, tier: 'stars', stars: 400 }
-    ];
-    for (var i = 0; i < extraChess.length; i++) {
-      var exists = false;
-      for (var j = 0; j < SKINS.length; j++) {
-        if (SKINS[j].id === extraChess[i].id) exists = true;
-      }
-      if (!exists) SKINS.push(extraChess[i]);
-    }
-  }
 
-  // 2. Генератор детализированных тематических SVG-фигур (3D-градиенты + детали)
-  var CHESS_SVG_CACHE = {};
-  function getThemedChessSVG(pieceCode, themeId) {
-    var key = themeId + '_' + pieceCode;
-    if (CHESS_SVG_CACHE[key]) return CHESS_SVG_CACHE[key];
-
-    var side = pieceCode.charAt(0); // 'w' или 'b'
-    var type = pieceCode.charAt(1); // P, R, N, B, Q, K
-    var isW = side === 'w';
-
-    // Палитры для белых и чёрных фигур под каждую тему
-    var pal = {
-      wTop: '#ffffff', wBot: '#cbd5e1', wStroke: '#1e293b', wAcc: '#f59e0b',
-      bTop: '#475569', bBot: '#090d16', bStroke: '#f8fafc', bAcc: '#fde047'
-    };
-
-    if (themeId === 'chess_xmas') {
-      pal = {
-        wTop: '#ffffff', wBot: '#dcfce7', wStroke: '#14532d', wAcc: '#ef4444',
-        bTop: '#166534', bBot: '#052e16', bStroke: '#fde047', bAcc: '#ef4444'
-      };
-    } else if (themeId === 'chess_imperial') {
-      pal = {
-        wTop: '#fffbeb', wBot: '#fde68a', wStroke: '#78350f', wAcc: '#dc2626',
-        bTop: '#991b1b', bBot: '#450a0a', bStroke: '#fbbf24', bAcc: '#fbbf24'
-      };
-    } else if (themeId === 'chess_cyber') {
-      pal = {
-        wTop: '#e0f2fe', wBot: '#38bdf8', wStroke: '#0c4a6e', wAcc: '#f43f5e',
-        bTop: '#1e1b4b', bBot: '#020617', bStroke: '#38bdf8', bAcc: '#22d3ee'
-      };
-    } else if (themeId === 'chess_icy') {
-      pal = {
-        wTop: '#f0f9ff', wBot: '#bae6fd', wStroke: '#0369a1', wAcc: '#38bdf8',
-        bTop: '#0284c7', bBot: '#082f49', bStroke: '#e0f2fe', bAcc: '#7dd3fc'
 (function() {
   // 1. Тематические наборы с благородными, не кислотными цветами доски
   if (typeof SKINS !== 'undefined' && Array.isArray(SKINS)) {
