@@ -892,74 +892,80 @@ setInterval(window.renderLeaderboard, 1500);
       cv.width = 160; cv.height = 112;
       var ctx = cv.getContext('2d');
       var cx = 80, cy = isKing ? 34 : 44, rx = 64, ry = 25;
-      if (sk.id.indexOf('chess_') === 0) {
-    // 1. Тень под 3D-доской
+  if (sk.id.indexOf('chess_') === 0) {
+    // 1. Тень под доской
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(80, 36);
-    ctx.lineTo(142, 68);
-    ctx.lineTo(80, 102);
-    ctx.lineTo(18, 68);
+    ctx.moveTo(80, 38);
+    ctx.lineTo(140, 68);
+    ctx.lineTo(80, 100);
+    ctx.lineTo(20, 68);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(0,0,0,0.92)';
-    ctx.filter = 'blur(6px)';
+    ctx.fillStyle = 'rgba(0,0,0,0.9)';
     ctx.fill();
     ctx.restore();
 
-    // Вспомогательная функция для изометрического ромба
-    function drawDiamond(cx, cy, w, h, fill, stroke) {
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - h);
-      ctx.lineTo(cx + w, cy);
-      ctx.lineTo(cx, cy + h);
-      ctx.lineTo(cx - w, cy);
-      ctx.closePath();
-      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.4; ctx.stroke(); }
-    }
-
-    // 2. Объёмный 3D-бортик доски (нижняя грань)
-    ctx.beginPath();
-    ctx.moveTo(22, 64);
-    ctx.lineTo(80, 94);
-    ctx.lineTo(138, 64);
-    ctx.lineTo(138, 74);
-    ctx.lineTo(80, 104);
-    ctx.lineTo(22, 74);
-    ctx.closePath();
+    // 2. Бортик 3D-доски
     var rimGrad = ctx.createLinearGradient(22, 70, 138, 70);
     rimGrad.addColorStop(0, '#090d16');
     rimGrad.addColorStop(0.5, cRim);
     rimGrad.addColorStop(1, '#090d16');
+
+    ctx.beginPath();
+    ctx.moveTo(22, 64);
+    ctx.lineTo(80, 94);
+    ctx.lineTo(138, 64);
+    ctx.lineTo(138, 73);
+    ctx.lineTo(80, 103);
+    ctx.lineTo(22, 73);
+    ctx.closePath();
     ctx.fillStyle = rimGrad;
     ctx.fill();
     ctx.strokeStyle = cRim;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    // 3. Четыре клетки шахматной доски 2x2 в изометрии
-    // Верхняя (светлая)
-    drawDiamond(80, 49, 29, 15, cTop, cRim);
-    // Левая (тёмная)
-    drawDiamond(51, 64, 29, 15, cMid, cRim);
-    // Правая (тёмная)
-    drawDiamond(109, 64, 29, 15, cMid, cRim);
-    // Нижняя (светлая)
-    drawDiamond(80, 79, 29, 15, cTop, cRim);
+    // 3. Четыре клетки доски (верх, низ — светлые; лево, право — тёмные)
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = cRim;
 
-    // 4. Глянцевый блик поверх доски
-    var gloss = ctx.createLinearGradient(40, 35, 110, 85);
-    gloss.addColorStop(0, 'rgba(255,255,255,0.35)');
-    gloss.addColorStop(0.5, 'rgba(255,255,255,0)');
-    drawDiamond(80, 64, 58, 30, gloss, cRim);
-
-    // 5. Объёмная 3D-фигура (ферзь/король) в центре доски
-    ctx.save();
+    // Верхняя светлая
     ctx.beginPath();
-    ctx.ellipse(80, 66, 18, 7, 0, 0, Math.PI * 2);
+    ctx.moveTo(80, 34); ctx.lineTo(109, 49); ctx.lineTo(80, 64); ctx.lineTo(51, 49);
+    ctx.closePath();
+    ctx.fillStyle = cTop;
+    ctx.fill();
+    ctx.stroke();
+
+    // Нижняя светлая
+    ctx.beginPath();
+    ctx.moveTo(80, 64); ctx.lineTo(109, 79); ctx.lineTo(80, 94); ctx.lineTo(51, 79);
+    ctx.closePath();
+    ctx.fillStyle = cTop;
+    ctx.fill();
+    ctx.stroke();
+
+    // Левая тёмная
+    ctx.beginPath();
+    ctx.moveTo(51, 49); ctx.lineTo(80, 64); ctx.lineTo(51, 79); ctx.lineTo(22, 64);
+    ctx.closePath();
+    ctx.fillStyle = cMid;
+    ctx.fill();
+    ctx.stroke();
+
+    // Правая тёмная
+    ctx.beginPath();
+    ctx.moveTo(109, 49); ctx.lineTo(138, 64); ctx.lineTo(109, 79); ctx.lineTo(80, 64);
+    ctx.closePath();
+    ctx.fillStyle = cMid;
+    ctx.fill();
+    ctx.stroke();
+
+    // 4. Тень и фигура в центре
+    ctx.beginPath();
+    ctx.ellipse(80, 65, 17, 6, 0, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(0,0,0,0.65)';
     ctx.fill();
-    ctx.restore();
 
     var pGrad = ctx.createLinearGradient(64, 14, 96, 66);
     pGrad.addColorStop(0, '#ffffff');
@@ -972,20 +978,19 @@ setInterval(window.renderLeaderboard, 1500);
     ctx.lineWidth = 1.6;
     ctx.lineJoin = 'round';
 
-    // Корпус фигуры
     ctx.beginPath();
-    ctx.moveTo(64, 65);
-    ctx.quadraticCurveTo(67, 58, 72, 55);
-    ctx.bezierCurveTo(74, 45, 74, 34, 70, 26);
+    ctx.moveTo(64, 64);
+    ctx.quadraticCurveTo(67, 57, 72, 54);
+    ctx.bezierCurveTo(74, 44, 74, 34, 70, 26);
     ctx.lineTo(90, 26);
-    ctx.bezierCurveTo(86, 34, 86, 45, 88, 55);
-    ctx.quadraticCurveTo(93, 58, 96, 65);
-    ctx.ellipse(80, 65, 16, 5, 0, 0, Math.PI);
+    ctx.bezierCurveTo(86, 34, 86, 44, 88, 54);
+    ctx.quadraticCurveTo(93, 57, 96, 64);
+    ctx.ellipse(80, 64, 16, 5, 0, 0, Math.PI);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Воротничок и корона с жемчужиной
+    // Воротничок и корона
     ctx.beginPath();
     ctx.ellipse(80, 26, 12, 3.5, 0, 0, Math.PI * 2);
     ctx.fillStyle = cRim;
@@ -1005,7 +1010,6 @@ setInterval(window.renderLeaderboard, 1500);
     ctx.fill();
     ctx.stroke();
 
-    // Верхушка-шарик
     ctx.beginPath();
     ctx.arc(80, 9, 3.2, 0, Math.PI * 2);
     ctx.fillStyle = cRim;
@@ -1014,6 +1018,7 @@ setInterval(window.renderLeaderboard, 1500);
 
     return cv.toDataURL();
   }
+
 
 
 
