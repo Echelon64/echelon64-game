@@ -3087,6 +3087,83 @@ setInterval(function() {
       _prevApply();
     }
   };
+  // Окно выбора фигуры при превращении пешки (Ферзь, Ладья, Слон, Конь)
+  var prevPromoBoard = null;
+  function showPromoModal(r, c, side, themeId) {
+    var old = document.getElementById('chess-promo-modal');
+    if (old) old.remove();
+
+    var overlay = document.createElement('div');
+    overlay.id = 'chess-promo-modal';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(9,13,22,0.78);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;';
+
+    var box = document.createElement('div');
+    box.style.cssText = 'background:#0f172a;border:1.5px solid #eab308;border-radius:16px;padding:16px 18px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,0.6);max-width:320px;width:90%;';
+    box.innerHTML = '<div style="color:#f8fafc;font-weight:800;font-size:13px;letter-spacing:1px;margin-bottom:12px;">ПРЕВРАЩЕНИЕ ПЕШКИ</div>';
+
+    var row = document.createElement('div');
+    row.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:8px;';
+
+    var opts = [
+      { t: 'Q', label: 'Ферзь' },
+      { t: 'R', label: 'Ладья' },
+      { t: 'B', label: 'Слон' },
+      { t: 'N', label: 'Конь' }
+    ];
+
+    for (var i = 0; i < opts.length; i++) {
+      (function(opt) {
+        var btn = document.createElement('button');
+        var code = side + opt.t;
+        var bg = getRichChessDataURI(code, themeId);
+        btn.style.cssText = 'background:#1e293b;border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;';
+        btn.innerHTML =
+          '<div style="width:46px;height:46px;background-image:' + bg.replace(/"/g, "'") + ';background-size:92% 92%;background-position:center;background-repeat:no-repeat;"></div>' +
+          '<span style="color:#cbd5e1;font-size:11px;font-weight:700;">' + opt.label + '</span>';
+
+        btn.onclick = function() {
+          if (typeof mState !== 'undefined' && mState && mState.board && mState.board[r]) {
+            mState.board[r][c] = code;
+            if (typeof window.renderArena === 'function') window.renderArena();
+          }
+          overlay.remove();
+        };
+        row.appendChild(btn);
+      })(opts[i]);
+    }
+
+    box.appendChild(row);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+  }
+
+  var _origRenderPromo = window.renderArena;
+  window.renderArena = function() {
+    var res = _origRenderPromo ? _origRenderPromo.apply(this, arguments) : undefined;
+    if (typeof mState !== 'undefined' && mState && mState.isChess && mState.board) {
+      var mySide = (mState.myColor === 'b' || mState.side === 'b' || mState.flipped) ? 'b' : 'w';
+      var promoRow = (mySide === 'w') ? 0 : 7;
+      var pawnRow = (mySide === 'w') ? 1 : 6;
+      var myEq = (typeof st !== 'undefined' && st && st.eqChess) ? st.eqChess : 'chess_green';
+
+      if (prevPromoBoard) {
+        for (var c = 0; c < 8; c++) {
+          var nowPiece = mState.board[promoRow][c];
+          if (nowPiece === mySide + 'Q') {
+            var wasPawn = (prevPromoBoard[pawnRow][c] === mySide + 'P') ||
+                          (c > 0 && prevPromoBoard[pawnRow][c - 1] === mySide + 'P') ||
+                          (c < 7 && prevPromoBoard[pawnRow][c + 1] === mySide + 'P');
+            if (wasPawn && prevPromoBoard[promoRow][c] !== mySide + 'Q') {
+              showPromoModal(promoRow, c, mySide, myEq);
+              break;
+            }
+          }
+        }
+      }
+      prevPromoBoard = mState.board.map(function(row) { return row.slice(); });
+    }
+    return res;
+  };
 })();
 
   
