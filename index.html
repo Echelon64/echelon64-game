@@ -2606,6 +2606,19 @@ setInterval(function() { syncViaServer(); if (window.renderLeaderboard) window.r
 setInterval(function() { if (typeof renderUI === 'function') renderUI(); }, 2500);
 
 renderUI(); startCloud();
+setInterval(function() {
+  var jb = document.getElementById('cup-join-btn');
+  var cntEl = document.getElementById('cup-public-cnt');
+  if (!jb) return;
+  var txt = jb.textContent || '';
+  if (txt.indexOf('✅') !== -1) {
+    jb.textContent = txt.replace('✅', '').trim();
+  }
+  var m = txt.match(/\((\d+)\s*\/\s*16\)/);
+  if (m && cntEl) {
+    cntEl.textContent = m[1] + ' / 16';
+  }
+}, 400);
 
 
 
