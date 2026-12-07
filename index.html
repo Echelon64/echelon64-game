@@ -2182,7 +2182,9 @@ function tapCell(r, c) {
             var fillCol = (activeSkin && activeSkin.wFill) ? (isW ? activeSkin.wFill : activeSkin.bFill) : (isW ? '#f8fafc' : '#181c24');
             var strokeCol = (activeSkin && activeSkin.wStroke) ? (isW ? activeSkin.wStroke : activeSkin.bStroke) : (isW ? '#1e293b' : '#f3e5ab');
             var glow = isW ? 'drop-shadow(0 2px 3px rgba(0,0,0,0.45))' : 'drop-shadow(0 2px 4px rgba(0,0,0,0.6))';
-            h += '<svg viewBox="0 0 45 45" style="width:82%;height:82%;fill:' + fillCol + ';stroke:' + strokeCol + ';stroke-width:1.6;filter:' + glow + ';">' + CHESS_SVG[kind] + '</svg>';
+                        h += '<svg viewBox="0 0 45 45" style="width:82%;height:82%;fill:' + fillCol + ';stroke:' + strokeCol + ';';
+            h += 'stroke-width:1.6;filter:' + glow + ';">' + CHESS_SVG[kind] + '</svg>';
+
 
     } else {
             var skid = (p.charAt(0) === mySide) ? mState[mySide].skin : mState[opp].skin;
