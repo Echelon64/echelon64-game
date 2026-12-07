@@ -871,8 +871,7 @@ setInterval(window.renderLeaderboard, 1500);
             { id: 'chess_green', name: 'Шахматы: Турнирный', desc: 'Классическая зелёно-кремовая доска и турнирные фигуры', c1: '#f0ecd8', c2: '#3f7644', cr: '#264d2a', king: false, tier: 'box', stars: 0 },
   { id: 'chess_walnut', name: 'Шахматы: Ореховое дерево', desc: 'Благородный орех и фигуры с тёплой обводкой', c1: '#f6e7cc', c2: '#7a4b2a', cr: '#e8b968', king: false, tier: 'prem', stars: 0 },
   { id: 'chess_icy', name: 'Шахматы: Ледяной океан', desc: 'Холодные бело-голубые клетки и ледяные фигуры', c1: '#eaf8ff', c2: '#4d92be', cr: '#bfe8ff', king: true, tier: 'stars', stars: 350 },
-  { id: 'chess_noir', name: 'Шахматы: Обсидиан', desc: 'Элитная тёмная доска с золотыми фигурами ECHELON', c1: '#314155', c2: '#0b0e14', cr: '#fde047', king: true, tier: 'wins', stars: 35 }
-
+         { id: 'chess_noir', name: 'Шахматы: Обсидиан', desc: 'Элитная тёмная доска с золотыми фигурами ECHELON', c1: '#314155', c2: '#0b0e14', cr: '#fde047', king: true, tier: 'wins', reqWins: 35 }
     ];
 
     function escHtml(str) {
@@ -2768,7 +2767,217 @@ setInterval(function() {
   }
 }, 400);
 
+(function() {
+  // 1. Добавляем новые тематические шахматные наборы в SKINS
+  if (typeof SKINS !== 'undefined' && Array.isArray(SKINS)) {
+    var extraChess = [
+      { id: 'chess_xmas', name: 'Шахматы: Новогодние', desc: 'Праздничная доска: шапка Санты, ёлки, звёзды и снежинки', c1: '#f0fdf4', c2: '#15803d', cr: '#ef4444', king: true, tier: 'box', stars: 0 },
+      { id: 'chess_imperial', name: 'Шахматы: Императорские', desc: 'Мрамор, рубины, золотые гербы и императорские короны', c1: '#fef3c7', c2: '#7f1d1d', cr: '#fbbf24', king: true, tier: 'prem', stars: 0 },
+      { id: 'chess_cyber', name: 'Шахматы: Кибер-Неон', desc: 'Голографические визоры, неоновые контуры и энерго-ядра', c1: '#1e293b', c2: '#090d16', cr: '#38bdf8', king: true, tier: 'stars', stars: 400 }
+    ];
+    for (var i = 0; i < extraChess.length; i++) {
+      var exists = false;
+      for (var j = 0; j < SKINS.length; j++) {
+        if (SKINS[j].id === extraChess[i].id) exists = true;
+      }
+      if (!exists) SKINS.push(extraChess[i]);
+    }
+  }
 
+  // 2. Генератор детализированных тематических SVG-фигур (3D-градиенты + детали)
+  var CHESS_SVG_CACHE = {};
+  function getThemedChessSVG(pieceCode, themeId) {
+    var key = themeId + '_' + pieceCode;
+    if (CHESS_SVG_CACHE[key]) return CHESS_SVG_CACHE[key];
+
+    var side = pieceCode.charAt(0); // 'w' или 'b'
+    var type = pieceCode.charAt(1); // P, R, N, B, Q, K
+    var isW = side === 'w';
+
+    // Палитры для белых и чёрных фигур под каждую тему
+    var pal = {
+      wTop: '#ffffff', wBot: '#cbd5e1', wStroke: '#1e293b', wAcc: '#f59e0b',
+      bTop: '#475569', bBot: '#090d16', bStroke: '#f8fafc', bAcc: '#fde047'
+    };
+
+    if (themeId === 'chess_xmas') {
+      pal = {
+        wTop: '#ffffff', wBot: '#dcfce7', wStroke: '#14532d', wAcc: '#ef4444',
+        bTop: '#166534', bBot: '#052e16', bStroke: '#fde047', bAcc: '#ef4444'
+      };
+    } else if (themeId === 'chess_imperial') {
+      pal = {
+        wTop: '#fffbeb', wBot: '#fde68a', wStroke: '#78350f', wAcc: '#dc2626',
+        bTop: '#991b1b', bBot: '#450a0a', bStroke: '#fbbf24', bAcc: '#fbbf24'
+      };
+    } else if (themeId === 'chess_cyber') {
+      pal = {
+        wTop: '#e0f2fe', wBot: '#38bdf8', wStroke: '#0c4a6e', wAcc: '#f43f5e',
+        bTop: '#1e1b4b', bBot: '#020617', bStroke: '#38bdf8', bAcc: '#22d3ee'
+      };
+    } else if (themeId === 'chess_icy') {
+      pal = {
+        wTop: '#f0f9ff', wBot: '#bae6fd', wStroke: '#0369a1', wAcc: '#38bdf8',
+        bTop: '#0284c7', bBot: '#082f49', bStroke: '#e0f2fe', bAcc: '#7dd3fc'
+      };
+    } else if (themeId === 'chess_noir') {
+      pal = {
+        wTop: '#fefce8', wBot: '#fde047', wStroke: '#422006', wAcc: '#f59e0b',
+        bTop: '#334155', bBot: '#020617', bStroke: '#fde047', bAcc: '#fbbf24'
+      };
+    } else if (themeId === 'chess_walnut') {
+      pal = {
+        wTop: '#fef3c7', wBot: '#d97706', wStroke: '#451a03', wAcc: '#fbbf24',
+        bTop: '#78350f', bBot: '#270e02', bStroke: '#fcd34d', bAcc: '#f59e0b'
+      };
+    }
+
+    var c1 = isW ? pal.wTop : pal.bTop;
+    var c2 = isW ? pal.wBot : pal.bBot;
+    var st = isW ? pal.wStroke : pal.bStroke;
+    var ac = isW ? pal.wAcc : pal.bAcc;
+    var gid = 'g_' + key;
+
+    var body = '';
+    var detail = '';
+
+    // Постамент (общий для всех фигур)
+    var base = '<ellipse cx="50" cy="88" rx="30" ry="6" fill="rgba(0,0,0,0.45)"/>' +
+               '<path d="M24,84 Q26,75 34,73 L66,73 Q74,75 76,84 Z" fill="url(#' + gid + ')" stroke="' + st + '" stroke-width="2.4"/>' +
+               '<rect x="28" y="70" width="44" height="5" rx="2.5" fill="' + ac + '" stroke="' + st + '" stroke-width="1.8"/>';
+
+    if (type === 'P') {
+      // ПЕШКА
+      body = '<path d="M35,70 Q39,52 43,44 L57,44 Q61,52 65,70 Z" fill="url(#' + gid + ')" stroke="' + st + '" stroke-width="2.4"/>' +
+             '<ellipse cx="50" cy="43" rx="13" ry="3.5" fill="' + ac + '" stroke="' + st + '" stroke-width="1.8"/>' +
+             '<circle cx="50" cy="30" r="12" fill="url(#' + gid + ')" stroke="' + st + '" stroke-width="2.4"/>';
+      if (themeId === 'chess_xmas') {
+        // Снежинка на пешке
+        detail = '<path d="M50,23 L50,37 M43,30 L57,30 M45,25 L55,35 M55,25 L45,35" stroke="' + ac + '" stroke-width="2" stroke-linecap="round"/>';
+      } else if (themeId === 'chess_cyber') {
+        detail = '<rect x="41" y="27" width="18" height="5" rx="2" fill="' + ac + '"/>';
+      } else {
+        detail = '<circle cx="50" cy="58" r="3.5" fill="' + ac + '"/>';
+      }
+    } else if (type === 'R') {
+      // ЛАДЬЯ
+      body = '<path d="M33,70 L37,34 L63,34 L67,70 Z" fill="url(#' + gid + ')" stroke="' + st + '" stroke-width="2.4"/>' +
+             '<path d="M30,34 L30,20 L38,20 L38,26 L46,26 L46,20 L54,20 L54,26 L62,26 L62,20 L70,20 L70,34 Z" fill="url(#' + gid + ')" stroke="' + st + '" stroke-width="2.4" stroke-linejoin="round"/>';
+      if (themeId === 'chess_xmas') {
+        // Ёлочка со звездой на башне
+        detail = '<polygon points="50,39 40,52 45,52 38,63 62,63 55,52 60,52" fill="#16a34a" stroke="' + st + '" stroke-width="1.4"/>' +
+                 '<circle cx="50" cy="38" r="2.8" fill="#fde047"/>';
+      } else if (themeId === 'chess_cyber') {
+        detail = '<line x1="42" y1="40" x2="42" y2="65" stroke="' + ac + '" stroke-width="2.5"/><line x1="58" y1="40" x2="58" y2="65" stroke="' + ac + '" stroke-width="2.5"/>';
+      } else {
+        detail = '<rect x="45" y="44" width="10" height="16" rx="5" fill="' + ac + '" stroke="' + st + '" stroke-width="1.5"/>';
+      }
+    } else if (type === 'N') {
+      // КОНЬ
+      body = '<path d="M34,70 Q34,50 42,38 Q35,34 32,27 Q39,18 50,15 L54,9 L59,16 Q69,22 68,38 Q67,54 66,70 Z" fill="url(#' + gid + ')" stroke="' + st + '" stroke-width="2.4" stroke-linejoin="round"/>';
+      // Грива, глаз и сбруя
+      detail = '<path d="M55,18 Q63,28 62,46" fill="none" stroke="' + ac + '" stroke-width="3.5" stroke-linecap="round"/>' +
+               '<circle cx="44" cy="24" r="2.4" fill="' + ac + '"/>' +
+               '<path d="M37,33 L49,37" stroke="' + ac + '" stroke-width="2.2" stroke-linecap="round"/>';
+      if (themeId === 'chess_xmas') {
+        // Красный шарфик на шее коня
+        detail += '<path d="M38,45 Q52,50 66,44 L68,51 Q52,56 36,51 Z" fill="#ef4444" stroke="' + st + '" stroke-width="1.4"/>';
+      }
+    } else if (type === 'B') {
+      // СЛОН
+      body = '<path d="M34,70 Q38,50 42,40 L58,40 Q62,50 66,70 Z" fill="url(#' + gid + ')" stroke="' + st + '" stroke-width="2.4"/>' +
+             '<ellipse cx="50" cy="40" rx="14" ry="3.5" fill="' + ac + '" stroke="' + st + '" stroke-width="1.8"/>' +
+             '<path d="M38,38 Q36,22 50,14 Q64,22 62,38 Z" fill="url(#' + gid + ')" stroke="' + st + '" stroke-width="2.4"/>' +
+             '<circle cx="50" cy="10" r="4" fill="' + ac + '" stroke="' + st + '" stroke-width="1.8"/>';
+      detail = '<path d="M46,21 L54,29 M54,21 L46,29" stroke="' + ac + '" stroke-width="2.4" stroke-linecap="round"/>';
+    } else if (type === 'Q') {
+      // ФЕРЗЬ
+      body = '<path d="M33,70 Q38,48 41,34 L59,34 Q62,48 67,70 Z" fill="url(#' + gid + ')" stroke="' + st + '" stroke-width="2.4"/>' +
+             '<path d="M34,34 L29,18 L41,25 L50,15 L59,25 L71,18 L66,34 Z" fill="url(#' + gid + ')" stroke="' + st + '" stroke-width="2.3" stroke-linejoin="round"/>';
+      if (themeId === 'chess_xmas') {
+        // Рождественская звезда над ферзём
+        detail = '<polygon points="50,4 52.5,10 59,10 54,14 56,20 50,16 44,20 46,14 41,10 47.5,10" fill="#fde047" stroke="' + st + '" stroke-width="1.3"/>';
+      } else {
+        detail = '<circle cx="29" cy="16" r="2.8" fill="' + ac + '"/><circle cx="50" cy="13" r="3.2" fill="' + ac + '"/><circle cx="71" cy="16" r="2.8" fill="' + ac + '"/>' +
+                 '<circle cx="50" cy="52" r="4" fill="' + ac + '"/>';
+      }
+    } else if (type === 'K') {
+      // КОРОЛЬ
+      body = '<path d="M32,70 Q37,48 40,33 L60,33 Q63,48 68,70 Z" fill="url(#' + gid + ')" stroke="' + st + '" stroke-width="2.4"/>' +
+             '<path d="M35,33 L32,20 L44,24 L50,17 L56,24 L68,20 L65,33 Z" fill="url(#' + gid + ')" stroke="' + st + '" stroke-width="2.3" stroke-linejoin="round"/>';
+      if (themeId === 'chess_xmas') {
+        // Шапка Санты с белым отворотом и помпоном на короле!
+        detail = '<path d="M34,21 Q48,4 67,16 Q61,21 55,21 Z" fill="#ef4444" stroke="' + st + '" stroke-width="1.6"/>' +
+                 '<rect x="33" y="18" width="34" height="5.5" rx="2.7" fill="#ffffff" stroke="' + st + '" stroke-width="1.4"/>' +
+                 '<circle cx="69" cy="17" r="4" fill="#ffffff" stroke="' + st + '" stroke-width="1.4"/>';
+      } else {
+        // Королевский крест и держава
+        detail = '<path d="M50,4 L50,16 M44,9 L56,9" stroke="' + ac + '" stroke-width="3.2" stroke-linecap="round"/>' +
+                 '<polygon points="50,44 55,52 50,60 45,52" fill="' + ac + '" stroke="' + st + '" stroke-width="1.3"/>';
+      }
+    }
+
+    var svg = '<svg xmlns="ht' + 'tp://www.w3.' + 'org/2000/svg" viewBox="0 0 100 96">' +
+              '<defs><linearGradient id="' + gid + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+              '<stop offset="0%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/></linearGradient></defs>' +
+              base + body + detail + '</svg>';
+
+    var uri = 'url("data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '")';
+    CHESS_SVG_CACHE[key] = uri;
+    return uri;
+  }
+
+  // 3. Автоматически применяем выбранный скин к доске и фигурам во время игры
+  setInterval(function() {
+    if (typeof mState === 'undefined' || !mState || !mState.isChess) return;
+    var am = document.getElementById('arena-modal');
+    if (!am || am.classList.contains('hide') || am.style.display === 'none') return;
+
+    // Определяем активный шахматный набор игрока
+    var eq = (typeof st !== 'undefined' && st && st.eq) ? st.eq : 'chess_green';
+    if (eq.indexOf('chess_') !== 0) eq = 'chess_green';
+
+    var themeObj = null;
+    if (typeof SKINS !== 'undefined') {
+for (var i = 0; i < SKINS.length; i++) {
+        if (SKINS[i].id === eq) { themeObj = SKINS[i]; break; }
+      }
+    }
+    var lightCol = themeObj ? themeObj.c1 : '#f0ecd8';
+    var darkCol  = themeObj ? themeObj.c2 : '#3f7644';
+
+    var cells = am.querySelectorAll('[data-r][data-c], .sq, .cell, .board-cell');
+    if (cells.length === 64) {
+      for (var k = 0; k < 64; k++) {
+        var r = Math.floor(k / 8), c = k % 8;
+        var isDark = ((r + c) % 2) === 1;
+        cells[k].style.backgroundColor = isDark ? darkCol : lightCol;
+      }
+    }
+
+    var imgs = am.querySelectorAll('img');
+    for (var m = 0; m < imgs.length; m++) {
+      var src = imgs[m].getAttribute('src') || '';
+      var alt = imgs[m].getAttribute('alt') || '';
+      var match = (alt + ' ' + src).match(/\b([wb][PRNBQK])\b/);
+      if (match) {
+        var code = match[1];
+        var bg = getThemedChessSVG(code, eq);
+        if (imgs[m].dataset.themed !== eq + '_' + code) {
+          imgs[m].dataset.themed = eq + '_' + code;
+          imgs[m].style.opacity = '0';
+          var parent = imgs[m].parentElement;
+          if (parent) {
+            parent.style.backgroundImage = bg;
+            parent.style.backgroundSize = '88% 88%';
+            parent.style.backgroundPosition = 'center';
+            parent.style.backgroundRepeat = 'no-repeat';
+          }
+        }
+      }
+    }
+  }, 180);
+})();
 
 
   </script>
