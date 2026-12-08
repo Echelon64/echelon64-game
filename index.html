@@ -631,37 +631,6 @@
     }
   };
      
-  function runCreateLiveTable() {
-    var stakeVal = Number(typeof selStake !== 'undefined' ? selStake : 100);
-    var listEl = document.getElementById('live-tables-list');
-    if (window.myActiveTable) {
-      alert('У вас уже открыт стол! Сначала отмените его или дождитесь соперника.');
-      return;
-    }
-    if (typeof st === 'undefined' || (Number(st.pts) || 0) < stakeVal) {
-      alert('Недостаточно PTS для этой ставки!');
-      return;
-    }
-    st.pts = (Number(st.pts) || 0) - stakeVal;
-    if (typeof saveState === 'function') saveState();
-    if (typeof renderUI === 'function') renderUI();
-    var payload = {
-      uid: typeof UID !== 'undefined' ? UID : 'anon',
-      name: (st && (st.customName || UNAME)) ? (st.customName || UNAME) : 'Игрок',
-      elo: (st && st.elo) || 1200,
-      pro: !!(st && st.pro),
-      mode: typeof selMode !== 'undefined' ? selMode : 'Шахматы FIDE',
-        stake: stakeVal,
-        createdAt: Date.now()
-      };
-      var tableKey = UID + '_' + Date.now();
-      window.myActiveTable = { key: tableKey, stake: stakeVal };
-      fetch(DB_URL + '/pvp_open_tables/' + tableKey + '.json', {
-        method: 'PUT',
-        body: JSON.stringify(payload)
-      }).then(function() {
-        if (typeof loadLiveTables === 'function') loadLiveTables();
-      });
     }
     var _lastTablesJson = '';
     window._allOpenTables = {};
