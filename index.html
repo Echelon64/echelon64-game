@@ -630,45 +630,7 @@
       tg.openTelegramLink(base + 'share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text));
     }
   };
-      var _lastTablesJson = '';
-function renderTablesHtml(val) {
-  var curJson = JSON.stringify(val || {});
-  if (curJson === _lastTablesJson) return;
-  _lastTablesJson = curJson;
-  var list = document.getElementById('live-tables-list');
-
-
-    var list = document.getElementById('live-tables-list');
-    var cnt = document.getElementById('live-count');
-    var keys = Object.keys(val || {});
-    var html = '';
-    var openCount = 0;
-    for (var i = 0; i < keys.length; i++) {
-      var k = keys[i];
-      var t = val[k];
-      if (!t) continue;
-      var isMine = (typeof UID !== 'undefined' && t.uid === UID && k !== window._ignoreTableKey);
-
-      if (isMine && t.matchid && typeof openArena === 'function' && (typeof matchId === 'undefined' || !matchId)) {
-        fetch(DB_URL + '/pvp_open_tables/' + k + '.json', { method: 'DELETE' });
-        window.myActiveTable = null;
-        openArena(t.matchid, 'w');
-        continue;
-      }
-      if (t.matchid) continue;
-      openCount++;
-      if (isMine) window.myActiveTable = { key: k, stake: t.stake || 100 };
-      html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.35);border-radius:12px;margin-bottom:8px;">' +
-        '<div><div style="color:#f3e5ab;font-weight:700;font-size:13px;">' + (t.name || 'Игрок') + (isMine ? ' (Вы)' : '') + '</div>' +
-        '<div style="color:#94a3b8;font-size:11px;margin-top:2px;">' + (t.mode || 'Шахматы FIDE') + ' · ' + (t.time || '3 мин') + ' · Ставка: <b style="color:#10b981;">' + (t.stake || 100) + ' PTS</b></div></div>' +
-        (isMine
-          ? '<button onclick="window.cancelMyTable(\'' + k + '\',' + (t.stake || 100) + ')" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:7px 11px;font-weight:700;font-size:11px;">ОТМЕНИТЬ</button>'
-          : '<button onclick="window.joinLiveTable(\'' + k + '\',' + (t.stake || 100) + ')" style="background:linear-gradient(135deg,#f3e5ab,#d4af37);color:#090b10;border:none;border-radius:8px;padding:7px 14px;font-weight:800;font-size:11px;">ИГРАТЬ</button>') +
-        '</div>';
-    }
-    if (cnt) cnt.textContent = String(openCount);
-    if (list) list.innerHTML = openCount > 0 ? html : 'Пока нет активных столов — создайте первый!';
-  }
+     
   function runCreateLiveTable() {
     var stakeVal = Number(typeof selStake !== 'undefined' ? selStake : 100);
     var listEl = document.getElementById('live-tables-list');
@@ -689,9 +651,22 @@ function renderTablesHtml(val) {
       elo: (st && st.elo) || 1200,
       pro: !!(st && st.pro),
       mode: typeof selMode !== 'undefined' ? selMode : 'Шахматы FIDE',
-  var _lastTablesJson = '';
-  window._allOpenTables = {};
-  var TABLE_TTL_MS = 120000; // Стол висит максимум 2 минуты (120 сек)
+        stake: stakeVal,
+        createdAt: Date.now()
+      };
+      var tableKey = UID + '_' + Date.now();
+      window.myActiveTable = { key: tableKey, stake: stakeVal };
+      fetch(DB_URL + '/pvp_open_tables/' + tableKey + '.json', {
+        method: 'PUT',
+        body: JSON.stringify(payload)
+      }).then(function() {
+        if (typeof loadLiveTables === 'function') loadLiveTables();
+      });
+    }
+    var _lastTablesJson = '';
+    window._allOpenTables = {};
+    var TABLE_TTL_MS = 300000;
+
 
   function renderTablesHtml(val) {
     window._allOpenTables = val || {};
