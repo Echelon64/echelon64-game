@@ -2305,7 +2305,7 @@ function getPieceMovesRaw(r, c, side, skipCastle) {
         }
       }
     
-    if (isK) {
+    if (isk) {
       var kCaps = res.filter(function(m) { return typeof m.capR === 'number'; });
       if (kCaps.length > 0) {
         var chainCaps = kCaps.filter(function(m) {
