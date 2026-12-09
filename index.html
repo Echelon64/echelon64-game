@@ -689,6 +689,7 @@
         openArena(t.matchId, mySide);
         continue;
       }
+if (!isMine && t.lastPing && (now - Number(t.lastPing) > 12000)) continue;
 
       if (t.matchId) continue;
       openCount++;
@@ -735,6 +736,8 @@ setInterval(function() { if (window._allOpenTables) renderTablesHtml(window._all
       time: typeof selTime !== 'undefined' ? selTime : '3 мин',
       stake: stakeVal,
       createdAt: Date.now(),
+            lastPing: Date.now(),
+
       matchId: '',
       hostColor: ''
     };
@@ -788,6 +791,14 @@ window.addEventListener('pagehide', function() {
     }
   } catch (e) {}
 });
+setInterval(function() {
+  if (!window.myActiveTable || document.visibilityState !== 'visible') return;
+  fetch(DB_URL + '/pvp_open_tables/' + window.myActiveTable.key + '.json', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lastPing: Date.now() })
+  }).catch(function() {});
+}, 5000);
 
   window.joinLiveTable = function(key, stake) {
     var stakeVal = Number(stake || 100);
