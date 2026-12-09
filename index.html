@@ -3342,7 +3342,7 @@ setInterval(function() {
   hookRenderArena();
   window.addEventListener('load', hookRenderArena);
   setTimeout(hookRenderArena, 300);
-          if (typeof SKINS !== 'undefined') SKINS = SKINS.filter(function(s) { return ['Чёрный Обсидиан', 'Имперский Рубин', 'Изумрудный Нефрит', 'Королевский Янтарь', 'Арктический Кварц'].indexOf(s.name) === -1; });
+          if (typeof SKINS !== 'undefined') SKINS = SKINS.filter(function(s) { return ['Черный Обсидиан', 'Имперский Рубин', ...].indexOf(s.name) !== -1; });
 
 
   if (typeof st !== 'undefined' && st) {
@@ -3463,7 +3463,7 @@ setInterval(function() {
     return res;
   };
 }
- )
+ })
   
 
   </script>
