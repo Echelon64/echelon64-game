@@ -2603,7 +2603,8 @@ function tapCell(r, c) {
     } else {
             var skid = (p.charAt(0) === mySide) ? mState[mySide].skin : mState[opp].skin;
             var u = getSkinUrl(skid, p.length > 1);
-            var sideFilter = (p.charAt(0) === 'w') ? 'brightness(1.85) contrast(1.1) drop-shadow(0 2px 3px rgba(0,0,0,0.6))' : 'brightness(0.75) contrast(1.25) drop-shadow(0 2px 4px rgba(0,0,0,0.85))';
+            var sameSkins = (mState[mySide] && mState[opp] && mState[mySide].skin === mState[opp].skin);
+          var sideFilter = (p.charAt(0) === 'w') ? (sameSkins ? 'brightness(1.05) contrast(1.1) drop-shadow(0 2px 3px rgba(0,0,0,0.45))' : 'drop-shadow(0 2px 3px rgba(0,0,0,0.45))') : (sameSkins ? 'brightness(0.85) contrast(1.15) drop-shadow(0 2px 4px rgba(0,0,0,0.65))' : 'drop-shadow(0 2px 4px rgba(0,0,0,0.65))');
             h += '<div class="piece-3d" style="background-image:url(\'' + u + '\');aspect-ratio:1/1;filter:' + sideFilter + ';"></div>';
           }
         }
