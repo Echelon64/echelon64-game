@@ -962,7 +962,8 @@ setInterval(window.renderLeaderboard, 1500);
     var st = {
       pts: 1000, elo: 1200, wins: 0, games: 0,
       pro: false, cupJoined: false, bonus: 0,
-      owned: ['obsidian'], eq: 'obsidian'
+          owned: ['classic'], eq: 'classic'
+
     };
     try {
       var raw = localStorage.getItem('e64_v4_' + UID);
@@ -976,6 +977,9 @@ setInterval(window.renderLeaderboard, 1500);
 
     var selMode = 'Шахматы FIDE', selTime = '3 мин', selStake = 100, tableKey = null, busy = false;
        var SKINS = [
+           { id: 'classic', name: 'Классика: Чёрно-белые', desc: 'Базовый турнирный набор: слоновая кость и эбонит.',
+    c1: '#f8fafc', c2: '#cbd5e1', cr: '#475569', king: false, tier: 'free', stars: 0 },
+
       { id: 'obsidian', name: 'Чёрный Обсидиан', desc: 'Глянцевый камень и серебро',
         c1: '#94a3b8', c2: '#0f172a', cr: '#e2e8f0', king: false, tier: 'box', stars: 0 },
       { id: 'ruby', name: 'Имперский Рубин', desc: 'Глубокий гранат и золото',
@@ -1338,6 +1342,8 @@ setInterval(window.renderLeaderboard, 1500);
     }
 
         function isSkinUnlocked(sk) {
+            if (sk.tier === 'free') return true;
+
       if (sk.tier === 'wins') return (st.wins || 0) >= (sk.reqWins || 5);
       return st.pro || st.owned.indexOf(sk.id) !== -1;
     }
