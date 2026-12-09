@@ -647,9 +647,11 @@
       var k = allKeys[i];
       var t = window._allOpenTables[k];
       if (!t) continue;
-      // Автоудаление просроченных столов (старше 2 минут)
-      if (t.createdAt && (now - t.createdAt > TABLE_TTL_MS) && !t.matchId) {
+            // Автоудаление просроченных столов
+      var createdTs = Number(t.createdAt) || Number((t.matchid || '').split('_')[1]) || 0;
+      if ((!createdTs || (now - createdTs > TABLE_TTL_MS)) && !t.matchId) {
         fetch(DB_URL + '/pvp_open_tables/' + k + '.json', { method: 'DELETE' });
+
         if (window.myActiveTable && window.myActiveTable.key === k) {
           st.pts = (Number(st.pts) || 0) + (Number(t.stake) || 100);
           if (typeof saveState === 'function') saveState();
@@ -662,7 +664,8 @@
     }
 
     var curJson = JSON.stringify(validTables);
-    if (curJson === _lastTablesJson) return;
+    // if (curJson === _lastTablesJson) return;
+
     _lastTablesJson = curJson;
 
     var list = document.getElementById('live-tables-list');
@@ -690,7 +693,9 @@
       openCount++;
       if (isMine) window.myActiveTable = { key: k, stake: t.stake || 100 };
 
-      var secLeft = t.createdAt ? Math.max(1, Math.ceil((TABLE_TTL_MS - (now - t.createdAt)) / 1000)) : 120;
+         var createdTsCard = Number(t.createdAt) || Number((t.matchid || '').split('_')[1]) || now;
+   var secLeft = Math.max(1, Math.ceil((TABLE_TTL_MS - (now - createdTsCard)) / 1000));
+
       html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.3);border-radius:12px;margin-bottom:8px;">' +
         '<div><div style="color:#f3e5ab;font-weight:700;font-size:13px;">' + (t.name || 'Игрок') + (isMine ? ' (Вы)' : '') + ' <span style="color:#94a3b8;font-weight:400;">(' + (t.elo || 1200) + ')</span></div>' +
         '<div style="color:#94a3b8;font-size:11px;margin-top:2px;">' + (t.mode || 'Шахматы FIDE') + ' · ' + (t.time || '3 мин') + ' · Ставка: <span style="color:#38bdf8;font-weight:700;">' + (t.stake || 100) + ' PTS</span> · ' + secLeft + 'с</div></div>' +
@@ -703,6 +708,7 @@
     if (cnt) cnt.textContent = String(openCount);
     if (list) list.innerHTML = openCount > 0 ? html : 'Пока нет активных столов — создайте первый!';
   }
+setInterval(function() { if (window._allOpenTables) renderTablesHtml(window._allOpenTables); }, 1000);
 
   function runCreateLiveTable() {
     var stakeVal = Number(typeof selStake !== 'undefined' ? selStake : 100);
