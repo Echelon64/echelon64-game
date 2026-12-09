@@ -1789,10 +1789,11 @@ else if (itemCode.indexOf('pts_') === 0) {
       var nextSec = (mState[mySide].sec || 0) - 1;
       if (nextSec <= 0) matchRef.update({ winner: mySide === 'w' ? 'b' : 'w' });
       else matchRef.child(mySide + '/sec').set(nextSec);
-    }
+      }, 1000);
+
 
       
-  }
+  
         var _audioCtx = null;
   function playClubSound(type) {
     try {
