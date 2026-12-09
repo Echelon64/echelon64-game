@@ -1169,7 +1169,15 @@ setInterval(window.renderLeaderboard, 1500);
   }
 
 
-function getSkinUrl(skid, isKing) {
+function renderIsoChip(sk, isKing) {
+  var cv = document.createElement('canvas');
+  cv.width = 160; cv.height = 160;
+  var ctx = cv.getContext('2d');
+  var cx = 80, cy = isKing ? 86 : 82, rx = 56, ry = 36;
+  var cTop = (sk && sk.cTop) || '#f8fafc';
+  var cMid = (sk && sk.cMid) || '#cbd5e1';
+  var cRim = (sk && sk.cRim) || '#94a3b8';
+
 
 
       ctx.save();
@@ -3454,7 +3462,7 @@ setInterval(function() {
     }
     return res;
   };
-}
+
 })();
 
   
