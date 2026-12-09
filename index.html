@@ -759,6 +759,34 @@ setInterval(function() { if (window._allOpenTables) renderTablesHtml(window._all
       alert('Ошибка сети: ' + e);
     });
   }
+window.addEventListener('pagehide', function() {
+  if (!window.myActiveTable) return;
+  var tblKey = window.myActiveTable.key;
+  var refund = Number(window.myActiveTable.stake) || 100;
+  window.myActiveTable = null;
+
+  var newPts = null;
+  if (typeof st !== 'undefined') {
+    st.pts = (Number(st.pts) || 0) + refund;
+    newPts = st.pts;
+    if (typeof saveState === 'function') saveState();
+  }
+
+  try {
+    fetch(DB_URL + '/pvp_open_tables/' + tblKey + '.json', {
+      method: 'DELETE',
+      keepalive: true
+    });
+    if (typeof UID !== 'undefined' && UID && newPts !== null) {
+      fetch(DB_URL + '/users_profiles/' + UID + '.json', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pts: newPts }),
+        keepalive: true
+      });
+    }
+  } catch (e) {}
+});
 
   window.joinLiveTable = function(key, stake) {
     var stakeVal = Number(stake || 100);
