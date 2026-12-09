@@ -1975,23 +1975,26 @@ else if (itemCode.indexOf('pts_') === 0) {
     return out;
   }
 
-  function evalPosition(b, n, isChess) {
+    function evalPosition(b, n, isChess, aiSide, humSide) {
+    aiSide = aiSide || 'b'; humSide = humSide || 'w';
     var pVal = { P: 100, N: 320, B: 335, R: 510, Q: 920, K: 20000 };
     var score = 0;
     for (var r = 0; r < n; r++) {
       for (var c = 0; c < n; c++) {
         var p = b[r][c];
         if (!p) continue;
-        var isB = (p.charAt(0) === 'b');
+        var isB = (p.charAt(0) === aiSide);
+
         var v = 0;
         if (isChess) {
           var k = p.charAt(1);
           v = pVal[k] || 0;
-          if (k === 'P') v += isB ? r * 14 : (n - 1 - r) * 14;
+          if (k === 'P') v += (p.charAt(0) === 'b') ? r * 14 : (n - 1 - r) * 14;
           if (r >= 2 && r <= n - 3 && c >= 2 && c <= n - 3) v += 18;
         } else {
           v = (p.length > 1) ? 340 : 100;
-          if (p.length === 1) v += isB ? r * 9 : (n - 1 - r) * 9;
+          if (p.length === 1) v += (p.charAt(0) === 'b') ? r * 9 : (n - 1 - r) * 9;
+
           if (c >= 2 && c <= n - 3) v += 10;
         }
         score += isB ? v : -v;
@@ -2045,12 +2048,13 @@ function applySimMove(b, side, item, n, isChess) {
 
   
 
-  function minimaxSearch(b, depth, alpha, beta, maximizing, n, isChess) {
-    var side = maximizing ? 'b' : 'w';
+    function minimaxSearch(b, depth, alpha, beta, maximizing, n, isChess, aiSide, humSide) {
+    aiSide = aiSide || 'b'; humSide = humSide || 'w';
+    var side = maximizing ? aiSide : humSide;
     var moves = getSideAllMoves(b, side, n, isChess);
     if (depth === 0 || !moves.length) {
       if (!moves.length) return maximizing ? (-50000 - depth * 100) : (50000 + depth * 100);
-      return evalPosition(b, n, isChess);
+      return evalPosition(b, n, isChess, aiSide, humSide);
     }
     moves.sort(function(x, y) {
       var cx = (typeof x.m.capR === 'number' || b[x.m.r][x.m.c]) ? 1 : 0;
@@ -2060,8 +2064,8 @@ function applySimMove(b, side, item, n, isChess) {
     if (maximizing) {
       var maxEval = -999999;
       for (var i = 0; i < moves.length; i++) {
-        var nb = applySimMove(b, 'b', moves[i], n, isChess);
-        var ev = minimaxSearch(nb, depth - 1, alpha, beta, false, n, isChess);
+        var nb = applySimMove(b, aiSide, moves[i], n, isChess);
+        var ev = minimaxSearch(nb, depth - 1, alpha, beta, false, n, isChess, aiSide, humSide);
         if (ev > maxEval) maxEval = ev;
         if (ev > alpha) alpha = ev;
         if (beta <= alpha) break;
@@ -2070,8 +2074,8 @@ function applySimMove(b, side, item, n, isChess) {
     } else {
       var minEval = 999999;
       for (var j = 0; j < moves.length; j++) {
-        var nb2 = applySimMove(b, 'w', moves[j], n, isChess);
-        var ev2 = minimaxSearch(nb2, depth - 1, alpha, beta, true, n, isChess);
+        var nb2 = applySimMove(b, humSide, moves[j], n, isChess);
+        var ev2 = minimaxSearch(nb2, depth - 1, alpha, beta, true, n, isChess, aiSide, humSide);
         if (ev2 < minEval) minEval = ev2;
         if (ev2 < beta) beta = ev2;
         if (beta <= alpha) break;
@@ -2080,24 +2084,26 @@ function applySimMove(b, side, item, n, isChess) {
     }
   }
 
+  }
   function makeTrainingAiMove() {
-    if (!isTrainingMode || !mState || mState.winner || mState.turn !== 'b') return;
+    var aiSide = (mySide === 'w') ? 'b' : 'w';
+    var humSide = mySide;
+    if (!isTrainingMode || !mState || mState.winner || mState.turn !== aiSide) return;
     var n = mState.size, b = mState.board, isChess = mState.isChess;
-    var all = getSideAllMoves(b, 'b', n, isChess);
-    if (!all.length) { matchRef.update({ winner: 'w' }); return; }
+    var all = getSideAllMoves(b, aiSide, n, isChess);
+    if (!all.length) { matchRef.update({ winner: humSide }); return; }
     var pick = all[0];
     if (trainingAiLevel === 4) {
       var bestVal = -999999, bestList = [];
-          var searchDepth = isChess ? 2 : ((n === 10) ? 3 : 4);
-
+      var searchDepth = isChess ? 2 : ((n === 10) ? 3 : 4);
       all.sort(function(x, y) {
         var cx = (typeof x.m.capR === 'number' || b[x.m.r][x.m.c]) ? 1 : 0;
         var cy = (typeof y.m.capR === 'number' || b[y.m.r][y.m.c]) ? 1 : 0;
         return cy - cx;
       });
       for (var i = 0; i < all.length; i++) {
-        var simB = applySimMove(b, 'b', all[i], n, isChess);
-        var val = minimaxSearch(simB, searchDepth - 1, -999999, 999999, false, n, isChess);
+        var simB = applySimMove(b, aiSide, all[i], n, isChess);
+        var val = minimaxSearch(simB, searchDepth - 1, -999999, 999999, false, n, isChess, aiSide, humSide);
         if (val > bestVal) { bestVal = val; bestList = [all[i]]; }
         else if (val === bestVal) { bestList.push(all[i]); }
       }
@@ -2107,7 +2113,7 @@ function applySimMove(b, side, item, n, isChess) {
       for (var j = 0; j < all.length; j++) {
         var mv = all[j].m, sc = Math.random() * 4;
         var target = b[mv.r][mv.c];
-        if (target && target.charAt(0) === 'w') sc += isChess ? (pVal[target.charAt(1)] || 15) : 40;
+        if (target && target.charAt(0) === humSide) sc += isChess ? (pVal[target.charAt(1)] || 15) : 40;
         if (typeof mv.capR === 'number') sc += 45;
         if (mv.r >= 2 && mv.r <= n - 3 && mv.c >= 2 && mv.c <= n - 3) sc += 3;
         all[j].score = sc;
@@ -2117,24 +2123,27 @@ function applySimMove(b, side, item, n, isChess) {
         ? all[Math.floor(Math.random() * all.length)]
         : (trainingAiLevel === 2 ? all[Math.floor(Math.random() * Math.min(3, all.length))] : all[0]);
     }
-        var didCap = (typeof pick.m.capR === 'number') || Boolean(b[pick.m.r][pick.m.c]);
-  var nextBoard = applySimMove(b, 'b', pick, n, isChess);
-  var wCnt = 0;
-  for (var rr = 0; rr < n; rr++) {
-    for (var cc = 0; cc < n; cc++) {
-      if (nextBoard[rr][cc] && nextBoard[rr][cc].charAt(0) === 'w') wCnt++;
+    var didCap = (typeof pick.m.capR === 'number' || Boolean(b[pick.m.r][pick.m.c]));
+    var nextBoard = applySimMove(b, aiSide, pick, n, isChess);
+    var humCnt = 0;
+    for (var rr = 0; rr < n; rr++) {
+      for (var cc = 0; cc < n; cc++) {
+        if (nextBoard[rr][cc] && nextBoard[rr][cc].charAt(0) === humSide) humCnt++;
+      }
     }
+    var winSide = '';
+    if (isChess) {
+      var oppMoves = getSideAllMoves(nextBoard, humSide, n, true);
+      if (oppMoves.length === 0) winSide = isKingAttacked(nextBoard, humSide, n) ? aiSide : 'draw';
+    } else if (humCnt === 0) {
+      winSide = aiSide;
+    }
+    var nextEp = (isChess && pick.m.epTarget) ? pick.m.epTarget : null;
+    playClubSound(winSide ? 'win' : (didCap ? 'capture' : 'move'));
+    matchRef.update({ board: nextBoard, turn: humSide, winner: winSide, ep: nextEp });
   }
-  var winSide = '';
-  if (isChess) {
-    var oppMoves = getSideAllMoves(nextBoard, 'w', n, true);
-    if (oppMoves.length === 0) winSide = isKingAttacked(nextBoard, 'w', n) ? 'b' : 'draw';
-  } else if (wCnt === 0) {
-    winSide = 'b';
-  }
-  var nextEp = (isChess && pick.m.epTarget) ? pick.m.epTarget : null;
-  playClubSound(winSide ? 'win' : (didCap ? 'capture' : 'move'));
-  matchRef.update({ board: nextBoard, turn: 'w', winner: winSide, ep: nextEp });
+
+  
 
   }
 
