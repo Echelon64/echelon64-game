@@ -2284,14 +2284,36 @@ function getPieceMovesRaw(r, c, side, skipCastle) {
       for (var dist = 1; dist < n; dist++) {
         var sr = r + dr * dist, sc = c + dc2 * dist;
         if (sr < 0 || sr >= n || sc < 0 || sc >= n) break;
-        if (!b[sr][sc]) {
-          if (capR === -1) res.push({ r: sr, c: sc });
-          else res.push({ r: sr, c: sc, capR: capR, capC: capC });
-        } else if (b[sr][sc].charAt(0) === side) {
-          break;
-        } else {
-          if (capR !== -1) break;
-          capR = sr; capC = sc;
+                  if (!b[sr][sc]) {
+            if (capR === -1) res.push({ r: sr, c: sc });
+            else res.push({ r: sr, c: sc, capR: capR, capC: capC });
+          } else if (b[sr][sc].charAt(0) === side) {
+            break;
+          } else {
+            if (capR !== -1) break;
+            capR = sr; capC = sc;
+          }
+        }
+      }
+    
+    if (isK) {
+      var kCaps = res.filter(function(m) { return typeof m.capR === 'number'; });
+      if (kCaps.length > 0) {
+        var chainCaps = kCaps.filter(function(m) {
+          var sim = cloneGrid(b);
+          sim[m.r][m.c] = sim[r][c];
+          sim[r][c] = '';
+          sim[m.capR][m.capC] = '';
+          var savedBoard = mState.board;
+          mState.board = sim;
+          var next = getPieceMovesRaw(m.r, m.c, side).filter(function(nm) { return typeof nm.capR === 'number'; });
+          mState.board = savedBoard;
+          return next.length > 0;
+        });
+        if (chainCaps.length > 0) return chainCaps;
+      }
+    }
+
         }
       }
     }
