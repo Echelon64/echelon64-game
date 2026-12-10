@@ -1035,7 +1035,8 @@ setInterval(window.renderLeaderboard, 1500);
     }
 
     var ICON_CACHE = {};
-    function renderIsoChip(sk) {
+    function renderChessIsoChip(sk) {
+
       var cTop = sk.c1, cMid = sk.c2, cRim = sk.cr, isKing = sk.king;
       var cv = document.createElement('canvas');
       cv.width = 160; cv.height = 112;
@@ -1168,15 +1169,17 @@ setInterval(window.renderLeaderboard, 1500);
     return cv.toDataURL();
   }
 
-    }
+    
 function renderIsoChip(sk, isKing) {
+  if (sk && sk.id && sk.id.indexOf('chess_') === 0) return renderChessIsoChip(sk);
+  if (typeof isKing === 'undefined') isKing = !!(sk && sk.king);
   var cv = document.createElement('canvas');
   cv.width = 160; cv.height = 160;
   var ctx = cv.getContext('2d');
   var cx = 80, cy = isKing ? 86 : 82, rx = 56, ry = 36;
-  var cTop = (sk && sk.cTop) || '#f8fafc';
-  var cMid = (sk && sk.cMid) || '#cbd5e1';
-  var cRim = (sk && sk.cRim) || '#94a3b8';
+  var cTop = (sk && (sk.c1 || sk.cTop)) || '#f8fafc';
+  var cMid = (sk && (sk.c2 || sk.cMid)) || '#cbd5e1';
+  var cRim = (sk && (sk.cr || sk.cRim)) || '#94a3b8';
 
 
 
