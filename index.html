@@ -1169,7 +1169,7 @@ setInterval(window.renderLeaderboard, 1500);
     return cv.toDataURL();
   }
 
-    
+    }
 function renderIsoChip(sk, isKing) {
   if (sk && sk.id && sk.id.indexOf('chess_') === 0) return renderChessIsoChip(sk);
   if (typeof isKing === 'undefined') isKing = !!(sk && sk.king);
