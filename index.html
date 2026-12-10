@@ -2267,7 +2267,8 @@ function applySimMove(b, side, item, n, isChess) {
       if (!base) base = SKINS[0];
       var key = skinId + (isKing ? '_K' : '_N');
       if (!ICON_CACHE[key]) {
-        var copy = { id: key, c1: base.c1, c2: base.c2, cr: base.cr, king: isKing, tier: base.tier };
+        var copy = { id: skinId, c1: base.c1, c2: base.c2, cr: base.cr, king: isKing, tier: base.tier };
+
         ICON_CACHE[key] = renderIsoChip(copy);
       }
       return ICON_CACHE[key];
@@ -2617,12 +2618,17 @@ function tapCell(r, c) {
           var isKing = p.length > 1;
           var u = getSkinUrl(skid, isKing);
           var sameSkins = (mState[mySide] && mState[opp] && mState[mySide].skin === mState[opp].skin);
-          var sideFilter = (p.charAt(0) === 'w') ? (sameSkins ? 'brightness(1.05) contrast(1.1) drop-shadow(0 2px 3px rgba(0,0,0,0.5))' : 'drop-shadow(0 2px 3px rgba(0,0,0,0.5))') : 'drop-shadow(0 2px 4px rgba(0,0,0,0.75))';
-          var xmasHat = isKing
-            ? '<svg viewBox="0 0 64 40" style="position:absolute;top:-22%;left:10%;width:80%;height:52%;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.65));z-index:3"><path d="M12 30 L18 10 L32 20 L46 10 L52 30 Z" fill="#ffd700" stroke="#b8860b" stroke-width="2"/><path d="M18 16 C22 2 44 2 50 18 L55 24 L47 26 L44 19 C39 10 27 11 22 22 Z" fill="#d91e2a"/><circle cx="54" cy="24" r="4.5" fill="#ffffff"/><rect x="10" y="27" width="44" height="7" rx="3.5" fill="#ffffff"/></svg>'
-            : '<svg viewBox="0 0 64 40" style="position:absolute;top:-20%;left:12%;width:76%;height:48%;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6));z-index:3"><path d="M14 28 C18 6 44 4 50 20 L55 25 L47 27 L44 21 C39 12 26 13 21 28 Z" fill="#d91e2a"/><circle cx="54" cy="25" r="4.5" fill="#ffffff"/><rect x="11" y="25" width="42" height="7" rx="3.5" fill="#ffffff"/></svg>';
+                    var sideFilter = (skid === 'newyear')
+            ? 'drop-shadow(0 0 6px rgba(128,222,234,0.85)) drop-shadow(0 3px 4px rgba(0,0,0,0.75))'
+            : ((p.charAt(0) === 'w') ? (sameSkins ? 'brightness(1.05) contrast(1.1) drop-shadow(0 2px 3px rgba(0,0,0,0.5))' : 'drop-shadow(0 2px 3px rgba(0,0,0,0.5))') : 'drop-shadow(0 2px 4px rgba(0,0,0,0.75))');
+          var xmasHat = '';
+          if (skid === 'newyear') {
+            xmasHat = isKing
+              ? '<svg viewBox="0 0 64 44" style="position:absolute;top:-24%;left:8%;width:84%;height:56%;pointer-events:none;filter:drop-shadow(0 0 5px rgba(255,215,0,0.9));z-index:3"><path d="M12 31 L18 11 L32 21 L46 11 L52 31 Z" fill="#ffd700" stroke="#92400e" stroke-width="1.8"/><circle cx="18" cy="10" r="2.5" fill="#ff1744"/><circle cx="46" cy="10" r="2.5" fill="#00e676"/><path d="M18 18 C22 3 44 3 50 18 L56 24 L48 26 L44 19 C39 10 27 11 22 22 Z" fill="#d91e2a"/><circle cx="55" cy="24" r="4.5" fill="#ffffff"/><rect x="10" y="28" width="44" height="7" rx="3.5" fill="#ffffff"/><polygon points="32,1 34,6.5 40,6.5 35,10 37,15.5 32,12 27,15.5 29,10 24,6.5 30,6.5" fill="#fff59d" stroke="#f59e0b" stroke-width="1"/></svg>'
+              : '<svg viewBox="0 0 64 40" style="position:absolute;top:-20%;left:12%;width:76%;height:48%;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6));z-index:3"><path d="M14 28 C18 6 44 4 50 20 L55 25 L47 27 L44 21 C39 12 26 13 21 28 Z" fill="#d91e2a"/><circle cx="54" cy="25" r="4.5" fill="#ffffff"/><rect x="11" y="25" width="42" height="7" rx="3.5" fill="#ffffff"/></svg>';
+          }
           h += '<div class="piece-3d" style="position:relative;background-image:url(\'' + u + '\');aspect-ratio:1/1;filter:' + sideFilter + '">' + xmasHat + '</div>';
-        }
+
         }
         h += '</div>';
       }
