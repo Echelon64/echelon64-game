@@ -25,9 +25,13 @@ body {
   display: flex; align-items: center; justify-content: center; }
 .brand-title { font-weight: 800; font-size: 15px; }
 .brand-sub { font-size: 10px; color: #10b981; font-weight: 700; }
+.top-right { display: flex; align-items: center; gap: 8px; }
 .bal-pill { background: #111724; border: 1px solid #9a7414; border-radius: 10px; padding: 6px 11px; text-align: right; }
 .bal-lbl { font-size: 9px; color: #94a3b8; }
 .bal-val { font-family: monospace; font-weight: 800; font-size: 14px; color: #f3e5ab; }
+.snow-toggle { background: #111724; border: 1px solid #2b3752; color: #f3e5ab; border-radius: 10px;
+  width: 36px; height: 36px; font-size: 16px; cursor: pointer; transition: opacity 0.2s; }
+.snow-toggle.off { opacity: 0.4; }
 .card { background: linear-gradient(180deg, #111724, #0b0f17); border: 1px solid rgba(255,215,120,0.28);
   border-radius: 14px; padding: 14px; margin-bottom: 12px;
   box-shadow: 0 6px 24px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.14); }
@@ -65,6 +69,7 @@ body {
 .skin-tag.owned { border-color: #10b981; color: #10b981; }
 .skin-tag.active { border-color: #d4af37; color: #05070b; background: #d4af37; }
 .skin-tag.stars { border-color: #38bdf8; color: #38bdf8; background: rgba(56,189,248,0.1); }
+.skin-tag.rent { border-color: #c084fc; color: #c084fc; background: rgba(168,85,247,0.1); }
 .pro-banner { background: linear-gradient(135deg, rgba(212,175,55,0.18), #0b0f17);
   border: 1px solid #d4af37; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
 .avatar-circle { width: 52px; height: 52px; border-radius: 50%;
@@ -165,9 +170,12 @@ details summary { outline: none; }
       <div class="brand-sub">● PVP АРЕНА • ОНЛАЙН: <span id="online-cnt">1</span></div>
     </div>
   </div>
-  <div class="bal-pill">
-    <div class="bal-lbl">РЕЙТИНГОВЫЙ БАНК</div>
-    <div class="bal-val"><span id="bal-num">1000</span> PTS</div>
+  <div class="top-right">
+    <div class="bal-pill">
+      <div class="bal-lbl">РЕЙТИНГОВЫЙ БАНК</div>
+      <div class="bal-val"><span id="bal-num">1000</span> PTS</div>
+    </div>
+    <button class="snow-toggle" id="snow-toggle" data-action="toggle-snow" title="Снег вкл/выкл">❄️</button>
   </div>
 </div>
 <div id="tab-tables">
@@ -205,16 +213,17 @@ details summary { outline: none; }
     <div style="margin-top:14px;background:#080b12;border-radius:10px;padding:10px 12px;border:1px solid #1c2436;">
       <div class="summary-row"><span style="color:#94a3b8;">Общий банк стола:</span><span class="mono" id="sum-pot">200 PTS</span></div>
       <div class="summary-row"><span style="color:#94a3b8;">Бонус лиги ELO:</span><span class="mono" style="color:#10b981;">+18 ELO</span></div>
-      <div class="summary-row"><span>Награда победителю:</span><span class="mono" style="color:#f3e5ab;" id="sum-win">200 PTS</span></div>
+      <div class="summary-row"><span style="color:#94a3b8;">Клубный бонус победителю:</span><span class="mono" style="color:#c084fc;">+50 PTS</span></div>
+      <div class="summary-row"><span>Награда победителю:</span><span class="mono" style="color:#f3e5ab;" id="sum-win">250 PTS</span></div>
     </div>
     <button class="btn-gold" id="create-btn" data-action="create-match">СОЗДАТЬ ЖИВОЙ СТОЛ</button>
     <div style="margin-top:8px;background:#0b101b;border:1px solid #1e293b;border-radius:10px;padding:8px;">
-      <div style="font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:0.6px;margin-bottom:6px;text-align:center;">ТРЕНИРОВОЧНЫЙ МАТЧ С ИИ (БЕЗ РЕЙТИНГА)</div>
+      <div style="font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:0.6px;margin-bottom:6px;text-align:center;">ТРЕНИРОВКА С ИИ • НАГРАДЫ 15 / 30 / 50 / 80 PTS (РАЗ В 3 МИН)</div>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
-        <button class="btn-outline" style="padding:8px 2px;font-size:9.5px;margin:0;" data-action="training" data-lvl="1">УРОВЕНЬ I</button>
-        <button class="btn-outline" style="padding:8px 2px;font-size:9.5px;margin:0;" data-action="training" data-lvl="2">УРОВЕНЬ II</button>
-        <button class="btn-outline" style="padding:8px 2px;font-size:9.5px;margin:0;" data-action="training" data-lvl="3">УРОВЕНЬ III</button>
-        <button class="btn-gold" style="padding:8px 2px;font-size:9.5px;margin:0;border-radius:8px;" data-action="training" data-lvl="4">УРОВЕНЬ IV</button>
+        <button class="btn-outline" style="padding:8px 2px;font-size:9.5px;margin:0;" data-action="training" data-lvl="1">УРОВЕНЬ I · +15</button>
+        <button class="btn-outline" style="padding:8px 2px;font-size:9.5px;margin:0;" data-action="training" data-lvl="2">УРОВЕНЬ II · +30</button>
+        <button class="btn-outline" style="padding:8px 2px;font-size:9.5px;margin:0;" data-action="training" data-lvl="3">УРОВЕНЬ III · +50</button>
+        <button class="btn-gold" style="padding:8px 2px;font-size:9.5px;margin:0;border-radius:8px;" data-action="training" data-lvl="4">УРОВЕНЬ IV · +80</button>
       </div>
     </div>
     <button class="btn-outline" data-action="invite">ПРИГЛАСИТЬ ДРУГА НА ДУЭЛЬ</button>
@@ -226,7 +235,8 @@ details summary { outline: none; }
       <summary style="font-size:12px;font-weight:800;color:#f3e5ab;cursor:pointer;">ПРАВИЛА ИГРЫ И PVP-СТОЛОВ</summary>
       <div style="margin-top:8px;font-size:11px;line-height:1.5;color:#cbd5e1;">
         <p style="margin:0 0 6px;"><b>• Режимы и контроль:</b> Русские шашки, Международные (100), Шахматы и ПУЛЯ (1 мин), контроль 1/3/5 минут. Победа — мат, потеря всех фигур, отсутствие ходов, сдача или время.</p>
-        <p style="margin:0 0 6px;"><b>• Ставки и банк PTS:</b> победитель забирает банк стола (ставка ×2), PRO получает +10%. При ничьей (в т.ч. пат) ставки возвращаются. Все списания и начисления выполняет сервер.</p>
+        <p style="margin:0 0 6px;"><b>• Награды за партии:</b> победитель рейтингового PvP забирает ставку соперника (банк стола) + клубный бонус <b>+50 PTS</b>; владельцы PRO получают <b>+25%</b> PTS сверху. За победу над ИИ: 15 / 30 / 50 / 80 PTS (не чаще 1 раза в 3 минуты). При ничьей ставки возвращаются обоим.</p>
+        <p style="margin:0 0 6px;"><b>• PRO-страховка:</b> первая проигранная ставка дня автоматически возвращается владельцам абонемена (1 раз в сутки). Все списания и начисления выполняет только сервер.</p>
         <p style="margin:0 0 6px;"><b>• Обрыв связи:</b> часы привязаны к серверному времени хода и идут при сворачивании и потере сети; истекло время — поражение.</p>
         <p style="margin:0;"><b>• Честная игра:</b> движки и подсказчики запрещены; при нарушении рейтинг и PTS аннулируются.</p>
       </div>
@@ -235,15 +245,15 @@ details summary { outline: none; }
 </div>
 <div id="tab-sets" class="hide">
   <div class="grid-2" style="margin-bottom:12px;">
-    <button class="btn-outline" style="margin-top:0;" data-action="open-box" data-cost="100" data-prem="0">БОКС • 100 PTS</button>
-    <button class="btn-gold" style="margin-top:0;" data-action="open-box" data-cost="300" data-prem="1">ПРЕМИУМ • 300 PTS</button>
+    <button class="btn-outline" style="margin-top:0;" data-action="open-box" data-prem="0">ОБЫЧНЫЙ БОКС • 100 PTS</button>
+    <button class="btn-gold" style="margin-top:0;" data-action="open-box" data-prem="1">ПРЕМИУМ-БОКС • 300 PTS</button>
   </div>
   <div class="card">
     <div class="sec-title"><span>ЭКСКЛЮЗИВ ЗА TELEGRAM STARS</span><span style="color:#38bdf8;">★ STARS</span></div>
     <div id="stars-skins-list"></div>
   </div>
   <div class="card">
-    <div class="sec-title"><span>КОЛЛЕКЦИЯ ИЗ БОКСОВ (PTS)</span><span class="mono" id="owned-cnt">1 / 27</span></div>
+    <div class="sec-title"><span>КОЛЛЕКЦИЯ ИЗ БОКСОВ (PTS)</span><span class="mono" id="owned-cnt">1 / 28</span></div>
     <div id="box-skins-list"></div>
   </div>
   <div class="card">
@@ -253,8 +263,9 @@ details summary { outline: none; }
   <details style="margin-top:10px;background:#080b12;border:1px solid #1e293b;border-radius:10px;padding:10px 12px;">
     <summary style="font-size:12px;font-weight:800;color:#f3e5ab;cursor:pointer;">ПРАВИЛА КОЛЛЕКЦИИ И КЕЙСОВ</summary>
     <div style="margin-top:8px;font-size:11px;line-height:1.5;color:#cbd5e1;">
-      <p style="margin:0 0 6px;"><b>• Без дубликатов:</b> из боксов (100 / 300 PTS) выпадают только неоткрытые оформления.</p>
-      <p style="margin:0 0 6px;"><b>• Эксклюзивы за Stars:</b> премиальные наборы покупаются за Telegram Stars и навсегда закрепляются за аккаунтом (начисляет сервер).</p>
+      <p style="margin:0 0 6px;"><b>• Обычный бокс (100 PTS):</b> 55% — от 50 до 120 PTS, 35% — обычный/редкий скин из коллекции, 10% — джекпот 300 PTS. Компенсация за повторный скин — 75 PTS.</p>
+      <p style="margin:0 0 6px;"><b>• Премиум-бокс (300 PTS):</b> 40% — от 200 до 450 PTS, 50% — редкий/эпический скин, 10% — джекпот 1 000 PTS. Компенсация за повторный скин — 200 PTS.</p>
+      <p style="margin:0 0 6px;"><b>• Эксклюзивы за Stars:</b> премиальные наборы (включая «Новогодние шахматы» 250 ★) покупаются за Telegram Stars и навсегда закрепляются за аккаунтом. Начисляет только сервер.</p>
       <p style="margin:0 0 6px;"><b>• Награды за мастерство:</b> бесплатные наборы при 5, 15, 35 и 50 победах в рейтинговом PvP.</p>
       <p style="margin:0;"><b>• Раздельная экипировка:</b> одновременно активны 1 набор для шашек и 1 тема для шахмат.</p>
     </div>
@@ -284,7 +295,7 @@ details summary { outline: none; }
         <div style="background:rgba(8,12,20,0.75);border:1px solid rgba(56,189,248,0.25);border-radius:8px;padding:8px;">
           <div class="mono" style="font-size:14px;font-weight:900;color:#38bdf8;">150 ★</div>
           <div style="font-size:10px;color:#e2e8f0;font-weight:700;">Одно 3-е место</div>
-          <div style="font-size:10px;color:#94a3b8;margin-top:3px;line-height:1.3;">Окупает &gt;55% абонемента PRO</div>
+          <div style="font-size:10px;color:#94a3b8;margin-top:3px;line-height:1.3;">Окупает &gt;55% абонемента</div>
         </div>
       </div>
     </div>
@@ -299,33 +310,41 @@ details summary { outline: none; }
       <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(8,12,20,0.65);border:1px solid rgba(255,255,255,0.07);border-left:2px solid #10b981;border-radius:7px;padding:8px 10px;">
         <div>
           <div style="font-size:12px;font-weight:800;color:#f8fafc;">Бонус за победы в PvP</div>
-          <div style="font-size:10.5px;color:#94a3b8;">Повышенная награда за всеми столами</div>
+          <div style="font-size:10.5px;color:#94a3b8;">+25% PTS сверху + клубный бонус</div>
         </div>
-        <span class="mono" style="font-size:11px;font-weight:900;color:#10b981;background:rgba(16,185,129,0.14);padding:3px 7px;border-radius:5px;white-space:nowrap;">+10% PTS</span>
+        <span class="mono" style="font-size:11px;font-weight:900;color:#10b981;background:rgba(16,185,129,0.14);padding:3px 7px;border-radius:5px;white-space:nowrap;">+25% PTS</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(8,12,20,0.65);border:1px solid rgba(255,255,255,0.07);border-left:2px solid #38bdf8;border-radius:7px;padding:8px 10px;">
         <div>
           <div style="font-size:12px;font-weight:800;color:#f8fafc;">Ежедневный паёк и бейдж [PRO]</div>
           <div style="font-size:10.5px;color:#94a3b8;">Увеличенный бонус и статус в рейтинге</div>
         </div>
-        <span class="mono" style="font-size:11px;font-weight:900;color:#38bdf8;background:rgba(56,189,248,0.14);padding:3px 7px;border-radius:5px;white-space:nowrap;">+500 / ДЕНЬ</span>
+        <span class="mono" style="font-size:11px;font-weight:900;color:#38bdf8;background:rgba(56,189,248,0.14);padding:3px 7px;border-radius:5px;white-space:nowrap;">+1 000 / ДЕНЬ</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(8,12,20,0.65);border:1px solid rgba(255,255,255,0.07);border-left:2px solid #c084fc;border-radius:7px;padding:8px 10px;">
+        <div>
+          <div style="font-size:12px;font-weight:800;color:#f8fafc;">Страховка первой ставки дня</div>
+          <div style="font-size:10.5px;color:#94a3b8;">Возврат проигранной ставки (1 раз в сутки)</div>
+        </div>
+        <span class="mono" style="font-size:11px;font-weight:900;color:#c084fc;background:rgba(168,85,247,0.15);padding:3px 7px;border-radius:5px;white-space:nowrap;">АВТО</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(8,12,20,0.65);border:1px solid rgba(255,255,255,0.07);border-left:2px solid #f3e5ab;border-radius:7px;padding:8px 10px;">
         <div>
-          <div style="font-size:12px;font-weight:800;color:#f8fafc;">Премиум-наборы 3D-скинов</div>
-          <div style="font-size:10.5px;color:#94a3b8;">Все наборы уровня ПРЕМИУМ открыты сразу</div>
+          <div style="font-size:12px;font-weight:800;color:#f8fafc;">Аренда 2 Stars-скинов</div>
+          <div style="font-size:10.5px;color:#94a3b8;">«Императорский Сапфир» + «Ледяной Дворец» пока активны билеты</div>
         </div>
-        <span class="mono" style="font-size:11px;font-weight:900;color:#f3e5ab;background:rgba(243,229,171,0.12);padding:3px 7px;border-radius:5px;white-space:nowrap;">7 НАБОРОВ</span>
+        <span class="mono" style="font-size:11px;font-weight:900;color:#f3e5ab;background:rgba(243,229,171,0.12);padding:3px 7px;border-radius:5px;white-space:nowrap;">2 ШТ</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(8,12,20,0.65);border:1px solid rgba(255,255,255,0.07);border-left:2px solid #a855f7;border-radius:7px;padding:8px 10px;">
         <div>
           <div style="font-size:12px;font-weight:800;color:#f8fafc;">Страховка от тильта</div>
-          <div style="font-size:10.5px;color:#94a3b8;">+10% скидки на следующий абонемент PRO за турнир без призов</div>
+          <div style="font-size:10.5px;color:#94a3b8;">+10% скидки на следующий абонемент за турнир без призов</div>
         </div>
         <span class="mono" style="font-size:11px;font-weight:900;color:#c084fc;background:rgba(168,85,247,0.15);padding:3px 7px;border-radius:5px;white-space:nowrap;">ДО -30%</span>
       </div>
     </div>
     <div id="pro-tickets-bar" class="hide" style="margin-bottom:10px;padding:9px 10px;border-radius:8px;background:#080b12;border:1px solid rgba(243,229,171,0.45);font-size:11px;font-weight:900;color:#f3e5ab;text-align:center;"></div>
+    <div id="pro-rented-bar" class="hide" style="margin-bottom:10px;padding:8px 10px;border-radius:8px;background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.35);font-size:10px;font-weight:800;color:#c084fc;text-align:center;"></div>
     <div class="grid-2">
       <button class="btn-outline" style="margin-top:0;" data-action="buy-ticket">🎟 1 БИЛЕТ · 120 ★</button>
       <button class="btn-gold" id="pro-buy-btn" style="margin-top:0;box-shadow:0 4px 20px rgba(212,175,55,0.35);" data-action="buy-pro">АБОНЕМЕНТ PRO (3 БИЛЕТА) · 270 ★</button>
@@ -402,8 +421,8 @@ details summary { outline: none; }
     <details style="margin-top:8px;background:#080b12;border:1px solid #1e293b;border-radius:10px;padding:10px 12px;">
       <summary style="font-size:12px;font-weight:800;color:#38bdf8;cursor:pointer;">УСЛОВИЯ БИЛЕТОВ И АБОНЕМЕНТА ECHELON PRO</summary>
       <div style="margin-top:8px;font-size:11px;line-height:1.5;color:#cbd5e1;">
-        <p style="margin:0 0 6px;"><b>• Разовый билет (120 ★):</b> доступ к 1 ближайшему субботнему кубку ECHELON CUP. Не сгорает по времени, расходуется только при записи в сетку. Скидки не применяются.</p>
-        <p style="margin:0 0 6px;"><b>• Абонемент PRO (270 ★):</b> 3 билета по 90 ★ (выгода 25% против трёх разовых по 120 ★), бейдж [PRO], +10% PTS за победы, ежедневный бонус 500 PTS и все ПРЕМИУМ-наборы. Билеты не сгорают.</p>
+        <p style="margin:0 0 6px;"><b>• Разовый билет (120 ★):</b> доступ к 1 ближайшему субботнему кубку. Не сгорает по времени, расходуется только при записи в сетку. Скидки не применяются.</p>
+        <p style="margin:0 0 6px;"><b>• Абонемент PRO (270 ★):</b> 3 билета по 90 ★ (выгода 25% против трёх разовых по 120 ★), бейдж [PRO], +25% PTS за победы, ежедневный паёк 1 000 PTS, страховка первой проигранной ставки дня, бесплатная аренда «Императорского Сапфира» и «Ледяного Дворца».</p>
         <p style="margin:0;"><b>• Страховка от тильта:</b> турнир без попадания в топ-3 даёт +10% скидки на следующую покупку абонемента PRO (максимум 30% за 3 турнира без призов).</p>
       </div>
     </details>
@@ -428,12 +447,15 @@ details summary { outline: none; }
     <div class="summary-row"><span style="color:#94a3b8;">Побед / Партий:</span><span class="mono" id="stats-lbl">0 / 0</span></div>
     <div class="summary-row"><span style="color:#94a3b8;">Набор для шашек:</span><span class="mono" id="prof-skin-checkers" style="color:#f3e5ab;"></span></div>
     <div class="summary-row"><span style="color:#94a3b8;">Тема для шахмат:</span><span class="mono" id="prof-skin-chess" style="color:#f3e5ab;"></span></div>
+    <div class="summary-row"><span style="color:#94a3b8;">Снежное оформление:</span>
+      <button id="snow-toggle-profile" data-action="toggle-snow" style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;border-radius:6px;padding:3px 10px;font-size:11px;font-weight:800;cursor:pointer;">❄️ ВКЛ</button>
+    </div>
   </div>
   <div class="card">
     <div class="sec-title"><span>ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ</span><span>CLOUD</span></div>
     <button class="btn-gold" id="sync-btn" data-action="sync">СИНХРОНИЗИРОВАТЬ И ВОССТАНОВИТЬ ПОКУПКИ</button>
     <button class="btn-outline" data-action="copy-id">СКОПИРОВАТЬ МОЙ ID АККАУНТА</button>
-    <button id="daily-bonus-btn" class="btn-outline" data-action="daily">ЗАБРАТЬ ЕЖЕДНЕВНЫЙ БОНУС (+250 PTS)</button>
+    <button id="daily-bonus-btn" class="btn-outline" data-action="daily">ЗАБРАТЬ ЕЖЕДНЕВНЫЙ БОНУС (+150 PTS)</button>
   </div>
   <div class="card">
     <div class="sec-title"><span>ПОПОЛНЕНИЕ БАНКА PTS</span><span style="color:#38bdf8;">★ TELEGRAM STARS</span></div>
@@ -468,23 +490,22 @@ details summary { outline: none; }
   <details style="margin-top:10px;background:#080b12;border:1px solid #1e293b;border-radius:10px;padding:10px 12px;">
     <summary style="font-size:12px;font-weight:800;color:#f3e5ab;cursor:pointer;">ПРАВИЛА РЕЙТИНГА И БАЛАНСА</summary>
     <div style="margin-top:8px;font-size:11px;line-height:1.5;color:#cbd5e1;">
-      <p style="margin:0 0 6px;"><b>• Игровая валюта PTS:</b> ставки за PvP-столами и боксы (100 / 300 PTS). Ежедневный бонус: +250 PTS (PRO: +500 PTS). Баланс PTS и ELO начисляет только сервер.</p>
-      <p style="margin:0 0 6px;"><b>• Зал Славы:</b> ТОП-10 по облачным профилям (PTS, победы, партии), обновляется при открытии вкладки.</p>
+      <p style="margin:0 0 6px;"><b>• Стартовый подарок:</b> каждому новичку при первом входе — 300 PTS + базовый набор шашек и шахмат.</p>
+      <p style="margin:0 0 6px;"><b>• Ежедневный бонус:</b> +150 PTS раз в 24 часа (владельцы PRO: +1 000 PTS).</p>
+      <p style="margin:0 0 6px;"><b>• Игровая валюта PTS:</b> ставки за PvP-столами и боксы (100 / 300 PTS). Баланс, ELO и награды начисляет только сервер.</p>
       <p style="margin:0;"><b>• Синхронизация:</b> покупки, билеты, PRO и прогресс привязаны к постоянному ID; восстановление — кнопкой выше.</p>
     </div>
   </details>
 </div>
-
 <div id="case-modal" class="case-modal hide">
-  <div style="font-size:12px;color:#94a3b8;font-weight:800;">ОТКРЫТИЕ КЕЙСА ECHELON 64</div>
+  <div style="font-size:12px;color:#94a3b8;font-weight:800;">ОТКРЫТИЕ БОКСА ECHELON 64</div>
   <div class="roulette-box">
     <div class="roulette-pin"></div>
     <div id="roulette-track" class="roulette-track"></div>
   </div>
   <div id="case-result" style="font-size:15px;font-weight:900;color:#f3e5ab;min-height:24px;text-align:center;">Прокрутка...</div>
-  <button id="case-close-btn" class="btn-gold hide" style="max-width:260px;" data-action="case-close">ЗАБРАТЬ И НАДЕТЬ</button>
+  <button id="case-close-btn" class="btn-gold hide" style="max-width:260px;" data-action="case-close">ЗАБРАТЬ</button>
 </div>
-
 <div id="arena-modal" class="arena-modal hide">
   <div class="player-bar" id="opp-bar" style="margin:0;">
     <div>
@@ -511,7 +532,6 @@ details summary { outline: none; }
     <button class="btn-danger" id="resign-btn" style="margin-top:0;" data-action="resign">СДАТЬСЯ И ЗАВЕРШИТЬ ПАРТИЮ</button>
   </div>
 </div>
-
 <nav class="nav">
   <button class="nav-btn active" data-tab="tables"><span>▦</span><span>СТОЛЫ</span></button>
   <button class="nav-btn" data-tab="sets"><span>❖</span><span>НАБОРЫ</span></button>
@@ -520,27 +540,24 @@ details summary { outline: none; }
 </nav>
 <div class="xmas-garland" id="xmas-garland"></div>
 <div class="xmas-snow-layer" id="xmas-snow-layer"></div>
-
 <script>
 (function () {
 'use strict';
-/* ================= КОНФИГУРАЦИЯ ================= */
 var BOT = 'echelon64_pvp_bot';
-var API_URL = 'https://echelon-api-bki7.onrender.com';
-var DB_URL = 'FIREBASE_SERVICE_ACCOUNT';
+var API_URL = 'https://echelon-pay.onrender.com';
+var DB_URL = 'https://echelon-64-default-rtdb.firebaseio.com';
 var PRICE = { ticket: 120, pro: 270, box: 100, prem: 300 };
 var PTS_PACKS = { pts_2000: { pts: 2000, stars: 35 }, pts_7500: { pts: 7500, stars: 100 }, pts_25000: { pts: 25000, stars: 250 } };
+var DAILY_BONUS = { base: 150, pro: 1000 };
+var AI_REWARDS = { 1: 15, 2: 30, 3: 50, 4: 80 };
 var TABLE_TTL = 300000, PING_MS = 5000, STALE_MS = 20000;
 var CUP_EPOCH = 1704067200;
 var CUP_DISC = ['Русские шашки', 'Шахматы блиц', 'Международные шашки'];
 var AI_NAMES = { 1: 'УРОВЕНЬ I · БАЗОВЫЙ', 2: 'УРОВЕНЬ II · КЛУБНЫЙ', 3: 'УРОВЕНЬ III · МАСТЕР', 4: 'УРОВЕНЬ IV · АБСОЛЮТ' };
 var AI_ELO = { 1: 1100, 2: 1500, 3: 1950, 4: 2850 };
-
 var tg = (window.Telegram && window.Telegram.WebApp) || null;
 if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
 var db = null, fbAuthed = false;
-
-/* ================= УТИЛИТЫ ================= */
 function $(id) { return document.getElementById(id); }
 function escHtml(str) {
   var map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -589,8 +606,6 @@ function seedRand(str) {
     return (h % 10000) / 10000;
   };
 }
-
-/* ================= АККАУНТ И СОСТОЯНИЕ ================= */
 var uObj = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
 var guestId = null;
 try { guestId = localStorage.getItem('e64_uid'); } catch (e) {}
@@ -600,11 +615,10 @@ if (!guestId) {
 }
 var UID = uObj ? ('TG_' + uObj.id) : guestId;
 var UNAME = uObj ? (uObj.first_name || 'Игрок') : ('Игрок #' + UID.slice(-4));
-
 var st = {
   pts: 1000, elo: 1200, wins: 0, games: 0,
-  pro: false, tickets: 0, proDisc: 0, bonus: 0, sound: true,
-  owned: ['classic'], eqCheckers: 'classic', eqChess: 'chess_green', customName: ''
+  pro: false, tickets: 0, proDisc: 0, bonus: 0, sound: true, snow: true, welcomed: false,
+  owned: ['classic', 'chess_green'], eqCheckers: 'classic', eqChess: 'chess_green', customName: ''
 };
 try {
   var raw = localStorage.getItem('e64_v4_' + UID);
@@ -615,17 +629,20 @@ try {
         if (pk === 'eq' || pk === 'cupJoined') continue;
         if (parsed[pk] !== undefined && parsed[pk] !== null) st[pk] = parsed[pk];
       }
-      if (parsed.eq) { // миграция старой единой экипировки → раздельная
+      if (parsed.eq) {
         if (String(parsed.eq).indexOf('chess_') === 0) st.eqChess = parsed.eq;
         else st.eqCheckers = parsed.eq;
       }
     }
   }
+  var snowSaved = localStorage.getItem('e64_snow');
+  if (snowSaved !== null) st.snow = snowSaved !== '0';
 } catch (e) {}
-if (!Array.isArray(st.owned)) st.owned = ['classic'];
+if (!Array.isArray(st.owned)) st.owned = ['classic', 'chess_green'];
 if (st.owned.indexOf('classic') === -1) st.owned.push('classic');
+if (st.owned.indexOf('chess_green') === -1) st.owned.push('chess_green');
 if (st.customName) UNAME = st.customName;
-
+var rentedSkins = []; // аренда Stars-скинов для PRO (sapphire, chess_icy)
 var selMode = 'Шахматы FIDE', selTime = '3 мин', selStake = 100;
 var shopBusy = false, tableBusy = false, syncBusy = false, cupBusy = false;
 var myTableKey = null, myTableStake = 0, tablePingTimer = null;
@@ -634,8 +651,8 @@ var lbMode = 'pts', lbCache = [], tiltChecked = false;
 var matchId = null, matchRef = null, mState = null, mySide = 'w';
 var selCell = null, legalMoves = [], forcedChainCell = null, pendingPromo = null;
 var clockTimer = null, isTraining = false, aiLevel = 2, aiTimer = null;
-var serverOffset = 0; // сдвиг часов клиента относительно Firebase-сервера
-/* ================= СКИНЫ: ЕДИНСТВЕННЫЙ ИСТОЧНИК (27 шт., без дублей) ================= */
+var serverOffset = 0;
+/* ================= СКИНЫ: ЕДИНСТВЕННЫЙ ИСТОЧНИК (28 шт., без дублей) ================= */
 var SKINS = [
   { id: 'classic', name: 'Классика: Чёрно-белые', desc: 'Базовый турнирный набор: слоновая кость и эбонит.', c1: '#f8fafc', c2: '#cbd5e1', cr: '#475569', king: false, tier: 'free', stars: 0 },
   { id: 'obsidian', name: 'Чёрный Обсидиан', desc: 'Глянцевый камень и серебро', c1: '#94a3b8', c2: '#0f172a', cr: '#e2e8f0', king: false, tier: 'box', stars: 0 },
@@ -661,8 +678,9 @@ var SKINS = [
   { id: 'chess_walnut', name: 'Шахматы: Ореховое дерево', desc: 'Благородный орех и слоновая кость', c1: '#f0d9b5', c2: '#b58863', cr: '#e8b968', king: false, tier: 'prem', stars: 0 },
   { id: 'chess_xmas', name: 'Шахматы: Новогодние', desc: 'Хвойный изумруд: шапка Санты, звезда и снежинки', c1: '#e6ece8', c2: '#2d5a46', cr: '#ef4444', king: true, tier: 'box', stars: 0 },
   { id: 'chess_imperial', name: 'Шахматы: Императорские', desc: 'Мрамор и бордовый бархат с золотыми гербами', c1: '#f3ead8', c2: '#7c2d36', cr: '#eab308', king: true, tier: 'prem', stars: 0 },
-  { id: 'chess_icy', name: 'Шахматы: Ледяной океан', desc: 'Бело-голубые клетки и ледяные кристаллы', c1: '#dee3e6', c2: '#5d8aa8', cr: '#93c5fd', king: true, tier: 'stars', stars: 220 },
-  { id: 'chess_cyber', name: 'Шахматы: Кибер-Неон', desc: 'Серебристо-синяя арена с неоновыми контурами', c1: '#cbd5e1', c2: '#1e3a5f', cr: '#38bdf8', king: true, tier: 'stars', stars: 260 },
+  { id: 'chess_icy', name: 'Шахматы: Ледяной Дворец', desc: 'Хрустальные грани и морозные узоры', c1: '#dee3e6', c2: '#5d8aa8', cr: '#93c5fd', king: true, tier: 'stars', stars: 220 },
+  { id: 'chess_newyear', name: 'Шахматы: Новогодние', desc: 'Дед Мороз, Снегурочка, ледяной терем и ёлочки', c1: '#f0f4ec', c2: '#1a5c2a', cr: '#ffd700', king: true, tier: 'stars', stars: 250 },
+  { id: 'chess_cyber', name: 'Шахматы: Кибер-Неон', desc: 'Светящиеся микросхемы и неоновые ядра', c1: '#cbd5e1', c2: '#1e3a5f', cr: '#38bdf8', king: true, tier: 'stars', stars: 260 },
   { id: 'chess_noir', name: 'Шахматы: Обсидиан', desc: 'Графитовая доска с золотыми акцентами ECHELON', c1: '#cbd5e1', c2: '#334155', cr: '#fde047', king: true, tier: 'wins', reqWins: 35 }
 ];
 function skinById(id) {
@@ -671,11 +689,12 @@ function skinById(id) {
 }
 function skinName(id) { var s = skinById(id); return s ? s.name : '—'; }
 function equipFor(mode) { return isChessMode(mode) ? st.eqChess : st.eqCheckers; }
+function isRented(id) { return rentedSkins.indexOf(id) !== -1; } // аренда для PRO
 function isSkinUnlocked(sk) {
   if (sk.tier === 'free') return true;
   if (sk.tier === 'wins') return (st.wins || 0) >= (sk.reqWins || 5);
-  if (sk.tier === 'stars') return st.owned.indexOf(sk.id) !== -1; // покупка только за Stars
-  return !!st.pro || st.owned.indexOf(sk.id) !== -1;             // box/prem: PRO открывает сразу
+  if (sk.tier === 'stars') return st.owned.indexOf(sk.id) !== -1 || isRented(sk.id); // куплен ИЛИ арендован (PRO)
+  return !!st.pro || st.owned.indexOf(sk.id) !== -1; // box/prem: PRO открывает сразу
 }
 function equipSkinById(sid) {
   if (String(sid).indexOf('chess_') === 0) st.eqChess = sid;
@@ -691,10 +710,15 @@ function resolveMatchSkins(mine, opp, chess) {
   if (chess) return { mine: mine, opp: mine === 'chess_green' ? 'chess_walnut' : 'chess_green' };
   return { mine: mine, opp: mine === 'obsidian' ? 'gold24' : 'obsidian' };
 }
-
-/* ================= 3D-РЕНДЕР ШАШЕК (Canvas) ================= */
+/* ================= 3D-РЕНДЕР ШАШЕК: детализация по редкости =================
+   detail: 1 = free/box (лаконично), 2 = prem/wins, 3 = stars (максимум) */
 var ICON_CACHE = {};
-function drawCrown(ctx, cx, cy, cr, c1) {
+function skinDetail(sk) {
+  if (sk.tier === 'stars') return 3;
+  if (sk.tier === 'prem' || sk.tier === 'wins') return 2;
+  return 1;
+}
+function drawCrown(ctx, cx, cy, cr, c1, detail) {
   ctx.save();
   ctx.beginPath(); ctx.ellipse(cx, cy + 9, 25, 7, 0, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fill();
@@ -702,38 +726,50 @@ function drawCrown(ctx, cx, cy, cr, c1) {
   mg.addColorStop(0, '#fffbe6'); mg.addColorStop(0.35, cr);
   mg.addColorStop(0.7, '#8a6a12'); mg.addColorStop(1, cr);
   ctx.lineWidth = 1.6; ctx.strokeStyle = '#05080f'; ctx.lineJoin = 'round';
+  if (detail >= 3) { ctx.shadowColor = cr; ctx.shadowBlur = 8; } // сияние короны у Stars
   ctx.beginPath();
   ctx.moveTo(cx - 22, cy + 4); ctx.lineTo(cx - 26, cy - 11); ctx.lineTo(cx - 11, cy - 2);
   ctx.lineTo(cx, cy - 16); ctx.lineTo(cx + 11, cy - 2); ctx.lineTo(cx + 26, cy - 11);
   ctx.lineTo(cx + 22, cy + 4); ctx.closePath();
   ctx.fillStyle = mg; ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0;
   ctx.beginPath(); ctx.rect(cx - 22, cy + 4, 44, 7);
   ctx.fillStyle = mg; ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(cx - 19, cy + 5.6); ctx.lineTo(cx + 19, cy + 5.6);
-  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1; ctx.stroke();
+  if (detail >= 2) { // светлая кромка обруча
+    ctx.beginPath(); ctx.moveTo(cx - 19, cy + 5.6); ctx.lineTo(cx + 19, cy + 5.6);
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1; ctx.stroke();
+  }
   var tips = [[cx - 26, cy - 11], [cx, cy - 16], [cx + 26, cy - 11]];
   for (var i = 0; i < tips.length; i++) {
     var gx = tips[i][0], gy = tips[i][1];
-    var gg = ctx.createRadialGradient(gx - 0.8, gy - 0.8, 0.3, gx, gy, 3);
-    gg.addColorStop(0, '#ffffff'); gg.addColorStop(0.5, cr); gg.addColorStop(1, '#3b2f08');
-    ctx.beginPath(); ctx.arc(gx, gy, 2.8, 0, Math.PI * 2);
-    ctx.fillStyle = gg; ctx.fill();
-    ctx.strokeStyle = '#05080f'; ctx.lineWidth = 0.8; ctx.stroke();
-    ctx.beginPath(); ctx.arc(gx - 0.9, gy - 0.9, 0.7, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffffff'; ctx.fill();
+    if (detail >= 2) { // самоцветы на зубцах
+      var gg = ctx.createRadialGradient(gx - 0.8, gy - 0.8, 0.3, gx, gy, 3);
+      gg.addColorStop(0, '#ffffff'); gg.addColorStop(0.5, cr); gg.addColorStop(1, '#3b2f08');
+      ctx.beginPath(); ctx.arc(gx, gy, 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = gg; ctx.fill();
+      ctx.strokeStyle = '#05080f'; ctx.lineWidth = 0.8; ctx.stroke();
+      ctx.beginPath(); ctx.arc(gx - 0.9, gy - 0.9, 0.7, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.arc(gx, gy, 2, 0, Math.PI * 2);
+      ctx.fillStyle = cr; ctx.fill();
+    }
   }
-  var cg = ctx.createRadialGradient(cx - 1, cy + 6, 0.4, cx, cy + 7.5, 4);
-  cg.addColorStop(0, '#ffffff'); cg.addColorStop(0.45, c1); cg.addColorStop(1, '#101828');
-  ctx.beginPath(); ctx.arc(cx, cy + 7.5, 3.6, 0, Math.PI * 2);
-  ctx.fillStyle = cg; ctx.fill();
-  ctx.strokeStyle = '#05080f'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.beginPath(); ctx.arc(cx - 1.1, cy + 6.3, 0.9, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
+  if (detail >= 2) { // центральный камень на обруче
+    var cg = ctx.createRadialGradient(cx - 1, cy + 6, 0.4, cx, cy + 7.5, 4);
+    cg.addColorStop(0, '#ffffff'); cg.addColorStop(0.45, c1); cg.addColorStop(1, '#101828');
+    ctx.beginPath(); ctx.arc(cx, cy + 7.5, 3.6, 0, Math.PI * 2);
+    ctx.fillStyle = cg; ctx.fill();
+    ctx.strokeStyle = '#05080f'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx - 1.1, cy + 6.3, 0.9, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
+  }
   ctx.restore();
 }
 function renderIsoChip(sk, isKing) {
   if (sk && sk.id && sk.id.indexOf('chess_') === 0) return renderChessIsoChip(sk);
   if (typeof isKing === 'undefined') isKing = !!(sk && sk.king);
+  var detail = skinDetail(sk || {});
   var cv = document.createElement('canvas');
   cv.width = 160; cv.height = 160;
   var ctx = cv.getContext('2d');
@@ -741,14 +777,14 @@ function renderIsoChip(sk, isKing) {
   var cTop = (sk && sk.c1) || '#f8fafc', cMid = (sk && sk.c2) || '#cbd5e1', cRim = (sk && sk.cr) || '#94a3b8';
   var rand = seedRand(((sk && sk.id) || 'x') + (isKing ? 'K' : 'N'));
   var layers = isKing ? 2 : 1, h = isKing ? 16 : 22, topY = cy;
-  ctx.save();
+  ctx.save(); // мягкая тень
   ctx.beginPath(); ctx.ellipse(cx, cy + (isKing ? 42 : 30), rx + 4, ry + 2, 0, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(0,0,0,0.9)'; ctx.filter = 'blur(5px)'; ctx.fill();
   ctx.restore();
   for (var L = 0; L < layers; L++) {
     var offY = cy + (layers - 1 - L) * 16;
     if (L === layers - 1) topY = offY;
-    var sg = ctx.createLinearGradient(cx - rx, offY, cx + rx, offY);
+    var sg = ctx.createLinearGradient(cx - rx, offY, cx + rx, offY); // боковая фаска
     sg.addColorStop(0, '#04060c'); sg.addColorStop(0.2, cMid); sg.addColorStop(0.42, cTop);
     sg.addColorStop(0.62, cRim); sg.addColorStop(0.84, cMid); sg.addColorStop(1, '#04060c');
     ctx.beginPath();
@@ -764,9 +800,11 @@ function renderIsoChip(sk, isKing) {
       ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(nx, ny + h); ctx.stroke();
     }
-    ctx.beginPath(); ctx.ellipse(cx, offY + h, rx - 1, ry - 1, 0, 0.15, Math.PI - 0.15);
-    ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1.2; ctx.stroke();
-    if (sk.id === 'newyear') { // гирлянда на боковине
+    if (detail >= 2) { // световая кромка снизу (только не базовые)
+      ctx.beginPath(); ctx.ellipse(cx, offY + h, rx - 1, ry - 1, 0, 0.15, Math.PI - 0.15);
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 1.2; ctx.stroke();
+    }
+    if (sk.id === 'newyear') { // гирлянда на боковине (250 ★)
       var bulbs = ['#ff1744', '#00e676', '#ffd700', '#00e5ff'];
       for (var b = 1; b < 28; b += 2) {
         var bang = Math.PI * b / 28;
@@ -781,28 +819,31 @@ function renderIsoChip(sk, isKing) {
         ctx.restore();
       }
     }
-    var tgGrad = ctx.createRadialGradient(cx - 20, offY - 12, 3, cx, offY, rx * 1.15);
+    var tgGrad = ctx.createRadialGradient(cx - 20, offY - 12, 3, cx, offY, rx * 1.15); // верхняя грань
     tgGrad.addColorStop(0, '#ffffff'); tgGrad.addColorStop(0.18, cTop);
     tgGrad.addColorStop(0.68, cMid); tgGrad.addColorStop(1, '#070b14');
     ctx.beginPath(); ctx.ellipse(cx, offY, rx, ry, 0, 0, Math.PI * 2);
     ctx.fillStyle = tgGrad; ctx.fill();
-    ctx.save(); // микрофактура камня
-    ctx.beginPath(); ctx.ellipse(cx, offY, rx - 2, ry - 2, 0, 0, Math.PI * 2); ctx.clip();
-    for (var sp = 0; sp < 46; sp++) {
-      var sa = rand() * Math.PI * 2, sr = Math.sqrt(rand());
-      var px = cx + Math.cos(sa) * rx * sr * 0.94, py = offY + Math.sin(sa) * ry * sr * 0.94;
-      ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.08)';
-      ctx.fillRect(px, py, 1.4, 1.4);
+    if (detail >= 3) { // микрофактура полированного камня — только Stars
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(cx, offY, rx - 2, ry - 2, 0, 0, Math.PI * 2); ctx.clip();
+      for (var sp = 0; sp < 46; sp++) {
+        var sa = rand() * Math.PI * 2, sr = Math.sqrt(rand());
+        var px = cx + Math.cos(sa) * rx * sr * 0.94, py = offY + Math.sin(sa) * ry * sr * 0.94;
+        ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.08)';
+        ctx.fillRect(px, py, 1.4, 1.4);
+      }
+      ctx.restore();
     }
-    ctx.restore();
-    // многослойная фаска: металл + светлая дуга + тёмная дуга
+    // фаска: светлая дуга сверху + тёмная снизу
     ctx.beginPath(); ctx.ellipse(cx, offY, rx, ry, 0, 0, Math.PI * 2);
     ctx.lineWidth = 2.6; ctx.strokeStyle = cRim; ctx.stroke();
     ctx.beginPath(); ctx.ellipse(cx, offY, rx - 1.5, ry - 1.5, 0, Math.PI * 1.02, Math.PI * 1.98);
     ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.4; ctx.stroke();
     ctx.beginPath(); ctx.ellipse(cx, offY, rx - 1.5, ry - 1.5, 0, 0.02, Math.PI * 0.98);
     ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 1.6; ctx.stroke();
-    var rings = [0.78, 0.52]; // глубокая резьба колец
+    // резьба колец: 1 кольцо у базовых, 2 у остальных
+    var rings = detail >= 2 ? [0.78, 0.52] : [0.66];
     for (var q = 0; q < rings.length; q++) {
       var f = rings[q];
       ctx.beginPath(); ctx.ellipse(cx, offY, rx * f, ry * f, 0, 0, Math.PI * 2);
@@ -810,7 +851,7 @@ function renderIsoChip(sk, isKing) {
       ctx.beginPath(); ctx.ellipse(cx, offY + 1.2, rx * f, ry * f, 0, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(255,255,255,0.26)'; ctx.lineWidth = 1; ctx.stroke();
     }
-    if (sk.tier === 'prem' || sk.tier === 'stars') { // ювелирный орнамент / неон
+    if (detail >= 2 && (sk.tier === 'prem' || sk.tier === 'stars')) { // ювелирный орнамент
       var rays = sk.tier === 'stars' ? 16 : 12;
       ctx.save();
       ctx.strokeStyle = cRim; ctx.lineWidth = sk.tier === 'stars' ? 1.4 : 1.1; ctx.globalAlpha = 0.65;
@@ -849,7 +890,7 @@ function renderIsoChip(sk, isKing) {
       ctx.closePath(); ctx.fill();
       ctx.restore();
     }
-    if (sk.tier === 'stars') { // светящееся неоновое кольцо
+    if (sk.tier === 'stars') { // светящееся неоновое кольцо — только Stars
       ctx.save();
       ctx.shadowColor = cRim; ctx.shadowBlur = 12;
       ctx.beginPath(); ctx.ellipse(cx, offY, rx * 0.65, ry * 0.65, 0, 0, Math.PI * 2);
@@ -861,15 +902,17 @@ function renderIsoChip(sk, isKing) {
     ctx.beginPath(); ctx.ellipse(cx, offY, rx * 0.3, ry * 0.3, 0, 0, Math.PI * 2);
     ctx.fillStyle = mdg; ctx.fill();
     ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(cx, offY, rx * 0.88, ry * 0.88, 0, Math.PI * 1.08, Math.PI * 1.5);
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2.4; ctx.stroke(); // зеркальный блик
-    ctx.save();
-    ctx.filter = 'blur(2px)';
-    ctx.beginPath(); ctx.ellipse(cx - 24, offY - 13, 10, 4.5, -0.5, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill();
-    ctx.restore();
+    if (detail >= 2) { // зеркальный блик
+      ctx.beginPath(); ctx.ellipse(cx, offY, rx * 0.88, ry * 0.88, 0, Math.PI * 1.08, Math.PI * 1.5);
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2.4; ctx.stroke();
+      ctx.save();
+      ctx.filter = 'blur(2px)';
+      ctx.beginPath(); ctx.ellipse(cx - 24, offY - 13, 10, 4.5, -0.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill();
+      ctx.restore();
+    }
   }
-  if (sk.id === 'newyear') { // венок + снежинка + искры на верхней грани
+  if (sk.id === 'newyear') { // венок + снежинка + искры на верхней грани (250 ★)
     ctx.save();
     for (var w = 0; w < 24; w++) {
       var wang = Math.PI * 2 * w / 24;
@@ -896,6 +939,15 @@ function renderIsoChip(sk, isKing) {
     ctx.shadowBlur = 0;
     ctx.fillStyle = '#ffd700';
     ctx.beginPath(); ctx.arc(cx, topY, 3, 0, Math.PI * 2); ctx.fill();
+    if (isKing) { // жемчужная нить по краю у дамки
+      for (var pp = 0; pp < 18; pp++) {
+        var pang = Math.PI * 2 * pp / 18;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(pang) * rx * 0.96, topY + Math.sin(pang) * ry * 0.96, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     var sparks = [[cx - rx - 7, topY - 12, 2.2, '#ffffff'], [cx + rx + 8, topY - 8, 2, '#ffd700'], [cx - rx - 4, topY + 10, 1.6, '#80deea'], [cx + rx + 6, topY + 12, 1.8, '#ffffff'], [cx, topY - ry - 10, 2.4, '#ffd700']];
     for (var s2 = 0; s2 < sparks.length; s2++) {
       ctx.fillStyle = sparks[s2][3];
@@ -903,9 +955,10 @@ function renderIsoChip(sk, isKing) {
     }
     ctx.restore();
   }
-  if (isKing) drawCrown(ctx, cx, topY - 4, cRim, cTop);
+  if (isKing) drawCrown(ctx, cx, topY - 4, cRim, cTop, detail);
   return cv.toDataURL('image/png');
 }
+/* СПРАЙТ-КЭШ: каждая шашка рисуется ОДИН раз, дальше — готовое изображение */
 function getSkinUrl(skinId, isKing) {
   var base = skinById(skinId) || SKINS[0];
   var key = base.id + (isKing ? '_K' : '_N');
@@ -914,7 +967,7 @@ function getSkinUrl(skinId, isKing) {
   }
   return ICON_CACHE[key];
 }
-/* ================= 3D-ПРЕВЮ ШАХМАТНЫХ ТЕМ (Canvas) ================= */
+/* ================= 3D-ПРЕВЮ ШАХМАТНЫХ ТЕМ (магазин) ================= */
 function renderChessIsoChip(sk) {
   var cv = document.createElement('canvas');
   cv.width = 160; cv.height = 112;
@@ -954,15 +1007,14 @@ function renderChessIsoChip(sk) {
       ctx.closePath();
       ctx.fillStyle = gcell; ctx.fill();
       ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1; ctx.stroke();
-      if (!dark) {
-        ctx.beginPath(); ctx.moveTo(x - cw + 3, y); ctx.lineTo(x, y - ch + 1.6);
-        ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1; ctx.stroke();
-      }
     }
   }
-  ctx.beginPath(); ctx.ellipse(80, 63, 16, 5.5, 0, 0, Math.PI * 2); // тень фигуры
+  ctx.beginPath(); ctx.ellipse(80, 63, 16, 5.5, 0, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fill();
-  var bodyG = ctx.createLinearGradient(66, 8, 94, 62); // объёмный ферзь
+  // Для chess_newyear на превью рисуем Деда Мороза
+  if (sk.id === 'chess_newyear') { drawDedMorozPreview(ctx, 80, 60); return cv.toDataURL('image/png'); }
+  // Стандартный ферзь для остальных тем
+  var bodyG = ctx.createLinearGradient(66, 8, 94, 62);
   bodyG.addColorStop(0, '#ffffff'); bodyG.addColorStop(0.3, c1);
   bodyG.addColorStop(0.8, c2); bodyG.addColorStop(1, '#0a0f18');
   ctx.fillStyle = bodyG; ctx.strokeStyle = '#0a0f18'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
@@ -973,9 +1025,9 @@ function renderChessIsoChip(sk) {
   ctx.lineTo(86, 27);
   ctx.bezierCurveTo(87, 40, 90, 50, 93, 59);
   ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(80, 27, 9.5, 3.2, 0, 0, Math.PI * 2); // воротничок
+  ctx.beginPath(); ctx.ellipse(80, 27, 9.5, 3.2, 0, 0, Math.PI * 2);
   ctx.fillStyle = cr; ctx.fill(); ctx.stroke();
-  var cg = ctx.createLinearGradient(68, 8, 92, 26); // корона
+  var cg = ctx.createLinearGradient(68, 8, 92, 26);
   cg.addColorStop(0, '#fffbe6'); cg.addColorStop(0.5, cr); cg.addColorStop(1, '#7a5b10');
   ctx.beginPath();
   ctx.moveTo(71, 25); ctx.lineTo(68, 12); ctx.lineTo(76, 17); ctx.lineTo(80, 7);
@@ -990,14 +1042,68 @@ function renderChessIsoChip(sk) {
     ctx.fillStyle = gg; ctx.fill();
     ctx.strokeStyle = '#0a0f18'; ctx.lineWidth = 0.8; ctx.stroke();
   }
-  var bg = ctx.createRadialGradient(79, 43, 0.4, 80, 44, 3.4); // самоцвет
+  var bg = ctx.createRadialGradient(79, 43, 0.4, 80, 44, 3.4);
   bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.5, c1); bg.addColorStop(1, c2);
   ctx.beginPath(); ctx.arc(80, 44, 3.2, 0, Math.PI * 2);
   ctx.fillStyle = bg; ctx.fill();
   ctx.strokeStyle = '#0a0f18'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(72, 52); ctx.quadraticCurveTo(73, 38, 75, 30); // блик
+  ctx.beginPath(); ctx.moveTo(72, 52); ctx.quadraticCurveTo(73, 38, 75, 30);
   ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.6; ctx.stroke();
   return cv.toDataURL('image/png');
+}
+/* Дед Мороз на превью магазина (250 ★) */
+function drawDedMorozPreview(ctx, cx, baseY) {
+  ctx.save();
+  ctx.lineWidth = 1.4; ctx.strokeStyle = '#0a0f18'; ctx.lineJoin = 'round';
+  // шуба (красный трапециевидный корпус)
+  var robeG = ctx.createLinearGradient(cx - 16, baseY - 40, cx + 16, baseY);
+  robeG.addColorStop(0, '#e53e3e'); robeG.addColorStop(0.5, '#c53030'); robeG.addColorStop(1, '#7f1d1d');
+  ctx.beginPath();
+  ctx.moveTo(cx - 8, baseY - 32); ctx.lineTo(cx + 8, baseY - 32);
+  ctx.lineTo(cx + 15, baseY); ctx.lineTo(cx - 15, baseY);
+  ctx.closePath(); ctx.fillStyle = robeG; ctx.fill(); ctx.stroke();
+  // меховая опушка снизу
+  ctx.beginPath(); ctx.rect(cx - 15, baseY - 4, 30, 5);
+  ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke();
+  // вертикальная белая полоса на шубе
+  ctx.beginPath(); ctx.moveTo(cx, baseY - 30); ctx.lineTo(cx, baseY - 2);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = '#0a0f18'; ctx.lineWidth = 1.4;
+  // голова (лицо)
+  ctx.beginPath(); ctx.arc(cx, baseY - 40, 8, 0, Math.PI * 2);
+  ctx.fillStyle = '#fcd7b6'; ctx.fill(); ctx.stroke();
+  // борода (белый полукруг)
+  ctx.beginPath(); ctx.ellipse(cx, baseY - 33, 8, 7, 0, 0, Math.PI);
+  ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke();
+  // усы
+  ctx.beginPath(); ctx.ellipse(cx - 3, baseY - 39, 3, 1.4, -0.2, 0, Math.PI * 2);
+  ctx.ellipse(cx + 3, baseY - 39, 3, 1.4, 0.2, 0, Math.PI * 2);
+  ctx.fillStyle = '#f7fafc'; ctx.fill();
+  // нос
+  ctx.beginPath(); ctx.arc(cx, baseY - 40, 1.6, 0, Math.PI * 2);
+  ctx.fillStyle = '#f6ad55'; ctx.fill();
+  // глаза
+  ctx.fillStyle = '#1a202c';
+  ctx.beginPath(); ctx.arc(cx - 3, baseY - 42, 0.8, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + 3, baseY - 42, 0.8, 0, Math.PI * 2); ctx.fill();
+  // шапка (красная с белой опушкой и помпоном)
+  ctx.beginPath();
+  ctx.moveTo(cx - 9, baseY - 45); ctx.quadraticCurveTo(cx, baseY - 60, cx + 9, baseY - 45);
+  ctx.closePath(); ctx.fillStyle = '#c53030'; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.rect(cx - 10, baseY - 47, 20, 3.5);
+  ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, baseY - 58, 2.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke();
+  // посох слева (золотой с завитком)
+  ctx.beginPath(); ctx.moveTo(cx + 14, baseY - 2); ctx.lineTo(cx + 14, baseY - 46);
+  ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2.4; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx + 14, baseY - 48, 3, Math.PI * 0.2, Math.PI * 1.6);
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.stroke();
+  // снежинки вокруг
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.beginPath(); ctx.arc(cx - 20, baseY - 30, 1.4, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + 20, baseY - 20, 1.2, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
 }
 
 /* ================= ОБЪЁМНЫЕ SVG-ФИГУРЫ ДЛЯ ДОСКИ ================= */
@@ -1007,158 +1113,281 @@ function richChessURI(code, themeId) {
   if (RICH_CHESS_CACHE[key]) return RICH_CHESS_CACHE[key];
   var isW = code.charAt(0) === 'w';
   var type = code.charAt(1);
-  var t = {
-    w1: '#ffffff', w2: '#e2e8f0', w3: '#94a3b8', wSt: '#1e293b', m1: '#fbbf24', m2: '#b45309',
-    b1: '#475569', b2: '#1e293b', b3: '#090d16', bSt: '#e2e8f0', bm1: '#fbbf24', bm2: '#92400e'
-  };
-  if (themeId === 'chess_walnut') {
-    t = { w1: '#fff7e6', w2: '#f3e2c0', w3: '#c9a06a', wSt: '#4a2c12', m1: '#e8b968', m2: '#9a6b2f',
-      b1: '#6b4423', b2: '#3f2611', b3: '#1d0f06', bSt: '#f3e2c0', bm1: '#e8b968', bm2: '#b45309' };
-  } else if (themeId === 'chess_xmas') {
-    t = { w1: '#ffffff', w2: '#ecfdf5', w3: '#a7f3d0', wSt: '#064e3b', m1: '#ef4444', m2: '#991b1b',
-      b1: '#15803d', b2: '#065f46', b3: '#022c22', bSt: '#fde047', bm1: '#ef4444', bm2: '#fde047' };
-  } else if (themeId === 'chess_imperial') {
-    t = { w1: '#fffbeb', w2: '#fef3c7', w3: '#f59e0b', wSt: '#451a03', m1: '#dc2626', m2: '#fbbf24',
-      b1: '#881337', b2: '#4c0519', b3: '#1f020a', bSt: '#fde047', bm1: '#fbbf24', bm2: '#ef4444' };
-  } else if (themeId === 'chess_cyber') {
-    t = { w1: '#f0f9ff', w2: '#bae6fd', w3: '#0284c7', wSt: '#0c4a6e', m1: '#f43f5e', m2: '#38bdf8',
-      b1: '#1e293b', b2: '#0f172a', b3: '#020617', bSt: '#38bdf8', bm1: '#22d3ee', bm2: '#f43f5e' };
-  } else if (themeId === 'chess_icy') {
-    t = { w1: '#ffffff', w2: '#e0f2fe', w3: '#38bdf8', wSt: '#0369a1', m1: '#7dd3fc', m2: '#0284c7',
-      b1: '#0284c7', b2: '#075985', b3: '#082f49', bSt: '#e0f2fe', bm1: '#38bdf8', bm2: '#bae6fd' };
-  } else if (themeId === 'chess_noir') {
-    t = { w1: '#fefce8', w2: '#fef08a', w3: '#ca8a04', wSt: '#422006', m1: '#f59e0b', m2: '#78350f',
-      b1: '#27272a', b2: '#18181b', b3: '#09090b', bSt: '#fde047', bm1: '#fde047', bm2: '#d97706' };
-  }
-  var c1 = isW ? t.w1 : t.b1, c2 = isW ? t.w2 : t.b2, c3 = isW ? t.w3 : t.b3;
-  var stk = isW ? t.wSt : t.bSt, ac1 = isW ? t.m1 : t.bm1, ac2 = isW ? t.m2 : t.bm2;
-  var gB = 'gb_' + key, gM = 'gm_' + key, gS = 'gs_' + key;
-  var out = '<ellipse cx="60" cy="110" rx="44" ry="8.5" fill="rgba(0,0,0,0.6)"/>' +
-    '<path d="M20,105 C20,94 29,90 36,90 L84,90 C91,90 100,94 100,105 Z" fill="url(#' + gB + ')" stroke="' + stk + '" stroke-width="2.4"/>' +
-    '<path d="M24,102 L96,102" stroke="' + ac1 + '" stroke-width="2.2" opacity="0.85"/>' +
-    '<path d="M27,90 C28,83 34,80 40,80 L80,80 C86,80 92,83 93,90 Z" fill="url(#' + gM + ')" stroke="' + stk + '" stroke-width="2"/>';
-  if (type === 'P') {
-    out += '<path d="M36,80 C40,60 46,50 50,45 L70,45 C74,50 80,60 84,80 Z" fill="url(#' + gB + ')" stroke="' + stk + '" stroke-width="2.4"/>' +
-      '<path d="M60,45 L70,45 C74,50 80,60 84,80 L60,80 Z" fill="url(#' + gS + ')"/>' +
-      '<ellipse cx="60" cy="44" rx="17" ry="4.5" fill="url(#' + gM + ')" stroke="' + stk + '" stroke-width="2"/>' +
-      '<circle cx="60" cy="27" r="17" fill="url(#' + gB + ')" stroke="' + stk + '" stroke-width="2.4"/>' +
-      '<ellipse cx="52" cy="20" rx="6" ry="3.5" transform="rotate(-28 52 20)" fill="#ffffff" opacity="0.72"/>';
-    if (themeId === 'chess_xmas') {
-      out += '<path d="M60,16 L60,38 M49,27 L71,27 M52,19 L68,35 M68,19 L52,35" stroke="' + ac1 + '" stroke-width="2.6" stroke-linecap="round"/>' +
-        '<path d="M60,47 L46,40 L48,54 Z M60,47 L74,40 L72,54 Z" fill="#dc2626" stroke="' + stk + '" stroke-width="1.5"/>' +
-        '<circle cx="60" cy="47" r="4" fill="#fde047" stroke="' + stk + '" stroke-width="1.3"/>';
-    } else if (themeId === 'chess_imperial') {
-      out += '<path d="M49,54 L71,54 L69,71 L60,78 L51,71 Z" fill="url(#' + gM + ')" stroke="' + stk + '" stroke-width="1.8"/>' +
-        '<polygon points="60,58 65,65 60,72 55,65" fill="' + ac1 + '"/>';
-    } else if (themeId === 'chess_cyber') {
-      out += '<rect x="44" y="22" width="32" height="8" rx="4" fill="' + ac1 + '" stroke="' + stk + '" stroke-width="1.6"/>' +
-        '<polygon points="60,55 68,65 60,75 52,65" fill="' + ac2 + '" stroke="' + stk + '" stroke-width="1.5"/>';
-    } else {
-      out += '<polygon points="60,54 68,65 60,76 52,65" fill="url(#' + gM + ')" stroke="' + stk + '" stroke-width="1.6"/>';
-    }
-  } else if (type === 'R') {
-    out += '<path d="M35,80 L41,36 L79,36 L85,80 Z" fill="url(#' + gB + ')" stroke="' + stk + '" stroke-width="2.4"/>' +
-      '<path d="M60,36 L79,36 L85,80 L60,80 Z" fill="url(#' + gS + ')"/>' +
-      '<rect x="37" y="33" width="46" height="5.5" rx="2.5" fill="url(#' + gM + ')" stroke="' + stk + '" stroke-width="1.8"/>' +
-      '<path d="M31,33 L31,15 L42,15 L42,23 L54,23 L54,15 L66,15 L66,23 L78,23 L78,15 L89,15 L89,33 Z" fill="url(#' + gB + ')" stroke="' + stk + '" stroke-width="2.4" stroke-linejoin="round"/>';
-    if (themeId === 'chess_xmas') {
-      out += '<polygon points="60,39 44,56 51,56 40,76 80,76 69,56 76,56" fill="#15803d" stroke="' + stk + '" stroke-width="1.8"/>' +
-        '<circle cx="60" cy="36" r="4" fill="#fde047"/><circle cx="55" cy="55" r="2.8" fill="#ef4444"/><circle cx="66" cy="63" r="2.8" fill="#fde047"/><circle cx="52" cy="70" r="2.8" fill="#38bdf8"/>';
-    } else if (themeId === 'chess_imperial') {
-      out += '<path d="M50,80 L50,56 A10,10 0 0,1 70,56 L70,80 Z" fill="url(#' + gM + ')" stroke="' + stk + '" stroke-width="1.8"/>' +
-        '<circle cx="60" cy="42" r="4.5" fill="' + ac1 + '"/>';
-    } else if (themeId === 'chess_cyber') {
-      out += '<rect x="46" y="42" width="5" height="34" rx="2" fill="' + ac1 + '"/><rect x="69" y="42" width="5" height="34" rx="2" fill="' + ac1 + '"/>' +
-        '<rect x="54" y="48" width="12" height="22" rx="3" fill="' + ac2 + '"/>';
-    } else {
-      out += '<path d="M52,80 L52,55 A8,8 0 0,1 68,55 L68,80 Z" fill="url(#' + gM + ')" stroke="' + stk + '" stroke-width="1.8"/>';
-    }
-  } else if (type === 'N') {
-    out += '<path d="M35,80 C35,56 45,42 49,35 C38,32 32,24 35,17 C43,8 56,5 62,6 L67,1 L73,10 C86,18 87,40 83,80 Z" fill="url(#' + gB + ')" stroke="' + stk + '" stroke-width="2.4" stroke-linejoin="round"/>' +
-      '<path d="M68,12 C78,25 77,48 75,64" fill="none" stroke="url(#' + gM + ')" stroke-width="5.5" stroke-linecap="round"/>' +
-      '<circle cx="51" cy="19" r="3.4" fill="' + ac1 + '" stroke="' + stk + '" stroke-width="1.3"/>' +
-      '<path d="M38,29 L56,35" stroke="url(#' + gM + ')" stroke-width="3" stroke-linecap="round"/>';
-    if (themeId === 'chess_xmas') {
-      out += '<path d="M41,49 Q60,57 82,48 L84,57 Q60,65 39,57 Z" fill="#dc2626" stroke="' + stk + '" stroke-width="1.6"/>' +
-        '<circle cx="53" cy="59" r="4.8" fill="#fde047" stroke="' + stk + '" stroke-width="1.4"/>';
-    } else if (themeId === 'chess_imperial') {
-      out += '<path d="M37,19 L54,10 L58,25 L41,30 Z" fill="url(#' + gM + ')" stroke="' + stk + '" stroke-width="1.5"/>' +
-        '<circle cx="48" cy="20" r="3.2" fill="' + ac1 + '"/>';
-    } else if (themeId === 'chess_cyber') {
-      out += '<rect x="40" y="16" width="18" height="6" rx="3" fill="' + ac1 + '"/>' +
-        '<path d="M46,46 L73,53 M44,56 L72,63" stroke="' + ac2 + '" stroke-width="3" stroke-linecap="round"/>';
-    }
-  } else if (type === 'B') {
-    out += '<path d="M36,80 C41,58 46,47 49,42 L71,42 C74,47 79,58 84,80 Z" fill="url(#' + gB + ')" stroke="' + stk + '" stroke-width="2.4"/>' +
-      '<ellipse cx="60" cy="41.5" rx="18" ry="4.5" fill="url(#' + gM + ')" stroke="' + stk + '" stroke-width="1.8"/>' +
-      '<path d="M43,39 C39,20 51,10 60,7 C69,10 81,20 77,39 Z" fill="url(#' + gB + ')" stroke="' + stk + '" stroke-width="2.4"/>' +
-      '<path d="M60,7 C69,10 81,20 77,39 L60,39 Z" fill="url(#' + gS + ')"/>' +
-      '<circle cx="60" cy="4" r="5" fill="url(#' + gM + ')" stroke="' + stk + '" stroke-width="1.6"/>';
-    if (themeId === 'chess_xmas') {
-      out += '<path d="M60,15 L60,33 M51,24 L69,24" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round"/>' +
-        '<path d="M60,15 L60,33 M51,24 L69,24" stroke="#ffffff" stroke-width="2" stroke-dasharray="3,3"/>';
-    } else if (themeId === 'chess_imperial') {
-      out += '<path d="M60,14 L60,34 M51,23 L69,23" stroke="url(#' + gM + ')" stroke-width="4.2" stroke-linecap="round"/>' +
-        '<circle cx="60" cy="23" r="3.6" fill="' + ac1 + '"/>';
-    } else if (themeId === 'chess_cyber') {
-      out += '<polygon points="60,14 69,25 60,36 51,25" fill="' + ac1 + '" stroke="' + stk + '" stroke-width="1.5"/>';
-    } else {
-      out += '<path d="M60,16 L60,32 M53,23 L67,23" stroke="url(#' + gM + ')" stroke-width="3.5" stroke-linecap="round"/>';
-    }
-  } else if (type === 'Q') {
-    out += '<path d="M35,80 C41,54 45,40 48,34 L72,34 C75,40 79,54 85,80 Z" fill="url(#' + gB + ')" stroke="' + stk + '" stroke-width="2.4"/>' +
-      '<path d="M60,34 L72,34 C75,40 79,54 85,80 L60,80 Z" fill="url(#' + gS + ')"/>' +
-      '<ellipse cx="60" cy="33.5" rx="17" ry="4" fill="url(#' + gM + ')" stroke="' + stk + '" stroke-width="1.6"/>' +
-      '<path d="M39,32 L31,14 L46,23 L60,11 L74,23 L89,14 L81,32 Z" fill="url(#' + gB + ')" stroke="' + stk + '" stroke-width="2.2" stroke-linejoin="round"/>';
-    if (themeId === 'chess_xmas') {
-      out += '<polygon points="60,1 62.5,7.5 69.5,7.5 64,11.5 66,18 60,14 54,18 56,11.5 50.5,7.5 57.5,7.5" fill="#fde047" stroke="' + stk + '" stroke-width="1.1"/>' +
-        '<polygon points="60,50 66,60 60,70 54,60" fill="#38bdf8" stroke="' + stk + '" stroke-width="1.3"/>';
-    } else if (themeId === 'chess_imperial') {
-      out += '<circle cx="31" cy="12" r="3.2" fill="#ffffff" stroke="' + stk + '"/><circle cx="60" cy="9" r="3.8" fill="#ffffff" stroke="' + stk + '"/><circle cx="89" cy="12" r="3.2" fill="#ffffff" stroke="' + stk + '"/>' +
-        '<circle cx="60" cy="58" r="6.5" fill="url(#' + gM + ')" stroke="' + stk + '"/><circle cx="60" cy="58" r="3.5" fill="' + ac1 + '"/>';
-    } else if (themeId === 'chess_cyber') {
-      out += '<ellipse cx="60" cy="10" rx="18" ry="3.8" fill="none" stroke="' + ac1 + '" stroke-width="2.6"/>' +
-        '<polygon points="60,48 68,60 60,72 52,60" fill="' + ac2 + '" stroke="' + stk + '" stroke-width="1.4"/>';
-    } else {
-      out += '<circle cx="31" cy="12" r="3" fill="url(#' + gM + ')"/><circle cx="60" cy="9" r="3.5" fill="url(#' + gM + ')"/><circle cx="89" cy="12" r="3" fill="url(#' + gM + ')"/>' +
-        '<circle cx="60" cy="58" r="5" fill="url(#' + gM + ')"/>';
-    }
-  } else if (type === 'K') {
-    out += '<path d="M34,80 C40,54 44,40 47,34 L73,34 C76,40 80,54 86,80 Z" fill="url(#' + gB + ')" stroke="' + stk + '" stroke-width="2.4"/>' +
-      '<path d="M60,34 L73,34 C76,40 80,54 86,80 L60,80 Z" fill="url(#' + gS + ')"/>' +
-      '<ellipse cx="60" cy="33.5" rx="18" ry="4.2" fill="url(#' + gM + ')" stroke="' + stk + '" stroke-width="1.6"/>' +
-      '<path d="M41,32 L36,17 L50,23 L60,14 L70,23 L84,17 L79,32 Z" fill="url(#' + gB + ')" stroke="' + stk + '" stroke-width="2.2" stroke-linejoin="round"/>';
-    if (themeId === 'chess_xmas') {
-      out += '<path d="M38,19 Q57,0 83,14 Q74,20 65,20 Z" fill="#dc2626" stroke="' + stk + '" stroke-width="1.5"/>' +
-        '<rect x="36" y="16" width="46" height="7" rx="3.5" fill="#ffffff" stroke="' + stk + '" stroke-width="1.3"/>' +
-        '<circle cx="85" cy="15.5" r="5.2" fill="#ffffff" stroke="' + stk + '" stroke-width="1.3"/>' +
-        '<rect x="44" y="56" width="32" height="5.5" rx="2" fill="#1e293b"/><rect x="54" y="54" width="12" height="9.5" rx="2" fill="none" stroke="#fde047" stroke-width="2.2"/>';
-    } else if (themeId === 'chess_imperial') {
-      out += '<path d="M60,1 L60,13 M54,6.5 L66,6.5" stroke="url(#' + gM + ')" stroke-width="3.8" stroke-linecap="round"/>' +
-        '<circle cx="60" cy="58" r="7" fill="url(#' + gM + ')" stroke="' + stk + '" stroke-width="1.5"/><circle cx="60" cy="58" r="3.8" fill="' + ac1 + '"/>';
-    } else if (themeId === 'chess_cyber') {
-      out += '<path d="M60,1 L60,13 M54,6.5 L66,6.5" stroke="' + ac1 + '" stroke-width="3.5" stroke-linecap="round"/>' +
-        '<polygon points="60,47 70,57 66,71 54,71 50,57" fill="' + ac2 + '" stroke="' + stk + '" stroke-width="1.4"/>';
-    } else {
-      out += '<path d="M60,2 L60,14 M54,7.5 L66,7.5" stroke="url(#' + gM + ')" stroke-width="3.5" stroke-linecap="round"/>' +
-        '<polygon points="60,49 67,59 60,69 53,59" fill="url(#' + gM + ')" stroke="' + stk + '" stroke-width="1.4"/>';
-    }
-  }
-  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs>' +
-    '<linearGradient id="' + gB + '" x1="10%" y1="0%" x2="90%" y2="100%">' +
-    '<stop offset="0%" stop-color="' + c1 + '"/><stop offset="50%" stop-color="' + c2 + '"/><stop offset="100%" stop-color="' + c3 + '"/></linearGradient>' +
-    '<linearGradient id="' + gM + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
-    '<stop offset="0%" stop-color="' + ac1 + '"/><stop offset="100%" stop-color="' + ac2 + '"/></linearGradient>' +
-    '<linearGradient id="' + gS + '" x1="0%" y1="0%" x2="100%" y2="0%">' +
-    '<stop offset="0%" stop-color="rgba(0,0,0,0)"/><stop offset="100%" stop-color="rgba(0,0,0,0.34)"/></linearGradient>' +
-    '</defs>' + out + '</svg>';
+  var body;
+  if (themeId === 'chess_newyear') body = buildNewYearPiece(type, isW); // эксклюзив 250 ★
+  else body = buildStandardPiece(type, isW, themeId);
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' + body + '</svg>';
   var uri = "url('data:image/svg+xml;utf8," + encodeURIComponent(svg) + "')";
   RICH_CHESS_CACHE[key] = uri;
   return uri;
 }
-/* ================= ДВИЖОК ПРАВИЛ =================
-   G = { size, isChess, board, ep, cr, turn, last } — все функции чистые,
-   симуляции ИИ больше не мутируют mState/mySide (баг оригинала устранён). */
+/* Стандартные фигуры: палитры тем (базовая, орех, империал, ледяной дворец, кибер-неон, нуар, новогодняя) */
+function getThemePalette(themeId, isW) {
+  var t = {
+    w1: '#ffffff', w2: '#e2e8f0', w3: '#94a3b8', wSt: '#1e293b', m1: '#fbbf24', m2: '#b45309',
+    b1: '#475569', b2: '#1e293b', b3: '#090d16', bSt: '#e2e8f0', bm1: '#fbbf24', bm2: '#92400e'
+  };
+  if (themeId === 'chess_walnut') t = { w1: '#fff7e6', w2: '#f3e2c0', w3: '#c9a06a', wSt: '#4a2c12', m1: '#e8b968', m2: '#9a6b2f', b1: '#6b4423', b2: '#3f2611', b3: '#1d0f06', bSt: '#f3e2c0', bm1: '#e8b968', bm2: '#b45309' };
+  else if (themeId === 'chess_xmas') t = { w1: '#ffffff', w2: '#ecfdf5', w3: '#a7f3d0', wSt: '#064e3b', m1: '#ef4444', m2: '#991b1b', b1: '#15803d', b2: '#065f46', b3: '#022c22', bSt: '#fde047', bm1: '#ef4444', bm2: '#fde047' };
+  else if (themeId === 'chess_imperial') t = { w1: '#fffbeb', w2: '#fef3c7', w3: '#f59e0b', wSt: '#451a03', m1: '#dc2626', m2: '#fbbf24', b1: '#881337', b2: '#4c0519', b3: '#1f020a', bSt: '#fde047', bm1: '#fbbf24', bm2: '#ef4444' };
+  else if (themeId === 'chess_cyber') t = { w1: '#f0f9ff', w2: '#bae6fd', w3: '#0284c7', wSt: '#0c4a6e', m1: '#f43f5e', m2: '#38bdf8', b1: '#1e293b', b2: '#0f172a', b3: '#020617', bSt: '#38bdf8', bm1: '#22d3ee', bm2: '#f43f5e' };
+  else if (themeId === 'chess_icy') t = { w1: '#ffffff', w2: '#e0f2fe', w3: '#38bdf8', wSt: '#0369a1', m1: '#7dd3fc', m2: '#0284c7', b1: '#0284c7', b2: '#075985', b3: '#082f49', bSt: '#e0f2fe', bm1: '#38bdf8', bm2: '#bae6fd' };
+  else if (themeId === 'chess_noir') t = { w1: '#fefce8', w2: '#fef08a', w3: '#ca8a04', wSt: '#422006', m1: '#f59e0b', m2: '#78350f', b1: '#27272a', b2: '#18181b', b3: '#09090b', bSt: '#fde047', bm1: '#fde047', bm2: '#d97706' };
+  var c1 = isW ? t.w1 : t.b1, c2 = isW ? t.w2 : t.b2, c3 = isW ? t.w3 : t.b3;
+  var stk = isW ? t.wSt : t.bSt, ac1 = isW ? t.m1 : t.bm1, ac2 = isW ? t.m2 : t.bm2;
+  return { c1: c1, c2: c2, c3: c3, stk: stk, ac1: ac1, ac2: ac2, isCyber: themeId === 'chess_cyber', isIcy: themeId === 'chess_icy' };
+}
+function buildStandardPiece(type, isW, themeId) {
+  var p = getThemePalette(themeId, isW);
+  var key = themeId + '_' + type + (isW ? '_w' : '_b');
+  var gB = 'gb_' + key, gM = 'gm_' + key, gS = 'gs_' + key;
+  var defs = '<defs>' +
+    '<linearGradient id="' + gB + '" x1="10%" y1="0%" x2="90%" y2="100%">' +
+    '<stop offset="0%" stop-color="' + p.c1 + '"/><stop offset="50%" stop-color="' + p.c2 + '"/><stop offset="100%" stop-color="' + p.c3 + '"/></linearGradient>' +
+    '<linearGradient id="' + gM + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+    '<stop offset="0%" stop-color="' + p.ac1 + '"/><stop offset="100%" stop-color="' + p.ac2 + '"/></linearGradient>' +
+    '<linearGradient id="' + gS + '" x1="0%" y1="0%" x2="100%" y2="0%">' +
+    '<stop offset="0%" stop-color="rgba(0,0,0,0)"/><stop offset="100%" stop-color="rgba(0,0,0,0.34)"/></linearGradient>' +
+    '</defs>';
+  var base = '<ellipse cx="60" cy="110" rx="44" ry="8.5" fill="rgba(0,0,0,0.6)"/>' +
+    '<path d="M20,105 C20,94 29,90 36,90 L84,90 C91,90 100,94 100,105 Z" fill="url(#' + gB + ')" stroke="' + p.stk + '" stroke-width="2.4"/>' +
+    '<path d="M24,102 L96,102" stroke="' + p.ac1 + '" stroke-width="2.2" opacity="0.85"/>' +
+    '<path d="M27,90 C28,83 34,80 40,80 L80,80 C86,80 92,83 93,90 Z" fill="url(#' + gM + ')" stroke="' + p.stk + '" stroke-width="2"/>';
+  var extra = ''; // морозные узоры / неоновые микросхемы
+  if (p.isIcy) extra = '<path d="M40,95 L45,90 M55,97 L60,92 M70,95 L75,90" stroke="#bae6fd" stroke-width="1.2" opacity="0.7"/>';
+  if (p.isCyber) extra = '<rect x="42" y="93" width="36" height="3" rx="1.5" fill="url(#' + gM + ')" opacity="0.8"/><circle cx="50" cy="94.5" r="1.2" fill="' + p.ac1 + '"/><circle cx="70" cy="94.5" r="1.2" fill="' + p.ac1 + '"/>';
+  var shape = '';
+  if (type === 'P') {
+    shape = '<path d="M36,80 C40,60 46,50 50,45 L70,45 C74,50 80,60 84,80 Z" fill="url(#' + gB + ')" stroke="' + p.stk + '" stroke-width="2.4"/>' +
+      '<ellipse cx="60" cy="44" rx="17" ry="4.5" fill="url(#' + gM + ')" stroke="' + p.stk + '" stroke-width="2"/>' +
+      '<circle cx="60" cy="27" r="17" fill="url(#' + gB + ')" stroke="' + p.stk + '" stroke-width="2.4"/>' +
+      '<ellipse cx="52" cy="20" rx="6" ry="3.5" transform="rotate(-28 52 20)" fill="#ffffff" opacity="0.72"/>';
+    if (p.isCyber) shape += '<rect x="44" y="22" width="32" height="8" rx="4" fill="' + p.ac1 + '" stroke="' + p.stk + '" stroke-width="1.6"/>';
+    else if (p.isIcy) shape += '<polygon points="60,54 68,65 60,76 52,65" fill="' + p.ac1 + '" stroke="' + p.stk + '" stroke-width="1.6"/>';
+    else shape += '<polygon points="60,54 68,65 60,76 52,65" fill="url(#' + gM + ')" stroke="' + p.stk + '" stroke-width="1.6"/>';
+  } else if (type === 'R') {
+    shape = '<path d="M35,80 L41,36 L79,36 L85,80 Z" fill="url(#' + gB + ')" stroke="' + p.stk + '" stroke-width="2.4"/>' +
+      '<rect x="37" y="33" width="46" height="5.5" rx="2.5" fill="url(#' + gM + ')" stroke="' + p.stk + '" stroke-width="1.8"/>' +
+      '<path d="M31,33 L31,15 L42,15 L42,23 L54,23 L54,15 L66,15 L66,23 L78,23 L78,15 L89,15 L89,33 Z" fill="url(#' + gB + ')" stroke="' + p.stk + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M52,80 L52,55 A8,8 0 0,1 68,55 L68,80 Z" fill="url(#' + gM + ')" stroke="' + p.stk + '" stroke-width="1.8"/>';
+    if (p.isCyber) shape += '<rect x="46" y="42" width="5" height="34" rx="2" fill="' + p.ac1 + '"/><rect x="69" y="42" width="5" height="34" rx="2" fill="' + p.ac1 + '"/>';
+  } else if (type === 'N') {
+    shape = '<path d="M35,80 C35,56 45,42 49,35 C38,32 32,24 35,17 C43,8 56,5 62,6 L67,1 L73,10 C86,18 87,40 83,80 Z" fill="url(#' + gB + ')" stroke="' + p.stk + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M68,12 C78,25 77,48 75,64" fill="none" stroke="url(#' + gM + ')" stroke-width="5.5" stroke-linecap="round"/>' +
+      '<circle cx="51" cy="19" r="3.4" fill="' + p.ac1 + '" stroke="' + p.stk + '" stroke-width="1.3"/>' +
+      '<path d="M38,29 L56,35" stroke="url(#' + gM + ')" stroke-width="3" stroke-linecap="round"/>';
+  } else if (type === 'B') {
+    shape = '<path d="M36,80 C41,58 46,47 49,42 L71,42 C74,47 79,58 84,80 Z" fill="url(#' + gB + ')" stroke="' + p.stk + '" stroke-width="2.4"/>' +
+      '<ellipse cx="60" cy="41.5" rx="18" ry="4.5" fill="url(#' + gM + ')" stroke="' + p.stk + '" stroke-width="1.8"/>' +
+      '<path d="M43,39 C39,20 51,10 60,7 C69,10 81,20 77,39 Z" fill="url(#' + gB + ')" stroke="' + p.stk + '" stroke-width="2.4"/>' +
+      '<circle cx="60" cy="4" r="5" fill="url(#' + gM + ')" stroke="' + p.stk + '" stroke-width="1.6"/>' +
+      '<path d="M60,16 L60,32 M53,23 L67,23" stroke="url(#' + gM + ')" stroke-width="3.5" stroke-linecap="round"/>';
+  } else if (type === 'Q') {
+    shape = '<path d="M35,80 C41,54 45,40 48,34 L72,34 C75,40 79,54 85,80 Z" fill="url(#' + gB + ')" stroke="' + p.stk + '" stroke-width="2.4"/>' +
+      '<ellipse cx="60" cy="33.5" rx="17" ry="4" fill="url(#' + gM + ')" stroke="' + p.stk + '" stroke-width="1.6"/>' +
+      '<path d="M39,32 L31,14 L46,23 L60,11 L74,23 L89,14 L81,32 Z" fill="url(#' + gB + ')" stroke="' + p.stk + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<circle cx="31" cy="12" r="3" fill="url(#' + gM + ')"/><circle cx="60" cy="9" r="3.5" fill="url(#' + gM + ')"/><circle cx="89" cy="12" r="3" fill="url(#' + gM + ')"/>' +
+      '<circle cx="60" cy="58" r="5" fill="url(#' + gM + ')"/>';
+    if (p.isCyber) shape += '<ellipse cx="60" cy="10" rx="18" ry="3.8" fill="none" stroke="' + p.ac1 + '" stroke-width="2.6"/>';
+  } else if (type === 'K') {
+    shape = '<path d="M34,80 C40,54 44,40 47,34 L73,34 C76,40 80,54 86,80 Z" fill="url(#' + gB + ')" stroke="' + p.stk + '" stroke-width="2.4"/>' +
+      '<ellipse cx="60" cy="33.5" rx="18" ry="4.2" fill="url(#' + gM + ')" stroke="' + p.stk + '" stroke-width="1.6"/>' +
+      '<path d="M41,32 L36,17 L50,23 L60,14 L70,23 L84,17 L79,32 Z" fill="url(#' + gB + ')" stroke="' + p.stk + '" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M60,2 L60,14 M54,7.5 L66,7.5" stroke="url(#' + gM + ')" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<polygon points="60,49 67,59 60,69 53,59" fill="url(#' + gM + ')" stroke="' + p.stk + '" stroke-width="1.4"/>';
+    if (p.isCyber) shape += '<path d="M60,1 L60,13 M54,6.5 L66,6.5" stroke="' + p.ac1 + '" stroke-width="3.5" stroke-linecap="round"/>';
+  }
+  return defs + base + shape + extra;
+}
+/* ================= НОВОГОДНИЕ ШАХМАТЫ (250 ★): Дед Мороз, Снегурочка, олень, снеговик, терем, ёлочки ================= */
+function buildNewYearPiece(type, isW) {
+  var stk = '#0a0f18';
+  if (type === 'K') return nyDedMoroz(stk);        // Король = Дед Мороз
+  if (type === 'Q') return nySnegurochka(stk, isW); // Ферзь = Снегурочка
+  if (type === 'B') return nySnowman(stk);          // Слон = снеговик
+  if (type === 'N') return nyReindeer(stk);         // Конь = северный олень
+  if (type === 'R') return nyTerem(stk, isW);       // Ладья = ледяной терем
+  return nyTree(stk);                               // Пешка = наряженная ёлочка
+}
+function nyDedMoroz(stk) {
+  return '<defs>' +
+    '<linearGradient id="nyRobe" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ef4444"/><stop offset="60%" stop-color="#b91c1c"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient>' +
+    '<linearGradient id="nyGold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#d4af37"/></linearGradient>' +
+    '</defs>' +
+    '<ellipse cx="60" cy="110" rx="42" ry="8" fill="rgba(0,0,0,0.6)"/>' +
+    /* шуба */
+    '<path d="M38,90 C40,62 46,46 50,40 L70,40 C74,46 80,62 82,90 Z" fill="url(#nyRobe)" stroke="' + stk + '" stroke-width="2.4"/>' +
+    /* меховая опушка снизу и по центру */
+    '<rect x="37" y="86" width="46" height="7" rx="3.5" fill="#ffffff" stroke="' + stk + '" stroke-width="1.8"/>' +
+    '<rect x="57" y="42" width="6" height="46" rx="3" fill="#ffffff" stroke="' + stk + '" stroke-width="1.4"/>' +
+    /* пояс */
+    '<rect x="40" y="66" width="40" height="6" rx="3" fill="#7f1d1d" stroke="' + stk + '" stroke-width="1.6"/>' +
+    '<rect x="55" y="65" width="10" height="8" rx="2" fill="url(#nyGold)" stroke="' + stk + '" stroke-width="1.4"/>' +
+    /* рукавицы */
+    '<circle cx="38" cy="70" r="6" fill="#b91c1c" stroke="' + stk + '" stroke-width="1.8"/>' +
+    '<circle cx="38" cy="70" r="3" fill="#ffffff"/>' +
+    /* борода */
+    '<path d="M44,38 C44,52 50,58 60,58 C70,58 76,52 76,38 C72,44 66,46 60,46 C54,46 48,44 44,38 Z" fill="#f8fafc" stroke="' + stk + '" stroke-width="1.8"/>' +
+    /* лицо */
+    '<circle cx="60" cy="30" r="11" fill="#fcd7b6" stroke="' + stk + '" stroke-width="2"/>' +
+    '<circle cx="56" cy="28" r="1.2" fill="#1a202c"/>' +
+    '<circle cx="64" cy="28" r="1.2" fill="#1a202c"/>' +
+    '<circle cx="60" cy="32" r="2.2" fill="#f6ad55"/>' +
+    /* усы */
+    '<path d="M53,35 Q56,33 60,35 Q64,33 67,35" fill="none" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>' +
+    /* шапка */
+    '<path d="M47,24 C47,10 60,6 60,6 C60,6 73,10 73,24 Z" fill="#b91c1c" stroke="' + stk + '" stroke-width="2"/>' +
+    '<rect x="45" y="21" width="30" height="5" rx="2.5" fill="#ffffff" stroke="' + stk + '" stroke-width="1.6"/>' +
+    '<circle cx="60" cy="5" r="4" fill="#ffffff" stroke="' + stk + '" stroke-width="1.6"/>' +
+    /* посох (золотой, с завитком и звездой) */
+    '<path d="M86,108 L86,26" stroke="url(#nyGold)" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M86,26 A8,8 0 0,1 94,18" fill="none" stroke="url(#nyGold)" stroke-width="3.6" stroke-linecap="round"/>' +
+    '<polygon points="86,8 88,14 94,14 89,18 91,24 86,20 81,24 83,18 78,14 84,14" fill="#fef08a" stroke="#d4af37" stroke-width="1"/>' +
+    /* снежинки */
+    '<circle cx="30" cy="50" r="1.5" fill="#ffffff" opacity="0.8"/><circle cx="90" cy="60" r="1.3" fill="#ffffff" opacity="0.8"/>';
+}
+function nySnegurochka(stk, isW) {
+  var coat = isW ? '#93c5fd' : '#60a5fa';
+  var coatD = isW ? '#3b82f6' : '#2563eb';
+  return '<defs>' +
+    '<linearGradient id="nySnCoat" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="' + coat + '"/><stop offset="100%" stop-color="' + coatD + '"/></linearGradient>' +
+    '<linearGradient id="nySnGold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#fbbf24"/></linearGradient>' +
+    '</defs>' +
+    '<ellipse cx="60" cy="110" rx="40" ry="8" fill="rgba(0,0,0,0.6)"/>' +
+    /* шубка */
+    '<path d="M40,90 C42,64 48,48 52,42 L68,42 C72,48 78,64 80,90 Z" fill="url(#nySnCoat)" stroke="' + stk + '" stroke-width="2.4"/>' +
+    '<rect x="39" y="86" width="42" height="6" rx="3" fill="#ffffff" stroke="' + stk + '" stroke-width="1.8"/>' +
+    '<rect x="57" y="44" width="6" height="44" rx="3" fill="#ffffff" stroke="' + stk + '" stroke-width="1.4"/>' +
+    /* снежинки на шубе */
+    '<path d="M50,70 L54,70 M52,68 L52,72 M66,70 L70,70 M68,68 L68,72" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.9"/>' +
+    /* коса */
+    '<path d="M76,40 C82,50 82,66 78,78" fill="none" stroke="#fef3c7" stroke-width="7" stroke-linecap="round"/>' +
+    '<circle cx="78" cy="79" r="3" fill="#ef4444" stroke="' + stk + '" stroke-width="1.4"/>' +
+    /* лицо */
+    '<circle cx="60" cy="30" r="11" fill="#fde8d0" stroke="' + stk + '" stroke-width="2"/>' +
+    '<circle cx="56" cy="28" r="1.2" fill="#1a202c"/>' +
+    '<circle cx="64" cy="28" r="1.2" fill="#1a202c"/>' +
+    '<path d="M57,35 Q60,37 63,35" fill="none" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<circle cx="53" cy="32" r="1.6" fill="#fca5a5" opacity="0.6"/>' +
+    '<circle cx="67" cy="32" r="1.6" fill="#fca5a5" opacity="0.6"/>' +
+    /* кокошник со снежинкой */
+    '<path d="M44,26 C40,8 60,2 60,2 C60,2 80,8 76,26 C72,20 66,18 60,18 C54,18 48,20 44,26 Z" fill="url(#nySnGold)" stroke="' + stk + '" stroke-width="2"/>' +
+    '<path d="M60,8 L60,16 M56,12 L64,12 M57,9 L63,15 M63,9 L57,15" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>' +
+    '<circle cx="44" cy="27" r="2" fill="#ffffff"/><circle cx="76" cy="27" r="2" fill="#ffffff"/>' +
+    /* бусы */
+    '<circle cx="52" cy="44" r="1.6" fill="#ef4444"/><circle cx="56" cy="45" r="1.6" fill="#fbbf24"/><circle cx="60" cy="45.5" r="1.6" fill="#ef4444"/><circle cx="64" cy="45" r="1.6" fill="#fbbf24"/><circle cx="68" cy="44" r="1.6" fill="#ef4444"/>';
+}
+function nySnowman(stk) {
+  return '<ellipse cx="60" cy="110" rx="40" ry="8" fill="rgba(0,0,0,0.6)"/>' +
+    /* три шара */
+    '<circle cx="60" cy="92" r="18" fill="#f8fafc" stroke="' + stk + '" stroke-width="2.4"/>' +
+    '<circle cx="60" cy="64" r="14" fill="#ffffff" stroke="' + stk + '" stroke-width="2.2"/>' +
+    '<circle cx="60" cy="40" r="11" fill="#ffffff" stroke="' + stk + '" stroke-width="2.2"/>' +
+    /* блики */
+    '<ellipse cx="53" cy="86" rx="5" ry="8" fill="#e0f2fe" opacity="0.6"/>' +
+    '<ellipse cx="54" cy="60" rx="4" ry="6" fill="#e0f2fe" opacity="0.6"/>' +
+    /* пуговицы */
+    '<circle cx="60" cy="60" r="1.8" fill="#1a202c"/><circle cx="60" cy="68" r="1.8" fill="#1a202c"/><circle cx="60" cy="90" r="2" fill="#1a202c"/>' +
+    /* лицо */
+    '<circle cx="56" cy="37" r="1.3" fill="#1a202c"/><circle cx="64" cy="37" r="1.3" fill="#1a202c"/>' +
+    '<polygon points="60,40 72,42 60,44" fill="#f97316" stroke="' + stk + '" stroke-width="1.4"/>' +
+    '<path d="M55,45 Q60,48 65,45" fill="none" stroke="#1a202c" stroke-width="1.6" stroke-linecap="round"/>' +
+    /* ведро на голове */
+    '<path d="M50,30 L52,18 L68,18 L70,30 Z" fill="#64748b" stroke="' + stk + '" stroke-width="2"/>' +
+    '<ellipse cx="60" cy="18" rx="8" ry="2.5" fill="#94a3b8" stroke="' + stk + '" stroke-width="1.6"/>' +
+    /* шарф */
+    '<path d="M48,50 Q60,56 72,50 L72,55 Q60,61 48,55 Z" fill="#ef4444" stroke="' + stk + '" stroke-width="1.8"/>' +
+    '<rect x="56" y="54" width="6" height="12" rx="2" fill="#ef4444" stroke="' + stk + '" stroke-width="1.6"/>' +
+    /* руки-ветки */
+    '<path d="M46,64 L32,54 M32,54 L28,50 M32,54 L30,60" fill="none" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M74,64 L88,54 M88,54 L92,50 M88,54 L90,60" fill="none" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>' +
+    /* снежинки */
+    '<circle cx="34" cy="80" r="1.4" fill="#bae6fd" opacity="0.8"/><circle cx="86" cy="76" r="1.2" fill="#bae6fd" opacity="0.8"/>';
+}
+function nyReindeer(stk) {
+  return '<defs><linearGradient id="nyRein" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a16207"/><stop offset="100%" stop-color="#713f12"/></linearGradient></defs>' +
+    '<ellipse cx="60" cy="110" rx="42" ry="8" fill="rgba(0,0,0,0.6)"/>' +
+    /* тело */
+    '<path d="M36,90 C38,68 46,54 50,46 L70,46 C76,54 84,68 84,90 Z" fill="url(#nyRein)" stroke="' + stk + '" stroke-width="2.4"/>' +
+    /* светлый живот */
+    '<ellipse cx="60" cy="78" rx="12" ry="14" fill="#fef3c7" opacity="0.75"/>' +
+    /* рога (ветвистые) */
+    '<path d="M48,34 C40,24 36,14 38,6 M40,18 L32,14 M42,26 L34,24" fill="none" stroke="#d4af37" stroke-width="4" stroke-linecap="round"/>' +
+    '<path d="M72,34 C80,24 84,14 82,6 M80,18 L88,14 M78,26 L86,24" fill="none" stroke="#d4af37" stroke-width="4" stroke-linecap="round"/>' +
+    /* голова */
+    '<ellipse cx="60" cy="40" rx="14" ry="16" fill="url(#nyRein)" stroke="' + stk + '" stroke-width="2.2"/>' +
+    /* уши */
+    '<path d="M46,32 C40,28 38,34 44,38 Z" fill="#a16207" stroke="' + stk + '" stroke-width="1.8"/>' +
+    '<path d="M74,32 C80,28 82,34 76,38 Z" fill="#a16207" stroke="' + stk + '" stroke-width="1.8"/>' +
+    /* морда */
+    '<ellipse cx="60" cy="48" rx="8" ry="6" fill="#fef3c7" stroke="' + stk + '" stroke-width="1.6"/>' +
+    '<circle cx="60" cy="46" r="3.4" fill="#ef4444" stroke="' + stk + '" stroke-width="1.4"/>' + /* красный нос Рудольфа */
+    /* глаза */
+    '<circle cx="53" cy="38" r="2" fill="#1a202c"/><circle cx="67" cy="38" r="2" fill="#1a202c"/>' +
+    '<circle cx="53.7" cy="37.3" r="0.7" fill="#ffffff"/><circle cx="67.7" cy="37.3" r="0.7" fill="#ffffff"/>' +
+    /* копытца снизу */
+    '<rect x="42" y="94" width="8" height="8" rx="2" fill="#44403c" stroke="' + stk + '" stroke-width="1.4"/>' +
+    '<rect x="70" y="94" width="8" height="8" rx="2" fill="#44403c" stroke="' + stk + '" stroke-width="1.4"/>' +
+    /* колокольчик на шее */
+    '<path d="M52,58 Q60,62 68,58" fill="none" stroke="#dc2626" stroke-width="2.4"/>' +
+    '<circle cx="60" cy="63" r="3.4" fill="#fbbf24" stroke="' + stk + '" stroke-width="1.4"/>' +
+    '<circle cx="60" cy="64" r="1" fill="#78350f"/>';
+}
+function nyTerem(stk, isW) {
+  var ice = isW ? '#dbeafe' : '#93c5fd', iceD = isW ? '#93c5fd' : '#3b82f6';
+  return '<defs><linearGradient id="nyTer" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="' + ice + '"/><stop offset="100%" stop-color="' + iceD + '"/></linearGradient></defs>' +
+    '<ellipse cx="60" cy="110" rx="42" ry="8" fill="rgba(0,0,0,0.6)"/>' +
+    /* основание терема */
+    '<rect x="34" y="66" width="52" height="38" rx="3" fill="url(#nyTer)" stroke="' + stk + '" stroke-width="2.4"/>' +
+    /* снежная крыша */
+    '<path d="M30,66 L60,40 L90,66 Z" fill="#ffffff" stroke="' + stk + '" stroke-width="2.4"/>' +
+    '<path d="M34,64 L60,42 L86,64" fill="none" stroke="' + iceD + '" stroke-width="1.6"/>' +
+    /* центральная башенка с луковичным куполом */
+    '<rect x="54" y="28" width="12" height="16" rx="2" fill="url(#nyTer)" stroke="' + stk + '" stroke-width="2"/>' +
+    '<path d="M52,28 C52,16 60,10 60,10 C60,10 68,16 68,28 Z" fill="#3b82f6" stroke="' + stk + '" stroke-width="2"/>' +
+    '<circle cx="60" cy="8" r="2.6" fill="#fbbf24" stroke="' + stk + '" stroke-width="1.4"/>' +
+    /* боковые башенки */
+    '<rect x="34" y="52" width="10" height="16" rx="2" fill="url(#nyTer)" stroke="' + stk + '" stroke-width="1.8"/>' +
+    '<path d="M33,52 C33,44 39,40 39,40 C39,40 45,44 45,52 Z" fill="#3b82f6" stroke="' + stk + '" stroke-width="1.6"/>' +
+    '<rect x="76" y="52" width="10" height="16" rx="2" fill="url(#nyTer)" stroke="' + stk + '" stroke-width="1.8"/>' +
+    '<path d="M75,52 C75,44 81,40 81,40 C81,40 87,44 87,52 Z" fill="#3b82f6" stroke="' + stk + '" stroke-width="1.6"/>' +
+    /* окна со светом */
+    '<rect x="44" y="74" width="9" height="12" rx="1.5" fill="#fbbf24" stroke="' + stk + '" stroke-width="1.6"/>' +
+    '<rect x="67" y="74" width="9" height="12" rx="1.5" fill="#fbbf24" stroke="' + stk + '" stroke-width="1.6"/>' +
+    '<path d="M48.5,74 L48.5,86 M44,80 L53,80 M71.5,74 L71.5,86 M67,80 L76,80" stroke="' + stk + '" stroke-width="1.2"/>' +
+    /* дверь-арка */
+    '<path d="M55,104 L55,90 A5,5 0 0,1 65,90 L65,104 Z" fill="#1e40af" stroke="' + stk + '" stroke-width="1.8"/>' +
+    /* сосульки с крыши */
+    '<path d="M38,66 L40,74 M48,66 L49,73 M71,66 L72,73 M80,66 L82,74" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round"/>' +
+    /* снежинки */
+    '<circle cx="30" cy="96" r="1.4" fill="#ffffff" opacity="0.85"/><circle cx="90" cy="92" r="1.2" fill="#ffffff" opacity="0.85"/>';
+}
+function nyTree(stk) {
+  return '<ellipse cx="60" cy="110" rx="34" ry="7" fill="rgba(0,0,0,0.6)"/>' +
+    /* ствол */
+    '<rect x="55" y="96" width="10" height="12" rx="2" fill="#78350f" stroke="' + stk + '" stroke-width="1.8"/>' +
+    /* три яруса ёлки */
+    '<path d="M60,26 L42,58 L78,58 Z" fill="#15803d" stroke="' + stk + '" stroke-width="2.2"/>' +
+    '<path d="M60,42 L36,78 L84,78 Z" fill="#166534" stroke="' + stk + '" stroke-width="2.2"/>' +
+    '<path d="M60,58 L30,100 L90,100 Z" fill="#14532d" stroke="' + stk + '" stroke-width="2.2"/>' +
+    /* снежные кончики веток */
+    '<path d="M42,58 L78,58 M36,78 L84,78 M30,100 L90,100" stroke="#e0f2fe" stroke-width="2.4" stroke-linecap="round"/>' +
+    /* звезда на верхушке */
+    '<polygon points="60,14 63,22 71,22 65,27 67,35 60,30 53,35 55,27 49,22 57,22" fill="#fde047" stroke="#d4af37" stroke-width="1.4"/>' +
+    /* ёлочные шары */
+    '<circle cx="52" cy="52" r="3.2" fill="#ef4444" stroke="' + stk + '" stroke-width="1.2"/>' +
+    '<circle cx="68" cy="50" r="3.2" fill="#3b82f6" stroke="' + stk + '" stroke-width="1.2"/>' +
+    '<circle cx="60" cy="66" r="3.4" fill="#fbbf24" stroke="' + stk + '" stroke-width="1.2"/>' +
+    '<circle cx="48" cy="72" r="3.2" fill="#a855f7" stroke="' + stk + '" stroke-width="1.2"/>' +
+    '<circle cx="72" cy="70" r="3.2" fill="#22d3ee" stroke="' + stk + '" stroke-width="1.2"/>' +
+    '<circle cx="56" cy="86" r="3.4" fill="#f472b6" stroke="' + stk + '" stroke-width="1.2"/>' +
+    '<circle cx="68" cy="88" r="3.2" fill="#ef4444" stroke="' + stk + '" stroke-width="1.2"/>' +
+    /* блики на шарах */
+    '<circle cx="51" cy="51" r="1" fill="#ffffff" opacity="0.9"/><circle cx="59" cy="65" r="1.1" fill="#ffffff" opacity="0.9"/>' +
+    /* гирлянда */
+    '<path d="M44,60 Q60,68 76,60 M38,80 Q60,90 82,80" fill="none" stroke="#fde047" stroke-width="1.6" stroke-dasharray="3,3" opacity="0.9"/>';
+}
+/* ================= ДВИЖОК ПРАВИЛ (чистые функции, без мутаций глобального состояния) ================= */
 function gameFromLive(d) {
   var L = (d && d.live) || {};
   return {
@@ -1174,7 +1403,7 @@ function kingAttacked(b, side, n) {
     if (kr !== -1) break;
   }
   if (kr === -1) return true;
-  var pRow = kr + (opp === 'w' ? 1 : -1); // пешки противника атакуют "вперёд"
+  var pRow = kr + (opp === 'w' ? 1 : -1);
   if (pRow >= 0 && pRow < n) {
     if (kc - 1 >= 0 && b[pRow][kc - 1] === opp + 'P') return true;
     if (kc + 1 < n && b[pRow][kc + 1] === opp + 'P') return true;
@@ -1254,7 +1483,7 @@ function pieceMoves(G, r, c, side, skipCastle) {
         }
       }
     }
-    var legal = []; // фильтр: свой король не под шахом
+    var legal = []; // фильтр: свой король не под шахом после хода
     for (i = 0; i < res.length; i++) {
       var m = res[i], sim = cloneGrid(b), pc = sim[r][c];
       sim[r][c] = '';
@@ -1267,7 +1496,7 @@ function pieceMoves(G, r, c, side, skipCastle) {
     }
     return legal;
   }
-  // ---- шашки: русские (8x8) и международные (10x10) ----
+  // шашки: русские (8) и международные (10), дамка «летающая»
   var isK = p.length > 1, cd = [[-1,-1],[-1,1],[1,-1],[1,1]];
   for (i = 0; i < 4; i++) {
     var dr = cd[i][0], dc2 = cd[i][1];
@@ -1279,7 +1508,7 @@ function pieceMoves(G, r, c, side, skipCastle) {
       } else if ((side === 'w' && dr < 0) || (side === 'b' && dr > 0)) {
         if (ar >= 0 && ar < n && ac >= 0 && ac < n && !b[ar][ac]) res.push({ r: ar, c: ac });
       }
-    } else { // летающая дамка
+    } else {
       var capR = -1, capC = -1;
       for (var dist = 1; dist < n; dist++) {
         var sr = r + dr * dist, sc = c + dc2 * dist;
@@ -1309,7 +1538,7 @@ function legalMovesFor(G, r, c, side, forced) {
   if (forced && (forced.r !== r || forced.c !== c)) return [];
   var raw = pieceMoves(G, r, c, side);
   if (!G.isChess && sideHasCapture(G, side))
-    raw = raw.filter(function (m) { return typeof m.capR === 'number'; });
+    raw = raw.filter(function (m) { return typeof m.capR === 'number'; }); // взятие обязательно
   return raw;
 }
 function allSideMoves(G, side) {
@@ -1336,7 +1565,7 @@ function applyMove(G, side, fr, fc, m, promo) {
     if (G.isChess && cap === 'bR') { if (m.capR === 0 && m.capC === 0) cr.bQ = false; if (m.capR === 0 && m.capC === 7) cr.bK = false; }
   }
   if (G.isChess) {
-    if (orig === side + 'P' && (m.r === 0 || m.r === n - 1)) piece = side + (promo || 'Q');
+    if (orig === side + 'P' && (m.r === 0 || m.r === n - 1)) piece = side + (promo || 'Q'); // превращение с выбором фигуры
     if (orig === side + 'K') { cr[side + 'K'] = false; cr[side + 'Q'] = false; }
     if (orig === side + 'R') {
       var home = side === 'w' ? 7 : 0;
@@ -1344,7 +1573,7 @@ function applyMove(G, side, fr, fc, m, promo) {
       if (fr === home && fc === 7) cr[side + 'K'] = false;
     }
   } else if (orig.length === 1 && ((side === 'w' && m.r === 0) || (side === 'b' && m.r === n - 1))) {
-    piece = side + 'K'; // превращение в дамку (в т.ч. в середине серии — по русским правилам)
+    piece = side + 'K'; // превращение в дамку
   }
   nb[m.r][m.c] = piece;
   if (G.isChess && m.castle === 'K') { nb[fr][5] = side + 'R'; nb[fr][7] = ''; }
@@ -1373,9 +1602,10 @@ function applyFullMove(G, side, item, promo) {
 }
 function gameResult(G, sideToMove) {
   if (allSideMoves(G, sideToMove).length) return '';
-  if (G.isChess) return kingAttacked(G.board, sideToMove, G.size) ? other(sideToMove) : 'draw';
+  if (G.isChess) return kingAttacked(G.board, sideToMove, G.size) ? other(sideToMove) : 'draw'; // мат или пат
   return other(sideToMove); // шашки: нет фигур или ходов — поражение
 }
+
 /* ================= ЗВУК И ХАПТИКА ================= */
 var audioCtx = null;
 function toggleSound() {
@@ -1445,7 +1675,7 @@ function playClubSound(type) {
   } catch (e) {}
 }
 
-/* ================= ИИ: ОЦЕНКА И МИНИМАКС (без мутаций mState) ================= */
+/* ================= ИИ: ОЦЕНКА И МИНИМАКС (без мутаций глобального состояния) ================= */
 var AI_PVAL = { P: 100, N: 320, B: 335, R: 510, Q: 920, K: 20000 };
 var aiNodes = 0;
 function evalPosition(G, aiSide) {
@@ -1536,7 +1766,7 @@ function pickAiMove(G, side, lvl) {
   return bestList[Math.floor(Math.random() * bestList.length)];
 }
 
-/* ================= ТРЕНИРОВКА С ИИ (без рейтинга и PTS) ================= */
+/* ================= ТРЕНИРОВКА С ИИ (без рейтинга, награда через сервер) ================= */
 function initBoardData(mode) {
   var chess = isChessMode(mode), N = mode === 'Международные' ? 10 : 8, rows = N === 10 ? 4 : 3, b = [];
   for (var r = 0; r < N; r++) {
@@ -1569,7 +1799,17 @@ function startTraining(lvl) {
   enterArenaUI();
   renderArena();
   startClockLoop();
+  applySnow(); // снег на паузу во время партии
   notify('Тренировка: ' + AI_NAMES[aiLevel] + '. Ставки не списываются.');
+}
+function claimAiReward(lvl) {
+  if (!hasTG()) return;
+  api('/training/reward', { level: lvl }).then(function (d) {
+    if (d && d.ok) {
+      st.pts = d.pts; save();
+      notify('+' + d.amount + ' PTS за победу над ИИ!');
+    }
+  }).catch(function (e) { if (e.status !== 429) notify(e.message || ''); });
 }
 function scheduleAi() {
   clearTimeout(aiTimer);
@@ -1601,14 +1841,16 @@ function setWinnerLocal(res) {
   renderArena();
   clearTimeout(aiTimer);
   playClubSound(res === mySide ? 'win' : (res === 'draw' ? 'move' : 'lose'));
+  if (res === mySide) claimAiReward(aiLevel); // награда за победу над ИИ (15/30/50/80)
   notify(res === 'draw' ? 'Ничья. Тренировка завершена.' : (res === mySide ? 'Победа в тренировке! 🏆' : 'Поражение в тренировке. Реванш?'));
   setTimeout(closeArena, 1800);
 }
-/* ================= СЕТЬ: API ТОЛЬКО С ПОДПИСЬЮ TELEGRAM ================= */
+/* ================= СЕТЬ: ВСЕ ЗАПРОСЫ ТОЛЬКО С ПОДПИСЬЮ TELEGRAM ================= */
 function hasTG() { return !!(tg && tg.initData); }
 function nowSrv() { return Date.now() + serverOffset; }
-function save() { // только локальные косметические данные; PTS/ELO/PRO пишет сервер
+function save() { // локальные косметические данные; деньги/рейтинг пишет только сервер
   try { localStorage.setItem('e64_v4_' + UID, JSON.stringify(st)); } catch (e) {}
+  try { localStorage.setItem('e64_snow', st.snow ? '1' : '0'); } catch (e) {}
   renderUI();
 }
 function api(path, body) {
@@ -1627,7 +1869,7 @@ function api(path, body) {
     });
   }).catch(function (err) {
     clearTimeout(to);
-    if (err && err.name !== 'AbortError' && !err.status) setNet(false);
+    if (err && err.name !== 'AbortError' && !err.status) setNet(false); // обрыв связи
     if (err && err.name === 'AbortError') throw new Error('Сервер не отвечает (таймаут)');
     throw err;
   });
@@ -1646,9 +1888,23 @@ function syncViaServer(showMsg) {
     if (typeof res.elo === 'number') st.elo = res.elo;
     if (typeof res.wins === 'number') st.wins = res.wins;
     if (typeof res.games === 'number') st.games = res.games;
+    // Аренда Stars-скинов для PRO (пока активны билеты): «Императорский Сапфир» + «Ледяной Дворец»
+    rentedSkins = Array.isArray(res.rented) ? res.rented : [];
+    for (var r2 = 0; r2 < rentedSkins.length; r2++)
+      if (st.owned.indexOf(rentedSkins[r2]) === -1) st.owned.push(rentedSkins[r2]);
+    var rBar = $('pro-rented-bar');
+    if (rBar) {
+      if (rentedSkins.length) { rBar.classList.remove('hide'); rBar.textContent = '💎 АРЕНДА ПРО: ' + skinName('sapphire') + ' + ' + skinName('chess_icy') + ' — пока активны билеты'; }
+      else rBar.classList.add('hide');
+    }
+    // Стартовый подарок новичку: 300 PTS + базовый набор шашек и шахмат
+    if (res.welcomed && !st.welcomed) {
+      st.welcomed = true;
+      notify('🎁 Стартовый подарок: +300 PTS и базовые наборы!');
+    }
     cupCount = Number(res.cup_count || 0); cupJoined = !!res.in_cup;
     save();
-    if (res.bracket && typeof renderCupBracket === 'function') renderCupBracket(res.bracket);
+    if (res.bracket) renderCupBracket(res.bracket);
     if (showMsg) notify('Аккаунт и покупки синхронизированы ✓');
     if (!tiltChecked) checkAutoTiltDiscount();
   }).catch(function (e) { if (showMsg) notify(e.message || 'Ошибка синхронизации'); })
@@ -1668,7 +1924,7 @@ function checkAutoTiltDiscount() { // вся логика (неделя, топ-
   }).catch(function () {});
 }
 
-/* ================= FIREBASE: ЛОГИН ПО CUSTOM TOKEN ================= */
+/* ================= FIREBASE: ЛОГИН ПО CUSTOM TOKEN ОТ СЕРВЕРА ================= */
 function loadScript(src) {
   return new Promise(function (res, rej) {
     var s = document.createElement('script');
@@ -1726,9 +1982,7 @@ function attachCloudListeners() {
     var arr = []; s.forEach(function (c) { var v = c.val(); if (v) arr.unshift(v); });
     renderHof(arr);
   });
-  db.ref('cup_bracket/' + weekId()).on('value', function (s) {
-    if (typeof renderCupBracket === 'function') renderCupBracket(s.val());
-  });
+  db.ref('cup_bracket/' + weekId()).on('value', function (s) { renderCupBracket(s.val()); });
 }
 function renderHof(arr) {
   var box = $('cup-hof-list'); if (!box || !arr.length) return;
@@ -1744,7 +1998,7 @@ function renderHof(arr) {
   }
   box.innerHTML = h;
 }
-function resumeMatch() {
+function resumeMatch() { // переподключение к партии после обрыва связи / перезапуска
   var savedM = null;
   try { savedM = JSON.parse(localStorage.getItem('echelon_active_match') || 'null'); } catch (e) {}
   if (!savedM || !savedM.id || !db) return;
@@ -1775,8 +2029,7 @@ function showWaitCard(on) {
 }
 function renderTables(val) {
   tablesCache = val;
-  var tNow = nowSrv(), html = '', openCount = 0;
-  var mineAlive = false;
+  var tNow = nowSrv(), html = '', openCount = 0, mineAlive = false;
   for (var k in val) {
     var t = val[k]; if (!t) continue;
     var mine = t.uid === UID;
@@ -1819,12 +2072,13 @@ function renderTables(val) {
   }
 }
 function createTable() {
-  if (tableBusy) return;
+  if (tableBusy) return; // защита от двойного клика
   if (matchId) { notify('Сначала завершите текущую партию.'); return; }
   if (myTableKey) { notify('У вас уже открыт стол — отмените его или ждите соперника.'); return; }
   if (st.pts < selStake) { notify('Недостаточно PTS! Заберите бонус в Профиле.'); return; }
   tableBusy = true;
-  var btn = $('create-btn'); if (btn) { btn.disabled = true; btn.textContent = 'СОЗДАЁМ СТОЛ…'; }
+  var btn = $('create-btn');
+  if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; btn.textContent = 'СОЗДАЁМ СТОЛ…'; }
   api('/match/create', { stake: selStake, mode: selMode, time: selTime, name: UNAME, skin: equipFor(selMode) })
     .then(function (d) {
       myTableKey = d.key; myTableStake = selStake;
@@ -1833,7 +2087,10 @@ function createTable() {
       notify('Стол создан. Ждём соперника!');
     })
     .catch(function (e) { notify(e.message || 'Не удалось создать стол'); syncViaServer(false); })
-    .then(function () { tableBusy = false; if (btn) { btn.disabled = false; btn.textContent = 'СОЗДАТЬ ЖИВОЙ СТОЛ'; } });
+    .then(function () {
+      tableBusy = false;
+      if (btn) { btn.disabled = false; btn.style.opacity = '1'; btn.textContent = 'СОЗДАТЬ ЖИВОЙ СТОЛ'; }
+    });
 }
 function joinTable(key) {
   if (tableBusy || matchId) return;
@@ -1843,6 +2100,7 @@ function joinTable(key) {
   var stake = Number(t.stake) || 100;
   if (st.pts < stake) { notify('Недостаточно PTS для входа за стол!'); return; }
   tableBusy = true;
+  notify('Подключаемся к столу…');
   api('/match/join', { key: key, name: UNAME, skin: equipFor(t.mode || 'Шахматы FIDE') })
     .then(function (d) {
       st.pts = Math.max(0, st.pts - stake); save();
@@ -1881,20 +2139,20 @@ window.addEventListener('pagehide', function () { // уход со страни�
 /* ================= АРЕНА: ЖИЗНЕННЫЙ ЦИКЛ ================= */
 var chainG = null, chainPly = -1, moveBusy = false, finishShown = false;
 var timeoutSentPly = -1, resignArmed = 0;
-
 function resetResignBtn() {
   var b = $('resign-btn');
-  if (b) { b.disabled = false; b.textContent = 'СДАТЬСЯ И ЗАВЕРШИТЬ ПАРТИЮ'; }
+  if (b) { b.disabled = false; b.style.opacity = '1'; b.textContent = 'СДАТЬСЯ И ЗАВЕРШИТЬ ПАРТИЮ'; }
 }
 function enterArenaUI() {
   $('arena-modal').classList.remove('hide');
   var grid = $('board-grid');
-  grid.onclick = function (e) { // единственная делегация вместо 64 inline-onclick
+  grid.onclick = function (e) { // одна делегация вместо 64/100 инлайн-обработчиков
     var sq = e.target && e.target.closest ? e.target.closest('.sq') : null;
     if (sq) tapCell(Number(sq.dataset.r), Number(sq.dataset.c));
   };
   var sb = $('sound-btn'); if (sb) sb.textContent = st.sound ? '🔊' : '🔇';
   resetResignBtn();
+  applySnow(); // снег на паузу во время активной партии
 }
 function closeArena() {
   clearInterval(clockTimer); clockTimer = null;
@@ -1907,6 +2165,7 @@ function closeArena() {
   $('arena-modal').classList.add('hide');
   try { localStorage.removeItem('echelon_active_match'); } catch (e) {}
   resetResignBtn();
+  applySnow(); // вернуть снег после партии
 }
 function openArena(mid, side) {
   if (matchId === mid) return;
@@ -1936,7 +2195,7 @@ document.addEventListener('visibilitychange', function () { // статус away
   }
 });
 
-/* ================= ЧАСЫ: ОДИН ТАЙМЕР, СЕРВЕРНОЕ ВРЕМЯ ================= */
+/* ================= ЧАСЫ: ОДИН ТАЙМЕР, СЕРВЕРНОЕ ВРЕМЯ (защита от обрыва связи) ================= */
 function startClockLoop() {
   clearInterval(clockTimer);
   clockTimer = setInterval(updateClocks, 250);
@@ -1950,13 +2209,13 @@ function updateClocks() {
   var bSec = Math.max(0, (Number(L.secB) || 0) - (L.turn === 'b' ? elapsed : 0));
   var mySec = mySide === 'w' ? wSec : bSec, opSec = mySide === 'w' ? bSec : wSec;
   var mc = $('my-clock'), oc = $('opp-clock');
-  mc.textContent = fmtClock(mySec); oc.textContent = fmtClock(opSec);
-  mc.classList.toggle('low', mySec < 30); oc.classList.toggle('low', opSec < 30);
+  if (mc) { mc.textContent = fmtClock(mySec); mc.classList.toggle('low', mySec < 30); }
+  if (oc) { oc.textContent = fmtClock(opSec); oc.classList.toggle('low', opSec < 30); }
   if (mState.winner) return;
   var rem = L.turn === 'w' ? wSec : bSec;
   if (rem <= 0) {
     if (isTraining) setWinnerLocal(other(L.turn));
-    else if (timeoutSentPly !== L.ply) { // сервер подтверждает флаг времени, защита от спама
+    else if (timeoutSentPly !== L.ply) { // флаг времени подтверждает сервер — нет спама
       timeoutSentPly = L.ply;
       api('/match/timeout', { matchId: matchId }).catch(function () {});
     }
@@ -2034,7 +2293,7 @@ function commitMove(fr, fc, m, promo) {
   }).then(function () { moveBusy = false; });
 }
 
-/* ================= ПРЕВРАЩЕНИЕ ПЕШКИ: ВЫБОР ДО ОТПРАВКИ ================= */
+/* ================= ПРЕВРАЩЕНИЕ ПЕШКИ: ВЫБОР ФИГУРЫ ДО ОТПРАВКИ В FIREBASE ================= */
 function showPromoModal(fr, fc, m) {
   pendingPromo = { fr: fr, fc: fc, m: m };
   var old = $('promo-ovl'); if (old) old.remove();
@@ -2070,24 +2329,24 @@ function cancelPromo() {
   selCell = null; legalMoves = []; renderArena();
 }
 
-/* ================= СДАЧА (двухшаговая) И ФИНИШ ================= */
+/* ================= СДАЧА (двухшаговая) И ФИНИШ С КЛУБНЫМ БОНУСОМ ================= */
 function resignMatch() {
-  if (!mState || mState.winner) return;
+  if (!mState || mState.winner || moveBusy) return; // защита от двойного клика
   if (isTraining) { setWinnerLocal(other(mySide)); return; }
   var b = $('resign-btn'), now = Date.now();
   if (now - resignArmed > 3000) {
     resignArmed = now;
-    if (b) b.textContent = 'НАЖМИТЕ ЕЩЁ РАЗ — ТОЧНО СДАТЬСЯ?';
+    if (b) { b.textContent = 'НАЖМИТЕ ЕЩЁ РАЗ — ТОЧНО СДАТЬСЯ?'; b.style.opacity = '0.8'; }
     setTimeout(function () { if (Date.now() - resignArmed >= 2900) { resignArmed = 0; resetResignBtn(); } }, 3100);
     return;
   }
   resignArmed = 0;
-  if (b) b.disabled = true;
+  if (b) { b.disabled = true; b.style.opacity = '0.5'; }
   api('/match/resign', { matchId: matchId }).catch(function (e) {
     notify(e.message || 'Не удалось сдаться'); resetResignBtn();
   });
 }
-function finishArena(winner) { // PTS/ELO/wins начислил сервер — клиент только показывает и синхронизирует
+function finishArena(winner) { // PTS/ELO/wins начислил сервер (+50 клубный бонус, +25% PRO) — клиент только показывает и синхронизирует
   clearInterval(clockTimer); clockTimer = null;
   clearTimeout(aiTimer);
   if (matchRef) { try { matchRef.off(); } catch (e) {} matchRef = null; }
@@ -2095,7 +2354,8 @@ function finishArena(winner) { // PTS/ELO/wins начислил сервер —
   var mine = winner === mySide;
   playClubSound(mine ? 'win' : (winner === 'draw' ? 'move' : 'lose'));
   notify(winner === 'draw' ? 'Ничья — ставки возвращены обоим.' :
-    (mine ? 'ПОБЕДА! Банк стола и +18 ELO начислены сервером.' : 'Поражение (-12 ELO). Попробуйте реванш!'));
+    (mine ? 'ПОБЕДА! Банк стола + клубный бонус +50 начислены сервером.' + (st.pro ? ' (+25% PRO)' : '') :
+      'Поражение (-12 ELO). ' + (st.pro ? 'PRO-страховка вернула проигранную ставку.' : 'Попробуйте реванш!')));
   if (mine && activeCupMatch) {
     api('/cup/report', { match_id: activeCupMatch }).catch(function () {});
   }
@@ -2103,7 +2363,13 @@ function finishArena(winner) { // PTS/ELO/wins начислил сервер —
   try { localStorage.removeItem('echelon_active_match'); } catch (e) {}
   setTimeout(function () { closeArena(); syncViaServer(false); }, 1600);
 }
-/* ================= РЕНДЕР АРЕНЫ (единственная функция, без хуков) ================= */
+/* ================= РЕНДЕР АРЕНЫ: спрайт-кэш + темы досок ================= */
+var SPRITE_CACHE = {}; // 60 FPS: каждая фигура рисуется 1 раз
+function getSpriteCached(skinId, isKing) {
+  var key = skinId + (isKing ? 'K' : 'N');
+  if (!SPRITE_CACHE[key]) SPRITE_CACHE[key] = getSkinUrl(skinId, isKing);
+  return SPRITE_CACHE[key];
+}
 function renderArena() {
   if (!mState || !mState.live) return;
   var L = mState.live, N = mState.size || 8, opp = other(mySide);
@@ -2112,7 +2378,6 @@ function renderArena() {
   var b = G.board, winner = mState.winner || '';
   var sk = resolveMatchSkins(me.skin, op.skin, !!mState.isChess);
   var theme = mState.isChess ? skinById(sk.mine) : null;
-  // материал / счёт шашек
   var valMap = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
   var myMat = 0, oppMat = 0, myCnt = 0, oppCnt = 0;
   for (var rr = 0; rr < N; rr++) for (var cc = 0; cc < N; cc++) {
@@ -2124,11 +2389,9 @@ function renderArena() {
   if (mState.isChess) {
     if (myMat > oppMat) myExtra = ' · +' + (myMat - oppMat);
     if (oppMat > myMat) oppExtra = ' · +' + (oppMat - myMat);
-  } else {
-    myExtra = ' · Шашек: ' + myCnt; oppExtra = ' · Шашек: ' + oppCnt;
-  }
+  } else { myExtra = ' · Шашек: ' + myCnt; oppExtra = ' · Шашек: ' + oppCnt; }
   $('opp-name').textContent = op.name || 'Соперник';
-  $('opp-sub').textContent = 'ELO ' + (Number(op.elo) || 1200) + oppExtra + (op.away ? ' · ⚠ свернул приложение' : '');
+  $('opp-sub').textContent = 'ELO ' + (Number(op.elo) || 1200) + oppExtra + (op.away ? ' · ⚠ свернул' : '');
   $('my-arena-name').textContent = me.name || UNAME;
   $('my-arena-sub').textContent = (isTraining ? 'Тренировка · без рейтинга' : 'Банк: ' + ((Number(mState.stake) || 0) * 2) + ' PTS') + myExtra;
   $('opp-bar').classList.toggle('turn', !winner && L.turn === opp);
@@ -2139,7 +2402,6 @@ function renderArena() {
   else if (L.turn === mySide) banner = 'ВАШ ХОД';
   else banner = op.away ? 'СОПЕРНИК ОФЛАЙН — ЕГО ЧАСЫ ИДУТ' : 'ХОД СОПЕРНИКА…';
   $('match-banner').textContent = banner;
-  // подсветка шаха
   var checkR = -1, checkC = -1;
   if (mState.isChess && !winner && kingAttacked(b, G.turn, N)) {
     for (var kr = 0; kr < N; kr++) for (var kc = 0; kc < N; kc++)
@@ -2161,15 +2423,13 @@ function renderArena() {
       var hint = 0;
       for (var q = 0; q < legalMoves.length; q++) {
         var lm = legalMoves[q];
-        if (lm.r === r && lm.c === c) {
-          hint = (typeof lm.capR === 'number' || (b[r][c] && b[r][c].charAt(0) !== mySide)) ? 2 : 1;
-        }
+        if (lm.r === r && lm.c === c) hint = (typeof lm.capR === 'number' || (b[r][c] && b[r][c].charAt(0) !== mySide)) ? 2 : 1;
       }
       var cls = 'sq ' + (dark ? 'dark' : 'light');
       if (isSel) cls += ' sel'; else if (isCheck) cls += ' check'; else if (isLast) cls += ' last';
       if (hint === 1) cls += ' hint'; if (hint === 2) cls += ' hint-cap';
       var stl = '';
-      if (theme) {
+      if (theme) { // тема шахматной доски из экипированного набора
         stl = 'background:' + (dark ? theme.c2 : theme.c1) + ';';
         if (theme.tier === 'stars' && !isSel && !isCheck && !isLast && !hint)
           stl += 'box-shadow:inset 0 0 10px ' + theme.cr + '40, inset 0 1px 2px rgba(255,255,255,0.18);';
@@ -2186,7 +2446,7 @@ function renderArena() {
           var glow = (sObj && sObj.tier === 'stars')
             ? 'drop-shadow(0 0 6px ' + sObj.cr + 'B0) drop-shadow(0 3px 4px rgba(0,0,0,0.75))'
             : 'drop-shadow(0 3px 4px rgba(0,0,0,0.7))';
-          h += '<div class="piece-3d" style="background-image:url(\'' + getSkinUrl(skid, p.length > 1) + '\');filter:' + glow + ';"></div>';
+          h += '<div class="piece-3d" style="background-image:url(\'' + getSpriteCached(skid, p.length > 1) + '\');filter:' + glow + ';"></div>';
         }
       }
       h += '</div>';
@@ -2196,13 +2456,15 @@ function renderArena() {
   updateClocks();
 }
 
-/* ================= КАРТОЧКИ МАГАЗИНА ================= */
+/* ================= МАГАЗИН: КАРТОЧКИ ================= */
 function buildSkinCard(sk) {
   var ok = isSkinUnlocked(sk);
+  var rented = isRented(sk.id) && st.owned.indexOf(sk.id) === -1;
   var eq = st.eqCheckers === sk.id || st.eqChess === sk.id;
-  var cls = eq ? 'active' : (ok ? 'owned' : (sk.tier === 'stars' ? 'stars' : ''));
+  var cls = eq ? 'active' : (rented ? 'rent' : (ok ? 'owned' : (sk.tier === 'stars' ? 'stars' : '')));
   var txt = 'В БОКСЕ';
   if (eq) txt = 'ВЫБРАНО';
+  else if (rented) txt = 'АРЕНДА PRO';
   else if (ok) txt = 'НАДЕТЬ';
   else if (sk.tier === 'wins') txt = (st.wins || 0) + '/' + sk.reqWins + ' 🏆';
   else if (sk.tier === 'stars') txt = sk.stars + ' ★';
@@ -2217,17 +2479,13 @@ function clickSkin(id) {
   var sk = skinById(id); if (!sk) return;
   if (isSkinUnlocked(sk)) {
     equipSkinById(sk.id); save();
-    notify((String(sk.id).indexOf('chess_') === 0 ? 'Тема шахмат' : 'Набор шашек') + ' применены: ' + sk.name);
-  } else if (sk.tier === 'wins') {
-    notify('Нужно побед в PvP: ' + sk.reqWins + ' (у вас: ' + (st.wins || 0) + ')');
-  } else if (sk.tier === 'stars') {
-    buyWithStars('skin_' + sk.id);
-  } else {
-    notify('Откройте в боксе (' + (sk.tier === 'prem' ? '300' : '100') + ' PTS) или с абонементом PRO.');
-  }
+    notify((String(sk.id).indexOf('chess_') === 0 ? 'Тема шахмат' : 'Набор шашек') + ' применена: ' + sk.name);
+  } else if (sk.tier === 'wins') notify('Нужно побед в PvP: ' + sk.reqWins + ' (у вас: ' + (st.wins || 0) + ')');
+  else if (sk.tier === 'stars') buyWithStars('skin_' + sk.id);
+  else notify('Откройте в боксе (' + (sk.tier === 'prem' ? '300' : '100') + ' PTS) или с абонементом PRO.');
 }
 
-/* ================= ЕДИНЫЙ renderUI ================= */
+/* ================= ЕДИНЫЙ renderUI (без обёрток) ================= */
 function renderUI() {
   $('bal-num').textContent = st.pts;
   $('uid-lbl').textContent = UID;
@@ -2244,11 +2502,13 @@ function renderUI() {
   pl.textContent = st.pro ? 'АКТИВНА (ECHELON PRO) ✓' : 'Базовый доступ';
   pl.style.color = st.pro ? '#10b981' : '#94a3b8';
   $('prof-tickets-lbl').textContent = String(st.tickets || 0);
-  $('prof-skin-checkers').textContent = skinName(st.eqCheckers);
+  $('prof-skin-checkers').textContent = skinName(st.eqCheckers); // раздельная экипировка
   $('prof-skin-chess').textContent = skinName(st.eqChess);
-  var pot = selStake * 2;
+  var stBtn = $('snow-toggle-profile');
+  if (stBtn) { stBtn.textContent = st.snow ? '❄️ ВКЛ' : '❄️ ВЫКЛ'; }
+  var pot = selStake * 2, winBonus = 50 + (st.pro ? Math.round(pot * 0.25) : 0);
   $('sum-pot').textContent = pot + ' PTS';
-  $('sum-win').textContent = (st.pro ? Math.round(pot * 1.1) : pot) + ' PTS';
+  $('sum-win').textContent = (pot + winBonus) + ' PTS';
   var unlocked = 0, hStars = '', hBox = '', hWins = '';
   for (var i = 0; i < SKINS.length; i++) {
     if (isSkinUnlocked(SKINS[i])) unlocked++;
@@ -2260,7 +2520,6 @@ function renderUI() {
   $('stars-skins-list').innerHTML = hStars;
   $('box-skins-list').innerHTML = hBox;
   $('wins-skins-list').innerHTML = hWins;
-  // PRO: цена со скидкой «Страховка от тильта» (только абонемент)
   var disc = clamp(Number(st.proDisc) || 0, 0, 30);
   var finalStars = Math.round(PRICE.pro * (100 - disc) / 100);
   $('pro-price-lbl').textContent = disc > 0 ? finalStars + ' ★ (-' + disc + '%)' : PRICE.pro + ' ★';
@@ -2270,7 +2529,6 @@ function renderUI() {
     tBar.classList.remove('hide');
     tBar.textContent = (st.pro ? 'PRO АКТИВЕН · ' : '') + 'ТУРНИРНЫХ БИЛЕТОВ: ' + (st.tickets || 0) + ' (НЕ СГОРАЮТ)';
   } else tBar.classList.add('hide');
-  // Турнир
   $('cup-now-disc').textContent = cupDiscNow();
   $('cup-next-disc').textContent = cupDiscNext();
   $('cup-status').textContent = 'ЗАПИСАНО: ' + cupCount + ' / 16';
@@ -2284,36 +2542,7 @@ function renderUI() {
   updateDailyBtn();
 }
 
-/* ================= СЕЛЕКТОРЫ И ВКЛАДКИ ================= */
-function markActive(list, btn) {
-  for (var i = 0; i < list.length; i++) list[i].classList.remove('active');
-  btn.classList.add('active');
-}
-function selectMode(btn) {
-  markActive(document.querySelectorAll('#modes-grid .pill-btn'), btn);
-  selMode = btn.dataset.mode;
-  var bullet = isBulletMode(selMode);
-  var tBtns = document.querySelectorAll('#time-grid .stake-btn');
-  for (var i = 0; i < tBtns.length; i++) tBtns[i].disabled = bullet;
-  renderUI();
-}
-function selectTime(btn) {
-  markActive(document.querySelectorAll('#time-grid .stake-btn'), btn);
-  selTime = btn.dataset.time;
-}
-function selectStake(btn) {
-  markActive(document.querySelectorAll('#stake-grid .stake-btn'), btn);
-  selStake = parseInt(btn.dataset.stake, 10) || 100;
-  renderUI();
-}
-function switchTab(name, btn) {
-  var tabs = ['tables', 'sets', 'club', 'profile'];
-  for (var i = 0; i < tabs.length; i++) $('tab-' + tabs[i]).classList.add('hide');
-  $('tab-' + name).classList.remove('hide');
-  markActive(document.querySelectorAll('.nav-btn'), btn);
-  if (name === 'profile' && typeof renderLeaderboard === 'function') renderLeaderboard();
-}
-/* ================= ЕЖЕДНЕВНЫЙ БОНУС (начисляет сервер) ================= */
+/* ================= ЕЖЕДНЕВНЫЙ БОНУС 150 / 1000 ================= */
 var dailyTicker = null, dailyBusy = false;
 function updateDailyBtn() {
   var btn = $('daily-bonus-btn'); if (!btn) return;
@@ -2323,9 +2552,9 @@ function updateDailyBtn() {
     var h = Math.floor(left / 3600000), m = Math.floor((left % 3600000) / 60000), s = Math.floor((left % 60000) / 1000);
     btn.textContent = 'БОНУС ПОЛУЧЕН • СЛЕДУЮЩИЙ ЧЕРЕЗ ' + pad(h) + ':' + pad(m) + ':' + pad(s);
     btn.disabled = true;
-    if (!dailyTicker) dailyTicker = setInterval(updateDailyBtn, 1000); // единственный таймер, живёт только в кулдауне
+    if (!dailyTicker) dailyTicker = setInterval(updateDailyBtn, 1000);
   } else {
-    btn.textContent = 'ЗАБРАТЬ ЕЖЕДНЕВНЫЙ БОНУС (+' + (st.pro ? 500 : 250) + ' PTS)';
+    btn.textContent = 'ЗАБРАТЬ ЕЖЕДНЕВНЫЙ БОНУС (+' + (st.pro ? DAILY_BONUS.pro : DAILY_BONUS.base) + ' PTS)';
     btn.disabled = false;
     clearInterval(dailyTicker); dailyTicker = null;
   }
@@ -2333,18 +2562,19 @@ function updateDailyBtn() {
 function claimDailyBonus() {
   if (dailyBusy) return;
   dailyBusy = true;
+  var btn = $('daily-bonus-btn'); if (btn) btn.disabled = true;
   api('/daily/claim', {}).then(function (d) {
     st.bonus = Number(d.bonus) || Date.now();
     if (typeof d.pts === 'number') st.pts = d.pts;
     save();
-    notify('Начислено +' + (Number(d.amount) || 250) + ' PTS!');
+    notify('Начислено +' + (Number(d.amount) || 150) + ' PTS!');
   }).catch(function (e) {
     if (e.status === 409) { st.bonus = Date.now(); save(); notify('Бонус уже получен — возвращайтесь завтра.'); }
     else notify(e.message || 'Не удалось получить бонус');
   }).then(function () { dailyBusy = false; });
 }
 
-/* ================= ПОКУПКИ ЗА STARS: начисление только сервером ================= */
+/* ================= ПОКУПКИ ЗА STARS (начисляет сервер) ================= */
 function buyWithStars(itemCode) {
   if (shopBusy) return;
   if (!hasTG()) { notify('Покупки доступны только внутри Telegram.'); return; }
@@ -2367,23 +2597,31 @@ function buyWithStars(itemCode) {
   }).catch(function (e) { clearTimeout(safety); shopBusy = false; notify(e.message || 'Ошибка создания счёта'); });
 }
 
-/* ================= БОКСЫ: результат сервера + анимация рулетки ================= */
-var pendingCaseSkin = null, caseTimer = null;
+/* ================= БОКСЫ: результат сервера (вероятности 55/35/10 и 40/50/10) ================= */
+var pendingCaseResult = null, caseTimer = null;
 function openBox(prem) {
   if (shopBusy) return;
   var cost = prem ? PRICE.prem : PRICE.box;
   if (st.pts < cost) { notify('Не хватает PTS для бокса! Заберите бонус в Профиле.'); return; }
   shopBusy = true;
+  notify('Открываем бокс…');
   api('/box/open', { premium: !!prem }).then(function (d) {
-    var sk = skinById(d.skin);
-    if (!sk) throw new Error('Сервер вернул неизвестный набор');
-    if (st.owned.indexOf(sk.id) === -1) st.owned.push(sk.id);
     if (typeof d.pts === 'number') st.pts = d.pts;
-    save();
-    animateCase(sk, prem);
+    if (d.type === 'skin') {
+      var sk = skinById(d.skin);
+      if (sk && st.owned.indexOf(sk.id) === -1) st.owned.push(sk.id);
+      save();
+      animateCase(sk, prem, d);
+    } else {
+      // выпали PTS или джекпот — сразу показываем результат
+      save();
+      var lbl = d.type === 'jackpot' ? '💰 ДЖЕКПОТ! +' + d.amount + ' PTS' : '💵 ВЫПАЛО +' + d.amount + ' PTS';
+      notify(lbl);
+      pendingCaseResult = null; shopBusy = false; syncViaServer(false);
+    }
   }).catch(function (e) { shopBusy = false; notify(e.message || 'Не удалось открыть бокс'); syncViaServer(false); });
 }
-function animateCase(won, prem) {
+function animateCase(won, prem, srvResult) {
   var tier = prem ? 'prem' : 'box', pool = [];
   for (var i = 0; i < SKINS.length; i++) if (SKINS[i].tier === tier) pool.push(SKINS[i]);
   var cells = [];
@@ -2407,7 +2645,7 @@ function animateCase(won, prem) {
   clearTimeout(caseTimer);
   caseTimer = setTimeout(function () {
     var winCell = $('rc-24'); if (winCell) winCell.classList.add('win');
-    pendingCaseSkin = won;
+    pendingCaseResult = won;
     resEl.textContent = 'ВЫПАЛ НАБОР: ' + won.name.toUpperCase() + '!';
     btnEl.classList.remove('hide');
     playClubSound('win');
@@ -2415,13 +2653,13 @@ function animateCase(won, prem) {
 }
 function closeCaseModal() {
   clearTimeout(caseTimer);
-  if (pendingCaseSkin) {
-    equipSkinById(pendingCaseSkin.id); save();
-    notify('Набор применён: ' + pendingCaseSkin.name);
-    pendingCaseSkin = null;
+  if (pendingCaseResult) {
+    equipSkinById(pendingCaseResult.id); save();
+    notify('Набор применён: ' + pendingCaseResult.name);
+    pendingCaseResult = null;
   }
   $('case-modal').classList.add('hide');
-  shopBusy = false;
+  shopBusy = false; syncViaServer(false);
 }
 
 /* ================= ПРОФИЛЬ: НИК И ID ================= */
@@ -2457,7 +2695,7 @@ function editPlayerName() {
   };
 }
 
-/* ================= ЗАЛ СЛАВЫ: реальные облачные профили ================= */
+/* ================= ЗАЛ СЛАВЫ: облачные профили ================= */
 var lbTs = 0;
 function setRatingTab(mode) {
   lbMode = mode;
@@ -2478,9 +2716,7 @@ function paintLeaderboard() {
   list.sort(function (a, b) { return (b[lbMode] || 0) - (a[lbMode] || 0); });
   var myRank = 0;
   for (var j = 0; j < list.length; j++) if (list[j].uid === UID) { myRank = j + 1; break; }
-  var fmt = function (p) {
-    return lbMode === 'wins' ? (p.wins + ' побед') : lbMode === 'games' ? (p.games + ' игр') : (p.pts + ' PTS');
-  };
+  var fmt = function (p) { return lbMode === 'wins' ? (p.wins + ' побед') : lbMode === 'games' ? (p.games + ' игр') : (p.pts + ' PTS'); };
   myVal.textContent = myRank ? ('#' + myRank + ' · ' + fmt(list[myRank - 1])) : '—';
   var h = '', medals = ['🥇', '🥈', '🥉'];
   for (var k = 0; k < Math.min(10, list.length); k++) {
@@ -2567,7 +2803,55 @@ function startCupArenaMatch(cmid) {
   }).catch(function (e) { notify(e.message || 'Матч недоступен'); });
 }
 
-/* ================= ЕДИНАЯ ДЕЛЕГАЦИЯ СОБЫТИЙ (без inline-onclick) ================= */
+/* ================= СЕЛЕКТОРЫ И ВКЛАДКИ ================= */
+function markActive(list, btn) {
+  for (var i = 0; i < list.length; i++) list[i].classList.remove('active');
+  btn.classList.add('active');
+}
+function selectMode(btn) {
+  markActive(document.querySelectorAll('#modes-grid .pill-btn'), btn);
+  selMode = btn.dataset.mode;
+  var bullet = isBulletMode(selMode);
+  var tBtns = document.querySelectorAll('#time-grid .stake-btn');
+  for (var i = 0; i < tBtns.length; i++) tBtns[i].disabled = bullet;
+  renderUI();
+}
+function selectTime(btn) {
+  markActive(document.querySelectorAll('#time-grid .stake-btn'), btn);
+  selTime = btn.dataset.time;
+}
+function selectStake(btn) {
+  markActive(document.querySelectorAll('#stake-grid .stake-btn'), btn);
+  selStake = parseInt(btn.dataset.stake, 10) || 100;
+  renderUI();
+}
+function switchTab(name, btn) {
+  var tabs = ['tables', 'sets', 'club', 'profile'];
+  for (var i = 0; i < tabs.length; i++) $('tab-' + tabs[i]).classList.add('hide');
+  $('tab-' + name).classList.remove('hide');
+  markActive(document.querySelectorAll('.nav-btn'), btn);
+  if (name === 'profile') renderLeaderboard();
+  if (name === 'club') applySnow();
+}
+
+/* ================= СНЕГ ❄️: переключатель + пауза в партии ================= */
+function applySnow() {
+  var g = $('xmas-garland'), s = $('xmas-snow-layer');
+  var pause = !st.snow || (!!matchId && !isTraining); // скрыт во время активной партии
+  if (g) g.style.display = pause ? 'none' : 'flex';
+  if (s) s.style.display = pause ? 'none' : 'block';
+  var btn = $('snow-toggle');
+  if (btn) btn.classList.toggle('off', !st.snow);
+}
+function toggleSnow() {
+  st.snow = !st.snow;
+  try { localStorage.setItem('e64_snow', st.snow ? '1' : '0'); } catch (e) {}
+  save();
+  applySnow();
+  notify(st.snow ? '❄️ Снег включён' : 'Снег выключен');
+}
+
+/* ================= ЕДИНАЯ ДЕЛЕГАЦИЯ СОБЫТИЙ (без инлайн-онкликов) ================= */
 document.addEventListener('click', function (e) {
   var el = e.target && e.target.closest ? e.target.closest('[data-action],[data-tab],[data-mode],[data-time],[data-stake]') : null;
   if (!el || el.disabled) return;
@@ -2595,6 +2879,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'edit-name') editPlayerName();
   else if (a === 'case-close') closeCaseModal();
   else if (a === 'toggle-sound') toggleSound();
+  else if (a === 'toggle-snow') toggleSnow();
   else if (a === 'resign') resignMatch();
 });
 
@@ -2628,6 +2913,7 @@ window.addEventListener('error', function (ev) {
   if (!errShown) { errShown = true; notify('Ошибка перехвачена. Если что-то не работает — перезапустите приложение.'); }
 });
 renderUI();
+applySnow();
 startCloud();
 })();
 </script>
