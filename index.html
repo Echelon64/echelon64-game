@@ -2917,5 +2917,242 @@ applySnow();
 startCloud();
 })();
 </script>
+  <!-- ===== ECHELON CUP: АВТОАРЕНА ПО СУББОТАМ 19:00 МСК ===== -->
+<style>
+.cup-arena-modal{position:fixed;inset:0;z-index:1450;display:flex;flex-direction:column;
+  background:radial-gradient(circle at 50% 0%,#1b2a4a,#05070b 70%);padding:14px;overflow-y:auto;}
+.cup-arena-modal.hide{display:none;}
+.cup-arena-head{display:flex;justify-content:space-between;align-items:center;
+  background:#0b0f17;border:1px solid #f3e5ab;border-radius:12px;padding:10px 14px;margin-bottom:12px;}
+.cup-arena-title{font-weight:900;color:#f3e5ab;font-size:15px;letter-spacing:0.5px;}
+.cup-arena-cnt{font-family:monospace;color:#10b981;font-size:12px;font-weight:800;}
+.cup-cd-box{background:#080b12;border:1px solid #38bdf8;border-radius:12px;padding:12px;
+  text-align:center;margin-bottom:12px;}
+.cup-cd-lbl{font-size:10px;color:#94a3b8;letter-spacing:0.8px;margin-bottom:4px;}
+.cup-cd-val{font-family:monospace;font-size:22px;font-weight:900;color:#38bdf8;}
+.cup-cd-val.live{color:#ef4444;animation:cupblink 1s infinite;}
+@keyframes cupblink{50%{opacity:0.5;}}
+.cup-round-lbl{font-size:11px;color:#f3e5ab;font-weight:800;letter-spacing:0.7px;margin:10px 0 6px;}
+.cup-m-card{background:#0b101b;border:1px solid #1e293b;border-radius:10px;padding:9px 11px;
+  margin-bottom:7px;font-size:12px;}
+.cup-m-card.me{border-color:#f3e5ab;background:rgba(212,175,55,0.08);}
+.cup-m-names{display:flex;justify-content:space-between;align-items:center;font-weight:700;}
+.cup-m-st{font-size:10px;color:#94a3b8;margin-top:3px;}
+.cup-m-st.win{color:#10b981;} .cup-m-st.lose{color:#ef4444;}
+.cup-start-btn{width:100%;padding:16px;border:none;border-radius:13px;margin-top:14px;
+  background:linear-gradient(135deg,#f3e5ab,#d4af37,#9a7414);color:#05070b;
+  font-weight:900;font-size:15px;letter-spacing:0.5px;cursor:pointer;
+  box-shadow:0 6px 24px rgba(212,175,55,0.35);}
+.cup-start-btn:disabled{opacity:0.45;pointer-events:none;}
+.cup-min-btn{width:100%;padding:10px;margin-top:8px;border-radius:10px;border:1px solid #2b3752;
+  background:#080b12;color:#94a3b8;font-weight:800;font-size:12px;cursor:pointer;}
+.cup-arena-fab{position:fixed;right:14px;bottom:90px;z-index:1450;width:56px;height:56px;
+  border-radius:50%;background:linear-gradient(135deg,#f3e5ab,#9a7414);display:flex;
+  align-items:center;justify-content:center;font-size:26px;cursor:pointer;
+  box-shadow:0 6px 20px rgba(212,175,55,0.5);animation:cupblink 1.4s infinite;}
+.cup-arena-fab.hide{display:none;}
+.cup-arena-toast{position:fixed;top:12px;left:12px;right:12px;z-index:1460;background:#0f172a;
+  border:1px solid #f3e5ab;border-radius:11px;padding:10px 14px;font-size:12px;font-weight:700;
+  color:#f3e5ab;text-align:center;pointer-events:none;}
+</style>
+
+<div id="cup-arena-modal" class="cup-arena-modal hide">
+  <div class="cup-arena-head">
+    <div class="cup-arena-title">🏆 ТУРНИРНАЯ АРЕНА ECHELON CUP</div>
+    <div class="cup-arena-cnt" id="cup-arena-cnt">0 / 16</div>
+  </div>
+  <div class="cup-cd-box">
+    <div class="cup-cd-lbl" id="cup-cd-lbl">ДО СТАРТА ТУРНИРА</div>
+    <div class="cup-cd-val" id="cup-cd-val">—</div>
+  </div>
+  <div id="cup-arena-my" class="cup-m-card me" style="display:none;"></div>
+  <div class="cup-round-lbl" id="cup-round-lbl">СЕТКА ТУРНИРА</div>
+  <div id="cup-arena-grid"></div>
+  <button class="cup-start-btn" id="cup-start-btn" disabled>⚔ НАЧАТЬ ТУРНИРНЫЙ МАТЧ</button>
+  <button class="cup-min-btn" id="cup-min-btn">⌄ СВЕРНУТЬ (турнир продолжится в фоне)</button>
+</div>
+<div id="cup-arena-fab" class="cup-arena-fab hide">🏆</div>
+<div id="cup-arena-toast" class="cup-arena-toast" style="display:none;"></div>
+
+<script>
+(function () {
+  'use strict';
+  var CUP_DB_URL = 'https://echelon-64-default-rtdb.firebaseio.com';
+  var CUP_API_URL = 'https://echelon-pay.onrender.com';
+  var CUP_EPOCH = 1704067200;
+  var tgApp = (window.Telegram && window.Telegram.WebApp) || null;
+
+  /* --- UID по той же логике, что и в основном скрипте --- */
+  var tgU = (tgApp && tgApp.initDataUnsafe) ? tgApp.initDataUnsafe.user : null;
+  var cupUid = null;
+  try { cupUid = tgU ? ('TG_' + tgU.id) : (localStorage.getItem('e64_uid') || null); } catch (e) {}
+  if (!cupUid) return; // без аккаунта модуль не работает
+
+  var week = Math.floor((Date.now() / 1000 - CUP_EPOCH) / 604800);
+  var bracket = null, inCup = false, arenaShown = false, minimized = false;
+  var myMatch = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+  function miniToast(t) { var e = $('cup-arena-toast'); if (!e) return;
+    e.textContent = t; e.style.display = 'block';
+    clearTimeout(e._t); e._t = setTimeout(function () { e.style.display = 'none'; }, 3200); }
+
+  /* --- ближайшая суббота 19:00 МСК --- */
+  function msUntilCupStart() {
+    var msk = new Date(Date.now() + 3 * 3600000);
+    var day = msk.getUTCDay();
+    var add = (6 - day + 7) % 7;
+    if (day === 6 && msk.getUTCHours() >= 19) add = 7;
+    var t = Date.UTC(msk.getUTCFullYear(), msk.getUTCMonth(), msk.getUTCDate() + add, 19, 0, 0);
+    return t - (Date.now() + 3 * 3600000);
+  }
+  function isSatEvening() { var m = new Date(Date.now() + 3 * 3600000);
+    return m.getUTCDay() === 6 && m.getUTCHours() >= 19; }
+
+  /* --- выбыл ли игрок --- */
+  function eliminated() {
+    if (!bracket) return false;
+    if (bracket.status === 'finished') return !(bracket.p1 && bracket.p1.uid === cupUid);
+    var ms = bracket.matches || [];
+    for (var i = 0; i < ms.length; i++) { var m = ms[i];
+      if (!m || !m.p1 || !m.p2) continue;
+      if (m.p1.uid === cupUid || m.p2.uid === cupUid) {
+        if (m.winner && m.winner.uid !== cupUid) return true;
+      } }
+    return false;
+  }
+  function findMyMatch() {
+    myMatch = null; if (!bracket || !bracket.matches) return;
+    for (var i = 0; i < bracket.matches.length; i++) { var m = bracket.matches[i];
+      if (!m || !m.p1 || !m.p2) continue;
+      if (m.round !== bracket.round) continue;
+      if ((m.p1.uid === cupUid || m.p2.uid === cupUid) && !m.winner) { myMatch = m; return; } }
+  }
+  function roundName(r) {
+    var cnt = Number(bracket && bracket.count) || 16;
+    var total = cnt >= 16 ? 4 : cnt >= 8 ? 3 : cnt >= 4 ? 2 : 1;
+    var left = total - r + 1;
+    if (left === 1) return 'ФИНАЛ'; if (left === 2) return 'ПОЛУФИНАЛ';
+    if (left === 3) return 'ЧЕТВЕРТЬФИНАЛ'; return '1/8 ФИНАЛА';
+  }
+
+  /* --- рендер сетки --- */
+  function renderGrid() {
+    var box = $('cup-arena-grid'); if (!box || !bracket) return;
+    var ms = bracket.matches || [], h = '';
+    for (var i = 0; i < ms.length; i++) { var m = ms[i];
+      if (!m || !m.p1 || !m.p2 || m.id === 'bronze') continue;
+      var mine = (m.p1.uid === cupUid || m.p2.uid === cupUid);
+      var st = 'Ожидание боя', cls = '';
+      if (m.winner) {
+        if (mine) { cls = m.winner.uid === cupUid ? 'win' : 'lose';
+          st = m.winner.uid === cupUid ? '✓ ВЫ ПРОШЛИ ДАЛЬШЕ' : '✗ ВЫ ВЫБЫЛИ'; }
+        else st = '✓ ' + esc(m.winner.name);
+      } else if (m.round === bracket.round) { st = mine ? '⚔ ВАШ БОЙ ГОТОВ' : 'Идёт бой…'; }
+      h += '<div class="cup-m-card' + (mine ? ' me' : '') + '">' +
+        '<div class="cup-m-names"><span>' + esc(m.p1.name) + '</span><span style="color:#94a3b8;">vs</span><span>' + esc(m.p2.name) + '</span></div>' +
+        '<div class="cup-m-st ' + cls + '">' + st + '</div></div>'; }
+    box.innerHTML = h || '<div style="color:#94a3b8;font-size:12px;text-align:center;padding:12px;">Сетка формируется…</div>';
+    var rl = $('cup-round-lbl');
+    if (rl) rl.textContent = bracket.status === 'playing' ? ('СЕТКА · ' + roundName(bracket.round)) : 'СЕТКА ТУРНИРА';
+    var my = $('cup-arena-my');
+    if (myMatch) { var opp = myMatch.p1.uid === cupUid ? myMatch.p2 : myMatch.p1;
+      my.style.display = 'block';
+      my.innerHTML = '<div class="cup-m-names"><span>ВАШ СОПЕРНИК:</span><span style="color:#f3e5ab;">' + esc(opp.name) + '</span></div>' +
+        '<div class="cup-m-st">ELO ' + (opp.elo || 1200) + ' · ' + esc(roundName(myMatch.round)) + '</div>';
+    } else my.style.display = 'none';
+    var sb = $('cup-start-btn'); if (sb) sb.disabled = !myMatch;
+  }
+
+  /* --- обратный отсчёт (обновляется каждую секунду) --- */
+  setInterval(function () {
+    var lbl = $('cup-cd-lbl'), val = $('cup-cd-val'); if (!lbl || !val) return;
+    if (bracket && bracket.status === 'playing') {
+      lbl.textContent = 'СТАТУС РАУНДА'; val.textContent = '🔴 ТУРНИР ИДЁТ'; val.classList.add('live');
+    } else if (bracket && bracket.status === 'finished') {
+      lbl.textContent = 'ТУРНИР ЗАВЕРШЁН'; val.classList.remove('live');
+      val.textContent = bracket.p1 ? ('🥇 ' + bracket.p1.name) : 'Итоги подведены';
+    } else {
+      var ms = msUntilCupStart(); if (ms < 0) ms = 0;
+      var d = Math.floor(ms / 86400000), h = Math.floor(ms / 3600000) % 24,
+          mn = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60;
+      lbl.textContent = 'ДО СТАРТА (СБ 19:00 МСК)'; val.classList.remove('live');
+      val.textContent = (d > 0 ? d + 'д ' : '') + h + 'ч ' + mn + 'м ' + s + 'с';
+    }
+  }, 1000);
+
+  /* --- открытие / сворачивание --- */
+  function openArena() {
+    arenaShown = true; minimized = false;
+    $('cup-arena-modal').classList.remove('hide'); $('cup-arena-fab').classList.add('hide');
+    if (tgApp && tgApp.HapticFeedback) { try { tgApp.HapticFeedback.notificationOccurred('success'); } catch (e) {} }
+    if (tgApp && tgApp.showPopup) { try { tgApp.showPopup({ title: 'ECHELON CUP', message: 'Турнир начался! Откройте турнирную арену.', buttons: [{ id: 'ok', type: 'default', text: 'К бою!' }] }); } catch (e) {} }
+  }
+  $('cup-min-btn').addEventListener('click', function () {
+    minimized = true; $('cup-arena-modal').classList.add('hide');
+    if (!eliminated()) $('cup-arena-fab').classList.remove('hide');
+  });
+  $('cup-arena-fab').addEventListener('click', function () {
+    minimized = false; $('cup-arena-fab').classList.add('hide'); $('cup-arena-modal').classList.remove('hide');
+  });
+
+  /* --- проверка каждые 5 секунд: время ИЛИ статус 'playing' --- */
+  function maybeAutoOpen() {
+    if (arenaShown && !minimized) return;
+    if (!inCup || eliminated()) return;
+    var playing = bracket && bracket.status === 'playing';
+    if ((isSatEvening() || playing)) { if (minimized) return; openArena(); }
+  }
+  setInterval(function () {
+    maybeAutoOpen();
+    if (bracket && bracket.status === 'playing') findMyMatch();
+    renderGrid();
+    if (bracket) $('cup-arena-cnt').textContent = (bracket.count || 0) + ' / 16';
+  }, 5000);
+
+  /* --- запуск турнирного матча: /cup/match -> localStorage -> reload --- */
+  $('cup-start-btn').addEventListener('click', function () {
+    if (!myMatch) return;
+    var disc = (bracket && bracket.disc) || '';
+    var chess = disc.indexOf('Шахматы') !== -1;
+    var skin = chess ? 'chess_green' : 'classic';
+    try { var saved = JSON.parse(localStorage.getItem('e64_v4_' + cupUid) || '{}');
+      if (chess && saved.eqChess) skin = saved.eqChess;
+      if (!chess && saved.eqCheckers) skin = saved.eqCheckers; } catch (e) {}
+    var btn = this; btn.disabled = true; btn.textContent = 'ПОДКЛЮЧАЕМСЯ…';
+    fetch(CUP_API_URL + '/cup/match', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData: tgApp ? tgApp.initData : '', cupMatchId: myMatch.id, skin: skin })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.ok && d.matchId) {
+        try { localStorage.setItem('echelon_active_match', JSON.stringify({ id: d.matchId, side: d.side })); } catch (e) {}
+        location.reload(); // основной скрипт подхватит матч через resumeMatch()
+      } else { miniToast((d && d.error) || 'Матч пока недоступен'); btn.disabled = false; btn.textContent = '⚔ НАЧАТЬ ТУРНИРНЫЙ МАТЧ'; }
+    }).catch(function () { miniToast('Ошибка сети'); btn.disabled = false; btn.textContent = '⚔ НАЧАТЬ ТУРНИРНЫЙ МАТЧ'; });
+  });
+
+  /* --- подключение к Firebase (используем уже загруженный) --- */
+  function boot(cb) {
+    var tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      if (window.firebase && window.firebase.database) {
+        clearInterval(t);
+        try { var app = (window.firebase.apps && window.firebase.apps.length) ? window.firebase.apps[0]
+          : window.firebase.initializeApp({ databaseURL: CUP_DB_URL });
+          cb(window.firebase.database(app)); } catch (e) { cb(null); }
+      } else if (tries > 300) clearInterval(t);
+    }, 100);
+  }
+  boot(function (cdb) {
+    if (!cdb) return;
+    cdb.ref('cup_bracket/' + week).on('value', function (s) { bracket = s.val(); renderGrid(); maybeAutoOpen(); });
+    cdb.ref('cup_entries/' + cupUid).on('value', function (s) {
+      var e = s.val(); inCup = !!(e && (e.weekId === week || !e.weekId)); maybeAutoOpen(); });
+  });
+})();
+</script>
 </body>
 </html>
