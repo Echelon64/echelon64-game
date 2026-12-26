@@ -550,6 +550,11 @@ details summary { outline: none; }
 <div class="xmas-garland" id="xmas-garland"></div>
 <div class="xmas-snow-layer" id="xmas-snow-layer"></div>
 <script>
+  window.__err=function(t){var b=document.getElementById('net-banner');if(!b){b=document.createElement('div');b.id='net-banner';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#dc2626;color:#fff;font:800 11px/1.45 -apple-system,sans-serif;padding:8px 12px;text-align:center;white-space:pre-wrap;word-break:break-word;box-shadow:0 2px 12px rgba(0,0,0,.5);cursor:pointer';b.onclick=function(){b.style.display='none';};(document.body||document.documentElement).appendChild(b);}b.textContent='⚠ '+String(t).slice(0,300);b.style.display='block';clearTimeout(window.__errT);window.__errT=setTimeout(function(){b.style.display='none';},15000);};
+window.onerror=function(m,s,l,c,e){console.error(e||m);window.__err((e&&e.message?e.message:m)+(l?' [строка '+l+':'+c+']':''));return true;};
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;window.__err('Promise: '+((r&&r.message)||r||'неизвестная ошибка'));});
+window.addEventListener('error',function(e){var t=e.target;if(t&&t!==window&&(t.src||t.href))window.__err('Не загрузился ресурс: '+String(t.src||t.href).split('/').pop()+' (CDN/блокировщик?)');},true);
+(function(f){window.fetch=function(){var a=arguments[0],u=String((a&&a.url)||a||'').replace(/^https?:\/\//,'').slice(0,90);return f.apply(this,arguments).then(function(r){if(!r.ok)window.__err('HTTP '+r.status+' '+r.statusText+' · '+u);return r;},function(e){window.__err('Сеть: '+((e&&e.message)||e)+' · '+u);throw e;});};})(window.fetch);
 (function () {
 'use strict';
 var BOT = 'echelon64_pvp_bot';
