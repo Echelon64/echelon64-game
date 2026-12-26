@@ -3,12 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>ECHELON 64</title>
+
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>ECHELON 64</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script>
+  window.__firebaseLoadError = null;
+  window.addEventListener('error', function(e){
+    if (e && e.target && e.target.tagName === 'SCRIPT' && String(e.target.src||'').indexOf('firebase')!==-1) {
+      window.__firebaseLoadError = 'Не загрузился ' + (e.target.src.split('/').pop()) + ' (блокировщик рекламы?)';
+    }
+  }, true);
+</script>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  background: radial-gradient(circle at 50% 0%, #10182b, #05070b 65%);
   background-image: radial-gradient(circle at 50% 0%, rgba(25,65,110,0.35), transparent 65%),
     radial-gradient(circle at 85% 90%, rgba(180,30,45,0.18), transparent 55%);
   color: #f8fafc; font-family: -apple-system, sans-serif;
