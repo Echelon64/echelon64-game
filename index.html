@@ -7704,21 +7704,21 @@ function ensureBoardDom(boardEl, size) {
       sq.style.userSelect = 'none';
       sq.style.webkitUserSelect = 'none';
       /* Координаты по краям */
-      if (c === size - 1) {
-        var fileLbl = document.createElement('span');
-        fileLbl.className = 'board-coord board-coord-file';
-        fileLbl.textContent = FILES[r] || '';
-        fileLbl.style.cssText = 'position:absolute;bottom:1px;right:3px;font-family:var(--mono);font-size:9px;font-weight:700;color:' +
-          ((r + c) % 2 === 0 ? '#B58863' : '#F0D9B5') + ';pointer-events:none;opacity:0.85;letter-spacing:0;';
-        sq.appendChild(fileLbl);
-      }
-      if (r === size - 1) {
-        var rankLbl = document.createElement('span');
-        rankLbl.className = 'board-coord board-coord-rank';
-        rankLbl.textContent = String(size - c);
-        rankLbl.style.cssText = 'position:absolute;top:1px;left:3px;font-family:var(--mono);font-size:9px;font-weight:700;color:' +
-          ((r + c) % 2 === 0 ? '#B58863' : '#F0D9B5') + ';pointer-events:none;opacity:0.85;letter-spacing:0;';
-        sq.appendChild(rankLbl);
+              if (r === size - 1) {
+          var fileLbl = document.createElement('span');
+          fileLbl.className = 'board-coord board-coord-file';
+          fileLbl.textContent = FILES[c] || '';
+          fileLbl.style.cssText = 'position:absolute;bottom:2px;right:4px;font-family:var(--mono);font-size:9px;font-weight:700;color:' + ((r + c) % 2 === 0 ? '#B58863' : '#F0D9B5') + ';pointer-events:none;opacity:0.85;';
+          sq.appendChild(fileLbl);
+        }
+        if (c === 0) {
+          var rankLbl = document.createElement('span');
+          rankLbl.className = 'board-coord board-coord-rank';
+          rankLbl.textContent = String(size - r);
+          rankLbl.style.cssText = 'position:absolute;top:2px;left:4px;font-family:var(--mono);font-size:9px;font-weight:700;color:' + ((r + c) % 2 === 0 ? '#B58863' : '#F0D9B5') + ';pointer-events:none;opacity:0.85;';
+          sq.appendChild(rankLbl);
+        }
+
       }
       (function (rr, cc) {
         sq.addEventListener('click', function () {
@@ -10032,6 +10032,7 @@ bindSelectors();
       time: selTime || 180,
       stake: 0,
       kind: G.kind,
+       isChess: isChess,
       size: size,
       skinW: isChess ? st.eqChess : st.eqCheckers,
       skinB: isChess ? 'club_walnut' : 'ivory',
@@ -10044,7 +10045,8 @@ bindSelectors();
         var av = $('arena-overlay');
     if (av) { av.classList.remove('hidden'); av.classList.add('visible'); av.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#F4F6FA;overflow-y:auto;opacity:1;pointer-events:auto;'; }
 
-    renderAll();
+        renderArena();
+
     startClockLoop();
    }
     
