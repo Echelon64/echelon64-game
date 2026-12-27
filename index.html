@@ -10130,7 +10130,8 @@ setInterval(function () {
    ═══════════════════════════════════════════════════════════════════════════ */
 bindStaticButtons();
 renderAll();
-syncSoundUI();
+function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = soundOn ? 'Вкл' : 'Выкл'; }
+
   bootstrap();
 
 /* ═══════════════════════════════════════════════════════════════════════════
