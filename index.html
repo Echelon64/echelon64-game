@@ -4791,59 +4791,58 @@ var SET_PALETTES = {
     }
   };
 
+    var DATAURL_CACHE = {};
   function chessPieceSprite(setId, side, type, size) {
-    var key = 'neo3_' + setId + '_' + side + '_' + type + '_' + size + '_' + DPR;
+    var key = 'neo4_' + setId + '_' + side + '_' + type + '_' + size;
     if (SPRITE_CACHE[key]) return SPRITE_CACHE[key];
     var res = createCanvas(size, size);
     var ctx = res.canvas.getContext('2d');
     var palette = SET_PALETTES[setId] || SET_PALETTES.club_walnut;
     var colors = palette[side] || (side === 'w'
-      ? { accent: '#FFFFFF', base: '#FAF5E8', mid: '#E6D5B8', dark: '#B89E74' }
-      : { accent: '#6E5E4F', base: '#42362B', mid: '#292018', dark: '#140F0B' });
-    var pad = size * 0.08;
-    var sc = (size - pad * 2) / 45;
+      ? { accent: '#FFFFFF', base: '#FCF8EE', mid: '#E8D8BC', dark: '#BCA278' }
+      : { accent: '#756454', base: '#45382C', mid: '#2A2119', dark: '#140F0B' });
+    var inner = size * 0.76;
+    var off = (size - inner) * 0.5;
+    var sc = inner / 45;
     var sh = NEO_SHAPES[type] || NEO_SHAPES.P;
     ctx.save();
-    ctx.translate(pad, pad);
+    ctx.translate(off, off);
     ctx.scale(sc, sc);
-    // Лёгкая плоская подставка-тень без тормозящего shadowBlur
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.15)';
     ctx.beginPath();
-    ctx.ellipse(22.5, 41.2, 12.5, 2.3, 0, 0, Math.PI * 2);
+    ctx.ellipse(22.5, 41.4, 12.2, 2.1, 0, 0, Math.PI * 2);
     ctx.fill();
-    // Объёмный 3D-градиент Chess.com Neo
-    var grad = ctx.createLinearGradient(10, 7, 35, 41);
+    var grad = ctx.createLinearGradient(11, 7, 34, 41);
     grad.addColorStop(0, colors.accent);
-    grad.addColorStop(0.28, colors.base);
+    grad.addColorStop(0.3, colors.base);
     grad.addColorStop(0.75, colors.mid);
     grad.addColorStop(1, colors.dark);
     ctx.fillStyle = grad;
-    ctx.strokeStyle = side === 'w' ? '#433422' : '#0E0A07';
-    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = side === 'w' ? '#3F3120' : '#0D0906';
+    ctx.lineWidth = 1.45;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     var pBody = new Path2D(sh.body);
     ctx.fill(pBody);
     ctx.stroke(pBody);
-    // Внутренний световой блик слева
     ctx.save();
     ctx.clip(pBody);
-    ctx.strokeStyle = side === 'w' ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.22)';
+    ctx.strokeStyle = side === 'w' ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.24)';
     ctx.lineWidth = 1.6;
-    ctx.translate(1.1, 0.8);
+    ctx.translate(1.0, 0.7);
     ctx.stroke(pBody);
     ctx.restore();
-    // Тонкие внутренние детали
     if (sh.lines) {
       var pLines = new Path2D(sh.lines);
-      ctx.strokeStyle = side === 'w' ? 'rgba(67,52,34,0.68)' : 'rgba(255,245,230,0.45)';
-      ctx.lineWidth = 1.0;
+      ctx.strokeStyle = side === 'w' ? 'rgba(63,49,32,0.72)' : 'rgba(255,245,230,0.48)';
+      ctx.lineWidth = 1.05;
       ctx.stroke(pLines);
     }
     ctx.restore();
     SPRITE_CACHE[key] = res.canvas;
     return res.canvas;
   }
+
 
 
 
@@ -10075,11 +10074,13 @@ bindSelectors();
       av.classList.add('visible');
       av.style.cssText = 'position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;background:#F4F6FA;overflow-y:auto;opacity:1;pointer-events:auto;padding:10px;box-sizing:border-box;';
     }
-    var ab = $('arena-board');
+        var ab = $('arena-board');
+    if (ab) { ab.style.cssText = 'width:100%;max-width:360px;aspect-ratio:1/1;margin:0 auto;box-sizing:border-box;'; }
+
           var an = $('arena-notation');
     if (an) { an.style.cssText = 'min-height:30px;height:30px;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:0 10px;font-size:12px;line-height:1.2;background:#fff;border-radius:10px;border:1px solid rgba(15,23,42,0.08);width:100%;box-sizing:border-box;'; }
 
-    if (ab) { ab.style.maxWidth = '100%'; ab.style.width = 'min(92vw, 380px)'; ab.style.margin = '0 auto'; }
+    
     renderArena();
     startClockLoop();
   }
