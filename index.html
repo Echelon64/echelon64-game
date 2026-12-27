@@ -10040,7 +10040,7 @@ bindSelectors();
       b: { uid: 'ai', name: 'ИИ · Уровень ' + aiCurrentLevel, elo: 1000 + aiCurrentLevel * 350, photo: '' },
       live: gameToLivePayload(G)
     };
-        srvOffset = 0;
+        
     mState.live.lastMoveTs = Date.now();
     chainG = null; chainPly = -1; forcedChainCell = null; selCell = null; legalMoves = []; finishShown = false;
     arenaShown = true;
