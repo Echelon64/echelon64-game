@@ -9028,49 +9028,49 @@ function buildInvCard(id, s, owned, isRented, equippedChk, equippedChs) {
 
   if (isRented) equippedBadge = '<span class="inv-badge rented">Аренда PRO</span>';
 
-  var priceHtml = '';
-  var actionHtml = '';
+      var priceHtml = '';
+    var actionHtml = '';
+    var isEquippedNow = (s.kind === 'chess') ? equippedChs : (s.kind === 'checkers' ? equippedChk : (equippedChs && equippedChk));
+    var equipBtnText = isEquippedNow ? 'Надето' : 'Надеть';
 
-  if (s.section === 'club') {
-    if (owned) {
-      priceHtml = '<div class="inv-price mono">' + (s.pts ? s.pts + ' PTS' : 'Базовый') + '</div>';
-      actionHtml = '<button class="btn btn-secondary btn-sm" data-action="equip-set" data-id="' + id + '">Экипировать</button>';
-    } else {
-      priceHtml = '<div class="inv-price mono">' + s.pts + ' PTS</div>';
-      actionHtml = '<button class="btn btn-primary btn-sm" data-action="buy-pts-set" data-id="' + id + '">Купить</button>';
+    if (s.section === 'club') {
+      if (owned) {
+        priceHtml = '<div class="inv-price mono">' + (s.pts ? s.pts + ' PTS' : 'Базовый') + '</div>';
+        actionHtml = '<button class="btn btn-secondary btn-sm" data-action="equip-set" data-id="' + id + '">' + equipBtnText + '</button>';
+      } else {
+        priceHtml = '<div class="inv-price mono">' + s.pts + ' PTS</div>';
+        actionHtml = '<button class="btn btn-primary btn-sm" data-action="buy-pts-set" data-id="' + id + '">Купить</button>';
+      }
+    } else if (s.section === 'exclusive') {
+      priceHtml = '<div class="inv-price mono">' + s.stars + ' ★</div>';
+      if (owned || isRented) {
+        actionHtml = '<button class="btn btn-secondary btn-sm" data-action="equip-set" data-id="' + id + '">' + equipBtnText + '</button>';
+      } else {
+        actionHtml = '<button class="btn btn-gold btn-sm" data-action="buy-stars-set" data-id="' + id + '">Купить</button>';
+      }
+    } else if (s.section === 'titles') {
+      priceHtml = '<div class="inv-price mono">' + (s.rankMin || 2000) + '+ ELO</div>';
+      if (owned) {
+        actionHtml = '<button class="btn btn-secondary btn-sm" data-action="equip-set" data-id="' + id + '">' + equipBtnText + '</button>';
+      } else {
+        actionHtml = '<button class="btn btn-secondary btn-sm" disabled>По званию</button>';
+      }
     }
-  } else if (s.section === 'exclusive') {
-    priceHtml = '<div class="inv-price mono">' + s.stars + ' ★</div>';
-    if (owned || isRented) {
-      actionHtml = '<button class="btn btn-secondary btn-sm" data-action="equip-set" data-id="' + id + '">Экипировать</button>';
-    } else {
-      actionHtml = '<button class="btn btn-gold btn-sm" data-action="buy-stars-set" data-id="' + id + '">Купить</button>';
-    }
-  } else if (s.section === 'titles') {
-    priceHtml = '<div class="inv-price mono">' + (s.rankMin || 2000) + '+ ELO</div>';
-    if (owned) {
-      actionHtml = '<button class="btn btn-secondary btn-sm" data-action="equip-set" data-id="' + id + '">Экипировать</button>';
-    } else {
-      actionHtml = '<button class="btn btn-secondary btn-sm" disabled>Награда за звание</button>';
-    }
-  }
 
-  /* Переключатель для универсальных наборов */
-  var switcherHtml = '';
-  if (isBoth) {
-    switcherHtml = '<div class="preview-switcher">'
-      + '<button class="active" data-mode="chess">Шахматы</button>'
-      + '<button data-mode="checkers">Шашки</button>'
-      + '</div>';
-  }
+    var switcherHtml = '';
+    if (isBoth) {
+      switcherHtml = '<div class="preview-switcher">'
+        + '<button class="active" data-mode="chess">Шахматы</button>'
+        + '<button data-mode="checkers">Шашки</button>'
+        + '</div>';
+    }
 
-  return '<div class="inv-card' + (equippedChk || equippedChs ? ' equipped' : '') + '" data-set-id="' + id + '">'
-    + '<div class="inv-preview">'
-    + switcherHtml
-    + '<canvas class="set-canvas" data-set="' + id + '" data-mode="chess" width="220" height="138"></canvas>'
-    + '</div>'
-    + '<div class="inv-name">' + escHtml(s.name) + ' ' + equippedBadge + '</div>'
-    + '<div class="inv-kind">' + kindLabel + '</div>'
+    return '<div class="inv-card' + (equippedChk || equippedChs ? ' equipped' : '') + '" data-set-id="' + id + '">'
+      + '<div class="inv-preview">'
+      + switcherHtml
+      + '<canvas class="set-canvas" data-set="' + id + '" data-mode="' + (s.kind === 'checkers' ? 'checkers' : 'chess') + '" width="220" height="138"></canvas>'
+      + '</div>'
+
     + '<div class="inv-foot">'
     + priceHtml
     + '<div class="inv-actions">' + actionHtml + '</div>'
@@ -9677,7 +9677,9 @@ function buySetForPts(setId) {
     playClubSound('coin');
     notify('Набор «' + s.name + '» приобретён', 'success');
   }).catch(function (e) {
-    notify(e.message || 'Ошибка покупки', 'error');
+            var msg = (e && e.message && e.message.indexOf('402') !== -1) ? 'Недостаточно очков' : (e.message || 'Ошибка покупки');
+        notify(msg, 'error');
+
     syncViaServer(false);
   }).then(function () { release(); });
 }
