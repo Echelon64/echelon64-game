@@ -8830,10 +8830,11 @@ function renderTopbar() {
    Клубный бонус +50 PTS — тоже только для PRO
    ═══════════════════════════════════════════════════════════════════════════ */
 function renderSummary() {
+  
   var bank = selStake * 2;
-  var proBonus = st.pro ? Math.round(bank * PRO_BONUS_RATE) : 0;
-  var clubBonus = st.pro ? 50 : 0;
-  var total = bank + proBonus + clubBonus;
+var proBonus = st.pro ? Math.round(bank * PRO_BONUS_RATE) : 0;
+
+  var total = bank + proBonus;
 
   var ePot = $('sum-pot');
   var eBonus = $('sum-pro-bonus');
