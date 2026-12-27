@@ -7853,11 +7853,13 @@ function renderArena() {
         } else {
           sprite = checkerPieceSprite(setId, side, isKing, pieceSize);
         }
-        var img = document.createElement('div');
-        img.className = 'board-piece';
-        img.style.cssText = 'position:absolute;inset:6%;background-size:contain;background-repeat:no-repeat;background-position:center;z-index:5;pointer-events:none;image-rendering:-webkit-optimize-contrast;image-rendering:crisp-edges;';
-        img.style.backgroundImage = 'url(' + sprite.toDataURL() + ')';
-        sqEl.appendChild(img);
+                var img = document.createElement('div');
+          img.className = 'board-piece';
+          img.style.cssText = 'position:absolute;inset:0;background-size:contain;background-repeat:no-repeat;background-position:center;pointer-events:none;';
+                    img.style.backgroundImage = 'url(' + (sprite._url || (sprite._url = sprite.toDataURL())) + ')';
+
+          sqEl.appendChild(img);
+        
       }
     }
   }
@@ -8128,7 +8130,8 @@ function updateCapturedPieces() {
       var captured = (start[t] || 0) - (cur[t] || 0);
       for (var j = 0; j < captured; j++) {
         var spr = chessPieceSprite('club_walnut', side, t, 14);
-        html += '<img class="captured-piece" src="' + spr.toDataURL() + '" style="width:14px;height:14px;display:inline-block;vertical-align:middle;margin-right:1px">';
+              html += '<img class="captured-piece" src="' + (spr._url || (spr._url = spr.toDataURL())) + '" style="width:14px;height:14px;object-fit:contain;">';
+
       }
     }
     return html;
@@ -9070,7 +9073,8 @@ function buildInvCard(id, s, owned, isRented, equippedChk, equippedChs) {
       + switcherHtml
       + '<canvas class="set-canvas" data-set="' + id + '" data-mode="' + (s.kind === 'checkers' ? 'checkers' : 'chess') + '" width="220" height="138"></canvas>'
       + '</div>'
-
++ '<div class="inv-name">' + escHtml(s.name) + ' ' + equippedBadge + '</div>'
+      + '<div class="inv-kind">' + kindLabel + '</div>'
     + '<div class="inv-foot">'
     + priceHtml
     + '<div class="inv-actions">' + actionHtml + '</div>'
