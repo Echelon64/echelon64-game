@@ -9969,12 +9969,26 @@ bindSelectors();
     var isChess = (selMode === 'chess');
     var size = (selMode === 'intl') ? 10 : 8;
     var modeLabel = isChess ? 'Шахматы FIDE' : (selMode === 'intl' ? 'Международные 10×10' : 'Русские шашки');
-    var init = initBoardData(modeLabel);
+        var b = [];
+    for (var r = 0; r < size; r++) {
+      b[r] = [];
+      for (var c = 0; c < size; c++) {
+        if (isChess) {
+          var back = ['R','N','B','Q','K','B','N','R'];
+          b[r][c] = (r === 0) ? ('b' + back[c]) : (r === 1) ? 'bP' : (r === 6) ? 'wP' : (r === 7) ? ('w' + back[c]) : null;
+        } else {
+          var dark = (r + c) % 2 === 1;
+          var rows = (size === 10) ? 4 : 3;
+          b[r][c] = (dark && r < rows) ? 'b' : (dark && r >= size - rows) ? 'w' : null;
+        }
+      }
+    }
     var G = {
       size: size,
       isChess: isChess,
       kind: isChess ? 'chess' : 'checkers',
-      board: init.board,
+      board: b,
+
       turn: 'w',
       ply: 0,
       ep: null,
