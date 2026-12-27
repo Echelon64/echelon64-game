@@ -10014,7 +10014,9 @@ bindSelectors();
       live: gameToLivePayload(G)
     };
     chainG = null; chainPly = -1; forcedChainCell = null; selCell = null; legalMoves = []; finishShown = false;
-    openArena(matchId, 'w');
+    arenaShown = true;
+    var av = $('arena-view'); if (av) av.classList.add('active');
+    renderAll();
     startClockLoop();
    }
     
