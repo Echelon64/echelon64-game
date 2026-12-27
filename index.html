@@ -3058,7 +3058,7 @@ details .content em {
     <span class="card-header-title">Тренировка с ИИ</span>
     <span class="card-header-tag tag-violet">Без рейтинга</span>
   </header>
-  <div class="grid-4">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
     <button class="btn btn-secondary btn-sm" data-action="training" data-lvl="1">
       <span>Уровень I</span>
       <span class="btn-sub">+15 PTS</span>
@@ -9961,6 +9961,32 @@ bindSelectors();
 /* ═══════════════════════════════════════════════════════════════════════════
    СТАТИЧЕСКИЕ ПРИВЯЗКИ КНОПОК
    ═══════════════════════════════════════════════════════════════════════════ */
+   function startTraining(lvl) {
+    aiCurrentLevel = Number(lvl) || 2;
+    isTraining = true;
+    mySide = 'w';
+    matchId = 'ai_' + Date.now();
+    var isChess = (selMode === 'chess');
+    var size = (selMode === 'intl') ? 10 : 8;
+    var G = isChess ? createInitialChessGame() : createInitialCheckerGame(size);
+    G.secW = selTime || 180;
+    G.secB = selTime || 180;
+    mState = {
+      mode: selMode === 'chess' ? 'Шахматы FIDE' : (selMode === 'intl' ? 'Международные 10×10' : 'Русские шашки'),
+      time: selTime || 180,
+      stake: 0,
+      kind: isChess ? 'chess' : 'checkers',
+      size: size,
+      skinW: isChess ? st.eqChess : st.eqCheckers,
+      skinB: isChess ? 'club_walnut' : 'ivory',
+      w: { uid: UID, name: st.name || 'Вы', elo: st.elo || 1200, photo: st.photo || '' },
+      b: { uid: 'ai', name: 'ИИ · Уровень ' + aiCurrentLevel, elo: 1000 + aiCurrentLevel * 350, photo: '' },
+      live: gameToLivePayload(G)
+    };
+    chainG = null; chainPly = -1; forcedChainCell = null; selCell = null; legalMoves = []; finishShown = false;
+    openArena(matchId, 'w');
+    startClockLoop();
+   }
 function bindStaticButtons() {
   var bind = function (id, fn) {
     var el = $(id);
