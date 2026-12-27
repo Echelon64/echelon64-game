@@ -9968,14 +9968,30 @@ bindSelectors();
     matchId = 'ai_' + Date.now();
     var isChess = (selMode === 'chess');
     var size = (selMode === 'intl') ? 10 : 8;
-    var G = isChess ? createInitialChessGame() : createInitialCheckerGame(size);
-    G.secW = selTime || 180;
-    G.secB = selTime || 180;
+    var modeLabel = isChess ? 'Шахматы FIDE' : (selMode === 'intl' ? 'Международные 10×10' : 'Русские шашки');
+    var init = initBoardData(modeLabel);
+    var G = {
+      size: size,
+      isChess: isChess,
+      kind: isChess ? 'chess' : 'checkers',
+      board: init.board,
+      turn: 'w',
+      ply: 0,
+      ep: null,
+      cr: isChess ? { wK: true, wQ: true, bK: true, bQ: true } : {},
+      last: null,
+      halfmove: 0,
+      fullmove: 1,
+      history: [],
+      positions: [],
+      secW: selTime || 180,
+      secB: selTime || 180
+    };
     mState = {
-      mode: selMode === 'chess' ? 'Шахматы FIDE' : (selMode === 'intl' ? 'Международные 10×10' : 'Русские шашки'),
+      mode: modeLabel,
       time: selTime || 180,
       stake: 0,
-      kind: isChess ? 'chess' : 'checkers',
+      kind: G.kind,
       size: size,
       skinW: isChess ? st.eqChess : st.eqCheckers,
       skinB: isChess ? 'club_walnut' : 'ivory',
@@ -9987,6 +10003,9 @@ bindSelectors();
     openArena(matchId, 'w');
     startClockLoop();
    }
+    
+    
+   
 function bindStaticButtons() {
   var bind = function (id, fn) {
     var el = $(id);
@@ -10156,6 +10175,17 @@ setInterval(function () {
 /* ═══════════════════════════════════════════════════════════════════════════
    СТАРТ
    ═══════════════════════════════════════════════════════════════════════════ */
+     document.querySelectorAll('.nav-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var tab = btn.getAttribute('data-tab');
+      document.querySelectorAll('.nav-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + tab); });
+      if (tab === 'inventory') renderInventory();
+      if (tab === 'tournament') renderCup();
+      if (tab === 'profile') renderProfile();
+    });
+  });
+
 bindStaticButtons();
 renderAll();
 function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = soundOn ? 'Вкл' : 'Выкл'; }
