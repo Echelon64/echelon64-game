@@ -3910,12 +3910,20 @@ var db = null;
 var fbAuthed = false;
 var serverOffset = 0;
 
-function initFirebase(token) {
-  if (!window.firebase || !window.firebase.database) {
-    throw new Error('Firebase SDK не загружен');
-  }
-  if (!window.firebase.apps || !window.firebase.apps.length) {
-    window.firebase.initializeApp({ databaseURL: DB_URL });
+
+   var arenaShown = false;
+  function initFirebase(token) {
+    if (!window.firebase || !window.firebase.database) {
+      throw new Error('Firebase SDK не загружен');
+    }
+    if (!window.firebase.apps || !window.firebase.apps.length) {
+      window.firebase.initializeApp({
+        apiKey: "AIzaSyDRR49VEVp56orDy98yBYBrwp44safDZSs",
+        authDomain: "https://firebaseapp.com",
+        databaseURL: DB_URL,
+        projectId: "echelon-64"
+      });
+    }
   }
   db = window.firebase.database();
   /* Синхронизация серверного времени для точных часов */
