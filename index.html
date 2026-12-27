@@ -5499,56 +5499,95 @@ var CHECKER_PALETTES = {
 
 /* ─── ОСНОВНАЯ ФУНКЦИЯ ОТРИСОВКИ ШАШКИ ─── */
 function checkerPieceSprite(setId, side, isKing, size) {
-  var key = 'ck_' + setId + '_' + side + '_' + (isKing ? 'K' : 'P') + '_' + size + '_' + DPR;
-  if (SPRITE_CACHE[key]) return SPRITE_CACHE[key];
-
-  var { canvas, ctx, w, h } = createCanvas(size, size);
-  var palette = CHECKER_PALETTES[setId] || CHECKER_PALETTES.club_walnut;
-  var colors = palette[side];
-
-  /* Тень под шашкой */
-  ctx.shadowColor = palette.shadow;
-  ctx.shadowBlur = size * 0.12;
-  ctx.shadowOffsetY = size * 0.05;
-
-  /* Диспетчер по наборам */
-  if (setId === 'club_walnut' || setId === 'ivory') {
-    drawClassicChecker(ctx, w, h, colors, palette, isKing);
-  } else if (setId === 'matte_gold') {
-    drawGoldChecker(ctx, w, h, colors, palette, isKing);
-  } else if (setId === 'sapphire' || setId === 'amethyst' || setId === 'amber') {
-    drawGemChecker(ctx, w, h, colors, palette, isKing);
-  } else if (setId === 'black_diamond') {
-    drawDiamondChecker(ctx, w, h, colors, palette, isKing);
-  } else if (setId === 'northern_crystal') {
-    drawCrystalChecker(ctx, w, h, colors, palette, isKing);
-  } else if (setId === 'platinum') {
-    drawShieldChecker(ctx, w, h, colors, palette, isKing);
-  } else if (setId === 'imperial_onyx') {
-    drawOnyxChecker(ctx, w, h, colors, palette, isKing);
-  } else {
-    drawClassicChecker(ctx, w, h, colors, palette, isKing);
-  }
-
-  /* Убираем тень для финальных бликов */
-  ctx.shadowColor = 'transparent';
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetY = 0;
-
-  /* Корона для дамок (если не нарисована в специфичной функции) */
-  if (isKing && !isKingCrownDrawn(setId)) {
-    drawDefaultKingCrown(ctx, w, h, palette);
-  }
-
-  SPRITE_CACHE[key] = canvas;
-  return canvas;
+    var key = 'ck25_' + setId + '_' + side + '_' + (isKing ? 'K' : 'P') + '_' + size + '_' + DPR;
+    if (SPRITE_CACHE[key]) return SPRITE_CACHE[key];
+    var res = createCanvas(size, size);
+    var ctx = res.canvas.getContext('2d');
+    var palette = CHECKER_PALETTES[setId] || CHECKER_PALETTES.club_walnut;
+    var colors = palette[side] || (side === 'w'
+      ? { top: '#FFFDF8', mid: '#EAD6B3', dark: '#B39364', edge: '#6B502B', ring: 'rgba(107,80,43,0.34)', gem: '#D97706' }
+      : { top: '#59483B', mid: '#362A21', dark: '#1C140E', edge: '#0A0705', ring: 'rgba(255,244,224,0.24)', gem: '#F59E0B' });
+    var cx = size * 0.5;
+    var cy = size * 0.48;
+    var r = size * 0.39;
+    var depth = size * 0.085;
+    ctx.save();
+    // Мягкая подставка-тень на клетку (без тормозящего shadowBlur)
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + depth + size * 0.025, r * 1.03, r * 0.96, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Нижний объёмный цилиндрический бортик шашки
+    var sideGrad = ctx.createLinearGradient(cx - r, cy, cx + r, cy);
+    sideGrad.addColorStop(0, colors.dark);
+    sideGrad.addColorStop(0.3, colors.mid);
+    sideGrad.addColorStop(0.7, colors.dark);
+    sideGrad.addColorStop(1, colors.edge);
+    ctx.fillStyle = sideGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy + depth, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = colors.edge;
+    ctx.lineWidth = Math.max(1.2, size * 0.024);
+    ctx.stroke();
+    // Вторая ступенька для дамки
+    if (isKing) {
+      cy -= depth * 0.45;
+      ctx.fillStyle = sideGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy + depth * 0.65, r * 0.97, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    // Верхняя лицевая грань шашки с радиальным световым градиентом
+    var topGrad = ctx.createRadialGradient(cx - r * 0.32, cy - r * 0.32, r * 0.08, cx, cy, r);
+    topGrad.addColorStop(0, colors.top || colors.light || '#FFFFFF');
+    topGrad.addColorStop(0.55, colors.mid);
+    topGrad.addColorStop(1, colors.dark);
+    ctx.fillStyle = topGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = colors.edge;
+    ctx.lineWidth = Math.max(1.2, size * 0.024);
+    ctx.stroke();
+    // Внутренний световой блик по ободку
+    ctx.strokeStyle = side === 'w' ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = Math.max(1, size * 0.018);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.88, Math.PI * 1.05, Math.PI * 1.95);
+    ctx.stroke();
+    // Концентрические токарные кольца
+    var ringColor = colors.ring || (side === 'w' ? 'rgba(92,68,38,0.32)' : 'rgba(255,245,230,0.22)');
+    ctx.strokeStyle = ringColor;
+    ctx.lineWidth = Math.max(1, size * 0.018);
+    [0.74, 0.52, 0.30].forEach(function (k) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * k, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    // Золотая корона на дамке
+    if (isKing) {
+      ctx.fillStyle = '#F59E0B';
+      ctx.strokeStyle = '#78350F';
+      ctx.lineWidth = Math.max(1, size * 0.02);
+      ctx.beginPath();
+      var cr = r * 0.44;
+      ctx.moveTo(cx - cr, cy + cr * 0.55);
+      ctx.lineTo(cx - cr * 1.15, cy - cr * 0.45);
+      ctx.lineTo(cx - cr * 0.45, cy + cr * 0.05);
+      ctx.lineTo(cx, cy - cr * 0.75);
+      ctx.lineTo(cx + cr * 0.45, cy + cr * 0.05);
+      ctx.lineTo(cx + cr * 1.15, cy - cr * 0.45);
+      ctx.lineTo(cx + cr, cy + cr * 0.55);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+    SPRITE_CACHE[key] = res.canvas;
+    return res.canvas;
 }
-
-/* Флаги: какие наборы сами рисуют корону */
-function isKingCrownDrawn(setId) {
-  return ['sapphire', 'amethyst', 'amber', 'platinum', 'imperial_onyx'].indexOf(setId) !== -1;
-}
-
 /* ═══════════════════════════════════════════════════════════════════════════
    КЛАССИЧЕСКАЯ ШАШКА: токарные кольца и фаска
    («Клубный орех», «Слоновая кость»)
@@ -7971,18 +8010,20 @@ function submitMove(mv) {
     } else {
       newG = applyFullCheckerMove(G, [mv]);
       /* Проверяем продолжение цепочки взятий */
-      if (didCapture && newG.turn === side) {
-        /* Ход ещё не завершён, продолжается цепочка */
+            var moreCaps = didCapture ? checkerCaptures(newG, mv.r, mv.c) : [];
+      if (moreCaps.length > 0) {
+        newG.turn = side;
         chainG = newG;
         chainPly = newG.ply;
         forcedChainCell = { r: mv.r, c: mv.c };
         selCell = { r: mv.r, c: mv.c };
-        legalMoves = checkerCaptures(newG, mv.r, mv.c);
+        legalMoves = moreCaps;
         playClubSound('capture');
         mState.live = gameToLivePayload(newG);
         renderArena();
         return;
       }
+
     }
     mState.live = gameToLivePayload(newG);
     chainG = null;
