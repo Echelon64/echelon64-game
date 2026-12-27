@@ -9961,6 +9961,26 @@ bindSelectors();
 /* ═══════════════════════════════════════════════════════════════════════════
    СТАТИЧЕСКИЕ ПРИВЯЗКИ КНОПОК
    ═══════════════════════════════════════════════════════════════════════════ */
+   function initBoardData(modeLabel) {
+    var m = String(modeLabel || '');
+    var isChess = m.indexOf('Шахмат') !== -1 || m === 'chess';
+    var size = (m.indexOf('10') !== -1 || m === 'intl') ? 10 : 8;
+    var b = [];
+    for (var r = 0; r < size; r++) {
+      b[r] = [];
+      for (var c = 0; c < size; c++) {
+        if (isChess) {
+          var back = ['R','N','B','Q','K','B','N','R'];
+          b[r][c] = (r === 0) ? ('b' + back[c]) : (r === 1) ? 'bP' : (r === 6) ? 'wP' : (r === 7) ? ('w' + back[c]) : null;
+        } else {
+          var dark = (r + c) % 2 === 1;
+          var rows = (size === 10) ? 4 : 3;
+          b[r][c] = (dark && r < rows) ? 'b' : (dark && r >= size - rows) ? 'w' : null;
+        }
+      }
+    }
+    return { board: b, size: size, isChess: isChess };
+   }
    function rankTitleForElo(elo) {
     var e = Number(elo) || 1200;
     if (e >= 2400) return 'Международный гроссмейстер (GM)';
