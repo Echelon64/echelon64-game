@@ -10042,7 +10042,7 @@ bindSelectors();
     chainG = null; chainPly = -1; forcedChainCell = null; selCell = null; legalMoves = []; finishShown = false;
     arenaShown = true;
         var av = $('arena-overlay');
-    if (av) { av.classList.remove('hidden'); av.classList.add('visible'); av.style.display = 'flex'; av.style.opacity = '1'; av.style.pointerEvents = 'auto'; }
+    if (av) { av.classList.remove('hidden'); av.classList.add('visible'); av.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#F4F6FA;overflow-y:auto;opacity:1;pointer-events:auto;'; }
 
     renderAll();
     startClockLoop();
