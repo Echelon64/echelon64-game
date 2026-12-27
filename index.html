@@ -3926,7 +3926,7 @@ var serverOffset = 0;
         projectId: "echelon-64"
       });
     }
-  }
+  
   db = window.firebase.database();
   /* Синхронизация серверного времени для точных часов */
   db.ref('.info/serverTimeOffset').on('value', function (s) {
