@@ -9961,6 +9961,16 @@ bindSelectors();
 /* ═══════════════════════════════════════════════════════════════════════════
    СТАТИЧЕСКИЕ ПРИВЯЗКИ КНОПОК
    ═══════════════════════════════════════════════════════════════════════════ */
+   function rankTitleForElo(elo) {
+    var e = Number(elo) || 1200;
+    if (e >= 2400) return 'Международный гроссмейстер (GM)';
+    if (e >= 2200) return 'Мастер FIDE (FM)';
+    if (e >= 2000) return 'Кандидат в мастера (КМС)';
+    if (e >= 1800) return 'I разряд';
+    if (e >= 1600) return 'II разряд';
+    if (e >= 1400) return 'III разряд';
+    return 'Без разряда';
+   }
    function startTraining(lvl) {
     aiCurrentLevel = Number(lvl) || 2;
     isTraining = true;
