@@ -10045,7 +10045,9 @@ bindSelectors();
     };
     chainG = null; chainPly = -1; forcedChainCell = null; selCell = null; legalMoves = []; finishShown = false;
     arenaShown = true;
-    var av = $('arena-view'); if (av) av.classList.add('active');
+        var av = $('arena-overlay');
+    if (av) { av.classList.remove('hidden'); av.classList.add('visible'); }
+
     renderAll();
     startClockLoop();
    }
