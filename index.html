@@ -10040,15 +10040,22 @@ bindSelectors();
       b: { uid: 'ai', name: 'ИИ · Уровень ' + aiCurrentLevel, elo: 1000 + aiCurrentLevel * 350, photo: '' },
       live: gameToLivePayload(G)
     };
+        srvOffset = 0;
+    mState.live.lastMoveTs = Date.now();
     chainG = null; chainPly = -1; forcedChainCell = null; selCell = null; legalMoves = []; finishShown = false;
     arenaShown = true;
-        var av = $('arena-overlay');
-    if (av) { av.classList.remove('hidden'); av.classList.add('visible'); av.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:#F4F6FA;overflow-y:auto;opacity:1;pointer-events:auto;'; }
-
-        renderArena();
-
+    var av = $('arena-overlay');
+    if (av) {
+      av.classList.remove('hidden');
+      av.classList.add('visible');
+      av.style.cssText = 'position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;background:#F4F6FA;overflow-y:auto;opacity:1;pointer-events:auto;padding:10px;box-sizing:border-box;';
+    }
+    var ab = $('arena-board');
+    if (ab) { ab.style.maxWidth = '100%'; ab.style.width = 'min(92vw, 380px)'; ab.style.margin = '0 auto'; }
+    renderArena();
     startClockLoop();
-   }
+  }
+
     
     
    
@@ -10088,7 +10095,11 @@ function bindStaticButtons() {
   bind('draw-confirm-btn', confirmDrawOffer);
   bind('draw-cancel-btn', cancelDrawModal);
   bind('promo-cancel', cancelPromo);
-  bind('finish-close-btn', closeFinishModal);
+  bind('finish-close-btn', function () {
+      var av = $('arena-overlay');
+      if (av) { av.classList.add('hidden'); av.classList.remove('visible'); av.style.cssText = ''; }
+      closeFinishModal();
+    });
   bind('finish-rematch-btn', requestRematch);
 
   /* Табы зала славы */
