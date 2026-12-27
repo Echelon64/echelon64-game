@@ -3933,11 +3933,7 @@ var PRO_BONUS_RATE = 0.25;
   db.ref('.info/serverTimeOffset').on('value', function (s) {
     serverOffset = Number(s.val()) || 0;
   });
-  if (token) {
-    return window.firebase.auth().signInWithCustomToken(token).then(function () {
-      fbAuthed = true;
-    });
-  }
+  fbAuthed = true;
   return Promise.resolve();
 }
 
@@ -10046,7 +10042,7 @@ bindSelectors();
     chainG = null; chainPly = -1; forcedChainCell = null; selCell = null; legalMoves = []; finishShown = false;
     arenaShown = true;
         var av = $('arena-overlay');
-    if (av) { av.classList.remove('hidden'); av.classList.add('visible'); }
+    if (av) { av.classList.remove('hidden'); av.classList.add('visible'); av.style.display = 'flex'; av.style.opacity = '1'; av.style.pointerEvents = 'auto'; }
 
     renderAll();
     startClockLoop();
