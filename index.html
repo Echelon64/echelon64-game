@@ -10250,41 +10250,46 @@ function bindStaticButtons() {
     };
 
     bind('btn-play-friend', function () {
-      if (!fbAuthed || !window.firebase) { notify('Подключение к серверу...', 'info'); return; }
       var curUser = getCurUser();
       var duelCode = 'duel_' + (curUser.tgId || Date.now()) + '_' + Math.random().toString(36).slice(2, 7);
-      var ref = window.firebase.database().ref('duels/' + duelCode);
-      var payload = {
-        code: duelCode,
-        hostId: String(curUser.tgId || ''),
-        hostName: curUser.name || 'Игрок',
-        mode: (document.querySelector('#modes-grid .active') && document.querySelector('#modes-grid .active').getAttribute('data-mode')) || 'chess',
-   time: Number((document.querySelector('#time-grid .active') && document.querySelector('#time-grid .active').getAttribute('data-time')) || 180),
-        stake: 0,
-        status: 'waiting',
-        createdAt: Date.now()
-      };
-      ref.set(payload).then(function () {
-                var botUser = 'echelon64_bot';
-        var inviteUrl = ['https:', '', 't.me', botUser, 'app'].join('/') + '?startapp=' + duelCode;
-        var shareUrl = ['https:', '', 't.me', 'share', 'url'].join('/') + '?url=' + encodeURIComponent(inviteUrl) + '&text=' + encodeURIComponent('Вызываю тебя на партию в ECHELON 64!');
-        if (tg && tg.openTelegramLink) {
-          tg.openTelegramLink(shareUrl);
-        } else if (navigator.clipboard) {
-          navigator.clipboard.writeText(inviteUrl);
-          notify('Ссылка на дуэль скопирована!', 'info');
-        }
-        notify('Ожидаем входа друга по ссылке...', 'info');
-        ref.on('value', function (snap) {
+      var botUser = 'echelon64_bot';
+      var inviteUrl = ['https:', '', 't.me', botUser, 'app'].join('/') + '?startapp=' + duelCode;
+      var shareUrl = ['https:', '', 't.me', 'share', 'url'].join('/') + '?url=' + encodeURIComponent(inviteUrl) + '&text=' + encodeURIComponent('Вызываю тебя на партию в ECHELON 64!');
 
-          var d = snap.val();
-          if (d && d.status === 'active' && d.matchId) {
-            ref.off();
-            openArena(d.matchId, 'w');
-          }
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(shareUrl);
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(inviteUrl);
+        notify('Ссылка на дуэль скопирована!', 'info');
+      }
+      notify('Ожидаем входа друга по ссылке...', 'info');
+
+      if (window.firebase) {
+        var ref = window.firebase.database().ref('duels/' + duelCode);
+        var payload = {
+          code: duelCode,
+          hostId: String(curUser.tgId || ''),
+          hostName: curUser.name || 'Игрок',
+          mode: (document.querySelector('#modes-grid .active') && document.querySelector('#modes-grid .active').getAttribute('data-mode')) || 'chess',
+          time: Number((document.querySelector('#time-grid .active') && document.querySelector('#time-grid .active').getAttribute('data-time')) || 180),
+          stake: 0,
+          status: 'waiting',
+          createdAt: Date.now()
+        };
+        ref.set(payload).then(function () {
+          ref.on('value', function (snap) {
+            var d = snap.val();
+            if (d && d.status === 'active' && d.matchId) {
+              ref.off();
+              openArena(d.matchId, 'w');
+            }
+          });
+        }).catch(function (err) {
+          notify('Ошибка БД duels: ' + (err && err.message ? err.message : 'нет прав'), 'error');
         });
-      });
+      }
     });
+
 
     var startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(window.location.search).get('startapp') || '';
     if (startParam && startParam.indexOf('duel_') === 0 && window.firebase) {
