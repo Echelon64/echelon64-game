@@ -2937,28 +2937,29 @@ details .content em {
   </header>
 
   <!-- Сегментированный выбор дисциплины -->
-  <div class="segment-control" id="modes-grid">
-    <button class="segment-btn active" data-mode="chess">
-      <span class="segment-icon">♞</span>
-      <span class="segment-label">Шахматы FIDE</span>
-      <span class="segment-sub">Классические 64</span>
-    </button>
-    <button class="segment-btn" data-mode="checkers">
-      <span class="segment-icon">⚫</span>
-      <span class="segment-label">Русские шашки</span>
-      <span class="segment-sub">8 × 8</span>
-    </button>
-    <button class="segment-btn" data-mode="intl">
-      <span class="segment-icon">◼</span>
-      <span class="segment-label">Международные</span>
-      <span class="segment-sub">10 × 10</span>
-    </button>
-    <button class="segment-btn" data-mode="bullet">
-      <span class="segment-icon">⚡</span>
-      <span class="segment-label">Пуля</span>
-      <span class="segment-sub">1 минута</span>
-    </button>
-  </div>
+          <div class="segment-control" id="modes-grid">
+          <button class="segment-btn active" data-mode="chess">
+            <span class="segment-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v3m-2-1h4m-5 4h6l1 7H8l1-7zm-3 7h12v3H6v-3z"/></svg></span>
+            <span class="segment-label">Шахматы FIDE</span>
+            <span class="segment-sub">Классические 64</span>
+          </button>
+          <button class="segment-btn" data-mode="checkers">
+            <span class="segment-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg></span>
+            <span class="segment-label">Русские шашки</span>
+            <span class="segment-sub">8 × 8</span>
+          </button>
+          <button class="segment-btn" data-mode="intl">
+            <span class="segment-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16M15 4v16M4 9h16M4 15h16"/></svg></span>
+            <span class="segment-label">Международные</span>
+            <span class="segment-sub">10 × 10</span>
+          </button>
+          <button class="segment-btn" data-mode="bullet">
+            <span class="segment-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></span>
+            <span class="segment-label">Пуля</span>
+            <span class="segment-sub">1 минута</span>
+          </button>
+        </div>
+
 
   <!-- Контроль времени -->
   <header class="card-header" style="margin-top:22px">
@@ -3032,11 +3033,13 @@ details .content em {
     </div>
   </div>
 
-  <!-- Кнопка создания стола -->
   <button class="btn btn-primary btn-lg" id="btn-create-table" style="margin-top:18px;width:100%">
-    <span class="btn-icon">⚔</span>
-    <span>Создать стол</span>
-  </button>
+          <span>Создать стол</span>
+        </button>
+        <button class="btn btn-secondary btn-lg" id="btn-play-friend" style="margin-top:10px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid #166534;color:#166534;font-weight:700">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          <span>Сыграть с другом</span>
+        </button>
 
   <!-- Карточка ожидания соперника (скрыта по умолчанию) -->
   <div id="wait-card" class="wait-card hidden" style="margin-top:16px">
@@ -4764,36 +4767,41 @@ var SET_PALETTES = {
 
 /* ─── ОСНОВНАЯ ФУНКЦИЯ РИСОВАНИЯ ШАХМАТНЫХ ФИГУР ─── */
 
-        var NEO_SHAPES = {
-    P: {
-      body: 'M 22.5,8.5 C 19.3,8.5 16.8,11 16.8,14.2 C 16.8,16.4 18,18.3 19.8,19.3 C 17.5,20.6 16,22.9 16,25.6 C 16,27.8 17,29.7 18.6,31 C 14.8,32.5 11.8,36.2 11.8,41 L 33.2,41 C 33.2,36.2 30.2,32.5 26.4,31 C 28,29.7 29,27.8 29,25.6 C 29,22.9 27.5,20.6 25.2,19.3 C 27,18.3 28.2,16.4 28.2,14.2 C 28.2,11 25.7,8.5 22.5,8.5 z',
-      lines: 'M 19.6,19.4 L 25.4,19.4 M 18.4,31.1 L 26.6,31.1 M 13.2,38.2 L 31.8,38.2'
+          var THEME_SHAPES = {
+    classic: {
+      P: { body: 'M 22.5,8.5 C 19.3,8.5 16.8,11 16.8,14.2 C 16.8,16.4 18,18.3 19.8,19.3 C 17.5,20.6 16,22.9 16,25.6 C 16,27.8 17,29.7 18.6,31 C 14.8,32.5 11.8,36.2 11.8,41 L 33.2,41 C 33.2,36.2 30.2,32.5 26.4,31 C 28,29.7 29,27.8 29,25.6 C 29,22.9 27.5,20.6 25.2,19.3 C 27,18.3 28.2,16.4 28.2,14.2 C 28.2,11 25.7,8.5 22.5,8.5 z', lines: 'M 19.6,19.4 L 25.4,19.4 M 18.4,31.1 L 26.6,31.1 M 13.2,38.2 L 31.8,38.2' },
+      R: { body: 'M 10,41 L 35,41 L 35,37.8 L 10,37.8 z M 12.5,37.8 L 12.5,34 L 32.5,34 L 32.5,37.8 z M 11.5,14.5 L 11.5,9.5 L 15.8,9.5 L 15.8,12 L 20.3,12 L 20.3,9.5 L 24.7,9.5 L 24.7,12 L 29.2,12 L 29.2,9.5 L 33.5,9.5 L 33.5,14.5 L 30.5,17.5 L 30.5,31 L 33.2,34 L 11.8,34 L 14.5,31 L 14.5,17.5 z', lines: 'M 11.8,14.5 L 33.2,14.5 M 14.8,17.6 L 30.2,17.6 M 14.8,30.8 L 30.2,30.8' },
+      N: { body: 'M 22,9.5 C 32.2,10.5 38,17.8 37.5,41 L 14.5,41 C 14.5,31.5 24.8,33.5 22.8,18.5 C 20.6,20.8 16.8,22.6 13.8,21.5 C 10.8,20.4 9.5,17.2 11.2,14 C 12.8,11 16.2,8.8 18.2,7 L 20.2,9.8 z', lines: 'M 15,14.4 A 0.9,0.9 0 1 1 13.2,14.4 A 0.9,0.9 0 1 1 15,14.4 z M 26.2,14.5 C 31,18.2 33.8,25.5 33.8,37.5 M 14.8,38.2 L 37.2,38.2' },
+      B: { body: 'M 10,37.8 C 13.5,36.8 19.2,38 22.5,35.8 C 25.8,38 31.5,36.8 35,37.8 L 37.5,39.8 C 36.8,40.8 35.8,40.8 34.5,40.2 C 31.2,39.2 25.8,40.6 22.5,39.2 C 19.2,40.6 13.8,39.2 10.5,40.2 C 9.2,40.8 8.2,40.8 7.5,39.8 z M 15.2,33.6 C 17.8,36 27.2,36 29.8,33.6 C 30.2,32 29.8,31.4 29.8,31.4 C 29.8,28.8 27.4,27.2 27.4,27.2 C 32.8,25.5 33.2,15 22.5,10.8 C 11.8,15 12.2,25.5 17.6,27.2 C 17.6,27.2 15.2,28.8 15.2,31.4 C 15.2,31.4 14.8,32 15.2,33.6 z M 24.8,8.2 A 2.3,2.3 0 1 1 20.2,8.2 A 2.3,2.3 0 1 1 24.8,8.2 z', lines: 'M 17.8,27.2 L 27.2,27.2 M 15.4,31.4 L 29.6,31.4 M 22.5,16.2 L 22.5,21.2 M 20,18.7 L 25,18.7' },
+      Q: { body: 'M 10,27.2 C 18,25.8 27,25.8 35,27.2 L 37.8,14.5 L 30.8,26 L 30.4,11.5 L 25.4,25.5 L 22.5,10.5 L 19.6,25.5 L 14.6,11.5 L 14.2,26 L 7.2,14.5 z M 10,27.2 C 10,29.2 11.2,29.4 12.2,31.2 C 13.1,32.7 13,32.3 12.5,34.8 C 11.2,35.8 11.2,37.4 11.2,37.4 C 9.8,38.9 11.6,40 11.6,40 C 17.8,41 27.2,41 33.4,40 C 33.4,40 35.2,38.9 33.8,37.4 C 33.8,37.4 33.8,35.8 32.5,34.8 C 32,32.3 31.9,32.7 32.8,31.2 C 33.8,29.4 35,29.2 35,27.2 C 27,25.8 18,25.8 10,27.2 z M 8.2,12.8 A 1.4,1.4 0 1 1 5.4,12.8 A 1.4,1.4 0 1 1 8.2,12.8 z M 15.8,9.8 A 1.4,1.4 0 1 1 13,9.8 A 1.4,1.4 0 1 1 15.8,9.8 z M 23.9,8.8 A 1.4,1.4 0 1 1 21.1,8.8 A 1.4,1.4 0 1 1 23.9,8.8 z M 32,9.8 A 1.4,1.4 0 1 1 29.2,9.8 A 1.4,1.4 0 1 1 32,9.8 z M 39.6,12.8 A 1.4,1.4 0 1 1 36.8,12.8 A 1.4,1.4 0 1 1 39.6,12.8 z', lines: 'M 12.2,31.2 C 16.5,30 28.5,30 32.8,31.2 M 12.6,34.8 C 18.2,33.8 26.8,33.8 32.4,34.8 M 11.4,37.4 C 17.8,36.6 27.2,36.6 33.6,37.4' },
+      K: { body: 'M 22.5,25.5 C 22.5,25.5 26.8,18 25.4,15 C 25.4,15 24.4,12.5 22.5,12.5 C 20.6,12.5 19.6,15 19.6,15 C 18.2,18 22.5,25.5 22.5,25.5 M 12,38.5 C 17.4,41.5 27.6,41.5 33,38.5 L 33,31.5 C 33,31.5 40.8,27 38,20.8 C 34.2,14.2 25,17 22.5,24.2 L 22.5,27.8 L 22.5,24.2 C 20,17 10.8,14.2 7,20.8 C 4.2,27 12,31 12,31 z', lines: 'M 22.5,12.2 L 22.5,6.8 M 20.2,8.8 L 24.8,8.8 M 12,31.5 C 17.4,28.8 27.6,28.8 33,31.5 M 12,35 C 17.4,32.3 27.6,32.3 33,35 M 12,38.5 C 17.4,35.8 27.6,35.8 33,38.5' }
     },
-    R: {
-      body: 'M 10,41 L 35,41 L 35,37.8 L 10,37.8 L 10,41 z M 12.5,37.8 L 12.5,34 L 32.5,34 L 32.5,37.8 L 12.5,37.8 z M 11.5,14.5 L 11.5,9.5 L 15.8,9.5 L 15.8,12 L 20.3,12 L 20.3,9.5 L 24.7,9.5 L 24.7,12 L 29.2,12 L 29.2,9.5 L 33.5,9.5 L 33.5,14.5 L 30.5,17.5 L 30.5,31 L 33.2,34 L 11.8,34 L 14.5,31 L 14.5,17.5 L 11.5,14.5 z',
-      lines: 'M 11.8,14.5 L 33.2,14.5 M 14.8,17.6 L 30.2,17.6 M 14.8,30.8 L 30.2,30.8'
+    winter_ball: {
+      P: { body: 'M 22.5,7 L 15,17.5 L 18.5,17.5 L 12.5,26.5 L 17,26.5 L 10,36.5 L 20,36.5 L 20,41 L 25,41 L 25,36.5 L 35,36.5 L 28,26.5 L 32.5,26.5 L 26.5,17.5 L 30,17.5 z M 22.5,4.2 L 23.4,6.2 L 25.5,6.4 L 23.9,7.8 L 24.4,9.8 L 22.5,8.7 L 20.6,9.8 L 21.1,7.8 L 19.5,6.4 L 21.6,6.2 z', lines: 'M 17.5,22 A 1.1,1.1 0 1 1 15.3,22 A 1.1,1.1 0 1 1 17.5,22 z M 28.5,23 A 1.1,1.1 0 1 1 26.3,23 A 1.1,1.1 0 1 1 28.5,23 z M 20,31 A 1.2,1.2 0 1 1 17.6,31 A 1.2,1.2 0 1 1 20,31 z M 27.5,32 A 1.2,1.2 0 1 1 25.1,32 A 1.2,1.2 0 1 1 27.5,32 z' },
+      R: { body: 'M 11,41 L 34,41 L 32,36 L 30,17 L 34,13 L 31,9 L 27,13 L 22.5,7 L 18,13 L 14,9 L 11,13 L 15,17 L 13,36 z', lines: 'M 15,17 L 30,17 M 18,22 L 27,22 L 27,36 L 18,36 z M 22.5,22 L 22.5,36 M 18,29 L 27,29' },
+      N: { body: 'M 14,41 L 33,41 C 33,31 28,26 26,20 C 31,19 35,16 36,13 C 33,12 29,13 26,14 L 28,8 L 32,6 M 26,11 L 23,7 M 25,14 C 22,12 18,12 16,15 C 14,18 15,23 18,26 C 15,30 14,35 14,41 z', lines: 'M 21.5,15.5 A 1,1 0 1 1 19.5,15.5 A 1,1 0 1 1 21.5,15.5 z M 28,8 L 31,10 M 26,11 L 29,12 M 18,26 L 26,25' },
+      B: { body: 'M 12,41 L 33,41 C 33,34 29.5,29 25.5,27.5 C 28,26 29.5,23.5 29.5,20.5 C 29.5,17.5 27.5,15 24.8,14.2 L 27,9 L 18,9 L 19.5,14.5 C 17,15.5 15.5,17.8 15.5,20.5 C 15.5,23.5 17,26 19.5,27.5 C 15.5,29 12,34 12,41 z M 15.5,14.2 L 29.5,14.2', lines: 'M 21,19 A 0.9,0.9 0 1 1 19.2,19 A 0.9,0.9 0 1 1 21,19 z M 25.8,19 A 0.9,0.9 0 1 1 24,19 A 0.9,0.9 0 1 1 25.8,19 z M 22.5,21 L 27.5,22 L 22.5,23 z M 22.5,31 A 1.1,1.1 0 1 1 20.3,31 A 1.1,1.1 0 1 1 22.5,31 z M 22.5,35.5 A 1.1,1.1 0 1 1 20.3,35.5 A 1.1,1.1 0 1 1 22.5,35.5 z' },
+      Q: { body: 'M 11,41 L 34,41 C 34,33 30,27 26.5,25 C 29.5,22.5 31.5,17 29,12 C 27,8.5 24.5,7 22.5,7 C 20.5,7 18,8.5 16,12 C 13.5,17 15.5,22.5 18.5,25 C 15,27 11,33 11,41 z', lines: 'M 17.5,14 C 19.5,11.5 25.5,11.5 27.5,14 M 21,16.5 A 0.8,0.8 0 1 1 19.4,16.5 A 0.8,0.8 0 1 1 21,16.5 z M 25.6,16.5 A 0.8,0.8 0 1 1 24,16.5 A 0.8,0.8 0 1 1 25.6,16.5 z M 18.5,25 L 22.5,29 L 26.5,25 M 22.5,29 L 22.5,41 M 22.5,9.5 L 22.5,11.5' },
+      K: { body: 'M 10,41 L 35,41 C 35,33 31.5,28 28,26 C 30.5,24 31,20 29,17 L 31.5,14 L 26,8 C 23.5,6.5 20.5,7 18,9.5 C 15.5,12 15,15.5 15.5,17 C 14,20 14.5,24 17,26 C 13.5,28 10,33 10,41 z M 33.5,14.5 A 2.2,2.2 0 1 1 29.1,14.5 A 2.2,2.2 0 1 1 33.5,14.5 z', lines: 'M 15.5,17 L 29,17 M 20.8,19 A 0.8,0.8 0 1 1 19.2,19 A 0.8,0.8 0 1 1 20.8,19 z M 25.8,19 A 0.8,0.8 0 1 1 24.2,19 A 0.8,0.8 0 1 1 25.8,19 z M 16.5,23 C 19,26.5 26,26.5 28.5,23 C 27,31 24.5,35 22.5,36.5 C 20.5,35 18,31 16.5,23 z M 10.5,37.5 L 34.5,37.5' }
     },
-    N: {
-      body: 'M 22,9.5 C 32.2,10.5 38,17.8 37.5,41 L 14.5,41 C 14.5,31.5 24.8,33.5 22.8,18.5 C 20.6,20.8 16.8,22.6 13.8,21.5 C 10.8,20.4 9.5,17.2 11.2,14 C 12.8,11 16.2,8.8 18.2,7 L 20.2,9.8 L 22,9.5 z',
-      lines: 'M 15,14.4 A 0.9,0.9 0 1 1 13.2,14.4 A 0.9,0.9 0 1 1 15,14.4 z M 26.2,14.5 C 31,18.2 33.8,25.5 33.8,37.5 M 14.8,38.2 L 37.2,38.2'
-    },
-    B: {
-      body: 'M 10,37.8 C 13.5,36.8 19.2,38 22.5,35.8 C 25.8,38 31.5,36.8 35,37.8 L 37.5,39.8 C 36.8,40.8 35.8,40.8 34.5,40.2 C 31.2,39.2 25.8,40.6 22.5,39.2 C 19.2,40.6 13.8,39.2 10.5,40.2 C 9.2,40.8 8.2,40.8 7.5,39.8 L 10,37.8 z M 15.2,33.6 C 17.8,36 27.2,36 29.8,33.6 C 30.2,32 29.8,31.4 29.8,31.4 C 29.8,28.8 27.4,27.2 27.4,27.2 C 32.8,25.5 33.2,15 22.5,10.8 C 11.8,15 12.2,25.5 17.6,27.2 C 17.6,27.2 15.2,28.8 15.2,31.4 C 15.2,31.4 14.8,32 15.2,33.6 z M 24.8,8.2 A 2.3,2.3 0 1 1 20.2,8.2 A 2.3,2.3 0 1 1 24.8,8.2 z',
-      lines: 'M 17.8,27.2 L 27.2,27.2 M 15.4,31.4 L 29.6,31.4 M 22.5,16.2 L 22.5,21.2 M 20,18.7 L 25,18.7'
-    },
-    Q: {
-      body: 'M 10,27.2 C 18,25.8 27,25.8 35,27.2 L 37.8,14.5 L 30.8,26 L 30.4,11.5 L 25.4,25.5 L 22.5,10.5 L 19.6,25.5 L 14.6,11.5 L 14.2,26 L 7.2,14.5 L 10,27.2 z M 10,27.2 C 10,29.2 11.2,29.4 12.2,31.2 C 13.1,32.7 13,32.3 12.5,34.8 C 11.2,35.8 11.2,37.4 11.2,37.4 C 9.8,38.9 11.6,40 11.6,40 C 17.8,41 27.2,41 33.4,40 C 33.4,40 35.2,38.9 33.8,37.4 C 33.8,37.4 33.8,35.8 32.5,34.8 C 32,32.3 31.9,32.7 32.8,31.2 C 33.8,29.4 35,29.2 35,27.2 C 27,25.8 18,25.8 10,27.2 z M 8.2,12.8 A 1.4,1.4 0 1 1 5.4,12.8 A 1.4,1.4 0 1 1 8.2,12.8 z M 15.8,9.8 A 1.4,1.4 0 1 1 13,9.8 A 1.4,1.4 0 1 1 15.8,9.8 z M 23.9,8.8 A 1.4,1.4 0 1 1 21.1,8.8 A 1.4,1.4 0 1 1 23.9,8.8 z M 32,9.8 A 1.4,1.4 0 1 1 29.2,9.8 A 1.4,1.4 0 1 1 32,9.8 z M 39.6,12.8 A 1.4,1.4 0 1 1 36.8,12.8 A 1.4,1.4 0 1 1 39.6,12.8 z',
-      lines: 'M 12.2,31.2 C 16.5,30 28.5,30 32.8,31.2 M 12.6,34.8 C 18.2,33.8 26.8,33.8 32.4,34.8 M 11.4,37.4 C 17.8,36.6 27.2,36.6 33.6,37.4'
-    },
-    K: {
-      body: 'M 22.5,25.5 C 22.5,25.5 26.8,18 25.4,15 C 25.4,15 24.4,12.5 22.5,12.5 C 20.6,12.5 19.6,15 19.6,15 C 18.2,18 22.5,25.5 22.5,25.5 M 12,38.5 C 17.4,41.5 27.6,41.5 33,38.5 L 33,31.5 C 33,31.5 40.8,27 38,20.8 C 34.2,14.2 25,17 22.5,24.2 L 22.5,27.8 L 22.5,24.2 C 20,17 10.8,14.2 7,20.8 C 4.2,27 12,31 12,31 L 12,38.5 z',
-      lines: 'M 22.5,12.2 L 22.5,6.8 M 20.2,8.8 L 24.8,8.8 M 12,31.5 C 17.4,28.8 27.6,28.8 33,31.5 M 12,35 C 17.4,32.3 27.6,32.3 33,35 M 12,38.5 C 17.4,35.8 27.6,35.8 33,38.5'
+    cyber_neon: {
+      P: { body: 'M 22.5,7 L 28,14 L 25,19 L 29,26 L 26,31 L 34,41 L 11,41 L 19,31 L 16,26 L 20,19 L 17,14 z', lines: 'M 19,14 L 26,14 M 18,26 L 27,26 M 14,38 L 31,38' },
+      R: { body: 'M 10,41 L 35,41 L 33,35 L 31,15 L 34,9 L 28,9 L 26,12 L 19,12 L 17,9 L 11,9 L 14,15 L 12,35 z', lines: 'M 14,16 L 31,16 M 19,21 L 26,21 L 26,35 L 19,35 z' },
+      N: { body: 'M 13,41 L 36,41 L 34,18 L 24,7 L 17,9 L 10,17 L 14,22 L 22,19 L 19,31 z', lines: 'M 14,16 L 21,14 L 19,18 z M 26,15 L 31,22 L 31,37' },
+      B: { body: 'M 11,41 L 34,41 L 31,34 L 27,28 L 31,19 L 22.5,7 L 14,19 L 18,28 L 14,34 z', lines: 'M 22.5,12 L 26,19 L 22.5,25 L 19,19 z M 15,37 L 30,37' },
+      Q: { body: 'M 11,41 L 34,41 L 32,32 L 38,13 L 30,22 L 27,9 L 22.5,20 L 18,9 L 15,22 L 7,13 L 13,32 z', lines: 'M 14,31 L 31,31 M 12.5,37 L 32.5,37 M 22.5,23 L 25,26.5 L 22.5,30 L 20,26.5 z' },
+      K: { body: 'M 11,41 L 34,41 L 32,31 L 38,18 L 28,15 L 22.5,6 L 17,15 L 7,18 L 13,31 z', lines: 'M 22.5,10 L 22.5,17 M 19,13.5 L 26,13.5 M 14,31 L 31,31 M 12.5,37 L 32.5,37' }
     }
   };
 
-    var DATAURL_CACHE = {};
+  function getSetThemeKey(setId) {
+    if (setId === 'winter_ball') return 'winter_ball';
+    if (setId === 'cyber_neon' || setId === 'ice_castle') return 'cyber_neon';
+    return 'classic';
+  }
+
   function chessPieceSprite(setId, side, type, size) {
-    var key = 'neo4_' + setId + '_' + side + '_' + type + '_' + size;
+    var key = 'th_' + setId + '_' + side + '_' + type + '_' + size;
     if (SPRITE_CACHE[key]) return SPRITE_CACHE[key];
     var res = createCanvas(size, size);
     var ctx = res.canvas.getContext('2d');
@@ -4801,14 +4809,15 @@ var SET_PALETTES = {
     var colors = palette[side] || (side === 'w'
       ? { accent: '#FFFFFF', base: '#FCF8EE', mid: '#E8D8BC', dark: '#BCA278' }
       : { accent: '#756454', base: '#45382C', mid: '#2A2119', dark: '#140F0B' });
-    var inner = size * 0.76;
+    var inner = size * 0.78;
     var off = (size - inner) * 0.5;
     var sc = inner / 45;
-    var sh = NEO_SHAPES[type] || NEO_SHAPES.P;
+    var tKey = getSetThemeKey(setId);
+    var sh = (THEME_SHAPES[tKey] && THEME_SHAPES[tKey][type]) || THEME_SHAPES.classic[type] || THEME_SHAPES.classic.P;
     ctx.save();
     ctx.translate(off, off);
     ctx.scale(sc, sc);
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.15)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
     ctx.beginPath();
     ctx.ellipse(22.5, 41.4, 12.2, 2.1, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -4818,7 +4827,7 @@ var SET_PALETTES = {
     grad.addColorStop(0.75, colors.mid);
     grad.addColorStop(1, colors.dark);
     ctx.fillStyle = grad;
-    ctx.strokeStyle = side === 'w' ? '#3F3120' : '#0D0906';
+    ctx.strokeStyle = side === 'w' ? '#3B2D1B' : '#0B0806';
     ctx.lineWidth = 1.45;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
@@ -4827,15 +4836,15 @@ var SET_PALETTES = {
     ctx.stroke(pBody);
     ctx.save();
     ctx.clip(pBody);
-    ctx.strokeStyle = side === 'w' ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.24)';
+    ctx.strokeStyle = side === 'w' ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.26)';
     ctx.lineWidth = 1.6;
     ctx.translate(1.0, 0.7);
     ctx.stroke(pBody);
     ctx.restore();
     if (sh.lines) {
       var pLines = new Path2D(sh.lines);
-      ctx.strokeStyle = side === 'w' ? 'rgba(63,49,32,0.72)' : 'rgba(255,245,230,0.48)';
-      ctx.lineWidth = 1.05;
+      ctx.strokeStyle = side === 'w' ? 'rgba(59,45,27,0.78)' : 'rgba(255,245,230,0.52)';
+      ctx.lineWidth = 1.1;
       ctx.stroke(pLines);
     }
     ctx.restore();
@@ -5615,6 +5624,37 @@ var CHECKER_PALETTES = {
       ctx.lineTo(cx + cr, cy + cr * 0.56);
       ctx.closePath();
       ctx.fill();
+      ctx.stroke();
+    }
+    if (!isKing) {
+      ctx.strokeStyle = isWhite ? 'rgba(15, 23, 42, 0.42)' : 'rgba(255, 255, 255, 0.42)';
+      ctx.lineWidth = Math.max(1.1, size * 0.02);
+      var gr = rMed * 0.62;
+      ctx.beginPath();
+      if (setId === 'sapphire' || setId === 'amber') {
+        ctx.moveTo(cx, cy - gr); ctx.lineTo(cx + gr * 0.75, cy); ctx.lineTo(cx, cy + gr); ctx.lineTo(cx - gr * 0.75, cy); ctx.closePath();
+      } else if (setId === 'amethyst' || setId === 'platinum') {
+        for (var hx = 0; hx < 6; hx++) {
+          var a = hx * Math.PI / 3;
+          if (hx === 0) ctx.moveTo(cx + Math.cos(a) * gr, cy + Math.sin(a) * gr);
+          else ctx.lineTo(cx + Math.cos(a) * gr, cy + Math.sin(a) * gr);
+        }
+        ctx.closePath();
+      } else if (setId === 'northern_crystal' || setId === 'black_diamond') {
+        for (var st = 0; st < 8; st++) {
+          var ang = st * Math.PI / 4;
+          var rad = (st % 2 === 0) ? gr : gr * 0.35;
+          if (st === 0) ctx.moveTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
+          else ctx.lineTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
+        }
+        ctx.closePath();
+      } else if (setId === 'imperial_onyx' || setId === 'matte_gold') {
+        ctx.arc(cx, cy, gr * 0.65, 0, Math.PI * 2);
+        ctx.moveTo(cx - gr, cy); ctx.lineTo(cx + gr, cy);
+        ctx.moveTo(cx, cy - gr); ctx.lineTo(cx, cy + gr);
+      } else {
+        ctx.arc(cx, cy, gr * 0.55, 0, Math.PI * 2);
+      }
       ctx.stroke();
     }
 
@@ -10203,6 +10243,83 @@ function bindStaticButtons() {
       notify('Ссылка скопирована', 'info');
     }
   });
+    bind('btn-play-friend', function () {
+      if (!fbAuthed || !window.firebase) { notify('Подключение к серверу...', 'info'); return; }
+      var duelCode = 'duel_' + (me.tgId || Date.now()) + '_' + Math.random().toString(36).slice(2, 7);
+      var ref = window.firebase.database().ref('duels/' + duelCode);
+      var payload = {
+        code: duelCode,
+        hostId: String(me.tgId || ''),
+        hostName: me.name || 'Игрок',
+        mode: selectedMode || 'chess',
+        time: Number(selectedTime || 180),
+        stake: 0,
+        status: 'waiting',
+        createdAt: Date.now()
+      };
+      ref.set(payload).then(function () {
+        var botUser = 'echelon64_bot';
+        var inviteUrl = 'https://t.me' + botUser + '/app?startapp=' + duelCode;
+        var shareText = 'Вызываю тебя на партию в ECHELON 64! Нажми, чтобы сразу войти в бой:';
+        if (tg && tg.openTelegramLink) {
+          tg.openTelegramLink('https://t.me' + encodeURIComponent(inviteUrl) + '&text=' + encodeURIComponent(shareText));
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(inviteUrl);
+          notify('Ссылка на дуэль скопирована!', 'info');
+        }
+        notify('Ожидаем входа друга по ссылке...', 'info');
+        ref.on('value', function (snap) {
+          var d = snap.val();
+          if (d && d.status === 'active' && d.matchId) {
+            ref.off();
+            openArena(d.matchId, 'w');
+          }
+        });
+      });
+    });
+
+    var startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(window.location.search).get('startapp') || '';
+    if (startParam && startParam.indexOf('duel_') === 0 && window.firebase) {
+      var dRef = window.firebase.database().ref('duels/' + startParam);
+      dRef.once('value').then(function (snap) {
+        var d = snap.val();
+        if (!d) { notify('Ссылка на дуэль устарела', 'error'); return; }
+        if (d.status === 'active' && d.matchId) {
+          openArena(d.matchId, String(d.hostId) === String(me.tgId) ? 'w' : 'b');
+          return;
+        }
+        if (String(d.hostId) !== String(me.tgId)) {
+          var mId = 'm_' + startParam;
+          var isChs = (d.mode === 'chess' || d.mode === 'bullet');
+          var initG = isChs ? initChessGame(Number(d.time || 180)) : initCheckerGame(d.mode === 'intl' ? 10 : 8, Number(d.time || 180));
+          var liveData = gameToLivePayload(initG);
+          liveData.lastMoveTs = Date.now();
+          window.firebase.database().ref('matches/' + mId).set({
+            matchId: mId,
+            mode: d.mode || 'chess',
+            time: Number(d.time || 180),
+            stake: 0,
+            white: { tgId: d.hostId, name: d.hostName, elo: 1200 },
+            black: { tgId: String(me.tgId), name: me.name || 'Друг', elo: me.elo || 1200 },
+            status: 'active',
+            live: liveData
+          }).then(function () {
+            dRef.update({ status: 'active', matchId: mId, guestId: String(me.tgId) });
+            openArena(mId, 'b');
+          });
+        }
+      });
+    }
+
+    var proStyle = document.createElement('style');
+    proStyle.textContent = '#stars-packs-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:10px!important;}#stars-packs-grid button{background:linear-gradient(165deg,#FFFDF7 0%,#FEF3C7 100%)!important;border:1.5px solid #F59E0B!important;border-radius:14px!important;padding:14px 8px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-shadow:0 4px 12px rgba(245,158,11,0.14)!important;font-weight:800!important;color:#78350F!important;}#stars-packs-grid button:nth-child(2){background:linear-gradient(165deg,#ECFDF5 0%,#D1FAE5 100%)!important;border-color:#10B981!important;color:#065F46!important;}#stars-packs-grid button:nth-child(3){background:linear-gradient(165deg,#EFF6FF 0%,#DBEAFE 100%)!important;border-color:#3B82F6!important;color:#1E3A8A!important;}';
+    document.head.appendChild(proStyle);
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && arenaShown && !isTraining && mState && mState.status === 'active') {
+        notify('Внимание: при сворачивании вкладки во время рейтингового боя засчитывается автопоражение!', 'error');
+      }
+    });
 
   bind('cup-register-btn', registerCup);
   bind('cup-open-arena-btn', openCupArena);
