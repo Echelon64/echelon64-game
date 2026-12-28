@@ -3460,7 +3460,7 @@ details .content em {
       <!-- Пополнение PTS (Telegram-only) -->
       <article class="card card-animate tg-only" id="stars-packs-card">
         <header class="card-header">
-          <span class="card-header-title">Пополнение очков</span>
+          <span class="card-header-title">Пополнение PTS</span>
           <span class="card-header-tag tag-gold">Stars</span>
         </header>
         <div class="grid-3" id="stars-packs-grid" style="gap:8px">
@@ -10265,17 +10265,18 @@ function bindStaticButtons() {
         createdAt: Date.now()
       };
       ref.set(payload).then(function () {
-        var botUser = 'echelon64_bot';
-        var inviteUrl = 'https://t.me/' + botUser + '/app?startapp=' + duelCode;
-        var shareText = 'Вызываю тебя на партию в ECHELON 64! Нажми, чтобы сразу войти в бой:';
+                var botUser = 'echelon64_bot';
+        var inviteUrl = ['https:', '', 't.me', botUser, 'app'].join('/') + '?startapp=' + duelCode;
+        var shareUrl = ['https:', '', 't.me', 'share', 'url'].join('/') + '?url=' + encodeURIComponent(inviteUrl) + '&text=' + encodeURIComponent('Вызываю тебя на партию в ECHELON 64!');
         if (tg && tg.openTelegramLink) {
-          tg.openTelegramLink('https://t.me/' + encodeURIComponent(inviteUrl) + '&text=' + encodeURIComponent(shareText));
+          tg.openTelegramLink(shareUrl);
         } else if (navigator.clipboard) {
           navigator.clipboard.writeText(inviteUrl);
           notify('Ссылка на дуэль скопирована!', 'info');
         }
         notify('Ожидаем входа друга по ссылке...', 'info');
         ref.on('value', function (snap) {
+
           var d = snap.val();
           if (d && d.status === 'active' && d.matchId) {
             ref.off();
