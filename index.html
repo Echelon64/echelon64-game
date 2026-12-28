@@ -10249,12 +10249,50 @@ function bindStaticButtons() {
       return u ? { tgId: u.id, name: u.first_name || 'Игрок', elo: 1200 } : { tgId: Date.now(), name: 'Игрок', elo: 1200 };
     };
 
+        function openArena(matchId, mySide) {
+      if (!matchId || !window.firebase) return;
+      isTraining = false;
+      clearInterval(clockTimer);
+      clearTimeout(aiTimer);
+      var mRef = window.firebase.database().ref('matches/' + matchId);
+      mRef.on('value', function (snap) {
+        var val = snap.val();
+        if (!val) return;
+        mState = val;
+        mState.matchId = matchId;
+        mState.mySide = mySide || 'w';
+        var av = $('arena-overlay');
+        if (av) {
+          av.classList.remove('hidden');
+          av.classList.add('visible');
+          av.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#f4f6f5;display:flex;flex-direction:column;justify-content:space-between;padding:46px 12px 16px;overflow-y:auto;';
+        }
+        var ab = $('arena-board');
+        if (ab) { ab.style.cssText = 'width:100%;max-width:360px;aspect-ratio:1/1;margin:0 auto;box-sizing:border-box;'; }
+        var an = $('arena-notation');
+        if (an) { an.style.cssText = 'min-height:30px;height:30px;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:0 10px;font-size:12px;line-height:1.2;background:#fff;border-radius:10px;border:1px solid rgba(15,23,42,0.08);width:100%;box-sizing:border-box;'; }
+        arenaShown = true;
+        renderArena();
+        startClockLoop();
+        if (val.status === 'finished') {
+          mRef.off();
+        }
+      });
+    }
+    window.openArena = openArena;
+
+    var MODE_NAMES = { chess: 'Шахматы FIDE', checkers: 'Русские шашки', intl: 'Международные шашки 10×10', bullet: 'Пуля 1 мин' };
+
     bind('btn-play-friend', function () {
       var curUser = getCurUser();
       var duelCode = 'duel_' + (curUser.tgId || Date.now()) + '_' + Math.random().toString(36).slice(2, 7);
-      var botUser = 'echelon64_bot';
-      var inviteUrl = ['https:', '', 't.me', botUser, 'app'].join('/') + '?startapp=' + duelCode;
-      var shareUrl = ['https:', '', 't.me', 'share', 'url'].join('/') + '?url=' + encodeURIComponent(inviteUrl) + '&text=' + encodeURIComponent('Вызываю тебя на партию в ECHELON 64!');
+      var modeKey = (document.querySelector('#modes-grid .active') && document.querySelector('#modes-grid .active').getAttribute('data-mode')) || 'chess';
+      var timeSec = Number((document.querySelector('#time-grid .active') && document.querySelector('#time-grid .active').getAttribute('data-time')) || 180);
+      var timeMin = Math.max(1, Math.round(timeSec / 60));
+      var botUser = 'echelon64_pvp_bot';
+      var inviteUrl = ['https:', '', 't.me', botUser].join('/') + '?startapp=' + duelCode;
+      var inviteText = (curUser.name || 'Игрок') + ' вызывает тебя на дуэль в ECHELON 64!\nДисциплина: ' + (MODE_NAMES[modeKey] || 'Шахматы FIDE') + ' · ' + timeMin + ' мин\nНажми на ссылку, чтобы сразу войти в партию:';
+      var shareUrl = ['https:', '', 't.me', 'share', 'url'].join('/') + '?url=' + encodeURIComponent(inviteUrl) + '&text=' + encodeURIComponent(inviteText);
 
       if (tg && tg.openTelegramLink) {
         tg.openTelegramLink(shareUrl);
@@ -10262,7 +10300,7 @@ function bindStaticButtons() {
         navigator.clipboard.writeText(inviteUrl);
         notify('Ссылка на дуэль скопирована!', 'info');
       }
-      notify('Ожидаем входа друга по ссылке...', 'info');
+      notify('Приглашение создано! Ждём входа друга...', 'info');
 
       if (window.firebase) {
         var ref = window.firebase.database().ref('duels/' + duelCode);
@@ -10270,8 +10308,8 @@ function bindStaticButtons() {
           code: duelCode,
           hostId: String(curUser.tgId || ''),
           hostName: curUser.name || 'Игрок',
-          mode: (document.querySelector('#modes-grid .active') && document.querySelector('#modes-grid .active').getAttribute('data-mode')) || 'chess',
-          time: Number((document.querySelector('#time-grid .active') && document.querySelector('#time-grid .active').getAttribute('data-time')) || 180),
+          mode: modeKey,
+          time: timeSec,
           stake: 0,
           status: 'waiting',
           createdAt: Date.now()
@@ -10285,11 +10323,10 @@ function bindStaticButtons() {
             }
           });
         }).catch(function (err) {
-          notify('Ошибка БД duels: ' + (err && err.message ? err.message : 'нет прав'), 'error');
+          notify('Ошибка БД: ' + (err && err.message ? err.message : 'нет доступа'), 'error');
         });
       }
     });
-
 
     var startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(window.location.search).get('startapp') || '';
     if (startParam && startParam.indexOf('duel_') === 0 && window.firebase) {
@@ -10297,7 +10334,7 @@ function bindStaticButtons() {
       var dRef = window.firebase.database().ref('duels/' + startParam);
       dRef.once('value').then(function (snap) {
         var d = snap.val();
-        if (!d) { notify('Ссылка на дуэль устарела', 'error'); return; }
+        if (!d) { notify('Приглашение в стол не найдено или устарело', 'error'); return; }
         if (d.status === 'active' && d.matchId) {
           openArena(d.matchId, String(d.hostId) === String(curUser.tgId) ? 'w' : 'b');
           return;
@@ -10324,6 +10361,7 @@ function bindStaticButtons() {
         }
       });
     }
+
 
     var proStyle = document.createElement('style');
     proStyle.textContent = '#stars-packs-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:10px!important;}#stars-packs-grid button{background:linear-gradient(165deg,#FFFDF7 0%,#FEF3C7 100%)!important;border:1.5px solid #F59E0B!important;border-radius:14px!important;padding:14px 8px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;box-shadow:0 4px 12px rgba(245,158,11,0.14)!important;font-weight:800!important;color:#78350F!important;}#stars-packs-grid button:nth-child(2){background:linear-gradient(165deg,#ECFDF5 0%,#D1FAE5 100%)!important;border-color:#10B981!important;color:#065F46!important;}#stars-packs-grid button:nth-child(3){background:linear-gradient(165deg,#EFF6FF 0%,#DBEAFE 100%)!important;border-color:#3B82F6!important;color:#1E3A8A!important;}';
