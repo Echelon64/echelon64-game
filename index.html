@@ -10243,14 +10243,21 @@ function bindStaticButtons() {
       notify('Ссылка скопирована', 'info');
     }
   });
+        var getCurUser = function () {
+      if (typeof userProfile !== 'undefined' && userProfile) return userProfile;
+      var u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      return u ? { tgId: u.id, name: u.first_name || 'Игрок', elo: 1200 } : { tgId: Date.now(), name: 'Игрок', elo: 1200 };
+    };
+
     bind('btn-play-friend', function () {
       if (!fbAuthed || !window.firebase) { notify('Подключение к серверу...', 'info'); return; }
-      var duelCode = 'duel_' + (me.tgId || Date.now()) + '_' + Math.random().toString(36).slice(2, 7);
+      var curUser = getCurUser();
+      var duelCode = 'duel_' + (curUser.tgId || Date.now()) + '_' + Math.random().toString(36).slice(2, 7);
       var ref = window.firebase.database().ref('duels/' + duelCode);
       var payload = {
         code: duelCode,
-        hostId: String(me.tgId || ''),
-        hostName: me.name || 'Игрок',
+        hostId: String(curUser.tgId || ''),
+        hostName: curUser.name || 'Игрок',
         mode: selectedMode || 'chess',
         time: Number(selectedTime || 180),
         stake: 0,
@@ -10280,15 +10287,16 @@ function bindStaticButtons() {
 
     var startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(window.location.search).get('startapp') || '';
     if (startParam && startParam.indexOf('duel_') === 0 && window.firebase) {
+      var curUser = getCurUser();
       var dRef = window.firebase.database().ref('duels/' + startParam);
       dRef.once('value').then(function (snap) {
         var d = snap.val();
         if (!d) { notify('Ссылка на дуэль устарела', 'error'); return; }
         if (d.status === 'active' && d.matchId) {
-          openArena(d.matchId, String(d.hostId) === String(me.tgId) ? 'w' : 'b');
+          openArena(d.matchId, String(d.hostId) === String(curUser.tgId) ? 'w' : 'b');
           return;
         }
-        if (String(d.hostId) !== String(me.tgId)) {
+        if (String(d.hostId) !== String(curUser.tgId)) {
           var mId = 'm_' + startParam;
           var isChs = (d.mode === 'chess' || d.mode === 'bullet');
           var initG = isChs ? initChessGame(Number(d.time || 180)) : initCheckerGame(d.mode === 'intl' ? 10 : 8, Number(d.time || 180));
@@ -10300,11 +10308,11 @@ function bindStaticButtons() {
             time: Number(d.time || 180),
             stake: 0,
             white: { tgId: d.hostId, name: d.hostName, elo: 1200 },
-            black: { tgId: String(me.tgId), name: me.name || 'Друг', elo: me.elo || 1200 },
+            black: { tgId: String(curUser.tgId), name: curUser.name || 'Друг', elo: curUser.elo || 1200 },
             status: 'active',
             live: liveData
           }).then(function () {
-            dRef.update({ status: 'active', matchId: mId, guestId: String(me.tgId) });
+            dRef.update({ status: 'active', matchId: mId, guestId: String(curUser.tgId) });
             openArena(mId, 'b');
           });
         }
