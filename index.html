@@ -10258,18 +10258,18 @@ function bindStaticButtons() {
         code: duelCode,
         hostId: String(curUser.tgId || ''),
         hostName: curUser.name || 'Игрок',
-        mode: selectedMode || 'chess',
-        time: Number(selectedTime || 180),
+        mode: (document.querySelector('#modes-grid .active') && document.querySelector('#modes-grid .active').getAttribute('data-mode')) || 'chess',
+   time: Number((document.querySelector('#time-grid .active') && document.querySelector('#time-grid .active').getAttribute('data-time')) || 180),
         stake: 0,
         status: 'waiting',
         createdAt: Date.now()
       };
       ref.set(payload).then(function () {
         var botUser = 'echelon64_bot';
-        var inviteUrl = 'https://t.me' + botUser + '/app?startapp=' + duelCode;
+        var inviteUrl = 'https://t.me/' + botUser + '/app?startapp=' + duelCode;
         var shareText = 'Вызываю тебя на партию в ECHELON 64! Нажми, чтобы сразу войти в бой:';
         if (tg && tg.openTelegramLink) {
-          tg.openTelegramLink('https://t.me' + encodeURIComponent(inviteUrl) + '&text=' + encodeURIComponent(shareText));
+          tg.openTelegramLink('https://t.me/' + encodeURIComponent(inviteUrl) + '&text=' + encodeURIComponent(shareText));
         } else if (navigator.clipboard) {
           navigator.clipboard.writeText(inviteUrl);
           notify('Ссылка на дуэль скопирована!', 'info');
