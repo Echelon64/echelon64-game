@@ -5498,8 +5498,8 @@ var CHECKER_PALETTES = {
 };
 
 /* ─── ОСНОВНАЯ ФУНКЦИЯ ОТРИСОВКИ ШАШКИ ─── */
-    function checkerPieceSprite(setId, side, isKing, size) {
-    var key = 'ck3d_' + setId + '_' + side + '_' + (isKing ? 'K' : 'P') + '_' + size + '_' + DPR;
+      function checkerPieceSprite(setId, side, isKing, size) {
+    var key = 'ck3d2_' + setId + '_' + side + '_' + (isKing ? 'K' : 'P') + '_' + size + '_' + DPR;
     if (SPRITE_CACHE[key]) return SPRITE_CACHE[key];
     var res = createCanvas(size, size);
     var ctx = res.canvas.getContext('2d');
@@ -5509,35 +5509,39 @@ var CHECKER_PALETTES = {
     var r = size * 0.40;
     var depth = size * 0.095;
 
+    var SET_CK_THEMES = {
+      club_walnut:      { w: ['#FFFDF9','#F2DFC0','#C4A172','#5A4020'], b: ['#665B52','#2E2722','#120E0C','#050403'] },
+      ivory_classic:    { w: ['#FFFFFF','#FAF3E3','#DFC9A6','#7A6240'], b: ['#524840','#26201C','#0F0C0A','#050403'] },
+      matte_gold:       { w: ['#FEF9C3','#FACC15','#CA8A04','#713F12'], b: ['#475569','#1E293B','#0F172A','#020617'] },
+      sapphire:         { w: ['#E0F2FE','#38BDF8','#0284C7','#0C4A6E'], b: ['#312E81','#1E1B4B','#0F0D29','#050414'] },
+      amethyst:         { w: ['#F3E8FF','#C084FC','#7E22CE','#3B0764'], b: ['#4C1D95','#2E1065','#170636','#09021A'] },
+      amber:            { w: ['#FEF3C7','#F59E0B','#B45309','#78350F'], b: ['#451A03','#290E02','#140601','#080200'] },
+      black_diamond:    { w: ['#F1F5F9','#94A3B8','#475569','#0F172A'], b: ['#334155','#0F172A','#020617','#000000'] },
+      northern_crystal: { w: ['#ECFEFF','#67E8F9','#0891B2','#164E63'], b: ['#1E3A8A','#172554','#0B132B','#040817'] },
+      platinum:         { w: ['#FFFFFF','#E2E8F0','#94A3B8','#334155'], b: ['#475569','#1E293B','#0F172A','#020617'] },
+      imperial_onyx:    { w: ['#FEF3C7','#F59E0B','#92400E','#451A03'], b: ['#292524','#1C1917','#0C0A09','#000000'] }
+    };
+    var th = (SET_CK_THEMES[setId] || SET_CK_THEMES.club_walnut)[isWhite ? 'w' : 'b'];
+
     ctx.save();
-    // 1. Глубокая контактная тень на доске
     ctx.fillStyle = 'rgba(15, 23, 42, 0.30)';
     ctx.beginPath();
     ctx.ellipse(cx, cy + depth + size * 0.025, r * 1.04, r * 0.96, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Нижний цилиндрический 3D-бортик с контрастным боковым светом
     var rimGrad = ctx.createLinearGradient(cx - r, cy, cx + r, cy);
-    if (isWhite) {
-      rimGrad.addColorStop(0, '#9E7B4F');
-      rimGrad.addColorStop(0.28, '#E6CFA8');
-      rimGrad.addColorStop(0.65, '#B89464');
-      rimGrad.addColorStop(1, '#6E502B');
-    } else {
-      rimGrad.addColorStop(0, '#0D0B0A');
-      rimGrad.addColorStop(0.28, '#4A423B');
-      rimGrad.addColorStop(0.65, '#211C18');
-      rimGrad.addColorStop(1, '#080605');
-    }
+    rimGrad.addColorStop(0, th[2]);
+    rimGrad.addColorStop(0.3, th[1]);
+    rimGrad.addColorStop(0.7, th[2]);
+    rimGrad.addColorStop(1, th[3]);
     ctx.fillStyle = rimGrad;
     ctx.beginPath();
     ctx.arc(cx, cy + depth, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = isWhite ? '#5A4020' : '#050403';
+    ctx.strokeStyle = th[3];
     ctx.lineWidth = Math.max(1.3, size * 0.026);
     ctx.stroke();
 
-    // Вторая ступенька основания для дамки
     if (isKing) {
       cy -= depth * 0.48;
       ctx.fillStyle = rimGrad;
@@ -5547,73 +5551,50 @@ var CHECKER_PALETTES = {
       ctx.stroke();
     }
 
-    // 3. Внешний полированный ободок шашки
     var outerGrad = ctx.createLinearGradient(cx - r * 0.7, cy - r * 0.7, cx + r * 0.7, cy + r * 0.7);
-    if (isWhite) {
-      outerGrad.addColorStop(0, '#FFFDF9');
-      outerGrad.addColorStop(0.45, '#F2DFC0');
-      outerGrad.addColorStop(1, '#C4A172');
-    } else {
-      outerGrad.addColorStop(0, '#665B52');
-      outerGrad.addColorStop(0.45, '#2E2722');
-      outerGrad.addColorStop(1, '#120E0C');
-    }
+    outerGrad.addColorStop(0, th[0]);
+    outerGrad.addColorStop(0.45, th[1]);
+    outerGrad.addColorStop(1, th[2]);
     ctx.fillStyle = outerGrad;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = isWhite ? '#5A4020' : '#080605';
+    ctx.strokeStyle = th[3];
     ctx.lineWidth = Math.max(1.3, size * 0.026);
     ctx.stroke();
 
-    // 4. Утопленная внутренняя чаша (инвертированный градиент создаёт 3D-впадину)
     var rCup = r * 0.74;
     var cupGrad = ctx.createLinearGradient(cx - rCup * 0.6, cy - rCup * 0.6, cx + rCup * 0.7, cy + rCup * 0.7);
-    if (isWhite) {
-      cupGrad.addColorStop(0, '#B89566');
-      cupGrad.addColorStop(0.45, '#E8D2AE');
-      cupGrad.addColorStop(1, '#FFFBF2');
-    } else {
-      cupGrad.addColorStop(0, '#0E0B09');
-      cupGrad.addColorStop(0.55, '#26201C');
-      cupGrad.addColorStop(1, '#4D433B');
-    }
+    cupGrad.addColorStop(0, th[2]);
+    cupGrad.addColorStop(0.5, th[1]);
+    cupGrad.addColorStop(1, th[0]);
     ctx.fillStyle = cupGrad;
     ctx.beginPath();
     ctx.arc(cx, cy, rCup, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = isWhite ? 'rgba(90, 64, 32, 0.55)' : 'rgba(255, 245, 230, 0.25)';
+    ctx.strokeStyle = isWhite ? 'rgba(0,0,0,0.28)' : 'rgba(255,255,255,0.25)';
     ctx.lineWidth = Math.max(1.1, size * 0.02);
     ctx.stroke();
 
-    // 5. Центральный рельефный медальон
     var rMed = r * 0.44;
     var medGrad = ctx.createRadialGradient(cx - rMed * 0.3, cy - rMed * 0.3, rMed * 0.05, cx, cy, rMed);
-    if (isWhite) {
-      medGrad.addColorStop(0, '#FFFFFF');
-      medGrad.addColorStop(0.65, '#ECD6B2');
-      medGrad.addColorStop(1, '#BA9666');
-    } else {
-      medGrad.addColorStop(0, '#5E534A');
-      medGrad.addColorStop(0.65, '#29221E');
-      medGrad.addColorStop(1, '#100D0B');
-    }
+    medGrad.addColorStop(0, th[0]);
+    medGrad.addColorStop(0.65, th[1]);
+    medGrad.addColorStop(1, th[2]);
     ctx.fillStyle = medGrad;
     ctx.beginPath();
     ctx.arc(cx, cy, rMed, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = isWhite ? 'rgba(90, 64, 32, 0.45)' : 'rgba(255, 245, 230, 0.22)';
+    ctx.strokeStyle = isWhite ? 'rgba(0,0,0,0.25)' : 'rgba(255,255,255,0.22)';
     ctx.lineWidth = Math.max(1, size * 0.018);
     ctx.stroke();
 
-    // 6. Глянцевый световой блик по верхнему краю
     ctx.strokeStyle = isWhite ? 'rgba(255, 255, 255, 0.92)' : 'rgba(255, 255, 255, 0.28)';
     ctx.lineWidth = Math.max(1.2, size * 0.022);
     ctx.beginPath();
     ctx.arc(cx, cy, r * 0.90, Math.PI * 1.12, Math.PI * 1.88);
     ctx.stroke();
 
-    // 7. Объёмная золотая корона для дамки
     if (isKing) {
       var cr = r * 0.46;
       var crownGrad = ctx.createLinearGradient(cx, cy - cr, cx, cy + cr);
@@ -5640,8 +5621,10 @@ var CHECKER_PALETTES = {
     ctx.restore();
     SPRITE_CACHE[key] = res.canvas;
     return res.canvas;
-                 }
+  }
 
+
+    
 /* ═══════════════════════════════════════════════════════════════════════════
    КЛАССИЧЕСКАЯ ШАШКА: токарные кольца и фаска
    («Клубный орех», «Слоновая кость»)
@@ -7561,7 +7544,8 @@ function pickAiMove(G, aiSide, level) {
 
   if (level === 2) {
     /* Уровень 2: жадный (лучшая немедленная оценка) */
-    var bestMove = null, bestScore = -999999;
+          var bestMove = moves[0] || null, bestScore = -Infinity;
+
     for (var i = 0; i < moves.length; i++) {
       var next = G.isChess
         ? applyChessMove(G, moves[i])
@@ -7579,7 +7563,8 @@ function pickAiMove(G, aiSide, level) {
   var depth = level === 3 ? 2 : 3;
   if (G.isChess && moves.length > 25) depth = Math.max(2, depth - 1);
   aiNodesSearched = 0;
-  var bestMove = null;
+      var bestMove = moves[0] || null;
+
   var bestVal = -999999;
   var candidates = [];
 
