@@ -10047,7 +10047,11 @@ function buyStarsPack(code) {
    СОЗДАНИЕ / ПРИЁМ / ОТМЕНА СТОЛОВ
    ═══════════════════════════════════════════════════════════════════════════ */
 function createTable() {
-  if (!authReady || !UID) { notify('Требуется вход', 'error'); return; }
+      if (!UID && tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      UID = 'TG_' + tg.initDataUnsafe.user.id;
+    }
+    if (!UID) { notify('Требуется вход через Telegram', 'error'); return; }
+
   if (matchId) { notify('Сначала завершите текущую партию', 'error'); return; }
   if (myTableKey) { notify('У вас уже есть активная заявка', 'error'); return; }
   if (st.pts < selStake) { notify('Недостаточно очков', 'error'); return; }
@@ -10077,7 +10081,11 @@ function createTable() {
   var _joinTableBusy = false;
   function joinTable(key) {
     if (_joinTableBusy) return;
-    if (!authReady || !UID) { notify('Требуется вход', 'error'); return; }
+        if (!UID && tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      UID = 'TG_' + tg.initDataUnsafe.user.id;
+    }
+    if (!UID) { notify('Требуется вход через Telegram', 'error'); return; }
+
         if (matchId) { openArena(matchId); return; }
 
     if (myTableKey) { notify('Сначала отмените свою заявку', 'error'); return; }
@@ -10723,7 +10731,8 @@ function bindStaticButtons() {
           attempt++;
           return _origApi(path, body).catch(function (err) {
             var msg = String((err && err.message) || err || '');
-            var isNet = msg.indexOf('Failed to fetch') !== -1 || msg.indexOf('NetworkError') !== -1 || msg.indexOf('Load failed') !== -1;
+                        var isNet = msg.indexOf('Failed to fetch') !== -1 || msg.indexOf('NetworkError') !== -1 || msg.indexOf('Load failed') !== -1 || msg.indexOf('Сервер не отвечает') !== -1 || msg.indexOf('AbortError') !== -1;
+
             if (isNet && attempt < 4) {
               return new Promise(function (resolve) { setTimeout(resolve, 2500); }).then(exec);
             }
