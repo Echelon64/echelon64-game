@@ -10491,22 +10491,27 @@ function bindStaticButtons() {
       + '.inv-preview canvas{width:140px!important;height:140px!important}';
     document.head.appendChild(sFix);
 
-    if (window.firebase) {
-      var u0 = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-      var k0 = u0 ? String(u0.id) : ('g' + Date.now());
-      var pRef = window.firebase.database().ref('presence/' + k0);
-      pRef.onDisconnect().remove();
-      pRef.set({ ts: Date.now() });
-      window.firebase.database().ref('presence').on('value', function (s) {
-        var n = 0, now = Date.now();
-        s.forEach(function (c) {
-          var v = c.val();
-          if (v && v.ts && now - v.ts < 60000) n++;
-        });
-        var el = $('online-count');
-        if (el) el.textContent = String(Math.max(1, n));
-      });
-    }
+        setTimeout(function () {
+      try {
+        if (window.firebase && typeof window.firebase.database === 'function') {
+          var u0 = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+          var k0 = u0 ? String(u0.id) : ('g' + Date.now());
+          var pRef = window.firebase.database().ref('presence/' + k0);
+          pRef.onDisconnect().remove();
+          pRef.set({ ts: Date.now() });
+          window.firebase.database().ref('presence').on('value', function (s) {
+            var n = 0, now = Date.now();
+            s.forEach(function (c) {
+              var v = c.val();
+              if (v && v.ts && now - v.ts < 60000) n++;
+            });
+            var el = $('online-count');
+            if (el) el.textContent = String(Math.max(1, n));
+          });
+        }
+      } catch (e) {}
+    }, 1500);
+
  
 
 function copyMyId() {
