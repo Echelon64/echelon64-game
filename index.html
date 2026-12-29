@@ -10490,7 +10490,7 @@ function bindStaticButtons() {
     document.head.appendChild(fixLayoutStyle);
 
     if (window.firebase) {
-      var uOnline = getCurUser();
+      var uOnline = (typeof userProfile !== 'undefined' && userProfile) || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? { tgId: tg.initDataUnsafe.user.id, name: tg.initDataUnsafe.user.first_name || 'Игрок' } : null);
       var uidKey = String((uOnline && uOnline.tgId) || ('guest_' + Math.random().toString(36).slice(2, 8)));
       var presRef = window.firebase.database().ref('presence/' + uidKey);
       var allPresRef = window.firebase.database().ref('presence');
