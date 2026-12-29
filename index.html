@@ -10078,7 +10078,8 @@ function createTable() {
   function joinTable(key) {
     if (_joinTableBusy) return;
     if (!authReady || !UID) { notify('Требуется вход', 'error'); return; }
-    if (matchId) { notify('Сначала завершите текущую партию', 'error'); return; }
+        if (matchId) { openArena(matchId); return; }
+
     if (myTableKey) { notify('Сначала отмените свою заявку', 'error'); return; }
     var t = tablesCache[key];
     if (!t) { notify('Заявка недоступна', 'error'); return; }
@@ -10443,37 +10444,7 @@ function bindStaticButtons() {
       return u ? { tgId: u.id, name: u.first_name || 'Игрок', elo: 1200 } : { tgId: Date.now(), name: 'Игрок', elo: 1200 };
     };
 
-        function openArena(matchId, mySide) {
-      if (!matchId || !window.firebase) return;
-      isTraining = false;
-      clearInterval(clockTimer);
-      clearTimeout(aiTimer);
-      var mRef = window.firebase.database().ref('matches/' + matchId);
-      mRef.on('value', function (snap) {
-        var val = snap.val();
-        if (!val) return;
-        mState = val;
-        mState.matchId = matchId;
-        mState.mySide = mySide || 'w';
-        var av = $('arena-overlay');
-        if (av) {
-          av.classList.remove('hidden');
-          av.classList.add('visible');
-          av.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#f4f6f5;display:flex;flex-direction:column;justify-content:space-between;padding:46px 12px 16px;overflow-y:auto;';
-        }
-        var ab = $('arena-board');
-        if (ab) { ab.style.cssText = 'width:100%;max-width:360px;aspect-ratio:1/1;margin:0 auto;box-sizing:border-box;'; }
-        var an = $('arena-notation');
-        if (an) { an.style.cssText = 'min-height:30px;height:30px;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:0 10px;font-size:12px;line-height:1.2;background:#fff;border-radius:10px;border:1px solid rgba(15,23,42,0.08);width:100%;box-sizing:border-box;'; }
-        arenaShown = true;
-        renderArena();
-        startClockLoop();
-        if (val.status === 'finished') {
-          mRef.off();
-        }
-      });
-    }
-    window.openArena = openArena;
+        
 
     var MODE_NAMES = { chess: 'Шахматы FIDE', checkers: 'Русские шашки', intl: 'Международные шашки 10×10', bullet: 'Пуля 1 мин' };
 
@@ -10637,11 +10608,12 @@ function bindStaticButtons() {
   }
 }
     var sFix = document.createElement('style');
-        sFix.textContent = '.view,.tab-content,#view-inventory{padding-bottom:115px!important}'
+            sFix.textContent = '.view,.tab-content,#view-inventory{padding-bottom:115px!important}'
       + '.inv-preview{height:auto!important;min-height:132px!important}'
       + '.inv-preview canvas{width:112px!important;height:112px!important}'
-      + '#open-tables-list .table-row,#open-tables-list .open-table-card,#open-tables-list>div{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:12px 14px!important;border-radius:14px!important;background:#F8FAFC!important;border:1px solid #E2E8F0!important}'
-      + '#open-tables-list button{width:auto!important;min-width:96px!important;padding:9px 16px!important;border-radius:11px!important;background:linear-gradient(135deg,#10B981,#059669)!important;color:#FFF!important;font-weight:700!important;font-size:13px!important;border:none!important;box-shadow:0 4px 12px rgba(16,185,129,0.28)!important;margin-left:auto!important}';
+      + '#tables-list{display:flex!important;flex-direction:column!important;gap:10px!important}'
+      + '#tables-list .table-item{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:13px 14px!important;border-radius:16px!important;background:linear-gradient(180deg,#FFFFFF,#F8FAFC)!important;border:1px solid #E2E8F0!important}'
+      + '#tables-list .table-item button{width:auto!important;min-width:92px!important;padding:8px 16px!important;border-radius:11px!important;background:linear-gradient(135deg,#10B981,#059669)!important;color:#FFF!important;font-weight:800!important;font-size:13px!important;border:none!important}';
 
     document.head.appendChild(sFix);
 
