@@ -10617,7 +10617,33 @@ function bindStaticButtons() {
 
     document.head.appendChild(sFix);
 
-            window.openArena = function (id, side) {
+                var _vsShownFor = {};
+    function showVsIntro(val, mySide) {
+      var wName = escHtml((val.white && val.white.name) || 'Белые');
+      var bName = escHtml((val.black && val.black.name) || 'Чёрные');
+      var mTitle = escHtml(val.mode || 'Рейтинговый бой');
+      var stakeTxt = val.stake ? (fmtNum(val.stake) + ' PTS') : 'Без ставки';
+      var old = $('vs-intro-overlay');
+      if (old) old.remove();
+      var ov = document.createElement('div');
+      ov.id = 'vs-intro-overlay';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:10050;background:radial-gradient(circle at center,#1E293B 0%,#090D16 100%);color:#FFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;transition:opacity .35s ease;';
+      ov.innerHTML = '<div style="font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#FACC15">' + mTitle + ' · ' + stakeTxt + '</div>'
+        + '<div style="width:100%;max-width:320px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16)">'
+        + '<div style="font-size:11px;color:#94A3B8;font-weight:700;margin-bottom:4px">♔ БЕЛЫЕ' + (mySide === 'w' ? ' · ВЫ' : '') + '</div>'
+        + '<div style="font-size:20px;font-weight:900">' + wName + '</div></div>'
+        + '<div style="font-size:34px;font-weight:900;background:linear-gradient(135deg,#FACC15,#F97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:.08em">VS</div>'
+        + '<div style="width:100%;max-width:320px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16)">'
+        + '<div style="font-size:11px;color:#94A3B8;font-weight:700;margin-bottom:4px">♚ ЧЁРНЫЕ' + (mySide === 'b' ? ' · ВЫ' : '') + '</div>'
+        + '<div style="font-size:20px;font-weight:900">' + bName + '</div></div>';
+      document.body.appendChild(ov);
+      setTimeout(function () {
+        ov.style.opacity = '0';
+        setTimeout(function () { if (ov.parentNode) ov.remove(); }, 360);
+      }, 2100);
+    }
+
+    window.openArena = function (id, side) {
       if (!id) return;
       matchId = id;
       isTraining = false;
@@ -10640,6 +10666,10 @@ function bindStaticButtons() {
           mState = val;
           mState.matchId = id;
           mState.mySide = side || (val.white && val.white.uid === UID ? 'w' : 'b');
+          if (!_vsShownFor[id] && val.status !== 'finished') {
+            _vsShownFor[id] = true;
+            showVsIntro(val, mState.mySide);
+          }
           arenaShown = true;
           if (typeof renderArena === 'function') renderArena();
           if (typeof startClockLoop === 'function') startClockLoop();
@@ -10647,6 +10677,7 @@ function bindStaticButtons() {
         });
       }
     };
+
 
     setInterval(function () {
       try {
