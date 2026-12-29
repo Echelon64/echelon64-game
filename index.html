@@ -10499,7 +10499,7 @@ function bindStaticButtons() {
       window.firebase.database().ref('.info/connected').on('value', function (snap) {
         if (snap.val() === true) {
           presRef.onDisconnect().remove();
-          presRef.set({ ts: Date.now(), name: uName });)
+          presRef.set({ ts: Date.now(), name: uName });
         }
       });
       setInterval(function () {
