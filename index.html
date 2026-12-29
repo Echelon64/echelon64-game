@@ -10485,38 +10485,26 @@ function bindStaticButtons() {
     });
   }
 }
-    var fixLayoutStyle = document.createElement('style');
-   fixLayoutStyle.textContent = '.view,.tab-content,#view-inventory,#view-tables,#view-tournaments,#view-profile{padding-bottom:115px!important;}'
-      + '.inv-preview{height:auto!important;min-height:132px!important;display:flex!important;align-items:center!important;justify-content:center!important;}.inv-preview canvas.set-canvas{width:140px!important;height:140px!important;border-radius:10px!important;}';
-   document.head.appendChild(fixLayoutStyle);
+    var sFix = document.createElement('style');
+    sFix.textContent = '.view,.tab-content,#view-inventory{padding-bottom:115px!important}'
+      + '.inv-preview{height:auto!important;min-height:132px!important}'
+      + '.inv-preview canvas{width:140px!important;height:140px!important}';
+    document.head.appendChild(sFix);
 
-                var tgU = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-      var uidKey = String((tgU && tgU.id) || ('g_' + Math.random().toString(36).slice(2, 8)));
-      var uName = (tgU && tgU.first_name) || 'Игрок';
-
-   
-      var presRef = window.firebase.database().ref('presence/' + uidKey);
-      var allPresRef = window.firebase.database().ref('presence');
-      window.firebase.database().ref('.info/connected').on('value', function (snap) {
-        if (snap.val() === true) {
-          presRef.onDisconnect().remove();
-          presRef.set({ ts: Date.now(), name: uName });
-        }
-      });
-      setInterval(function () {
-        if (!document.hidden) presRef.update({ ts: Date.now() }).catch(function () {});
-      }, 20000);
-      allPresRef.on('value', function (snap) {
-        var now = Date.now();
-        var cnt = 0;
-        snap.forEach(function (ch) {
-          var v = ch.val();
-          if (v && v.ts && (now - v.ts) < 60000) cnt++;
+    if (window.firebase) {
+      var u0 = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      var k0 = u0 ? String(u0.id) : ('g' + Date.now());
+      var pRef = window.firebase.database().ref('presence/' + k0);
+      pRef.onDisconnect().remove();
+      pRef.set({ ts: Date.now() });
+      window.firebase.database().ref('presence').on('value', function (s) {
+        var n = 0, now = Date.now();
+        s.forEach(function (c) {
+          var v = c.val();
+          if (v && v.ts && now - v.ts < 60000) n++;
         });
-        var finalCnt = Math.max(1, cnt);
-        document.querySelectorAll('#online-count, .online-count').forEach(function (el) {
-          el.textContent = String(finalCnt);
-        });
+        var el = $('online-count');
+        if (el) el.textContent = String(Math.max(1, n));
       });
     }
  
