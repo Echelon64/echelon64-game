@@ -10715,7 +10715,26 @@ function bindStaticButtons() {
     }, 4000);
 
 
- 
+     if (typeof api === 'function' && !api._withRetry) {
+      var _origApi = api;
+      api = function (path, body) {
+        var attempt = 0;
+        function exec() {
+          attempt++;
+          return _origApi(path, body).catch(function (err) {
+            var msg = String((err && err.message) || err || '');
+            var isNet = msg.indexOf('Failed to fetch') !== -1 || msg.indexOf('NetworkError') !== -1 || msg.indexOf('Load failed') !== -1;
+            if (isNet && attempt < 4) {
+              return new Promise(function (resolve) { setTimeout(resolve, 2500); }).then(exec);
+            }
+            throw err;
+          });
+        }
+        return exec();
+      };
+      api._withRetry = true;
+    }
+
 
 function copyMyId() {
   if (!UID) return;
