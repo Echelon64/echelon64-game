@@ -10234,7 +10234,11 @@ function bindStaticButtons() {
     if (el) el.addEventListener('click', fn);
   };
 
-  bind('btn-create-table', createTable);
+      bind('btn-create-table', function () {
+      if (!arenaShown) { mState = null; isTraining = false; }
+      createTable();
+    });
+
   bind('btn-cancel-search', cancelSearch);
   bind('btn-invite', function () {
     if (tg && tg.openTelegramLink) {
