@@ -4884,6 +4884,47 @@ var SET_PALETTES = {
       ctx.lineWidth = 1.1;
       ctx.stroke(pLines);
     }
+         if (setId === 'winter_ball') {
+      ctx.lineWidth = 1.1;
+      if (type === 'K') {
+        ctx.fillStyle = side === 'w' ? '#DC2626' : '#1D4ED8';
+        ctx.beginPath(); ctx.moveTo(15, 17); ctx.lineTo(22.5, 7); ctx.lineTo(30, 17); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(14.5, 15.5, 16, 2.6);
+        ctx.beginPath(); ctx.arc(32.5, 14.5, 2.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(16, 22); ctx.quadraticCurveTo(22.5, 36, 29, 22); ctx.closePath(); ctx.fill();
+      } else if (type === 'Q') {
+        ctx.fillStyle = side === 'w' ? '#0284C7' : '#7C3AED';
+        ctx.beginPath(); ctx.arc(22.5, 14, 7.2, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#FEF08A';
+        ctx.beginPath(); ctx.arc(22.5, 9.5, 1.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.moveTo(18, 25); ctx.lineTo(22.5, 39); ctx.lineTo(27, 25); ctx.closePath(); ctx.fill();
+      } else if (type === 'B') {
+        ctx.fillStyle = '#1E293B';
+        ctx.fillRect(18, 8.5, 9, 5.5); ctx.fillRect(15.5, 13.5, 14, 1.8);
+        ctx.fillStyle = '#F97316';
+        ctx.beginPath(); ctx.moveTo(22.5, 20.5); ctx.lineTo(29, 22); ctx.lineTo(22.5, 23.2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#EF4444';
+        ctx.fillRect(17, 26.5, 11, 2.4);
+      } else if (type === 'N') {
+        ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(25, 12); ctx.lineTo(28, 6); ctx.lineTo(32, 5); ctx.moveTo(27, 9); ctx.lineTo(23, 6); ctx.stroke();
+        ctx.fillStyle = '#EF4444';
+        ctx.beginPath(); ctx.arc(35.5, 13.5, 1.8, 0, Math.PI * 2); ctx.fill();
+      } else if (type === 'P') {
+        ctx.fillStyle = '#FACC15';
+        ctx.beginPath(); ctx.arc(22.5, 6.5, 2.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#EF4444';
+        ctx.beginPath(); ctx.arc(17, 22, 1.5, 0, Math.PI * 2); ctx.arc(27, 24, 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#38BDF8';
+        ctx.beginPath(); ctx.arc(20, 31, 1.6, 0, Math.PI * 2); ctx.arc(26, 32, 1.6, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (setId === 'cyber_neon') {
+      ctx.fillStyle = side === 'w' ? '#38BDF8' : '#F43F5E';
+      ctx.beginPath(); ctx.arc(22.5, 24, 2.4, 0, Math.PI * 2); ctx.fill();
+    }
+
     ctx.restore();
     SPRITE_CACHE[key] = res.canvas;
     return res.canvas;
@@ -5556,9 +5597,10 @@ var CHECKER_PALETTES = {
     var depth = size * 0.095;
 
     var SET_CK_THEMES = {
-         club_walnut:      { w: ['#F6E2C4','#D4A36A','#9C6635','#4A2C11'], b: ['#78553A','#4A311D','#26170C','#0D0703'] },
-      ivory_classic:    { w: ['#FFFFFF','#F8FAFC','#E2E8F0','#94A3B8'], b: ['#334155','#1E293B','#0F172A','#020617'] },
-      matte_gold:       { w: ['#FEF9C3','#FACC15','#CA8A04','#713F12'], b: ['#475569','#1E293B','#0F172A','#020617'] },
+               club_walnut:      { w: ['#E8C391','#B87D4B','#7C4A21','#3E2009'], b: ['#5C3A21','#3B2210','#211106','#0A0502'] },
+      ivory_classic:    { w: ['#FFFFFF','#FFFBEB','#FDE68A','#D97706'], b: ['#7F1D1D','#450A0A','#1E1B4B','#090D16'] },
+
+       matte_gold:       { w: ['#FEF9C3','#FACC15','#CA8A04','#713F12'], b: ['#475569','#1E293B','#0F172A','#020617'] },
       sapphire:         { w: ['#E0F2FE','#38BDF8','#0284C7','#0C4A6E'], b: ['#312E81','#1E1B4B','#0F0D29','#050414'] },
       amethyst:         { w: ['#F3E8FF','#C084FC','#7E22CE','#3B0764'], b: ['#4C1D95','#2E1065','#170636','#09021A'] },
       amber:            { w: ['#FEF3C7','#F59E0B','#B45309','#78350F'], b: ['#451A03','#290E02','#140601','#080200'] },
@@ -6637,8 +6679,9 @@ function renderSetPreview(canvas, setId, mode) {
     var bColors = BOARD_THEMES[setId] || BOARD_THEMES.club_walnut;
     var boardLight = bColors[0];
     var boardDark = bColors[1];
-    var gridSize = 4;
-    var cellSize = Math.min(w, h) / gridSize;
+        var gridSize = 4;
+    var pad = 4;
+    var cellSize = (Math.min(w, h) - pad * 2) / gridSize;
     var offsetX = (w - cellSize * gridSize) / 2;
     var offsetY = (h - cellSize * gridSize) / 2;
 
@@ -6648,20 +6691,20 @@ function renderSetPreview(canvas, setId, mode) {
         ctx.fillRect(offsetX + c * cellSize, offsetY + r * cellSize, cellSize, cellSize);
       }
     }
-    ctx.strokeStyle = setId === 'cyber_neon' ? '#38BDF8' : 'rgba(15,23,42,0.18)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = setId === 'cyber_neon' ? '#38BDF8' : 'rgba(15,23,42,0.22)';
+    ctx.lineWidth = 2;
     ctx.strokeRect(offsetX, offsetY, cellSize * gridSize, cellSize * gridSize);
 
-    var pieceSize = cellSize * 0.86;
+    var pieceSize = cellSize * 0.88;
     if (mode === 'chess') {
       var pieces = [
-        { type: 'R', side: 'b', r: 0, c: 0 },
-        { type: 'N', side: 'b', r: 0, c: 1 },
-        { type: 'B', side: 'b', r: 0, c: 2 },
-        { type: 'Q', side: 'b', r: 0, c: 3 },
-        { type: 'K', side: 'w', r: 3, c: 0 },
-        { type: 'B', side: 'w', r: 3, c: 1 },
-        { type: 'N', side: 'w', r: 3, c: 2 },
+        { type: 'K', side: 'w', r: 0, c: 0 },
+        { type: 'Q', side: 'w', r: 0, c: 1 },
+        { type: 'N', side: 'w', r: 0, c: 2 },
+        { type: 'B', side: 'w', r: 0, c: 3 },
+        { type: 'R', side: 'b', r: 3, c: 0 },
+        { type: 'N', side: 'b', r: 3, c: 1 },
+        { type: 'Q', side: 'b', r: 3, c: 2 },
         { type: 'P', side: 'w', r: 3, c: 3 }
       ];
       pieces.forEach(function (p) {
@@ -6688,7 +6731,8 @@ function renderSetPreview(canvas, setId, mode) {
         ctx.drawImage(spr, x, y, pieceSize, pieceSize);
       });
     }
-}
+  }
+
 
 
 /* Конец Части 7/10. Скрипт продолжается в Части 8/10. */
@@ -9227,7 +9271,8 @@ function buildInvCard(id, s, owned, isRented, equippedChk, equippedChs) {
     return '<div class="inv-card' + (equippedChk || equippedChs ? ' equipped' : '') + '" data-set-id="' + id + '">'
       + switcherHtml
       + '<div class="inv-preview" style="padding:4px;">'
-      + '<canvas class="set-canvas" data-set="' + id + '" data-mode="' + (s.kind === 'checkers' ? 'checkers' : 'chess') + '" width="220" height="154"></canvas>'
+            + '<canvas class="set-canvas" data-set="' + id + '" data-mode="' + (s.kind === 'checkers' ? 'checkers' : 'chess') + '" width="160" height="160"></canvas>'
+
       + '</div>'
       + '<div class="inv-name">' + escHtml(s.name) + ' ' + equippedBadge + '</div>'
 
