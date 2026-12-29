@@ -4884,46 +4884,59 @@ var SET_PALETTES = {
       ctx.lineWidth = 1.1;
       ctx.stroke(pLines);
     }
-         if (setId === 'winter_ball') {
-      ctx.lineWidth = 1.1;
+             if (setId === 'winter_ball') {
       if (type === 'K') {
-        ctx.fillStyle = side === 'w' ? '#DC2626' : '#1D4ED8';
-        ctx.beginPath(); ctx.moveTo(15, 17); ctx.lineTo(22.5, 7); ctx.lineTo(30, 17); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = side === 'w' ? '#B91C1C' : '#1E3A8A';
+        ctx.beginPath(); ctx.moveTo(15, 17); ctx.lineTo(22.5, 6.5); ctx.lineTo(30, 17); ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(14.5, 15.5, 16, 2.6);
-        ctx.beginPath(); ctx.arc(32.5, 14.5, 2.3, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(16, 22); ctx.quadraticCurveTo(22.5, 36, 29, 22); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(14, 15.2, 17, 2.8, 1.4); ctx.fill();
+        ctx.beginPath(); ctx.arc(32.5, 14.5, 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(15.5, 21.5); ctx.quadraticCurveTo(22.5, 37, 29.5, 21.5); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(33.5, 18); ctx.lineTo(33.5, 40); ctx.stroke();
       } else if (type === 'Q') {
-        ctx.fillStyle = side === 'w' ? '#0284C7' : '#7C3AED';
-        ctx.beginPath(); ctx.arc(22.5, 14, 7.2, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = '#FEF08A';
-        ctx.beginPath(); ctx.arc(22.5, 9.5, 1.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = side === 'w' ? '#0284C7' : '#6D28D9';
+        ctx.beginPath(); ctx.arc(22.5, 14.5, 7.8, Math.PI, 0); ctx.fill();
+        ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.arc(22.5, 14.5, 7.8, Math.PI, 0); ctx.stroke();
         ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath(); ctx.moveTo(18, 25); ctx.lineTo(22.5, 39); ctx.lineTo(27, 25); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(17.5, 24.5); ctx.lineTo(22.5, 40); ctx.lineTo(27.5, 24.5); ctx.closePath(); ctx.fill();
       } else if (type === 'B') {
-        ctx.fillStyle = '#1E293B';
-        ctx.fillRect(18, 8.5, 9, 5.5); ctx.fillRect(15.5, 13.5, 14, 1.8);
-        ctx.fillStyle = '#F97316';
-        ctx.beginPath(); ctx.moveTo(22.5, 20.5); ctx.lineTo(29, 22); ctx.lineTo(22.5, 23.2); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#EF4444';
-        ctx.fillRect(17, 26.5, 11, 2.4);
+        ctx.fillStyle = '#0F172A';
+        ctx.fillRect(17.5, 8, 10, 5.5); ctx.fillRect(15, 13.2, 15, 1.8);
+        ctx.fillStyle = '#EA580C';
+        ctx.beginPath(); ctx.moveTo(22.5, 20.2); ctx.lineTo(29.5, 21.8); ctx.lineTo(22.5, 23.2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#DC2626';
+        ctx.beginPath(); ctx.roundRect(16.5, 26.2, 12, 2.6, 1.2); ctx.fill();
       } else if (type === 'N') {
-        ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(25, 12); ctx.lineTo(28, 6); ctx.lineTo(32, 5); ctx.moveTo(27, 9); ctx.lineTo(23, 6); ctx.stroke();
-        ctx.fillStyle = '#EF4444';
-        ctx.beginPath(); ctx.arc(35.5, 13.5, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#D97706'; ctx.lineWidth = 1.7;
+        ctx.beginPath(); ctx.moveTo(25.5, 12); ctx.lineTo(29, 5.5); ctx.lineTo(33.5, 4.5); ctx.moveTo(27.5, 8.8); ctx.lineTo(23.5, 5.8); ctx.stroke();
+        ctx.fillStyle = '#DC2626';
+        ctx.beginPath(); ctx.arc(35.8, 13.5, 1.8, 0, Math.PI * 2); ctx.fill();
       } else if (type === 'P') {
         ctx.fillStyle = '#FACC15';
-        ctx.beginPath(); ctx.arc(22.5, 6.5, 2.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(22.5, 6.2, 2.4, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#EF4444';
-        ctx.beginPath(); ctx.arc(17, 22, 1.5, 0, Math.PI * 2); ctx.arc(27, 24, 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(17, 22, 1.6, 0, Math.PI * 2); ctx.arc(27.5, 24, 1.6, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#38BDF8';
-        ctx.beginPath(); ctx.arc(20, 31, 1.6, 0, Math.PI * 2); ctx.arc(26, 32, 1.6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(19.5, 31.5, 1.7, 0, Math.PI * 2); ctx.arc(26.5, 32.5, 1.7, 0, Math.PI * 2); ctx.fill();
       }
     } else if (setId === 'cyber_neon') {
-      ctx.fillStyle = side === 'w' ? '#38BDF8' : '#F43F5E';
-      ctx.beginPath(); ctx.arc(22.5, 24, 2.4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = side === 'w' ? '#00F5D4' : '#FF007F';
+      ctx.lineWidth = 1.6;
+      ctx.stroke(pBody);
+      ctx.fillStyle = side === 'w' ? '#00F5D4' : '#FF007F';
+      ctx.beginPath(); ctx.arc(22.5, 24, 2.5, 0, Math.PI * 2); ctx.fill();
+    } else if (setId === 'imperial_onyx') {
+      ctx.fillStyle = '#DC2626';
+      ctx.beginPath(); ctx.arc(22.5, 25, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(22.5, 25, 2.5, 0, Math.PI * 2); ctx.stroke();
+    } else if (setId === 'ice_castle') {
+      ctx.strokeStyle = '#E0F2FE'; ctx.lineWidth = 1.4;
+      ctx.stroke(pBody);
     }
+
 
     ctx.restore();
     SPRITE_CACHE[key] = res.canvas;
@@ -5597,8 +5610,8 @@ var CHECKER_PALETTES = {
     var depth = size * 0.095;
 
     var SET_CK_THEMES = {
-               club_walnut:      { w: ['#E8C391','#B87D4B','#7C4A21','#3E2009'], b: ['#5C3A21','#3B2210','#211106','#0A0502'] },
-      ivory_classic:    { w: ['#FFFFFF','#FFFBEB','#FDE68A','#D97706'], b: ['#7F1D1D','#450A0A','#1E1B4B','#090D16'] },
+      club_walnut:      { w: ['#DEB887','#A0673A','#6B3E1B','#3B1E08'], b: ['#59371E','#3A200E','#1F1005','#0A0502'] },
+      ivory_classic:    { w: ['#FFFFFF','#F8FAFC','#E2E8F0','#94A3B8'], b: ['#1E293B','#0F172A','#020617','#000000'] },
 
        matte_gold:       { w: ['#FEF9C3','#FACC15','#CA8A04','#713F12'], b: ['#475569','#1E293B','#0F172A','#020617'] },
       sapphire:         { w: ['#E0F2FE','#38BDF8','#0284C7','#0C4A6E'], b: ['#312E81','#1E1B4B','#0F0D29','#050414'] },
@@ -6642,93 +6655,81 @@ function drawDefaultKingCrown(ctx, w, h, palette) {
    Универсальные наборы (kind: 'both'):
    - club_walnut, matte_gold, imperial_onyx
    ═══════════════════════════════════════════════════════════════════════════ */
-function renderSetPreview(canvas, setId, mode) {
-  /* mode: 'chess' или 'checkers' */
-  var ctx = canvas.getContext('2d');
-  var cssW = canvas.clientWidth || canvas.width / DPR;
-  var cssH = canvas.clientHeight || canvas.height / DPR;
+  function renderSetPreview(canvas, setId, mode) {
+    if (!canvas) return;
+    var DPR = Math.min(window.devicePixelRatio || 1, 3);
+    var box = 136;
+    canvas.width = box * DPR;
+    canvas.height = box * DPR;
+    canvas.style.width = box + 'px';
+    canvas.style.height = box + 'px';
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, box, box);
 
-  /* Устанавливаем реальные размеры с учётом DPR */
-  if (canvas.width !== Math.round(cssW * DPR) || canvas.height !== Math.round(cssH * DPR)) {
-    canvas.width = Math.round(cssW * DPR);
-    canvas.height = Math.round(cssH * DPR);
-  }
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-  var w = cssW;
-  var h = cssH;
-
-  ctx.clearRect(0, 0, w, h);
-
-  var BOARD_THEMES = {
-      club_walnut:      ['#F3E1C7', '#9C6B3B'],
-      ivory_classic:    ['#F8FAFC', '#475569'],
-      mahogany:         ['#F7E3D4', '#7F1D1D'],
-      matte_gold:       ['#FEF9C3', '#334155'],
-      ice_castle:       ['#E0F2FE', '#0284C7'],
-      winter_ball:      ['#ECFDF5', '#065F46'],
-      cyber_neon:       ['#1E293B', '#090D16'],
-      sapphire:         ['#DBEAFE', '#1E3A8A'],
-      amethyst:         ['#F3E8FF', '#581C87'],
-      amber:            ['#FEF3C7', '#92400E'],
-      black_diamond:    ['#E2E8F0', '#0F172A'],
-      northern_crystal: ['#CFFAFE', '#155E75'],
-      platinum:         ['#F1F5F9', '#334155'],
-      imperial_onyx:    ['#FEF3C7', '#1C1917']
-    };
-    var bColors = BOARD_THEMES[setId] || BOARD_THEMES.club_walnut;
-    var boardLight = bColors[0];
-    var boardDark = bColors[1];
-        var gridSize = 4;
+    var cols = 4, rows = 3;
     var pad = 4;
-    var cellSize = (Math.min(w, h) - pad * 2) / gridSize;
-    var offsetX = (w - cellSize * gridSize) / 2;
-    var offsetY = (h - cellSize * gridSize) / 2;
+    var cellW = (box - pad * 2) / cols;
+    var cellH = (box - pad * 2) / rows;
+    var boardLight = '#F4E6CE';
+    var boardDark = '#B88B64';
 
-    for (var r = 0; r < gridSize; r++) {
-      for (var c = 0; c < gridSize; c++) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, cellW * cols, cellH * rows, 8);
+    ctx.clip();
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
         ctx.fillStyle = (r + c) % 2 === 0 ? boardLight : boardDark;
-        ctx.fillRect(offsetX + c * cellSize, offsetY + r * cellSize, cellSize, cellSize);
+        ctx.fillRect(pad + c * cellW, pad + r * cellH, cellW, cellH);
       }
     }
-    ctx.strokeStyle = setId === 'cyber_neon' ? '#38BDF8' : 'rgba(15,23,42,0.22)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(offsetX, offsetY, cellSize * gridSize, cellSize * gridSize);
+    ctx.restore();
 
-    var pieceSize = cellSize * 0.88;
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.16)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, cellW * cols, cellH * rows, 8);
+    ctx.stroke();
+
+    var pSize = Math.min(cellW, cellH) * 0.94;
     if (mode === 'chess') {
-      var pieces = [
+      var showcase = [
         { type: 'K', side: 'w', r: 0, c: 0 },
         { type: 'Q', side: 'w', r: 0, c: 1 },
         { type: 'N', side: 'w', r: 0, c: 2 },
         { type: 'B', side: 'w', r: 0, c: 3 },
-        { type: 'R', side: 'b', r: 3, c: 0 },
-        { type: 'N', side: 'b', r: 3, c: 1 },
-        { type: 'Q', side: 'b', r: 3, c: 2 },
-        { type: 'P', side: 'w', r: 3, c: 3 }
+        { type: 'R', side: 'w', r: 1, c: 0 },
+        { type: 'P', side: 'w', r: 1, c: 1 },
+        { type: 'P', side: 'b', r: 1, c: 2 },
+        { type: 'R', side: 'b', r: 1, c: 3 },
+        { type: 'B', side: 'b', r: 2, c: 0 },
+        { type: 'N', side: 'b', r: 2, c: 1 },
+        { type: 'Q', side: 'b', r: 2, c: 2 },
+        { type: 'K', side: 'b', r: 2, c: 3 }
       ];
-      pieces.forEach(function (p) {
-        var sprite = chessPieceSprite(setId, p.side, p.type, Math.round(pieceSize * DPR));
-        var x = offsetX + p.c * cellSize + (cellSize - pieceSize) / 2;
-        var y = offsetY + p.r * cellSize + (cellSize - pieceSize) / 2;
-        ctx.drawImage(sprite, x, y, pieceSize, pieceSize);
+      showcase.forEach(function (p) {
+        var spr = chessPieceSprite(setId, p.side, p.type, Math.round(pSize * DPR));
+        var x = pad + p.c * cellW + (cellW - pSize) / 2;
+        var y = pad + p.r * cellH + (cellH - pSize) / 2;
+        ctx.drawImage(spr, x, y, pSize, pSize);
       });
     } else {
-      var ckPieces = [
-        { side: 'b', isKing: false, r: 0, c: 1 },
+      var ckShow = [
+        { side: 'b', isKing: false, r: 0, c: 0 },
+        { side: 'b', isKing: true,  r: 0, c: 1 },
+        { side: 'b', isKing: false, r: 0, c: 2 },
         { side: 'b', isKing: true,  r: 0, c: 3 },
-        { side: 'b', isKing: false, r: 1, c: 0 },
-        { side: 'b', isKing: false, r: 1, c: 2 },
-        { side: 'w', isKing: false, r: 2, c: 1 },
-        { side: 'w', isKing: false, r: 2, c: 3 },
-        { side: 'w', isKing: true,  r: 3, c: 0 },
-        { side: 'w', isKing: false, r: 3, c: 2 }
+        { side: 'w', isKing: false, r: 2, c: 0 },
+        { side: 'w', isKing: true,  r: 2, c: 1 },
+        { side: 'w', isKing: false, r: 2, c: 2 },
+        { side: 'w', isKing: true,  r: 2, c: 3 }
       ];
-      ckPieces.forEach(function (p) {
-        var spr = checkerPieceSprite(setId, p.side, p.isKing, Math.round(pieceSize * DPR));
-        var x = offsetX + p.c * cellSize + (cellSize - pieceSize) / 2;
-        var y = offsetY + p.r * cellSize + (cellSize - pieceSize) / 2;
-        ctx.drawImage(spr, x, y, pieceSize, pieceSize);
+      ckShow.forEach(function (p) {
+        var spr = checkerPieceSprite(setId, p.side, p.isKing, Math.round(pSize * DPR));
+        var x = pad + p.c * cellW + (cellW - pSize) / 2;
+        var y = pad + p.r * cellH + (cellH - pSize) / 2;
+        ctx.drawImage(spr, x, y, pSize, pSize);
       });
     }
   }
