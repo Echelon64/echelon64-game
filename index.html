@@ -6618,62 +6618,78 @@ function renderSetPreview(canvas, setId, mode) {
 
   ctx.clearRect(0, 0, w, h);
 
-  /* Фон — нейтральная доска FIDE */
-  var boardLight = '#f0d9b5';
-  var boardDark = '#b58863';
-  var gridSize = 4;
-  var cellSize = Math.min(w, h) / gridSize;
-  var offsetX = (w - cellSize * gridSize) / 2;
-  var offsetY = (h - cellSize * gridSize) / 2;
+  var BOARD_THEMES = {
+      club_walnut:      ['#F3E1C7', '#9C6B3B'],
+      ivory_classic:    ['#F8FAFC', '#475569'],
+      mahogany:         ['#F7E3D4', '#7F1D1D'],
+      matte_gold:       ['#FEF9C3', '#334155'],
+      ice_castle:       ['#E0F2FE', '#0284C7'],
+      winter_ball:      ['#ECFDF5', '#065F46'],
+      cyber_neon:       ['#1E293B', '#090D16'],
+      sapphire:         ['#DBEAFE', '#1E3A8A'],
+      amethyst:         ['#F3E8FF', '#581C87'],
+      amber:            ['#FEF3C7', '#92400E'],
+      black_diamond:    ['#E2E8F0', '#0F172A'],
+      northern_crystal: ['#CFFAFE', '#155E75'],
+      platinum:         ['#F1F5F9', '#334155'],
+      imperial_onyx:    ['#FEF3C7', '#1C1917']
+    };
+    var bColors = BOARD_THEMES[setId] || BOARD_THEMES.club_walnut;
+    var boardLight = bColors[0];
+    var boardDark = bColors[1];
+    var gridSize = 4;
+    var cellSize = Math.min(w, h) / gridSize;
+    var offsetX = (w - cellSize * gridSize) / 2;
+    var offsetY = (h - cellSize * gridSize) / 2;
 
-  /* Рисуем доску 4×4 */
-  for (var r = 0; r < gridSize; r++) {
-    for (var c = 0; c < gridSize; c++) {
-      ctx.fillStyle = (r + c) % 2 === 0 ? boardLight : boardDark;
-      ctx.fillRect(offsetX + c * cellSize, offsetY + r * cellSize, cellSize, cellSize);
+    for (var r = 0; r < gridSize; r++) {
+      for (var c = 0; c < gridSize; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? boardLight : boardDark;
+        ctx.fillRect(offsetX + c * cellSize, offsetY + r * cellSize, cellSize, cellSize);
+      }
     }
-  }
+    ctx.strokeStyle = setId === 'cyber_neon' ? '#38BDF8' : 'rgba(15,23,42,0.18)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(offsetX, offsetY, cellSize * gridSize, cellSize * gridSize);
 
-  /* Фигуры/шашки в зависимости от режима */
-  var pieceSize = cellSize * 0.82;
-  var pieces;
-
-  if (mode === 'chess') {
-    pieces = [
-      { type: 'R', side: 'b', r: 0, c: 0 },
-      { type: 'N', side: 'b', r: 0, c: 1 },
-      { type: 'B', side: 'b', r: 0, c: 2 },
-      { type: 'Q', side: 'b', r: 0, c: 3 },
-      { type: 'P', side: 'w', r: 3, c: 0 },
-      { type: 'P', side: 'w', r: 3, c: 1 },
-      { type: 'P', side: 'w', r: 3, c: 2 },
-      { type: 'P', side: 'w', r: 3, c: 3 }
-    ];
-    pieces.forEach(function(p) {
-      var sprite = chessPieceSprite(setId, p.side, p.type, pieceSize);
-      var x = offsetX + p.c * cellSize + (cellSize - pieceSize) / 2;
-      var y = offsetY + p.r * cellSize + (cellSize - pieceSize) / 2;
-      ctx.drawImage(sprite, x, y, pieceSize, pieceSize);
-    });
-  } else {
-    pieces = [
-      { side: 'b', isKing: false, r: 0, c: 1 },
-      { side: 'b', isKing: true,  r: 0, c: 3 },
-      { side: 'b', isKing: false, r: 1, c: 0 },
-      { side: 'b', isKing: false, r: 1, c: 2 },
-      { side: 'w', isKing: false, r: 2, c: 1 },
-      { side: 'w', isKing: false, r: 2, c: 3 },
-      { side: 'w', isKing: true,  r: 3, c: 0 },
-      { side: 'w', isKing: false, r: 3, c: 2 }
-    ];
-    pieces.forEach(function(p) {
-      var sprite = checkerPieceSprite(setId, p.side, p.isKing, pieceSize);
-      var x = offsetX + p.c * cellSize + (cellSize - pieceSize) / 2;
-      var y = offsetY + p.r * cellSize + (cellSize - pieceSize) / 2;
-      ctx.drawImage(sprite, x, y, pieceSize, pieceSize);
-    });
-  }
+    var pieceSize = cellSize * 0.86;
+    if (mode === 'chess') {
+      var pieces = [
+        { type: 'R', side: 'b', r: 0, c: 0 },
+        { type: 'N', side: 'b', r: 0, c: 1 },
+        { type: 'B', side: 'b', r: 0, c: 2 },
+        { type: 'Q', side: 'b', r: 0, c: 3 },
+        { type: 'K', side: 'w', r: 3, c: 0 },
+        { type: 'B', side: 'w', r: 3, c: 1 },
+        { type: 'N', side: 'w', r: 3, c: 2 },
+        { type: 'P', side: 'w', r: 3, c: 3 }
+      ];
+      pieces.forEach(function (p) {
+        var sprite = chessPieceSprite(setId, p.side, p.type, Math.round(pieceSize * DPR));
+        var x = offsetX + p.c * cellSize + (cellSize - pieceSize) / 2;
+        var y = offsetY + p.r * cellSize + (cellSize - pieceSize) / 2;
+        ctx.drawImage(sprite, x, y, pieceSize, pieceSize);
+      });
+    } else {
+      var ckPieces = [
+        { side: 'b', isKing: false, r: 0, c: 1 },
+        { side: 'b', isKing: true,  r: 0, c: 3 },
+        { side: 'b', isKing: false, r: 1, c: 0 },
+        { side: 'b', isKing: false, r: 1, c: 2 },
+        { side: 'w', isKing: false, r: 2, c: 1 },
+        { side: 'w', isKing: false, r: 2, c: 3 },
+        { side: 'w', isKing: true,  r: 3, c: 0 },
+        { side: 'w', isKing: false, r: 3, c: 2 }
+      ];
+      ckPieces.forEach(function (p) {
+        var spr = checkerPieceSprite(setId, p.side, p.isKing, Math.round(pieceSize * DPR));
+        var x = offsetX + p.c * cellSize + (cellSize - pieceSize) / 2;
+        var y = offsetY + p.r * cellSize + (cellSize - pieceSize) / 2;
+        ctx.drawImage(spr, x, y, pieceSize, pieceSize);
+      });
+    }
 }
+
 
 /* Конец Части 7/10. Скрипт продолжается в Части 8/10. */
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -10469,6 +10485,37 @@ function bindStaticButtons() {
     });
   }
 }
+    var fixLayoutStyle = document.createElement('style');
+    fixLayoutStyle.textContent = '.view,.tab-content,#view-inventory,#view-tables,#view-tournaments,#view-profile{padding-bottom:115px!important;}.inv-preview{height:auto!important;min-height:132px!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important;}.inv-preview canvas.set-canvas{width:140px!important;height:140px!important;max-width:100%!important;border-radius:10px!important;}';
+    document.head.appendChild(fixLayoutStyle);
+
+    if (window.firebase) {
+      var uOnline = getCurUser();
+      var uidKey = String((uOnline && uOnline.tgId) || ('guest_' + Math.random().toString(36).slice(2, 8)));
+      var presRef = window.firebase.database().ref('presence/' + uidKey);
+      var allPresRef = window.firebase.database().ref('presence');
+      window.firebase.database().ref('.info/connected').on('value', function (snap) {
+        if (snap.val() === true) {
+          presRef.onDisconnect().remove();
+          presRef.set({ ts: Date.now(), name: (uOnline && uOnline.name) || 'Игрок' });
+        }
+      });
+      setInterval(function () {
+        if (!document.hidden) presRef.update({ ts: Date.now() }).catch(function () {});
+      }, 20000);
+      allPresRef.on('value', function (snap) {
+        var now = Date.now();
+        var cnt = 0;
+        snap.forEach(function (ch) {
+          var v = ch.val();
+          if (v && v.ts && (now - v.ts) < 60000) cnt++;
+        });
+        var finalCnt = Math.max(1, cnt);
+        document.querySelectorAll('#online-count, .online-count').forEach(function (el) {
+          el.textContent = String(finalCnt);
+        });
+      });
+    }
 
 function copyMyId() {
   if (!UID) return;
