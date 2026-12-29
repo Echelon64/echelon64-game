@@ -5556,8 +5556,8 @@ var CHECKER_PALETTES = {
     var depth = size * 0.095;
 
     var SET_CK_THEMES = {
-      club_walnut:      { w: ['#FFFDF9','#F2DFC0','#C4A172','#5A4020'], b: ['#665B52','#2E2722','#120E0C','#050403'] },
-      ivory_classic:    { w: ['#FFFFFF','#FAF3E3','#DFC9A6','#7A6240'], b: ['#524840','#26201C','#0F0C0A','#050403'] },
+         club_walnut:      { w: ['#F6E2C4','#D4A36A','#9C6635','#4A2C11'], b: ['#78553A','#4A311D','#26170C','#0D0703'] },
+      ivory_classic:    { w: ['#FFFFFF','#F8FAFC','#E2E8F0','#94A3B8'], b: ['#334155','#1E293B','#0F172A','#020617'] },
       matte_gold:       { w: ['#FEF9C3','#FACC15','#CA8A04','#713F12'], b: ['#475569','#1E293B','#0F172A','#020617'] },
       sapphire:         { w: ['#E0F2FE','#38BDF8','#0284C7','#0C4A6E'], b: ['#312E81','#1E1B4B','#0F0D29','#050414'] },
       amethyst:         { w: ['#F3E8FF','#C084FC','#7E22CE','#3B0764'], b: ['#4C1D95','#2E1065','#170636','#09021A'] },
@@ -5689,9 +5689,17 @@ var CHECKER_PALETTES = {
         ctx.arc(cx, cy, gr * 0.65, 0, Math.PI * 2);
         ctx.moveTo(cx - gr, cy); ctx.lineTo(cx + gr, cy);
         ctx.moveTo(cx, cy - gr); ctx.lineTo(cx, cy + gr);
+            } else if (setId === 'ivory_classic') {
+        ctx.strokeStyle = isWhite ? '#D97706' : '#FBBF24';
+        ctx.arc(cx, cy, gr * 0.72, 0, Math.PI * 2);
+        ctx.moveTo(cx - gr * 0.72, cy - gr * 0.72); ctx.lineTo(cx + gr * 0.72, cy + gr * 0.72);
+        ctx.moveTo(cx + gr * 0.72, cy - gr * 0.72); ctx.lineTo(cx - gr * 0.72, cy + gr * 0.72);
       } else {
-        ctx.arc(cx, cy, gr * 0.55, 0, Math.PI * 2);
+        ctx.arc(cx, cy, gr * 0.75, 0, Math.PI * 2);
+        ctx.moveTo(cx + gr * 0.42, cy);
+        ctx.arc(cx, cy, gr * 0.42, 0, Math.PI * 2);
       }
+
       ctx.stroke();
     }
 
