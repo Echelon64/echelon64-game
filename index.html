@@ -10247,14 +10247,13 @@ function bindStaticButtons() {
           });
         });
       }
-      if (typeof api === 'function') {
-        api('/match/cancel', {}).catch(function () {}).finally(function () {
-          createTable();
-        });
-      } else {
-        createTable();
-      }
-    });
+         if (typeof cancelSearch === 'function') {
+     try { cancelSearch(); } catch (e) {}
+   }
+   setTimeout(function () {
+     createTable();
+   }, 350);
+
 
   bind('btn-cancel-search', cancelSearch);
   bind('btn-invite', function () {
