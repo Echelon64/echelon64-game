@@ -10489,15 +10489,17 @@ function bindStaticButtons() {
     fixLayoutStyle.textContent = '.view,.tab-content,#view-inventory,#view-tables,#view-tournaments,#view-profile{padding-bottom:115px!important;}.inv-preview{height:auto!important;min-height:132px!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important;}.inv-preview canvas.set-canvas{width:140px!important;height:140px!important;max-width:100%!important;border-radius:10px!important;}';
     document.head.appendChild(fixLayoutStyle);
 
-    if (window.firebase) {
-      var uOnline = (typeof userProfile !== 'undefined' && userProfile) || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? { tgId: tg.initDataUnsafe.user.id, name: tg.initDataUnsafe.user.first_name || 'Игрок' } : null);
-      var uidKey = String((uOnline && uOnline.tgId) || ('guest_' + Math.random().toString(36).slice(2, 8)));
+                var tgU = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      var uidKey = String((tgU && tgU.id) || ('g_' + Math.random().toString(36).slice(2, 8)));
+      var uName = (tgU && tgU.first_name) || 'Игрок';
+
+   
       var presRef = window.firebase.database().ref('presence/' + uidKey);
       var allPresRef = window.firebase.database().ref('presence');
       window.firebase.database().ref('.info/connected').on('value', function (snap) {
         if (snap.val() === true) {
           presRef.onDisconnect().remove();
-          presRef.set({ ts: Date.now(), name: (uOnline && uOnline.name) || 'Игрок' });
+          presRef.set({ ts: Date.now(), name: uName });)
         }
       });
       setInterval(function () {
