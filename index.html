@@ -10236,7 +10236,24 @@ function bindStaticButtons() {
 
       bind('btn-create-table', function () {
       if (!arenaShown) { mState = null; isTraining = false; }
-      createTable();
+      var u = getCurUser();
+      if (window.firebase && u && u.tgId) {
+        window.firebase.database().ref('pvp_open_tables').once('value').then(function (snap) {
+          snap.forEach(function (ch) {
+            var v = ch.val();
+            if (v && String(v.hostId || v.tgId || '') === String(u.tgId)) {
+              ch.ref.remove();
+            }
+          });
+        });
+      }
+      if (typeof api === 'function') {
+        api('/match/cancel', {}).catch(function () {}).finally(function () {
+          createTable();
+        });
+      } else {
+        createTable();
+      }
     });
 
   bind('btn-cancel-search', cancelSearch);
