@@ -10078,35 +10078,41 @@ function joinTable(key) {
   if (st.pts < stake) { notify('Недостаточно очков для приёма заявки', 'error'); return; }
 
   var release = lockBtn(null, '');
-  notify('Подключение к столу…');
-  api('/match/join', { key: key, skin: currentSetForMode(serverModeToClient(t.mode)) }).then(function (d) {
-    if (!d || !d.matchId) throw new Error('Сервер не вернул партию');
-    st.pts = Math.max(0, st.pts - stake);
-    renderTopbar();
-    openArena(d.matchId, d.side);
-  }).catch(function (e) {
-    notify(e.message || 'Заявка занята или закрыта', 'error');
-    syncViaServer(false);
-  }).then(function () { release(); });
-}
+    notify('Подключение к столу…');
+    api('/match/join', { key: key, skin: currentSetForMode(serverModeToClient(t.mode)) }).then(function (d) {
+      if (!d || !d.matchId) throw new Error('Сервер не вернул партию');
+      matchId = d.matchId;
+      myTableKey = null;
+      myTableStake = 0;
+      stopTablePing();
+      showWaitCard(false);
+      st.pts = Math.max(0, st.pts - stake);
+      renderTopbar();
+      if (typeof syncViaServer === 'function') syncViaServer(true);
+      openArena(d.matchId, d.side || 'b');
+    }).catch(function (e) {
+      notify(e.message || 'Заявка занята или закрыта', 'error');
+      syncViaServer(false);
+    }).then(function () { release(); });
+  }
 
-function cancelSearch() {
-  if (!myTableKey) return;
-  var btn = $('btn-cancel-search');
-  var release = lockBtn(btn, 'Отмена…');
-  api('/match/cancel', { key: myTableKey }).then(function () {
-    st.pts += myTableStake;
+  function cancelSearch() {
+    if (!myTableKey) return;
+    var btn = $('btn-cancel-search');
+    var release = lockBtn(btn, 'Отмена…');
+    var oldKey = myTableKey;
     myTableKey = null;
     myTableStake = 0;
     stopTablePing();
     showWaitCard(false);
-    renderTopbar();
-    notify('Заявка отменена, ставка возвращена');
-    syncViaServer(false);
-  }).catch(function (e) {
-    notify(e.message || 'Не удалось отменить заявку', 'error');
-  }).then(function () { release(); });
-}
+    api('/match/cancel', { key: oldKey }).then(function () {
+      notify('Заявка отменена, ставка возвращена');
+      syncViaServer(true);
+    }).catch(function () {
+      syncViaServer(false);
+    }).then(function () { release(); });
+  }
+
 
 function clientModeToServer(m) {
   if (m === 'chess') return 'Шахматы FIDE';
@@ -10618,9 +10624,12 @@ function bindStaticButtons() {
   }
 }
     var sFix = document.createElement('style');
-    sFix.textContent = '.view,.tab-content,#view-inventory{padding-bottom:115px!important}'
+        sFix.textContent = '.view,.tab-content,#view-inventory{padding-bottom:115px!important}'
       + '.inv-preview{height:auto!important;min-height:132px!important}'
-      + '.inv-preview canvas{width:140px!important;height:140px!important}';
+      + '.inv-preview canvas{width:112px!important;height:112px!important}'
+      + '#open-tables-list .table-row,#open-tables-list .open-table-card,#open-tables-list>div{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:12px 14px!important;border-radius:14px!important;background:#F8FAFC!important;border:1px solid #E2E8F0!important}'
+      + '#open-tables-list button{width:auto!important;min-width:96px!important;padding:9px 16px!important;border-radius:11px!important;background:linear-gradient(135deg,#10B981,#059669)!important;color:#FFF!important;font-weight:700!important;font-size:13px!important;border:none!important;box-shadow:0 4px 12px rgba(16,185,129,0.28)!important;margin-left:auto!important}';
+
     document.head.appendChild(sFix);
 
         setTimeout(function () {
