@@ -10689,110 +10689,143 @@ function bindStaticButtons() {
         setTimeout(function () { if (ov.parentNode) ov.remove(); }, 360);
       }, 2500);
     }
-
-    function closeArenaClean() {
-      var av = $('arena-overlay');
-      if (av) {
-        av.classList.remove('visible');
-        av.classList.add('hidden');
-        av.style.display = 'none';
+    try {
+      var _vsShownFor = {};
+      function readArenaCard(isTop) {
+        var av = $('arena-overlay');
+        if (!av) return null;
+        var cards = av.querySelectorAll('.player-card, .arena-player, [class*="player"]');
+        var card = isTop ? cards[0] : cards[cards.length - 1];
+        if (!card) return null;
+        var img = card.querySelector('img');
+        var raw = (card.innerText || '').split('\n');
+        var name = '', meta = '';
+        for (var i = 0; i < raw.length; i++) {
+          var s = raw[i].trim();
+          if (!s) continue;
+          if (!name) { name = s; continue; }
+          if (!meta && (s.indexOf('ELO') !== -1 || s.indexOf('разряд') !== -1)) meta = s;
+        }
+        return { name: name, meta: meta, photo: img ? img.src : '' };
       }
-      arenaShown = false;
-      matchId = null;
-      mState = null;
-      selSq = null;
-      legalMoves = [];
-      clearInterval(clockTimer);
-      if (typeof syncViaServer === 'function') syncViaServer(true);
-    }
 
-    window.openArena = function (id, side) {
-      if (!id) return;
-      matchId = id;
-      isTraining = false;
-      selSq = null;
-      legalMoves = [];
-      clearInterval(clockTimer);
-      clearTimeout(aiTimer);
-      var av = $('arena-overlay');
-      if (av) {
-        av.classList.remove('hidden');
-        av.classList.add('visible');
-        av.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#f4f6f5;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px 14px;overflow-y:auto;';
+      function makeVsAvatar(photo, name, bg) {
+        var letter = escHtml((name || 'И').trim().charAt(0).toUpperCase());
+        if (photo && String(photo).indexOf('http') === 0) {
+          return '<img src="' + escHtml(photo) + '" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:2.5px solid #FACC15;box-shadow:0 0 20px rgba(250,204,21,0.35);flex-shrink:0">';
+        }
+        return '<div style="width:62px;height:62px;border-radius:50%;background:' + bg + ';color:#FFF;font-weight:900;font-size:24px;display:flex;align-items:center;justify-content:center;border:2.5px solid rgba(255,255,255,0.35);flex-shrink:0">' + letter + '</div>';
       }
-      var ab = $('arena-board');
-      if (ab) ab.style.cssText = 'width:100%;max-width:350px;aspect-ratio:1/1;margin:0 auto;box-sizing:border-box;';
-      if (window.firebase && typeof window.firebase.database === 'function') {
-        var mRef = window.firebase.database().ref('pvp_matches/' + id);
-        mRef.off();
-        mRef.on('value', function (snap) {
-          var val = snap.val();
-          if (!val) return;
-          var pwUid = (val.players && val.players.w && val.players.w.uid) || (val.w && val.w.uid) || val.wUid || val.whiteUid;
-          var pbUid = (val.players && val.players.b && val.players.b.uid) || (val.b && val.b.uid) || val.bUid || val.blackUid;
-          var detectedSide = (pwUid === UID) ? 'w' : ((pbUid === UID) ? 'b' : (side || 'w'));
-          mySide = detectedSide;
-          mState = val;
-          mState.matchId = id;
-          mState.mySide = detectedSide;
-          arenaShown = true;
-          if (typeof initBoardIfNeeded === 'function') initBoardIfNeeded();
-          if (typeof renderArena === 'function') renderArena();
-          if (!_vsShownFor[id] && val.status !== 'finished') {
-            _vsShownFor[id] = true;
-            setTimeout(function () { showVsIntro(val, detectedSide); }, 60);
-          }
-          if (typeof startClockLoop === 'function') startClockLoop();
-          if (val.status === 'finished') {
-            mRef.off();
-            setTimeout(closeArenaClean, 2200);
-          }
-        });
+
+      function showVsIntro(val, sideNow) {
+        var topCard = readArenaCard(true) || {};
+        var botCard = readArenaCard(false) || {};
+        var myName = botCard.name || st.name || 'Вы';
+        var oppName = topCard.name || 'Соперник';
+        var myMeta = botCard.meta || ((st.rank_title || 'Без разряда') + ' · ' + (st.elo || 1200) + ' ELO');
+        var oppMeta = topCard.meta || 'Без разряда · 1200 ELO';
+        var myPhoto = botCard.photo || st.photo || '';
+        var oppPhoto = topCard.photo || '';
+
+        var wName = sideNow === 'w' ? myName : oppName;
+        var bName = sideNow === 'b' ? myName : oppName;
+        var wMeta = sideNow === 'w' ? myMeta : oppMeta;
+        var bMeta = sideNow === 'b' ? myMeta : oppMeta;
+        var wPhoto = sideNow === 'w' ? myPhoto : oppPhoto;
+        var bPhoto = sideNow === 'b' ? myPhoto : oppPhoto;
+
+        var wAv = makeVsAvatar(wPhoto, wName, 'linear-gradient(135deg,#3B82F6,#1D4ED8)');
+        var bAv = makeVsAvatar(bPhoto, bName, 'linear-gradient(135deg,#8B5CF6,#6D28D9)');
+        var mTitle = escHtml((val && val.mode) || 'Рейтинговая дуэль');
+        var stakeTxt = (val && val.stake) ? (fmtNum(val.stake) + ' PTS') : 'Без ставки';
+        var old = $('vs-intro-overlay');
+        if (old) old.remove();
+        var ov = document.createElement('div');
+        ov.id = 'vs-intro-overlay';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:10050;background:radial-gradient(circle at 50% 45%,#1E293B 0%,#090D16 78%,#030508 100%);color:#FFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:22px;transition:opacity .35s ease;';
+        ov.innerHTML = '<div style="padding:6px 14px;border-radius:999px;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.35);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#FACC15">' + mTitle + ' · ' + stakeTxt + '</div>'
+          + '<div style="width:100%;max-width:340px;padding:16px;border-radius:20px;background:linear-gradient(135deg,rgba(59,130,246,0.18),rgba(255,255,255,0.06));border:1px solid rgba(147,197,253,0.3);display:flex;align-items:center;gap:14px">'
+          + wAv + '<div style="min-width:0;flex:1;text-align:left"><div style="font-size:11px;color:#93C5FD;font-weight:800">♔ БЕЛЫЕ' + (sideNow === 'w' ? ' · ВЫ' : '') + '</div>'
+          + '<div style="font-size:19px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0">' + escHtml(wName) + '</div>'
+          + '<div style="font-size:12px;color:#CBD5E1;font-weight:600">' + escHtml(wMeta) + '</div></div></div>'
+          + '<div style="width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#FACC15,#F97316);color:#090D16;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 28px rgba(249,115,22,0.55)">VS</div>'
+          + '<div style="width:100%;max-width:340px;padding:16px;border-radius:20px;background:linear-gradient(135deg,rgba(139,92,246,0.18),rgba(255,255,255,0.06));border:1px solid rgba(196,181,253,0.3);display:flex;align-items:center;gap:14px">'
+          + bAv + '<div style="min-width:0;flex:1;text-align:left"><div style="font-size:11px;color:#C4B5FD;font-weight:800">♚ ЧЁРНЫЕ' + (sideNow === 'b' ? ' · ВЫ' : '') + '</div>'
+          + '<div style="font-size:19px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0">' + escHtml(bName) + '</div>'
+          + '<div style="font-size:12px;color:#CBD5E1;font-weight:600">' + escHtml(bMeta) + '</div></div></div>';
+        document.body.appendChild(ov);
+        setTimeout(function () {
+          ov.style.opacity = '0';
+          setTimeout(function () { if (ov.parentNode) ov.remove(); }, 360);
+        }, 2500);
       }
-    };
 
+      function closeArenaClean() {
+        var av = $('arena-overlay');
+        if (av) {
+          av.classList.remove('visible');
+          av.classList.add('hidden');
+          av.style.display = 'none';
+        }
+        arenaShown = false;
+        matchId = null;
+        mState = null;
+        selSq = null;
+        legalMoves = [];
+        clearInterval(clockTimer);
+        if (typeof syncViaServer === 'function') syncViaServer(true);
+      }
 
-
-    setInterval(function () {
-      try {
-        if (!window.firebase || typeof window.firebase.database !== 'function') return;
-        var k0 = (typeof UID !== 'undefined' && UID) ? String(UID) : ('g_' + (window._tabUid || (window._tabUid = Math.random().toString(36).slice(2, 9))));
-        var pRef = window.firebase.database().ref('presence/' + k0);
-        pRef.onDisconnect().remove();
-        pRef.set({ ts: Date.now() });
-        window.firebase.database().ref('presence').once('value').then(function (s) {
-          var n = 0, now = Date.now();
-          s.forEach(function (c) {
-            var v = c.val();
-            if (v && v.ts && now - v.ts < 45000) n++;
-          });
-          var el = $('online-count');
-          if (el) el.textContent = String(Math.max(1, n));
-        });
-      } catch (e) {}
-    }, 4000);
-
-
-     if (typeof api === 'function' && !api._withRetry) {
-      var _origApi = api;
-      api = function (path, body) {
-        var attempt = 0;
-        function exec() {
-          attempt++;
-          return _origApi(path, body).catch(function (err) {
-            var msg = String((err && err.message) || err || '');
-                        var isNet = msg.indexOf('Failed to fetch') !== -1 || msg.indexOf('NetworkError') !== -1 || msg.indexOf('Load failed') !== -1 || msg.indexOf('Сервер не отвечает') !== -1 || msg.indexOf('AbortError') !== -1;
-
-            if (isNet && attempt < 4) {
-              return new Promise(function (resolve) { setTimeout(resolve, 2500); }).then(exec);
+      window.openArena = function (id, side) {
+        if (!id) return;
+        matchId = id;
+        isTraining = false;
+        selSq = null;
+        legalMoves = [];
+        clearInterval(clockTimer);
+        clearTimeout(aiTimer);
+        var av = $('arena-overlay');
+        if (av) {
+          av.classList.remove('hidden');
+          av.classList.add('visible');
+          av.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#f4f6f5;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px 14px;overflow-y:auto;';
+        }
+        var ab = $('arena-board');
+        if (ab) ab.style.cssText = 'width:100%;max-width:350px;aspect-ratio:1/1;margin:0 auto;box-sizing:border-box;';
+        if (window.firebase && typeof window.firebase.database === 'function') {
+          var mRef = window.firebase.database().ref('pvp_matches/' + id);
+          mRef.off();
+          mRef.on('value', function (snap) {
+            var val = snap.val();
+            if (!val) return;
+            var pwUid = (val.players && val.players.w && val.players.w.uid) || (val.w && val.w.uid) || val.wUid || val.whiteUid;
+            var pbUid = (val.players && val.players.b && val.players.b.uid) || (val.b && val.b.uid) || val.bUid || val.blackUid;
+            var detectedSide = (pwUid === UID) ? 'w' : ((pbUid === UID) ? 'b' : (side || 'w'));
+            mySide = detectedSide;
+            mState = val;
+            mState.matchId = id;
+            mState.mySide = detectedSide;
+            arenaShown = true;
+            if (typeof initBoardIfNeeded === 'function') initBoardIfNeeded();
+            if (typeof renderArena === 'function') renderArena();
+            if (!_vsShownFor[id] && val.status !== 'finished') {
+              _vsShownFor[id] = true;
+              setTimeout(function () { showVsIntro(val, detectedSide); }, 60);
             }
-            throw err;
+            if (typeof startClockLoop === 'function') startClockLoop();
+            if (val.status === 'finished') {
+              mRef.off();
+              setTimeout(closeArenaClean, 2200);
+            }
           });
         }
-        return exec();
       };
-      api._withRetry = true;
-    }
+    } catch (e) {}
+
+
+
+     
+      
 
 
 function copyMyId() {
