@@ -10334,8 +10334,8 @@ function bindStaticButtons() {
       var timeMin = Math.max(1, Math.round(timeSec / 60));
       var botUser = 'echelon64_pvp_bot';
       var inviteUrl = ['https:', '', 't.me', botUser].join('/') + '?startapp=' + duelCode;
-      var inviteText = (curUser.name || 'Игрок') + ' вызывает тебя на дуэль в ECHELON 64!\nДисциплина: ' + (MODE_NAMES[modeKey] || 'Шахматы FIDE') + ' · ' + timeMin + ' мин\nНажми на ссылку, чтобы сразу войти в партию:';
-      var shareUrl = ['https:', '', 't.me', 'share', 'url'].join('/') + '?url=' + encodeURIComponent(inviteUrl) + '&text=' + encodeURIComponent(inviteText);
+      var inviteText = (curUser.name || 'Игрок') + ' вызывает тебя на дуэль в ECHELON 64! ' + (MODE_NAMES[modeKey] || 'Шахматы FIDE') + ', ' + timeMin + ' мин. Нажми, чтобы войти в бой:';
+       var shareUrl = ['https:', '', 't.me', 'share', 'url'].join('/') + '?url=' + encodeURIComponent(inviteUrl) + '&text=' + encodeURIComponent(inviteText);
 
       if (tg && tg.openTelegramLink) {
         tg.openTelegramLink(shareUrl);
@@ -10518,7 +10518,7 @@ function bindStaticButtons() {
         });
       });
     }
- }
+ 
 
 function copyMyId() {
   if (!UID) return;
