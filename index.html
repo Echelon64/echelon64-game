@@ -10790,50 +10790,59 @@ function bindStaticButtons() {
         if (typeof syncViaServer === 'function') syncViaServer(true);
       }
 
-      window.openArena = function (id, side) {
-        if (!id) return;
-        matchId = id;
-        isTraining = false;
-        selSq = null;
-        legalMoves = [];
-        clearInterval(clockTimer);
-        clearTimeout(aiTimer);
-        var av = $('arena-overlay');
-        if (av) {
-          av.classList.remove('hidden');
-          av.classList.add('visible');
-          av.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#f4f6f5;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px 14px;overflow-y:auto;';
-        }
-        var ab = $('arena-board');
-        if (ab) ab.style.cssText = 'width:100%;max-width:350px;aspect-ratio:1/1;margin:0 auto;box-sizing:border-box;';
-        if (window.firebase && typeof window.firebase.database === 'function') {
-          var mRef = window.firebase.database().ref('pvp_matches/' + id);
-          mRef.off();
-          mRef.on('value', function (snap) {
-            var val = snap.val();
-            if (!val) return;
-            var pwUid = (val.players && val.players.w && val.players.w.uid) || (val.w && val.w.uid) || val.wUid || val.whiteUid;
-            var pbUid = (val.players && val.players.b && val.players.b.uid) || (val.b && val.b.uid) || val.bUid || val.blackUid;
-            var detectedSide = (pwUid === UID) ? 'w' : ((pbUid === UID) ? 'b' : (side || 'w'));
-            mySide = detectedSide;
-            mState = val;
-            mState.matchId = id;
-            mState.mySide = detectedSide;
-            arenaShown = true;
-            if (typeof initBoardIfNeeded === 'function') initBoardIfNeeded();
-            if (typeof renderArena === 'function') renderArena();
-            if (!_vsShownFor[id] && val.status !== 'finished') {
-              _vsShownFor[id] = true;
-              setTimeout(function () { showVsIntro(val, detectedSide); }, 60);
-            }
-            if (typeof startClockLoop === 'function') startClockLoop();
-            if (val.status === 'finished') {
-              mRef.off();
-              setTimeout(closeArenaClean, 2200);
-            }
-          });
+            window.openArena = function (id, side) {
+        try {
+          if (!id) return;
+          matchId = id;
+          isTraining = false;
+          selSq = null;
+          legalMoves = [];
+          if (typeof clockTimer !== 'undefined') clearInterval(clockTimer);
+          if (typeof aiTimer !== 'undefined') clearTimeout(aiTimer);
+          var av = $('arena-overlay');
+          if (av) {
+            av.classList.remove('hidden');
+            av.classList.add('visible');
+            av.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#f4f6f5;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px 14px;overflow-y:auto;';
+          }
+          var ab = $('arena-board');
+          if (ab) ab.style.cssText = 'width:100%;max-width:350px;aspect-ratio:1/1;margin:0 auto;box-sizing:border-box;';
+          if (window.firebase && typeof window.firebase.database === 'function') {
+            var mRef = window.firebase.database().ref('pvp_matches/' + id);
+            mRef.off();
+            mRef.on('value', function (snap) {
+              try {
+                var val = snap.val();
+                if (!val) return;
+                var pwUid = (val.players && val.players.w && val.players.w.uid) || (val.w && val.w.uid) || val.wUid || val.whiteUid;
+                var pbUid = (val.players && val.players.b && val.players.b.uid) || (val.b && val.b.uid) || val.bUid || val.blackUid;
+                var detectedSide = (pwUid === UID) ? 'w' : ((pbUid === UID) ? 'b' : (side || 'w'));
+                mySide = detectedSide;
+                mState = val;
+                mState.matchId = id;
+                mState.mySide = detectedSide;
+                arenaShown = true;
+                if (typeof initBoardIfNeeded === 'function') initBoardIfNeeded();
+                if (typeof renderArena === 'function') renderArena();
+                if (!_vsShownFor[id] && val.status !== 'finished') {
+                  _vsShownFor[id] = true;
+                  setTimeout(function () { try { showVsIntro(val, detectedSide); } catch (e2) {} }, 60);
+                }
+                if (typeof startClockLoop === 'function') startClockLoop();
+                if (val.status === 'finished') {
+                  mRef.off();
+                  setTimeout(closeArenaClean, 2200);
+                }
+              } catch (innerErr) {
+                if (typeof notify === 'function') notify('Ошибка арены: ' + (innerErr.message || innerErr), 'error');
+              }
+            });
+          }
+        } catch (openErr) {
+          if (typeof notify === 'function') notify('Ошибка входа: ' + (openErr.message || openErr), 'error');
         }
       };
+
              setInterval(function () {
         if (!window.firebase || typeof window.firebase.database !== 'function' || arenaShown) return;
         if (myTableKey) {
