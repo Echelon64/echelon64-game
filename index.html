@@ -9159,48 +9159,54 @@ var proBonus = st.pro ? Math.round(bank * PRO_BONUS_RATE) : 0;
 /* ═══════════════════════════════════════════════════════════════════════════
    СПИСОК ОТКРЫТЫХ СТОЛОВ (live через Firebase)
    ═══════════════════════════════════════════════════════════════════════════ */
-function renderTablesList() {
-  var list = $('tables-list');
-  var cnt = $('tables-count');
-  if (!list) return;
+  function renderTablesList() {
+    var list = $('tables-list');
+    var cnt = $('tables-count');
+    if (!list) return;
 
-  var keys = Object.keys(tablesCache || {});
-  var now = nowSrv();
-  var html = '';
-  var shown = 0;
+    var keys = Object.keys(tablesCache || {});
+    var now = nowSrv();
+    var html = '';
+    var shown = 0;
 
-  for (var i = 0; i < keys.length; i++) {
-    var t = tablesCache[keys[i]];
-    if (!t || t.uid === UID || t.matchId) continue;
-    if (now - (Number(t.lastPing) || Number(t.createdAt) || 0) > 20000) continue;
-    shown++;
+    for (var i = 0; i < keys.length; i++) {
+      var t = tablesCache[keys[i]];
+      if (!t || t.uid === UID || t.matchId) continue;
+      if ((now - (Number(t.lastPing) || Number(t.createdAt) || 0)) > 600000) continue;
+      shown++;
 
-    var name = escHtml(t.name || 'Участник');
-    var rank = t.rank_title ? '<span class="rank">' + escHtml(t.rank_title) + '</span>' : '';
-    var mode = escHtml(t.mode || 'Шахматы');
-    var time = escHtml(t.time || '3 мин');
-    var stake = fmtNum(t.stake || 0);
-    var key = escHtml(keys[i]);
+      var name = escHtml(t.name || 'Участник');
+      var rank = t.rank_title ? '<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#EEF2FF;color:#4F46E5">' + escHtml(t.rank_title) + '</span>' : '';
+      var mode = escHtml(t.mode || 'Шахматы FIDE');
+      var time = escHtml(t.time || '3 мин');
+      var stake = fmtNum(t.stake || 0);
+      var key = escHtml(keys[i]);
+      var icon = mode.indexOf('Шашки') !== -1 || mode.indexOf('Международные') !== -1 ? '⚫' : '♟';
 
-    html += '<div class="table-item" data-table-key="' + key + '">'
-      + '<div class="table-info">'
-      + '<div class="table-host">' + name + ' ' + rank + '</div>'
-      + '<div class="table-meta">'
-      + '<span>' + mode + '</span>'
-      + '<span class="dot"></span>'
-      + '<span>' + time + '</span>'
-      + '<span class="dot"></span>'
-      + '<span class="table-stake mono">' + stake + ' PTS</span>'
-      + '</div></div>'
-      + '<button class="btn btn-secondary btn-sm" data-action="join-table" data-key="' + key + '">Принять</button>'
-      + '</div>';
+      html += '<div class="table-item" data-table-key="' + key + '" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border-radius:16px;background:linear-gradient(180deg,#FFFFFF,#F8FAFC);border:1px solid #E2E8F0;box-shadow:0 4px 14px rgba(15,23,42,0.05)">'
+        + '<div style="min-width:0;flex:1">'
+        + '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px">'
+        + '<span style="font-weight:800;font-size:15px;color:#0F172A">' + name + '</span>' + rank
+        + '</div>'
+        + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#475569;font-weight:600">'
+        + '<span>' + icon + ' ' + mode + '</span>'
+        + '<span style="color:#CBD5E1">•</span>'
+        + '<span>⏱ ' + time + '</span>'
+        + '</div>'
+        + '</div>'
+        + '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">'
+        + '<span style="font-size:12px;font-weight:800;padding:3px 9px;border-radius:8px;background:#FEF3C7;color:#B45309;border:1px solid #FDE68A">' + stake + ' PTS</span>'
+        + '<button type="button" data-action="join-table" data-key="' + key + '" style="padding:8px 16px;border-radius:11px;background:linear-gradient(135deg,#10B981,#059669);color:#FFFFFF;font-weight:800;font-size:13px;border:none;box-shadow:0 4px 12px rgba(16,185,129,0.28);cursor:pointer;white-space:nowrap">Принять</button>'
+        + '</div>'
+        + '</div>';
+    }
+
+    if (cnt) cnt.textContent = String(shown);
+    list.innerHTML = shown
+      ? html
+      : '<div class="empty-state"><div class="empty-state-icon">♟</div><div>Активных заявок в очереди нет</div></div>';
   }
 
-  if (cnt) cnt.textContent = String(shown);
-  list.innerHTML = shown
-    ? html
-    : '<div class="empty-state"><div class="empty-state-icon">♞</div><div>Активных заявок в очереди нет</div></div>';
-}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    ИНВЕНТАРЬ: каталог наборов (3 секции)
@@ -10068,16 +10074,19 @@ function createTable() {
   }).then(function () { release(); });
 }
 
-function joinTable(key) {
-  if (!authReady || !UID) { notify('Требуется вход', 'error'); return; }
-  if (matchId) { notify('Сначала завершите текущую партию', 'error'); return; }
-  if (myTableKey) { notify('Сначала отмените свою заявку', 'error'); return; }
-  var t = tablesCache[key];
-  if (!t) { notify('Заявка недоступна', 'error'); return; }
-  var stake = Number(t.stake) || 100;
-  if (st.pts < stake) { notify('Недостаточно очков для приёма заявки', 'error'); return; }
+  var _joinTableBusy = false;
+  function joinTable(key) {
+    if (_joinTableBusy) return;
+    if (!authReady || !UID) { notify('Требуется вход', 'error'); return; }
+    if (matchId) { notify('Сначала завершите текущую партию', 'error'); return; }
+    if (myTableKey) { notify('Сначала отмените свою заявку', 'error'); return; }
+    var t = tablesCache[key];
+    if (!t) { notify('Заявка недоступна', 'error'); return; }
+    var stake = Number(t.stake) || 100;
+    if (st.pts < stake) { notify('Недостаточно очков для приёма заявки', 'error'); return; }
 
-  var release = lockBtn(null, '');
+    _joinTableBusy = true;
+    var release = lockBtn(null, '');
     notify('Подключение к столу…');
     api('/match/join', { key: key, skin: currentSetForMode(serverModeToClient(t.mode)) }).then(function (d) {
       if (!d || !d.matchId) throw new Error('Сервер не вернул партию');
@@ -10093,8 +10102,12 @@ function joinTable(key) {
     }).catch(function (e) {
       notify(e.message || 'Заявка занята или закрыта', 'error');
       syncViaServer(false);
-    }).then(function () { release(); });
+    }).then(function () {
+      _joinTableBusy = false;
+      release();
+    });
   }
+
 
   function cancelSearch() {
     if (!myTableKey) return;
