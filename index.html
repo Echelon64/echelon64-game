@@ -10617,26 +10617,56 @@ function bindStaticButtons() {
 
     document.head.appendChild(sFix);
 
-        setTimeout(function () {
+            window.openArena = function (id, side) {
+      if (!id) return;
+      matchId = id;
+      isTraining = false;
+      clearInterval(clockTimer);
+      clearTimeout(aiTimer);
+      var av = $('arena-overlay');
+      if (av) {
+        av.classList.remove('hidden');
+        av.classList.add('visible');
+        av.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#f4f6f5;display:flex;flex-direction:column;justify-content:space-between;padding:12px;';
+      }
+      var ab = $('arena-board');
+      if (ab) ab.style.cssText = 'width:100%;max-width:360px;aspect-ratio:1/1;margin:0 auto;box-sizing:border-box;';
+      if (window.firebase && typeof window.firebase.database === 'function') {
+        var mRef = window.firebase.database().ref('pvp_matches/' + id);
+        mRef.off();
+        mRef.on('value', function (snap) {
+          var val = snap.val();
+          if (!val) return;
+          mState = val;
+          mState.matchId = id;
+          mState.mySide = side || (val.white && val.white.uid === UID ? 'w' : 'b');
+          arenaShown = true;
+          if (typeof renderArena === 'function') renderArena();
+          if (typeof startClockLoop === 'function') startClockLoop();
+          if (val.status === 'finished') mRef.off();
+        });
+      }
+    };
+
+    setInterval(function () {
       try {
-        if (window.firebase && typeof window.firebase.database === 'function') {
-          var u0 = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-          var k0 = u0 ? String(u0.id) : ('g' + Date.now());
-          var pRef = window.firebase.database().ref('presence/' + k0);
-          pRef.onDisconnect().remove();
-          pRef.set({ ts: Date.now() });
-          window.firebase.database().ref('presence').on('value', function (s) {
-            var n = 0, now = Date.now();
-            s.forEach(function (c) {
-              var v = c.val();
-              if (v && v.ts && now - v.ts < 60000) n++;
-            });
-            var el = $('online-count');
-            if (el) el.textContent = String(Math.max(1, n));
+        if (!window.firebase || typeof window.firebase.database !== 'function') return;
+        var k0 = (typeof UID !== 'undefined' && UID) ? String(UID) : ('g_' + (window._tabUid || (window._tabUid = Math.random().toString(36).slice(2, 9))));
+        var pRef = window.firebase.database().ref('presence/' + k0);
+        pRef.onDisconnect().remove();
+        pRef.set({ ts: Date.now() });
+        window.firebase.database().ref('presence').once('value').then(function (s) {
+          var n = 0, now = Date.now();
+          s.forEach(function (c) {
+            var v = c.val();
+            if (v && v.ts && now - v.ts < 45000) n++;
           });
-        }
+          var el = $('online-count');
+          if (el) el.textContent = String(Math.max(1, n));
+        });
       } catch (e) {}
-    }, 1500);
+    }, 4000);
+
 
  
 
