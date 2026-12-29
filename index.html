@@ -10486,8 +10486,9 @@ function bindStaticButtons() {
   }
 }
     var fixLayoutStyle = document.createElement('style');
-    fixLayoutStyle.textContent = '.view,.tab-content,#view-inventory,#view-tables,#view-tournaments,#view-profile{padding-bottom:115px!important;}.inv-preview{height:auto!important;min-height:132px!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important;}.inv-preview canvas.set-canvas{width:140px!important;height:140px!important;max-width:100%!important;border-radius:10px!important;}';
-    document.head.appendChild(fixLayoutStyle);
+   fixLayoutStyle.textContent = '.view,.tab-content,#view-inventory,#view-tables,#view-tournaments,#view-profile{padding-bottom:115px!important;}'
+      + '.inv-preview{height:auto!important;min-height:132px!important;display:flex!important;align-items:center!important;justify-content:center!important;}.inv-preview canvas.set-canvas{width:140px!important;height:140px!important;border-radius:10px!important;}';
+   document.head.appendChild(fixLayoutStyle);
 
                 var tgU = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
       var uidKey = String((tgU && tgU.id) || ('g_' + Math.random().toString(36).slice(2, 8)));
@@ -10518,7 +10519,7 @@ function bindStaticButtons() {
         });
       });
     }
- }
+ 
 
 function copyMyId() {
   if (!UID) return;
