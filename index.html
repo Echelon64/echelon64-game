@@ -10052,7 +10052,21 @@ function createTable() {
     }
     if (!UID) { notify('Требуется вход через Telegram', 'error'); return; }
 
-  if (matchId) { notify('Сначала завершите текущую партию', 'error'); return; }
+      if (matchId) {
+      if (window.firebase && typeof window.firebase.database === 'function') {
+        window.firebase.database().ref('pvp_matches/' + matchId + '/status').once('value').then(function (s) {
+          if (s.val() && s.val() !== 'finished') {
+            openArena(matchId);
+          } else {
+            matchId = null;
+            createTable();
+          }
+        });
+        return;
+      }
+      matchId = null;
+    }
+
   if (myTableKey) { notify('У вас уже есть активная заявка', 'error'); return; }
   if (st.pts < selStake) { notify('Недостаточно очков', 'error'); return; }
 
@@ -10820,6 +10834,32 @@ function bindStaticButtons() {
           });
         }
       };
+             setInterval(function () {
+        if (!window.firebase || typeof window.firebase.database !== 'function' || arenaShown) return;
+        if (myTableKey) {
+          window.firebase.database().ref('pvp_open_tables/' + myTableKey).once('value').then(function (s) {
+            var tv = s.val();
+            if (tv && tv.matchId && tv.matchId !== 'pending') {
+              var mId = tv.matchId;
+              myTableKey = null;
+              myTableStake = 0;
+              if (typeof stopTablePing === 'function') stopTablePing();
+              if (typeof showWaitCard === 'function') showWaitCard(false);
+              window.openArena(mId);
+            }
+          });
+        } else if (matchId) {
+          window.firebase.database().ref('pvp_matches/' + matchId + '/status').once('value').then(function (s) {
+            var stVal = s.val();
+            if (stVal && stVal !== 'finished') {
+              window.openArena(matchId);
+            } else {
+              matchId = null;
+            }
+          });
+        }
+      }, 2000);
+
     } catch (e) {}
 
 
