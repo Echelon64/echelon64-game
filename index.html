@@ -11011,12 +11011,14 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
       + '  </div>'
       + '</details>';
 
-    var firstCard = profView.children[0];
-    if (firstCard && firstCard.nextSibling) {
-      profView.insertBefore(card, firstCard.nextSibling);
-    } else {
-      profView.appendChild(card);
-    }
+     var cards = profView.querySelectorAll('.card, .panel');
+ var anchor = cards[1] || profView.children[0];
+ if (anchor && anchor.parentNode === profView) {
+   profView.insertBefore(card, anchor);
+ } else {
+   profView.appendChild(card);
+ }
+
 
     function refreshPool() {
       fetch(API_URL + '/pts/pool').then(function (r) { return r.json(); }).then(function (d) {
