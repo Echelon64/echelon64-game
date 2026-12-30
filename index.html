@@ -11242,27 +11242,17 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
   })();
 
 
-/* ====== ЖЁСТКАЯ СИНХРОНИЗАЦИЯ БАЛАНСА С СЕРВЕРОМ (БЕЗ СТАРОГО КЭША) ====== */
+  /* ====== ЖЁСТКАЯ СИНХРОНИЗАЦИЯ БАЛАНСА С СЕРВЕРОМ ====== */
   (function () {
     function enforceServerBalance() {
       try {
-        if (typeof api !== 'function' || typeof st === 'undefined' || !st) return;
-        api('/profile/sync', {}).then(function (res) {
-          var p = res && (res.profile || res);
-          if (p && typeof p.pts !== 'undefined') {
-            var realPts = Number(p.pts) || 0;
-            if (st.pts !== realPts) {
-              st.pts = realPts;
-              if (typeof save === 'function') save();
-              if (typeof renderAll === 'function') renderAll();
-            }
-          }
-        }).catch(function () {});
+        if (typeof syncViaServer === 'function') syncViaServer(true);
       } catch (e) {}
     }
     setTimeout(enforceServerBalance, 2500);
-    setInterval(enforceServerBalance, 20000);
+    setInterval(enforceServerBalance, 25000);
   })();
+
     
 /* ═══════════════════════════════════════════════════════════════════════════
    ЗАКРЫТИЕ IIFE И ФАЙЛА
