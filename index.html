@@ -11257,119 +11257,92 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
 
   /* ====== ФИНАЛЬНАЯ ПОЛИРОВКА СТАВКИ И ТУРНИРОВ 24/7 ====== */
   (function () {
-    var hofLoaded = false;
+    var hofDone = false;
 
-    function fixStakeSummary() {
+    function fixStake() {
       try {
-        var curStake = (typeof st !== 'undefined' && st && Number(st.stake)) ? Number(st.stake) : 0;
-        var rows = document.querySelectorAll('div, p, span');
-        var stakeTarget = null;
-        for (var i = 0; i < rows.length; i++) {
-          var t = (rows[i].textContent || '').trim();
-          if (t === 'Ставка с каждой стороны' && rows[i].parentElement && rows[i].parentElement.children.length === 2) {
-            stakeTarget = rows[i].parentElement.children[1];
+        var s = (typeof st !== 'undefined' && st) ? Number(st.stake) : 0;
+        var all = document.querySelectorAll('div, p, span');
+        for (var i = 0; i < all.length; i++) {
+          var t = (all[i].textContent || '').trim();
+          var p = all[i].parentElement;
+          if (!p || p.children.length !== 2) continue;
+          if (!s && t.indexOf('Банк стола') === 0) {
+            var b = Number((p.children[1].textContent || '').replace(/[^\d]/g, ''));
+            if (b > 0) s = Math.round(b / 2);
           }
-          if (!curStake && t.indexOf('Банк стола') === 0 && rows[i].parentElement && rows[i].parentElement.children.length === 2) {
-            var bankTxt = rows[i].parentElement.children[1].textContent || '';
-            var bankNum = Number(bankTxt.replace(/[^\d]/g, '')) || 0;
-            if (bankNum > 0) curStake = Math.round(bankNum / 2);
+          if (s > 0 && t === 'Ставка с каждой стороны') {
+            var f = (typeof fmtNum === 'function' ? fmtNum(s) : String(s)) + ' PTS';
+            if (p.children[1].textContent !== f) p.children[1].textContent = f;
           }
-        }
-        if (curStake > 0 && stakeTarget) {
-          var formatted = (typeof fmtNum === 'function' ? fmtNum(curStake) : String(curStake)) + ' PTS';
-          if (stakeTarget.textContent !== formatted) stakeTarget.textContent = formatted;
         }
       } catch (e) {}
     }
 
-    function loadHallOfFame() {
-      var box = $('hof-list');
-      if (!box || hofLoaded) return;
-      fetch(API_URL + '/cup/hall-of-fame').then(function (r) {
-        if (!r.ok) throw new Error('status');
-        return r.json();
-      }).then(function (d) {
-        hofLoaded = true;
-        var items = (d && d.list) || [];
-        if (!items.length) {
-          box.innerHTML = '<div style="padding:10px;border-radius:10px;background:#F8FAFC;text-align:center;color:#64748B">Первый официальный кубок скоро определит дебютного чемпиона клуба.</div>';
-          return;
+    function fixCup() {
+      var tv = $('view-tournament');
+      if (!tv) return;
+      var nodes = tv.querySelectorAll('div, p, span, section');
+      for (var k = 0; k < nodes.length; k++) {
+        var el = nodes[k];
+        if (el.closest('#cup-rules-247, #cup-hof-box')) continue;
+        var tx = (el.textContent || '').trim();
+        if (el.children.length === 0 && tx.indexOf('Суббота') !== -1) {
+          el.textContent = 'Старт 24/7 · от 4 до 16 участников';
         }
-        var html = '';
-        for (var i = 0; i < items.length; i++) {
-          var it = items[i];
-          html += '<div style="padding:10px 12px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0">'
-            + '<div style="display:flex;justify-content:space-between;font-size:11px;color:#64748B;margin-bottom:4px">'
-            + '  <span>' + (it.disc || 'Кубок Echelon 64') + '</span>'
-            + '  <span>' + (it.date || '') + '</span>'
-            + '</div>'
-            + '<div style="display:flex;justify-content:space-between;font-weight:700;color:#0F172A">'
-            + '  <span>1. ' + (it.p1_name || 'Чемпион') + '</span>'
-            + '  <span style="color:#059669">+' + (it.p1_stars || 0) + ' ★</span>'
-            + '</div>'
-            + (it.p2_name ? '<div style="display:flex;justify-content:space-between;color:#475569;margin-top:2px"><span>2. ' + it.p2_name + '</span><span>+' + (it.p2_stars || 0) + ' ★</span></div>' : '')
-            + '</div>';
-        }
-        box.innerHTML = html;
-      }).catch(function () {});
-    }
-
-    function mountTournamentBlocks() {
-      var tView = $('view-tournament');
-      if (!tView) return;
-
-      var allNodes = tView.querySelectorAll('div, p, span, section, article');
-      for (var k = 0; k < allNodes.length; k++) {
-        var el = allNodes[k];
-        if (el.closest && (el.closest('#echelon-cup-rules') || el.closest('#echelon-hall-of-fame'))) continue;
-        var txt = (el.textContent || '').trim();
-
-        if (el.children.length === 0 && txt.indexOf('Суббота') !== -1) {
-          el.textContent = 'Старт 24/7 · от 4 до 16 участников · Олимпийская система';
-        }
-        if (el.children.length === 0 && txt === 'Регламент кубка') {
-          var oldRulesCard = el.closest('.card, .panel, section') || (el.parentElement && el.parentElement.parentElement);
-          if (oldRulesCard && oldRulesCard !== tView) oldRulesCard.style.display = 'none';
+        if (el.children.length === 0 && tx === 'Регламент кубка') {
+          var w = el.closest('.card, .panel, section') || el.parentElement;
+          if (w && w !== tv) w.style.display = 'none';
         }
         if (el.style && el.style.minHeight) el.style.minHeight = '0';
       }
 
-      if (!$('echelon-cup-rules')) {
-        var box = document.createElement('div');
-        box.id = 'echelon-cup-rules';
-        box.style.cssText = 'margin:10px 0 12px;padding:14px 15px;border-radius:16px;'
-          + 'background:#FFFFFF;border:1px solid #E2E8F0;box-shadow:0 4px 16px rgba(15,23,42,0.03);';
-        box.innerHTML = ''
-          + '<div style="font-weight:800;font-size:14px;color:#0F172A;margin-bottom:8px">Регламент кубков 24/7</div>'
-          + '<div style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:#475569;line-height:1.45">'
-          + '  <div><b>• Запуск без ожидания выходных:</b> мгновенный старт при сборе 16 участников или каждые 30 минут (:00 и :30) при наличии от 4 участников.</div>'
-          + '  <div><b>• Посев и явка за стол:</b> пары формируются по рейтингу ELO (правила ФИДЕ). На выход в партию даётся 3 минуты, при неявке фиксируется техническое поражение.</div>'
-          + '  <div><b>• Вывод призовых:</b> от 150 ★ после подтверждения клиринга платежей Telegram (от 24 часов до 21 дня).</div>'
-          + '</div>';
-        tView.appendChild(box);
+      if (!$('cup-rules-247')) {
+        var b = document.createElement('div');
+        b.id = 'cup-rules-247';
+        b.style.cssText = 'margin:10px 0 12px;padding:14px;border-radius:16px;'
+          + 'background:#FFF;border:1px solid #E2E8F0;font-size:12px;color:#475569';
+        b.innerHTML = '<div style="font-weight:800;font-size:14px;color:#0F172A;'
+          + 'margin-bottom:6px">Регламент кубков 24/7</div>'
+          + '<div><b>• Старт 24/7:</b> сразу при 16 игроках или каждые 30 мин от 4 игроков.</div>'
+          + '<div style="margin-top:4px"><b>• Посев ФИДЕ и явка:</b> 3 мин на вход в партию, иначе техпоражение.</div>'
+          + '<div style="margin-top:4px"><b>• Вывод:</b> от 150 ★ после клиринга Telegram (24 ч – 21 дн).</div>';
+        tv.appendChild(b);
       }
 
-      if (!$('echelon-hall-of-fame')) {
-        var wrap = document.createElement('div');
-        wrap.id = 'echelon-hall-of-fame';
-        wrap.style.cssText = 'margin:0 0 20px;padding:14px 15px;border-radius:16px;'
-          + 'background:#FFFFFF;border:1px solid #E2E8F0;box-shadow:0 4px 16px rgba(15,23,42,0.03);';
-        wrap.innerHTML = ''
-          + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
-          + '  <span style="font-weight:800;font-size:14px;color:#0F172A">Зал славы чемпионов</span>'
-          + '  <span style="font-size:10.5px;font-weight:700;color:#64748B">ПОСЛЕДНИЕ КУБКИ</span>'
-          + '</div>'
-          + '<div id="hof-list" style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:#475569">Первый официальный кубок скоро определит дебютного чемпиона клуба.</div>';
-        tView.appendChild(wrap);
+      if (!$('cup-hof-box')) {
+        var h = document.createElement('div');
+        h.id = 'cup-hof-box';
+        h.style.cssText = 'margin:0 0 20px;padding:14px;border-radius:16px;'
+          + 'background:#FFF;border:1px solid #E2E8F0;font-size:12px;color:#475569';
+        h.innerHTML = '<div style="font-weight:800;font-size:14px;color:#0F172A;'
+          + 'margin-bottom:8px">Зал славы чемпионов</div>'
+          + '<div id="hof-list">Первый официальный кубок скоро определит чемпиона клуба.</div>';
+        tv.appendChild(h);
       }
 
-      loadHallOfFame();
+      if (!hofDone && $('hof-list')) {
+        fetch(API_URL + '/cup/hall-of-fame').then(function (r) {
+          return r.ok ? r.json() : null;
+        }).then(function (d) {
+          if (!d) return;
+          hofDone = true;
+          var list = d.list || [];
+          if (!list.length) return;
+          var out = '';
+          for (var i = 0; i < list.length; i++) {
+            var it = list[i];
+            out += '<div style="padding:8px 10px;margin-top:6px;border-radius:10px;'
+              + 'background:#F8FAFC;border:1px solid #E2E8F0"><b>1. '
+              + (it.p1_name || 'Чемпион') + '</b> · +' + (it.p1_stars || 0) + ' ★</div>';
+          }
+          $('hof-list').innerHTML = out;
+        }).catch(function () {});
+      }
     }
 
-    setTimeout(fixStakeSummary, 800);
-    setInterval(fixStakeSummary, 600);
-    setTimeout(mountTournamentBlocks, 900);
-    setInterval(mountTournamentBlocks, 2000);
+    setInterval(fixStake, 600);
+    setInterval(fixCup, 1500);
   })();
 
 
