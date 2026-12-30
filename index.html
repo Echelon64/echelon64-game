@@ -11263,60 +11263,19 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
     setTimeout(enforceServerBalance, 2500);
     setInterval(enforceServerBalance, 25000);
   })();
-/* ====== РЕГЛАМЕНТ ТУРНИРОВ 24/7 НА ВКЛАДКЕ «ТУРНИРЫ» ====== */
+
+      /* ====== РЕГЛАМЕНТ КУБКОВ 24/7 И ЗАЛ СЛАВЫ ЧЕМПИОНОВ ====== */
   (function () {
-    function mountTournamentRules() {
-      var tView = $('view-tournament');
-      if (!tView || $('echelon-cup-rules')) return;
+    var hofLoaded = false;
 
-      var allNodes = tView.querySelectorAll('p, div, span');
-      for (var i = 0; i < allNodes.length; i++) {
-        var n = allNodes[i];
-        if (n.children.length === 0 && (n.textContent || '').indexOf('субботу') !== -1) {
-          n.textContent = 'Кубки проходят 24/7: старт каждые 30 минут от 4 участников или мгновенно при 16 участниках.';
-        }
-      }
-
-      var box = document.createElement('div');
-      box.id = 'echelon-cup-rules';
-      box.style.cssText = 'margin:12px 0 16px;padding:14px 15px;border-radius:16px;'
-        + 'background:#FFFFFF;border:1px solid #E2E8F0;box-shadow:0 4px 16px rgba(15,23,42,0.03);';
-      box.innerHTML = ''
-        + '<div style="font-weight:800;font-size:14px;color:#0F172A;margin-bottom:8px">Регламент кубков 24/7</div>'
-        + '<div style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:#475569;line-height:1.45">'
-        + '  <div><b>• Запуск без ожидания выходных:</b> мгновенный старт при сборе 16 участников или каждые 30 минут (:00 и :30) при наличии от 4 участников.</div>'
-        + '  <div><b>• Посев и явка за стол:</b> пары формируются по рейтингу ELO (правила ФИДЕ). На выход в партию даётся 3 минуты, при неявке фиксируется техническое поражение.</div>'
-        + '  <div><b>• Вывод призовых:</b> от 150 ★ после подтверждения клиринга платежей Telegram (от 24 часов до 21 дня).</div>'
-        + '</div>';
-
-      tView.appendChild(box);
-    }
-
-    setTimeout(mountTournamentRules, 1500);
-    setInterval(mountTournamentRules, 3000);
-  })();
-    /* ====== ЗАЛ СЛАВЫ ЧЕМПИОНОВ НА ВКЛАДКЕ «ТУРНИРЫ» ====== */
-  (function () {
-    function mountHallOfFame() {
-      var tView = $('view-tournament');
-      if (!tView || $('echelon-hall-of-fame')) return;
-
-      var wrap = document.createElement('div');
-      wrap.id = 'echelon-hall-of-fame';
-      wrap.style.cssText = 'margin:12px 0 20px;padding:14px 15px;border-radius:16px;'
-        + 'background:#FFFFFF;border:1px solid #E2E8F0;box-shadow:0 4px 16px rgba(15,23,42,0.03);';
-      wrap.innerHTML = ''
-        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
-        + '  <span style="font-weight:800;font-size:14px;color:#0F172A">Зал славы чемпионов</span>'
-        + '  <span style="font-size:10.5px;font-weight:700;color:#64748B">ПОСЛЕДНИЕ КУБКИ</span>'
-        + '</div>'
-        + '<div id="hof-list" style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:#475569">Загрузка протоколов...</div>';
-
-      tView.appendChild(wrap);
-
-      fetch(API_URL + '/cup/hall-of-fame').then(function (r) { return r.json(); }).then(function (d) {
-        var box = $('hof-list');
-        if (!box) return;
+    function loadHallOfFame() {
+      var box = $('hof-list');
+      if (!box || hofLoaded) return;
+      fetch(API_URL + '/cup/hall-of-fame').then(function (r) {
+        if (!r.ok) throw new Error('status');
+        return r.json();
+      }).then(function (d) {
+        hofLoaded = true;
         var items = (d && d.list) || [];
         if (!items.length) {
           box.innerHTML = '<div style="padding:10px;border-radius:10px;background:#F8FAFC;text-align:center;color:#64748B">Первый официальный кубок скоро определит дебютного чемпиона клуба.</div>';
@@ -11338,15 +11297,58 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
             + '</div>';
         }
         box.innerHTML = html;
-      }).catch(function () {
-        var box = $('hof-list');
-        if (box) box.textContent = 'Протоколы временно недоступны';
-      });
+      }).catch(function () {});
     }
 
-    setTimeout(mountHallOfFame, 1800);
-    setInterval(mountHallOfFame, 4000);
+    function mountTournamentBlocks() {
+      var tView = $('view-tournament');
+      if (!tView) return;
+
+      var kids = tView.children;
+      for (var k = 0; k < kids.length; k++) {
+        if (kids[k].id !== 'echelon-cup-rules' && kids[k].id !== 'echelon-hall-of-fame') {
+          kids[k].style.minHeight = '0';
+          kids[k].style.marginBottom = '10px';
+        }
+      }
+
+      if (!$('echelon-cup-rules')) {
+        var box = document.createElement('div');
+        box.id = 'echelon-cup-rules';
+        box.style.cssText = 'margin:10px 0 12px;padding:14px 15px;border-radius:16px;'
+          + 'background:#FFFFFF;border:1px solid #E2E8F0;box-shadow:0 4px 16px rgba(15,23,42,0.03);';
+        box.innerHTML = ''
+          + '<div style="font-weight:800;font-size:14px;color:#0F172A;margin-bottom:8px">Регламент кубков 24/7</div>'
+          + '<div style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:#475569;line-height:1.45">'
+          + '  <div><b>• Запуск без ожидания выходных:</b> мгновенный старт при сборе 16 участников или каждые 30 минут (:00 и :30) при наличии от 4 участников.</div>'
+          + '  <div><b>• Посев и явка за стол:</b> пары формируются по рейтингу ELO (правила ФИДЕ). На выход в партию даётся 3 минуты, при неявке фиксируется техническое поражение.</div>'
+          + '  <div><b>• Вывод призовых:</b> от 150 ★ после подтверждения клиринга платежей Telegram (от 24 часов до 21 дня).</div>'
+          + '</div>';
+        tView.appendChild(box);
+      }
+
+      if (!$('echelon-hall-of-fame')) {
+        var wrap = document.createElement('div');
+        wrap.id = 'echelon-hall-of-fame';
+        wrap.style.cssText = 'margin:0 0 20px;padding:14px 15px;border-radius:16px;'
+          + 'background:#FFFFFF;border:1px solid #E2E8F0;box-shadow:0 4px 16px rgba(15,23,42,0.03);';
+        wrap.innerHTML = ''
+          + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+          + '  <span style="font-weight:800;font-size:14px;color:#0F172A">Зал славы чемпионов</span>'
+          + '  <span style="font-size:10.5px;font-weight:700;color:#64748B">ПОСЛЕДНИЕ КУБКИ</span>'
+          + '</div>'
+          + '<div id="hof-list" style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:#475569">Загрузка протоколов...</div>';
+        tView.appendChild(wrap);
+      }
+
+      loadHallOfFame();
+    }
+
+    setTimeout(mountTournamentBlocks, 1200);
+    setInterval(mountTournamentBlocks, 3500);
   })();
+
+
 /* ═══════════════════════════════════════════════════════════════════════════
    ЗАКРЫТИЕ IIFE И ФАЙЛА
    ═══════════════════════════════════════════════════════════════════════════ */
