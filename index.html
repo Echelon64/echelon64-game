@@ -11289,13 +11289,18 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
         var tx = (el.textContent || '').trim();
         if (el.children.length === 0 && tx.indexOf('Суббота') !== -1) {
           el.textContent = 'Старт 24/7 · от 4 до 16 участников';
-        }
-        if (el.children.length === 0 && tx === 'Регламент кубка') {
-          var w = el.closest('.card, .panel, section') || el.parentElement;
+                if (el.children.length === 0 && tx === 'Регламент кубка') {
+          var w = el.parentElement;
+          while (w && w.parentElement && w.parentElement !== tv) {
+            w = w.parentElement;
+          }
           if (w && w !== tv) w.style.display = 'none';
         }
-        if (el.style && el.style.minHeight) el.style.minHeight = '0';
-      }
+        if (el.style) {
+          if (el.style.minHeight) el.style.minHeight = '0';
+          if (tx === '') el.style.display = 'none';
+        }
+
 
       if (!$('cup-rules-247')) {
         var b = document.createElement('div');
