@@ -11306,17 +11306,18 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
 
       
 
+            var pane = tv.querySelector('.tab-pane') || tv;
       if (!$('cup-rules-247')) {
         var b = document.createElement('div');
         b.id = 'cup-rules-247';
-        b.style.cssText = 'margin:10px 0 12px;padding:14px;border-radius:16px;'
+        b.style.cssText = 'margin:0 0 12px;padding:14px;border-radius:16px;'
           + 'background:#FFF;border:1px solid #E2E8F0;font-size:12px;color:#475569';
         b.innerHTML = '<div style="font-weight:800;font-size:14px;color:#0F172A;'
           + 'margin-bottom:6px">Регламент кубков 24/7</div>'
           + '<div><b>• Старт 24/7:</b> сразу при 16 игроках или каждые 30 мин от 4 игроков.</div>'
           + '<div style="margin-top:4px"><b>• Посев ФИДЕ и явка:</b> 3 мин на вход в партию, иначе техпоражение.</div>'
           + '<div style="margin-top:4px"><b>• Вывод:</b> от 150 ★ после клиринга Telegram (24 ч – 21 дн).</div>';
-        tv.appendChild(b);
+        pane.appendChild(b);
       }
 
       if (!$('cup-hof-box')) {
@@ -11327,8 +11328,10 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
         h.innerHTML = '<div style="font-weight:800;font-size:14px;color:#0F172A;'
           + 'margin-bottom:8px">Зал славы чемпионов</div>'
           + '<div id="hof-list">Первый официальный кубок скоро определит чемпиона клуба.</div>';
-        tv.appendChild(h);
+        pane.appendChild(h);
       }
+
+      
 
       if (!hofDone && $('hof-list')) {
         fetch(API_URL + '/cup/hall-of-fame').then(function (r) {
