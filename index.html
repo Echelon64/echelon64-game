@@ -11004,7 +11004,7 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
       + '</div>'
       + '<div style="padding:11px 12px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0;margin-bottom:14px">'
       + '  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px">'
-      + '    <span style="font-weight:800;font-size:13px;color:#0F172A">Приглашение друзей</span>'
+      + '    <span style="font-weight:800;font-size:13px;color:#0F172A">Приглашение друзей <span id="hub-ref-count" style="color:#059669;font-weight:700"></span></span>'
       + '    <button type="button" id="hub-invite-btn" style="padding:5px 11px;border-radius:8px;background:#0F172A;'
       + 'color:#FFF;font-size:11.5px;font-weight:700;border:none;cursor:pointer">Поделиться</button>'
       + '  </div>'
@@ -11076,6 +11076,17 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
         if (pv) pv.textContent = fmtNum(d.pool || 0) + ' ★';
         if (bv) bv.textContent = fmtNum(d.banned || 0);
       }).catch(function () {});
+             try {
+        if (window.firebase && typeof window.firebase.database === 'function' && typeof UID !== 'undefined' && UID) {
+          window.firebase.database().ref('users_profiles/' + UID + '/referrals').once('value').then(function (snap) {
+            var cnt = 0;
+            snap.forEach(function (ch) { if (ch.val() && ch.val().rewarded) cnt++; });
+            var rc = $('hub-ref-count');
+            if (rc) rc.textContent = '· ' + cnt + ' акт.';
+          }).catch(function () {});
+        }
+      } catch (e) {}
+
     }
     refreshPool();
 
