@@ -11264,40 +11264,43 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
     setInterval(enforceServerBalance, 25000);
   })();
 
-      /* ====== РЕГЛАМЕНТ КУБКОВ 24/7 И ЗАЛ СЛАВЫ ЧЕМПИОНОВ ====== */
+  /* ====== РЕГЛАМЕНТ КУБКОВ 24/7 И ЗАЛ СЛАВЫ ЧЕМПИОНОВ ====== */
   (function () {
     var hofLoaded = false;
 
     function loadHallOfFame() {
       var box = $('hof-list');
       if (!box || hofLoaded) return;
-      fetch(API_URL + '/cup/hall-of-fame').then(function (r) {
-        if (!r.ok) throw new Error('status');
-        return r.json();
-      }).then(function (d) {
-        hofLoaded = true;
-        var items = (d && d.list) || [];
-        if (!items.length) {
-          box.innerHTML = '<div style="padding:10px;border-radius:10px;background:#F8FAFC;text-align:center;color:#64748B">Первый официальный кубок скоро определит дебютного чемпиона клуба.</div>';
-          return;
+      try {
+        if (window.firebase && typeof window.firebase.database === 'function') {
+          window.firebase.database().ref('cup_hall_of_fame').limitToLast(10).once('value').then(function (snap) {
+            hofLoaded = true;
+            var items = [];
+            snap.forEach(function (ch) { if (ch.val()) items.push(ch.val()); });
+            items.reverse();
+            if (!items.length) {
+              box.innerHTML = '<div style="padding:10px;border-radius:10px;background:#F8FAFC;text-align:center;color:#64748B">Первый официальный кубок скоро определит дебютного чемпиона клуба.</div>';
+              return;
+            }
+            var html = '';
+            for (var i = 0; i < items.length; i++) {
+              var it = items[i];
+              html += '<div style="padding:10px 12px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0">'
+                + '<div style="display:flex;justify-content:space-between;font-size:11px;color:#64748B;margin-bottom:4px">'
+                + '  <span>' + (it.disc || 'Кубок Echelon 64') + '</span>'
+                + '  <span>' + (it.date || '') + '</span>'
+                + '</div>'
+                + '<div style="display:flex;justify-content:space-between;font-weight:700;color:#0F172A">'
+                + '  <span>1. ' + (it.p1_name || 'Чемпион') + '</span>'
+                + '  <span style="color:#059669">+' + (it.p1_stars || 0) + ' ★</span>'
+                + '</div>'
+                + (it.p2_name ? '<div style="display:flex;justify-content:space-between;color:#475569;margin-top:2px"><span>2. ' + it.p2_name + '</span><span>+' + (it.p2_stars || 0) + ' ★</span></div>' : '')
+                + '</div>';
+            }
+            box.innerHTML = html;
+          }).catch(function () {});
         }
-        var html = '';
-        for (var i = 0; i < items.length; i++) {
-          var it = items[i];
-          html += '<div style="padding:10px 12px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0">'
-            + '<div style="display:flex;justify-content:space-between;font-size:11px;color:#64748B;margin-bottom:4px">'
-            + '  <span>' + (it.disc || 'Кубок Echelon 64') + '</span>'
-            + '  <span>' + (it.date || '') + '</span>'
-            + '</div>'
-            + '<div style="display:flex;justify-content:space-between;font-weight:700;color:#0F172A">'
-            + '  <span>1. ' + (it.p1_name || 'Чемпион') + '</span>'
-            + '  <span style="color:#059669">+' + (it.p1_stars || 0) + ' ★</span>'
-            + '</div>'
-            + (it.p2_name ? '<div style="display:flex;justify-content:space-between;color:#475569;margin-top:2px"><span>2. ' + it.p2_name + '</span><span>+' + (it.p2_stars || 0) + ' ★</span></div>' : '')
-            + '</div>';
-        }
-        box.innerHTML = html;
-      }).catch(function () {});
+      } catch (e) {}
     }
 
     function mountTournamentBlocks() {
@@ -11306,16 +11309,21 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
 
       var kids = tView.children;
       for (var k = 0; k < kids.length; k++) {
-        if (kids[k].id !== 'echelon-cup-rules' && kids[k].id !== 'echelon-hall-of-fame') {
-          kids[k].style.minHeight = '0';
-          kids[k].style.marginBottom = '10px';
+        var el = kids[k];
+        if (el.id !== 'echelon-cup-rules' && el.id !== 'echelon-hall-of-fame') {
+          if ((el.textContent || '').trim().indexOf('Регламент кубка') === 0 && el.textContent.length < 40) {
+            el.style.display = 'none';
+          } else {
+            el.style.minHeight = '0';
+            el.style.marginBottom = '10px';
+          }
         }
       }
 
       if (!$('echelon-cup-rules')) {
         var box = document.createElement('div');
         box.id = 'echelon-cup-rules';
-        box.style.cssText = 'margin:10px 0 12px;padding:14px 15px;border-radius:16px;'
+        box.style.cssText = 'margin:0 0 12px;padding:14px 15px;border-radius:16px;'
           + 'background:#FFFFFF;border:1px solid #E2E8F0;box-shadow:0 4px 16px rgba(15,23,42,0.03);';
         box.innerHTML = ''
           + '<div style="font-weight:800;font-size:14px;color:#0F172A;margin-bottom:8px">Регламент кубков 24/7</div>'
@@ -11337,15 +11345,15 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
           + '  <span style="font-weight:800;font-size:14px;color:#0F172A">Зал славы чемпионов</span>'
           + '  <span style="font-size:10.5px;font-weight:700;color:#64748B">ПОСЛЕДНИЕ КУБКИ</span>'
           + '</div>'
-          + '<div id="hof-list" style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:#475569">Загрузка протоколов...</div>';
+          + '<div id="hof-list" style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:#475569">Первый официальный кубок скоро определит дебютного чемпиона клуба.</div>';
         tView.appendChild(wrap);
       }
 
       loadHallOfFame();
     }
 
-    setTimeout(mountTournamentBlocks, 1200);
-    setInterval(mountTournamentBlocks, 3500);
+    setTimeout(mountTournamentBlocks, 1000);
+    setInterval(mountTournamentBlocks, 3000);
   })();
 
 
