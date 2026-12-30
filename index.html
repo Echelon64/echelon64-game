@@ -11158,41 +11158,39 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
       } catch (e) {}
     }
 
-        function styleClubHeader() {
+            function styleClubHeader() {
       var els = document.querySelectorAll('span, div, p, small');
       for (var i = 0; i < els.length; i++) {
         var el = els[i];
-        if (el.children.length === 0 && (el.textContent || '').trim().indexOf('Онлайн:') !== -1) {
+        var txt = (el.textContent || '').trim();
+        if (txt.indexOf('Онлайн:') !== -1 && txt.length < 22) {
           if (el.getAttribute('data-club-styled')) continue;
           el.setAttribute('data-club-styled', '1');
-          el.innerHTML = '<span style="color:#059669;font-weight:800">🛡 Fair Play</span> · <span id="hdr-invite-btn" style="color:#0284C7;font-weight:800;text-decoration:underline;cursor:pointer">Пригласить друга</span>';
+          el.innerHTML = '<span style="color:#64748B;font-weight:600">ФИДЕ &amp; ФМШ</span> <span style="color:#CBD5E1">·</span> <span id="hdr-invite-btn" style="color:#0F172A;font-weight:700;border-bottom:1px dashed #94A3B8;cursor:pointer">Пригласить друга</span>';
           var inv = $('hdr-invite-btn');
           if (inv) {
             inv.onclick = function (ev) {
               if (ev && ev.stopPropagation) ev.stopPropagation();
               var uidVal = typeof UID !== 'undefined' ? UID : '';
               var refLink = TG_HOST + BOT_USERNAME + '?startapp=ref_' + uidVal;
-              var shareTxt = 'Сыграем в ECHELON 64? Шахматы и шашки без читеров. За вход по ссылке тебе сразу +500 PTS, а мне +1 000 PTS!';
+              var shareTxt = 'Сыграем в ECHELON 64? Шахматы и шашки с честным рейтингом. За вход по ссылке тебе +500 PTS.';
               var shareUrl = TG_HOST + 'share/url?url=' + encodeURIComponent(refLink) + '&text=' + encodeURIComponent(shareTxt);
               var tgApp = window.Telegram && window.Telegram.WebApp;
               if (tgApp && tgApp.openTelegramLink) {
                 tgApp.openTelegramLink(shareUrl);
               } else if (navigator.clipboard) {
                 navigator.clipboard.writeText(refLink);
-                if (typeof notify === 'function') notify('Ссылка для приглашения друга скопирована!');
+                if (typeof notify === 'function') notify('Ссылка-приглашение скопирована');
               }
             };
           }
+          break;
         }
       }
     }
 
 
-    setTimeout(checkReferralFlow, 3000);
-    setInterval(styleClubHeader, 800);
-    setTimeout(styleClubHeader, 150);
-  })();
-
+    
 /* ═══════════════════════════════════════════════════════════════════════════
    ЗАКРЫТИЕ IIFE И ФАЙЛА
    ═══════════════════════════════════════════════════════════════════════════ */
