@@ -11011,19 +11011,15 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
       + '  </div>'
       + '</details>';
 
-             var allDivs = profView.children;
-    var targetAnchor = null;
-    for (var k = 0; k < allDivs.length; k++) {
-      if ((allDivs[k].innerText || '').indexOf('Таблица разрядов') !== -1) {
-        targetAnchor = allDivs[k].nextSibling;
-        break;
-      }
-    }
-    if (targetAnchor) {
-      profView.insertBefore(card, targetAnchor);
+                 var topTarget = profView.querySelector('.card, .panel, section, article');
+    if (topTarget && topTarget.parentNode === profView && topTarget.nextSibling) {
+      profView.insertBefore(card, topTarget.nextSibling);
+    } else if (profView.firstChild && profView.firstChild.nextSibling) {
+      profView.insertBefore(card, profView.firstChild.nextSibling);
     } else {
-      profView.appendChild(card);
+      profView.prepend(card);
     }
+
 
 
 
