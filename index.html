@@ -11279,7 +11279,7 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
       } catch (e) {}
     }
 
-    function fixCup() {
+        function fixCup() {
       var tv = $('view-tournament');
       if (!tv) return;
       var nodes = tv.querySelectorAll('div, p, span, section');
@@ -11289,7 +11289,8 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
         var tx = (el.textContent || '').trim();
         if (el.children.length === 0 && tx.indexOf('Суббота') !== -1) {
           el.textContent = 'Старт 24/7 · от 4 до 16 участников';
-                if (el.children.length === 0 && tx === 'Регламент кубка') {
+        }
+        if (el.children.length === 0 && tx === 'Регламент кубка') {
           var w = el.parentElement;
           while (w && w.parentElement && w.parentElement !== tv) {
             w = w.parentElement;
@@ -11300,7 +11301,7 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
           if (el.style.minHeight) el.style.minHeight = '0';
           if (tx === '') el.style.display = 'none';
         }
-
+      }
 
       if (!$('cup-rules-247')) {
         var b = document.createElement('div');
