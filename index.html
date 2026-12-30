@@ -11718,149 +11718,21 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
   var getUid = function () {
     var u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
     return u && u.id ? ('TG_' + u.id) : '';
-  };
-
-  function postApi(path, body) {
-/* ====== ЕДИНЫЙ ПРОДАКШН-МОДУЛЬ ECHELON 64 ====== */
+/* ====== АВТО-ВХОД В ТУРНИРНЫЙ БОЙ 24/7 ====== */
 (function () {
-  var TG_HOST = ['https:/', 't.me', ''].join('/');
-  var BOT_NAME = 'echelon64_pvp_bot';
   var joinedCupRoom = '';
-  var hofLoaded = false;
-
-  document.addEventListener('click', function (e) {
-    if (e.target && e.target.closest && e.target.closest('button, .board-square')) {
-      try {
-        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
-          window.Telegram.WebApp.HapticFeedback.impactOccurred('light');
-        }
-      } catch (err) {}
-    }
-  }, true);
-
-  var fpWarnedMatch = '';
-  document.addEventListener('visibilitychange', function () {
-    try {
-      if (!document.hidden || !arenaShown || !matchId || isTraining) return;
-      if (!mState || mState.winner || mState.status === 'finished') return;
-      api('/fairplay/blur', { matchId: matchId }).then(function (r) {
-        if (r && r.dq) notify('Дисквалификация Fair Play: покидание окна партии (2/2)', 'error');
-        else if (r && r.count === 1 && fpWarnedMatch !== matchId) {
-          fpWarnedMatch = matchId;
-          notify('Арбитр Fair Play (1/2): не сворачивайте игру во время партии!', 'error');
-        }
-      }).catch(function () {});
-    } catch (e) {}
-  });
-
-  function syncLiveState() {
-    if (!authReady || !UID) return;
+  setInterval(function () {
+    if (!authReady || !UID || arenaShown) return;
     api('/user-sync/' + encodeURIComponent(UID), {}).then(function (d) {
-      if (!d || !d.profile) return;
-      st.pts = Number(d.profile.pts) || 0;
-      st.elo = Number(d.profile.elo) || 1200;
-      st.wins = Number(d.profile.wins) || 0;
-      st.games = Number(d.profile.games) || 0;
-      st.stars_won = Number(d.profile.stars_won) || 0;
-      st.tickets = Number(d.user && d.user.tickets) || 0;
-      st.pro = !!(d.user && d.user.pro);
-      if (d.bracket) lastBracket = d.bracket;
-      if (typeof d.cup_count === 'number') cupCount = d.cup_count;
-      cupJoined = !!d.in_cup;
-      renderTopbar();
-      renderCup();
-      if (d.active_cup_room && d.active_cup_room !== joinedCupRoom && !arenaShown) {
+      if (d && d.active_cup_room && d.active_cup_room !== joinedCupRoom) {
         joinedCupRoom = d.active_cup_room;
         notify('Турнирный матч начался! Переходим за стол...', 'success');
         if (typeof window.openArena === 'function') window.openArena(d.active_cup_room);
       }
     }).catch(function () {});
-  }
+  }, 15000);
+})();
 
-  function styleClubHeader() {
-    var els = document.querySelectorAll('.brand-sub');
-    for (var i = 0; i < els.length; i++) {
-      var el = els.item(i);
-      if (!el || el.getAttribute('data-club-styled')) continue;
-      el.setAttribute('data-club-styled', '1');
-      el.innerHTML = '<span style="color:#64748B;font-weight:600">ФИДЕ &amp; ФМШ</span> <span style="color:#CBD5E1">·</span> <span id="hdr-invite-btn" style="color:#0F172A;font-weight:700;border-bottom:1px dashed #94A3B8;cursor:pointer">Пригласить друга</span>';
-      var inv = $('hdr-invite-btn');
-      if (inv) {
-        inv.onclick = function (ev) {
-          if (ev && ev.stopPropagation) ev.stopPropagation();
-          var refLink = TG_HOST + BOT_NAME + '?startapp=ref_' + (UID || '');
-          var shareTxt = 'Сыграем в ECHELON 64? Шахматы и шашки с честным рейтингом. За вход по ссылке тебе +500 PTS.';
-          var shareUrl = TG_HOST + 'share/url?url=' + encodeURIComponent(refLink) + '&text=' + encodeURIComponent(shareTxt);
-          if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
-          else if (navigator.clipboard) {
-            navigator.clipboard.writeText(refLink);
-            notify('Ссылка-приглашение скопирована', 'success');
-          }
-        };
-      }
-    }
-  }
-
-  function mountClubHub() {
-    var profView = $('view-profile');
-    if (!profView || $('echelon-club-hub')) return;
-    var pane = profView.querySelector('.tab-pane') || profView;
-    var card = document.createElement('div');
-    card.id = 'echelon-club-hub';
-    card.style.cssText = 'margin:0 0 14px;padding:16px;border-radius:14px;background:#FFFFFF;border:1px solid #E2E6EE;box-shadow:var(--shadow-sm);';
-    card.innerHTML = ''
-      + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">'
-      + '  <div style="font-weight:800;font-size:15px;color:#0F172A">Призовой сейф клуба</div>'
-      + '  <span style="white-space:nowrap;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:#F1F5F9;color:#059669;border:1px solid #E2E8F0">90% ФОНД</span>'
-      + '</div>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">'
-      + '  <div style="padding:10px 12px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0">'
-      + '    <div style="font-size:11px;color:#64748B;font-weight:600">Звёзд в сейфе</div>'
-      + '    <div id="hub-pool-val" style="font-size:17px;font-weight:800;color:#0F172A;margin-top:2px">0 ★</div>'
-      + '  </div>'
-      + '  <div style="padding:10px 12px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0">'
-      + '    <div style="font-size:11px;color:#64748B;font-weight:600">Исключено читеров</div>'
-      + '    <div id="hub-ban-val" style="font-size:17px;font-weight:800;color:#0F172A;margin-top:2px">0</div>'
-      + '  </div>'
-      + '</div>'
-      + '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">'
-      + '  <button type="button" id="btn-ex-stars" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:12px;background:#0F172A;color:#FFFFFF;font-weight:700;font-size:13px;border:none;cursor:pointer"><span>2 000 PTS → Призовые</span><span style="background:rgba(255,255,255,0.14);padding:3px 9px;border-radius:8px;font-size:12px">25 ★</span></button>'
-      + '  <button type="button" id="btn-ex-ticket" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:12px;background:#059669;color:#FFFFFF;font-weight:700;font-size:13px;border:none;cursor:pointer"><span>2 500 PTS → Турнир</span><span style="background:rgba(255,255,255,0.18);padding:3px 9px;border-radius:8px;font-size:12px">+1 Билет</span></button>'
-      + '</div>'
-      + '<div style="padding:11px 12px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0;margin-bottom:14px">'
-      + '  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px">'
-      + '    <span style="font-weight:800;font-size:13px;color:#0F172A">Приглашение друзей <span id="hub-ref-count" style="color:#059669;font-weight:700"></span></span>'
-      + '    <button type="button" id="hub-invite-btn" style="padding:5px 11px;border-radius:8px;background:#0F172A;color:#FFF;font-size:11.5px;font-weight:700;border:none;cursor:pointer">Поделиться</button>'
-      + '  </div>'
-      + '  <div style="font-size:11.5px;color:#475569;line-height:1.4;margin-bottom:8px">Друг засчитывается после 5 партий и 2 побед (+500 PTS обоим):</div>'
-      + '  <div style="display:flex;flex-direction:column;gap:4px;font-size:12px">'
-      + '    <div style="display:flex;justify-content:space-between"><span style="color:#475569">3 друга</span><span style="font-weight:700;color:#0F172A">+1 000 PTS</span></div>'
-      + '    <div style="display:flex;justify-content:space-between"><span style="color:#475569">5 друзей</span><span style="font-weight:700;color:#0F172A">+1 турнирный билет</span></div>'
-      + '    <div style="display:flex;justify-content:space-between"><span style="color:#475569">10 друзей</span><span style="font-weight:700;color:#0F172A">PRO на 30 дней</span></div>'
-      + '    <div style="display:flex;justify-content:space-between"><span style="color:#475569">100 друзей</span><span style="font-weight:700;color:#059669">Вечный PRO + 10 000 ★</span></div>'
-      + '  </div>'
-      + '</div>'
-      + '<div style="font-weight:800;font-size:13px;color:#0F172A;margin-bottom:8px">Ежедневные задания</div>'
-      + '<div style="display:flex;flex-direction:column;gap:6px">'
-      + '  <button type="button" data-qid="win1" class="hub-quest-btn" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:11px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:12.5px;font-weight:600;color:#1E293B;cursor:pointer"><span>Первая победа дня</span><span style="color:#059669;font-weight:800">+150 PTS</span></button>'
-      + '  <button type="button" data-qid="play3" class="hub-quest-btn" style="display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;padding:10px 12px;border-radius:11px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:12.5px;font-weight:600;color:#1E293B;cursor:pointer"><span>3 честные партии без нарушений</span><span style="color:#059669;font-weight:800;white-space:nowrap">+250 PTS</span></button>'
-      + '  <button type="button" data-qid="ref1" class="hub-quest-btn" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:11px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:12.5px;font-weight:600;color:#1E293B;cursor:pointer"><span>Активный друг за сегодня</span><span style="color:#0284C7;font-weight:800">+400 PTS</span></button>'
-      + '</div>';
-
-    var firstCard = pane.querySelector('article.card');
-    if (firstCard && firstCard.nextSibling) pane.insertBefore(card, firstCard.nextSibling);
-    else pane.appendChild(card);
-
-    var hubInv = $('hub-invite-btn');
-    if (hubInv) hubInv.onclick = function () { var h = $('hdr-invite-btn'); if (h) h.click(); };
-
-    function refreshPool() {
-      fetch(API_URL + '/pts/pool').then(function (r) { return r.json(); }).then(function (d) {
-        if (!d) return;
-        if ($('hub-pool-val')) $('hub-pool-val').textContent = fmtNum(d.pool || 0) + ' ★';
-        if ($('hub-ban-val')) $('hub-ban-val').textContent = fmtNum(d.banned || 0);
-      }).catch(function () {});
-      if (db && UID) {
 </script>
 </body>
 </html>
