@@ -11278,11 +11278,11 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
         }
       } catch (e) {}
     }
-
-            function fixCup() {
+    function fixCup() {
       var tv = $('view-tournament');
       if (!tv) return;
-      var nodes = tv.querySelectorAll('div, p, span, section');
+
+                  var nodes = tv.querySelectorAll('div, p, span, section');
       for (var k = 0; k < nodes.length; k++) {
         var el = nodes[k];
         if (el.closest('#cup-rules-247, #cup-hof-box')) continue;
@@ -11296,15 +11296,12 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
             box.style.display = 'none';
           }
         }
-        if (el.style) {
-          el.style.minHeight = '0';
-          el.style.flex = 'none';
-        }
       }
-      if (tv.firstElementChild) {
-        tv.firstElementChild.style.minHeight = '0';
-        tv.firstElementChild.style.paddingBottom = '0';
-        tv.firstElementChild.style.marginBottom = '0';
+      if (!document.getElementById('cup-mobile-fix')) {
+        var stFix = document.createElement('style');
+        stFix.id = 'cup-mobile-fix';
+        stFix.textContent = '#view-tournament .cup-hero>div{min-width:0;flex:1}#view-tournament .cup-hero-sub{white-space:normal;word-break:break-word}#view-tournament .summary-row{gap:10px}#view-tournament .summary-row .label{flex:1;min-width:0}#view-tournament .summary-row .value{text-align:right;flex-shrink:0}#view-tournament .purchase-row .info{min-width:0;flex:1}#view-tournament .purchase-row .btn{flex-shrink:0}';
+        document.head.appendChild(stFix);
       }
 
       
