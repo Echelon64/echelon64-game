@@ -4399,7 +4399,7 @@ function syncViaServer(showMsg) {
     cupJoined = !!res.in_cup;
     if (res.bracket) lastBracket = res.bracket;
 
-    loadLocal();
+    saveLocal();
     applyTgOnlyVisibility();
     renderAll();
 
