@@ -11252,7 +11252,38 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
     setTimeout(enforceServerBalance, 2500);
     setInterval(enforceServerBalance, 25000);
   })();
+/* ====== РЕГЛАМЕНТ ТУРНИРОВ 24/7 НА ВКЛАДКЕ «ТУРНИРЫ» ====== */
+  (function () {
+    function mountTournamentRules() {
+      var tView = $('view-tournament');
+      if (!tView || $('echelon-cup-rules')) return;
 
+      var allNodes = tView.querySelectorAll('p, div, span');
+      for (var i = 0; i < allNodes.length; i++) {
+        var n = allNodes[i];
+        if (n.children.length === 0 && (n.textContent || '').indexOf('субботу') !== -1) {
+          n.textContent = 'Кубки проходят 24/7: старт каждые 30 минут от 4 участников или мгновенно при 16 участниках.';
+        }
+      }
+
+      var box = document.createElement('div');
+      box.id = 'echelon-cup-rules';
+      box.style.cssText = 'margin:12px 0 16px;padding:14px 15px;border-radius:16px;'
+        + 'background:#FFFFFF;border:1px solid #E2E8F0;box-shadow:0 4px 16px rgba(15,23,42,0.03);';
+      box.innerHTML = ''
+        + '<div style="font-weight:800;font-size:14px;color:#0F172A;margin-bottom:8px">Регламент кубков 24/7</div>'
+        + '<div style="display:flex;flex-direction:column;gap:5px;font-size:12px;color:#475569;line-height:1.45">'
+        + '  <div><b>• Запуск без ожидания выходных:</b> мгновенный старт при сборе 16 участников или каждые 30 минут (:00 и :30) при наличии от 4 участников.</div>'
+        + '  <div><b>• Посев и явка за стол:</b> пары формируются по рейтингу ELO (правила ФИДЕ). На выход в партию даётся 3 минуты, при неявке фиксируется техническое поражение.</div>'
+        + '  <div><b>• Вывод призовых:</b> от 150 ★ после подтверждения клиринга платежей Telegram (от 24 часов до 21 дня).</div>'
+        + '</div>';
+
+      tView.appendChild(box);
+    }
+
+    setTimeout(mountTournamentRules, 1500);
+    setInterval(mountTournamentRules, 3000);
+  })();
     
 /* ═══════════════════════════════════════════════════════════════════════════
    ЗАКРЫТИЕ IIFE И ФАЙЛА
