@@ -11186,8 +11186,14 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
           }
           break;
         }
-      }
+            }
     }
+
+    setTimeout(checkReferralFlow, 3000);
+    setInterval(styleClubHeader, 800);
+    setTimeout(styleClubHeader, 150);
+  })();
+
 
 
     
