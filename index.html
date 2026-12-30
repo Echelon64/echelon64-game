@@ -5000,22 +5000,52 @@ var SET_PALETTES = {
     }
 
                      
-
-  if (setId === 'cyber_neon') {
+    if (setId === 'cyber_neon') {
+      ctx.save();
+      ctx.shadowColor = side === 'w' ? '#00F5D4' : '#FF007F';
+      ctx.shadowBlur = 7;
       ctx.strokeStyle = side === 'w' ? '#00F5D4' : '#FF007F';
+      ctx.lineWidth = 1.7;
+      ctx.stroke(pBody);
+      ctx.fillStyle = side === 'w' ? '#E0F2FE' : '#FCE7F3';
+      ctx.beginPath(); ctx.arc(22.5, 24, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (setId === 'imperial_onyx') {
+      ctx.save();
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 1.4;
+      ctx.stroke(pBody);
+      ctx.fillStyle = '#DC2626';
+      ctx.beginPath(); ctx.arc(22.5, 25, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#FEF08A';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(22.5, 25, 2.8, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    } else if (setId === 'ice_castle') {
+      ctx.save();
+      ctx.shadowColor = '#38BDF8';
+      ctx.shadowBlur = 5;
+      ctx.strokeStyle = '#E0F2FE';
       ctx.lineWidth = 1.5;
       ctx.stroke(pBody);
-      ctx.fillStyle = side === 'w' ? '#00F5D4' : '#FF007F';
-      ctx.beginPath(); ctx.arc(22.5, 24, 2.3, 0, Math.PI * 2); ctx.fill();
-    } else if (setId === 'imperial_onyx') {
-      ctx.fillStyle = '#DC2626';
-      ctx.beginPath(); ctx.arc(22.5, 25, 2.1, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#FACC15'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(22.5, 25, 2.4, 0, Math.PI * 2); ctx.stroke();
-    } else if (setId === 'ice_castle') {
-      ctx.strokeStyle = '#E0F2FE'; ctx.lineWidth = 1.3;
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.beginPath(); ctx.moveTo(22.5, 19); ctx.lineTo(24.5, 23); ctx.lineTo(22.5, 27); ctx.lineTo(20.5, 23); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    } else if (setId === 'matte_gold') {
+      ctx.save();
+      ctx.strokeStyle = side === 'w' ? '#FEF08A' : '#94A3B8';
+      ctx.lineWidth = 1.3;
       ctx.stroke(pBody);
+      ctx.fillStyle = side === 'w' ? '#CA8A04' : '#FACC15';
+      ctx.fillRect(15, 35.5, 15, 1.8);
+      ctx.restore();
+    } else if (setId === 'mahogany') {
+      ctx.save();
+      ctx.fillStyle = '#F59E0B';
+      ctx.fillRect(15.5, 35.5, 14, 1.7);
+      ctx.restore();
     }
+
 
 
 
@@ -5772,76 +5802,147 @@ var CHECKER_PALETTES = {
     ctx.fillStyle = medGrad;
     ctx.beginPath();
     ctx.arc(cx, cy, rMed, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = isWhite ? 'rgba(0,0,0,0.25)' : 'rgba(255,255,255,0.22)';
-    ctx.lineWidth = Math.max(1, size * 0.018);
-    ctx.stroke();
+  function checkerPieceSprite(setId, side, isKing, size) {
+    var normId = setId || 'club_walnut';
+    if (normId === 'classic' || normId === 'wood_club') normId = 'club_walnut';
+    if (normId === 'ivory' || normId === 'ivory_set') normId = 'ivory_classic';
+    if (normId.indexOf('winter') !== -1 || normId.indexOf('xmas') !== -1) normId = 'winter_ball';
+    var key = 'ck5d_' + normId + '_' + side + '_' + (isKing ? 'K' : 'P') + '_' + size;
+    if (SPRITE_CACHE[key]) return SPRITE_CACHE[key];
+    var res = createCanvas(size, size);
+    var ctx = res.canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    var isWhite = side === 'w';
+    var cx = size * 0.5;
+    var cy = size * 0.475;
+    var r = size * 0.41;
+    var depth = size * 0.095;
 
-    ctx.strokeStyle = isWhite ? 'rgba(255, 255, 255, 0.92)' : 'rgba(255, 255, 255, 0.28)';
-    ctx.lineWidth = Math.max(1.2, size * 0.022);
-    ctx.beginPath();
-    ctx.arc(cx, cy, r * 0.90, Math.PI * 1.12, Math.PI * 1.88);
-    ctx.stroke();
+    var SET_CK_THEMES = {
+      club_walnut:      { w: ['#E8C391','#B87D4B','#7C4A21','#3E2009'], b: ['#5C3A21','#3B2210','#211106','#0A0502'] },
+      ivory_classic:    { w: ['#FFFFFF','#FFFBEB','#FDE68A','#B45309'], b: ['#1E293B','#0F172A','#020617','#000000'] },
+      matte_gold:       { w: ['#FEF9C3','#FACC15','#CA8A04','#713F12'], b: ['#475569','#1E293B','#0F172A','#020617'] },
+      winter_ball:      { w: ['#ECFDF5','#34D399','#059669','#064E3B'], b: ['#FEE2E2','#F87171','#DC2626','#7F1D1D'] },
+      sapphire:         { w: ['#E0F2FE','#38BDF8','#0284C7','#0C4A6E'], b: ['#312E81','#1E1B4B','#0F0D29','#050414'] },
+      amethyst:         { w: ['#F3E8FF','#C084FC','#7E22CE','#3B0764'], b: ['#4C1D95','#2E1065','#170636','#09021A'] },
+      amber:            { w: ['#FEF3C7','#F59E0B','#B45309','#78350F'], b: ['#451A03','#290E02','#140601','#080200'] },
+      black_diamond:    { w: ['#F8FAFC','#94A3B8','#475569','#0F172A'], b: ['#334155','#0F172A','#020617','#000000'] },
+      northern_crystal: { w: ['#ECFEFF','#67E8F9','#0891B2','#164E63'], b: ['#1E3A8A','#172554','#0B132B','#040817'] },
+      platinum:         { w: ['#FFFFFF','#E2E8F0','#94A3B8','#334155'], b: ['#475569','#1E293B','#0F172A','#020617'] },
+      imperial_onyx:    { w: ['#FEF3C7','#F59E0B','#92400E','#451A03'], b: ['#292524','#1C1917','#0C0A09','#000000'] }
+    };
+    var th = (SET_CK_THEMES[normId] || SET_CK_THEMES.club_walnut)[isWhite ? 'w' : 'b'];
 
-    if (isKing) {
-      var cr = r * 0.46;
-      var crownGrad = ctx.createLinearGradient(cx, cy - cr, cx, cy + cr);
-      crownGrad.addColorStop(0, '#FDE68A');
-      crownGrad.addColorStop(0.45, '#F59E0B');
-      crownGrad.addColorStop(1, '#B45309');
-      ctx.fillStyle = crownGrad;
-      ctx.strokeStyle = '#451A03';
-      ctx.lineWidth = Math.max(1.1, size * 0.022);
-      ctx.lineJoin = 'round';
+    function traceShape(yc, rad) {
       ctx.beginPath();
-      ctx.moveTo(cx - cr, cy + cr * 0.56);
-      ctx.lineTo(cx - cr * 1.16, cy - cr * 0.46);
-      ctx.lineTo(cx - cr * 0.44, cy + cr * 0.06);
-      ctx.lineTo(cx, cy - cr * 0.78);
-      ctx.lineTo(cx + cr * 0.44, cy + cr * 0.06);
-      ctx.lineTo(cx + cr * 1.16, cy - cr * 0.46);
-      ctx.lineTo(cx + cr, cy + cr * 0.56);
+      if (normId === 'black_diamond') {
+        for (var i = 0; i < 8; i++) {
+          var a = (Math.PI / 4) * i + Math.PI / 8;
+          var px = cx + Math.cos(a) * rad;
+          var py = yc + Math.sin(a) * rad;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      } else if (normId === 'platinum') {
+        var teeth = 24;
+        for (var j = 0; j < teeth; j++) {
+          var ang = (Math.PI * 2 / teeth) * j;
+          var rr = j % 2 === 0 ? rad : rad * 0.94;
+          var tx = cx + Math.cos(ang) * rr;
+          var ty = yc + Math.sin(ang) * rr;
+          if (j === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
+        }
+        ctx.closePath();
+      } else {
+        ctx.arc(cx, yc, rad, 0, Math.PI * 2);
+      }
+    }
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.34)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + depth + r * 0.08, r * 1.02, r * 0.92, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    var sideGrad = ctx.createLinearGradient(cx - r, cy, cx + r, cy);
+    sideGrad.addColorStop(0, th[3]);
+    sideGrad.addColorStop(0.5, th[2]);
+    sideGrad.addColorStop(1, th[3]);
+    ctx.fillStyle = sideGrad;
+    traceShape(cy + depth, r);
+    ctx.fill();
+
+    var topGrad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.08, cx, cy, r);
+    topGrad.addColorStop(0, th[0]);
+    topGrad.addColorStop(0.55, th[1]);
+    topGrad.addColorStop(1, th[2]);
+    ctx.fillStyle = topGrad;
+    traceShape(cy, r);
+    ctx.fill();
+
+    ctx.strokeStyle = (normId === 'imperial_onyx' || normId === 'ivory_classic' || normId === 'matte_gold') ? '#FACC15' : th[0];
+    ctx.lineWidth = Math.max(1.2, size * 0.025);
+    traceShape(cy, r * 0.86);
+    ctx.stroke();
+
+    var accent = (normId === 'imperial_onyx' || normId === 'matte_gold' || normId === 'ivory_classic') ? '#FACC15' : th[0];
+    ctx.strokeStyle = accent;
+    ctx.fillStyle = accent;
+    ctx.lineWidth = Math.max(1.1, size * 0.022);
+
+    if (!isKing) {
+      if (normId === 'sapphire' || normId === 'black_diamond') {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r * 0.44); ctx.lineTo(cx + r * 0.36, cy);
+        ctx.lineTo(cx, cy + r * 0.44); ctx.lineTo(cx - r * 0.36, cy);
+        ctx.closePath(); ctx.stroke();
+      } else if (normId === 'amethyst' || normId === 'northern_crystal') {
+        for (var k = 0; k < 6; k++) {
+          var sa = (Math.PI / 3) * k;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(sa) * r * 0.45, cy + Math.sin(sa) * r * 0.45);
+          ctx.stroke();
+        }
+      } else if (normId === 'amber') {
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.22, 0, Math.PI * 2); ctx.fill();
+        for (var m = 0; m < 8; m++) {
+          var ra = (Math.PI / 4) * m;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ra) * r * 0.28, cy + Math.sin(ra) * r * 0.28);
+          ctx.lineTo(cx + Math.cos(ra) * r * 0.46, cy + Math.sin(ra) * r * 0.46);
+          ctx.stroke();
+        }
+      } else if (normId === 'imperial_onyx') {
+        ctx.fillStyle = '#DC2626';
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.24, 0, Math.PI * 2); ctx.fill();
+        ctx.stroke();
+      } else if (normId === 'ivory_classic' || normId === 'matte_gold') {
+        for (var p = 0; p < 4; p++) {
+          var pa = (Math.PI / 2) * p;
+          ctx.beginPath();
+          ctx.ellipse(cx + Math.cos(pa) * r * 0.22, cy + Math.sin(pa) * r * 0.22, r * 0.16, r * 0.08, pa, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else {
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.54, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.26, 0, Math.PI * 2); ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = '#FACC15';
+      ctx.strokeStyle = '#78350F';
+      ctx.lineWidth = Math.max(1, size * 0.02);
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.36, cy + r * 0.22);
+      ctx.lineTo(cx - r * 0.42, cy - r * 0.18);
+      ctx.lineTo(cx - r * 0.18, cy + r * 0.02);
+      ctx.lineTo(cx, cy - r * 0.28);
+      ctx.lineTo(cx + r * 0.18, cy + r * 0.02);
+      ctx.lineTo(cx + r * 0.42, cy - r * 0.18);
+      ctx.lineTo(cx + r * 0.36, cy + r * 0.22);
       ctx.closePath();
       ctx.fill();
-      ctx.stroke();
-    }
-    if (!isKing) {
-      ctx.strokeStyle = isWhite ? 'rgba(15, 23, 42, 0.42)' : 'rgba(255, 255, 255, 0.42)';
-      ctx.lineWidth = Math.max(1.1, size * 0.02);
-      var gr = rMed * 0.62;
-      ctx.beginPath();
-      if (setId === 'sapphire' || setId === 'amber') {
-        ctx.moveTo(cx, cy - gr); ctx.lineTo(cx + gr * 0.75, cy); ctx.lineTo(cx, cy + gr); ctx.lineTo(cx - gr * 0.75, cy); ctx.closePath();
-      } else if (setId === 'amethyst' || setId === 'platinum') {
-        for (var hx = 0; hx < 6; hx++) {
-          var a = hx * Math.PI / 3;
-          if (hx === 0) ctx.moveTo(cx + Math.cos(a) * gr, cy + Math.sin(a) * gr);
-          else ctx.lineTo(cx + Math.cos(a) * gr, cy + Math.sin(a) * gr);
-        }
-        ctx.closePath();
-      } else if (setId === 'northern_crystal' || setId === 'black_diamond') {
-        for (var st = 0; st < 8; st++) {
-          var ang = st * Math.PI / 4;
-          var rad = (st % 2 === 0) ? gr : gr * 0.35;
-          if (st === 0) ctx.moveTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
-          else ctx.lineTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
-        }
-        ctx.closePath();
-      } else if (setId === 'imperial_onyx' || setId === 'matte_gold') {
-        ctx.arc(cx, cy, gr * 0.65, 0, Math.PI * 2);
-        ctx.moveTo(cx - gr, cy); ctx.lineTo(cx + gr, cy);
-        ctx.moveTo(cx, cy - gr); ctx.lineTo(cx, cy + gr);
-            } else if (setId === 'ivory_classic') {
-        ctx.strokeStyle = isWhite ? '#D97706' : '#FBBF24';
-        ctx.arc(cx, cy, gr * 0.72, 0, Math.PI * 2);
-        ctx.moveTo(cx - gr * 0.72, cy - gr * 0.72); ctx.lineTo(cx + gr * 0.72, cy + gr * 0.72);
-        ctx.moveTo(cx + gr * 0.72, cy - gr * 0.72); ctx.lineTo(cx - gr * 0.72, cy + gr * 0.72);
-      } else {
-        ctx.arc(cx, cy, gr * 0.75, 0, Math.PI * 2);
-        ctx.moveTo(cx + gr * 0.42, cy);
-        ctx.arc(cx, cy, gr * 0.42, 0, Math.PI * 2);
-      }
-
       ctx.stroke();
     }
 
@@ -5849,7 +5950,6 @@ var CHECKER_PALETTES = {
     SPRITE_CACHE[key] = res.canvas;
     return res.canvas;
   }
-
 
     
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -10632,7 +10732,7 @@ function bindStaticButtons() {
     var sFix = document.createElement('style');
             sFix.textContent = '.view,.tab-content,#view-inventory{padding-bottom:115px!important}'
       + '.inv-preview{height:auto!important;min-height:132px!important}'
-      + '.inv-preview canvas{width:112px!important;height:112px!important}'
+      + '.inv-preview canvas{width:100%!important;max-width:104px!important;height:auto!important}'
       + '#tables-list{display:flex!important;flex-direction:column!important;gap:10px!important}'
       + '#tables-list .table-item{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:13px 14px!important;border-radius:16px!important;background:linear-gradient(180deg,#FFFFFF,#F8FAFC)!important;border:1px solid #E2E8F0!important}'
       + '#tables-list .table-item button{width:auto!important;min-width:92px!important;padding:8px 16px!important;border-radius:11px!important;background:linear-gradient(135deg,#10B981,#059669)!important;color:#FFF!important;font-weight:800!important;font-size:13px!important;border:none!important}';
