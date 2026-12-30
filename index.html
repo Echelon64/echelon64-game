@@ -11295,7 +11295,58 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
     setTimeout(mountTournamentRules, 1500);
     setInterval(mountTournamentRules, 3000);
   })();
-    
+    /* ====== ЗАЛ СЛАВЫ ЧЕМПИОНОВ НА ВКЛАДКЕ «ТУРНИРЫ» ====== */
+  (function () {
+    function mountHallOfFame() {
+      var tView = $('view-tournament');
+      if (!tView || $('echelon-hall-of-fame')) return;
+
+      var wrap = document.createElement('div');
+      wrap.id = 'echelon-hall-of-fame';
+      wrap.style.cssText = 'margin:12px 0 20px;padding:14px 15px;border-radius:16px;'
+        + 'background:#FFFFFF;border:1px solid #E2E8F0;box-shadow:0 4px 16px rgba(15,23,42,0.03);';
+      wrap.innerHTML = ''
+        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+        + '  <span style="font-weight:800;font-size:14px;color:#0F172A">Зал славы чемпионов</span>'
+        + '  <span style="font-size:10.5px;font-weight:700;color:#64748B">ПОСЛЕДНИЕ КУБКИ</span>'
+        + '</div>'
+        + '<div id="hof-list" style="display:flex;flex-direction:column;gap:8px;font-size:12px;color:#475569">Загрузка протоколов...</div>';
+
+      tView.appendChild(wrap);
+
+      fetch(API_URL + '/cup/hall-of-fame').then(function (r) { return r.json(); }).then(function (d) {
+        var box = $('hof-list');
+        if (!box) return;
+        var items = (d && d.list) || [];
+        if (!items.length) {
+          box.innerHTML = '<div style="padding:10px;border-radius:10px;background:#F8FAFC;text-align:center;color:#64748B">Первый официальный кубок скоро определит дебютного чемпиона клуба.</div>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          html += '<div style="padding:10px 12px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0">'
+            + '<div style="display:flex;justify-content:space-between;font-size:11px;color:#64748B;margin-bottom:4px">'
+            + '  <span>' + (it.disc || 'Кубок Echelon 64') + '</span>'
+            + '  <span>' + (it.date || '') + '</span>'
+            + '</div>'
+            + '<div style="display:flex;justify-content:space-between;font-weight:700;color:#0F172A">'
+            + '  <span>1. ' + (it.p1_name || 'Чемпион') + '</span>'
+            + '  <span style="color:#059669">+' + (it.p1_stars || 0) + ' ★</span>'
+            + '</div>'
+            + (it.p2_name ? '<div style="display:flex;justify-content:space-between;color:#475569;margin-top:2px"><span>2. ' + it.p2_name + '</span><span>+' + (it.p2_stars || 0) + ' ★</span></div>' : '')
+            + '</div>';
+        }
+        box.innerHTML = html;
+      }).catch(function () {
+        var box = $('hof-list');
+        if (box) box.textContent = 'Протоколы временно недоступны';
+      });
+    }
+
+    setTimeout(mountHallOfFame, 1800);
+    setInterval(mountHallOfFame, 4000);
+  })();
 /* ═══════════════════════════════════════════════════════════════════════════
    ЗАКРЫТИЕ IIFE И ФАЙЛА
    ═══════════════════════════════════════════════════════════════════════════ */
