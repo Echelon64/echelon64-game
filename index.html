@@ -11359,21 +11359,39 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
 
 })();
 
-
 /* ====== АВТО-ВХОД В ТУРНИРНЫЙ БОЙ 24/7 ====== */
 (function () {
   var joinedCupRoom = '';
   setInterval(function () {
-    if (!authReady || !UID || arenaShown) return;
-    api('/user-sync/' + encodeURIComponent(UID), {}).then(function (d) {
-      if (d && d.active_cup_room && d.active_cup_room !== joinedCupRoom) {
-        joinedCupRoom = d.active_cup_room;
-        notify('Турнирный матч начался! Переходим за стол...', 'success');
-        if (typeof window.openArena === 'function') window.openArena(d.active_cup_room);
-      }
-    }).catch(function () {});
+    try {
+      var tgApp = window.Telegram && window.Telegram.WebApp;
+      var u = tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user;
+      var init = (tgApp && tgApp.initData) || '';
+      if (!u || !u.id || !init) return;
+      var uid = 'TG_' + u.id;
+      var ov = document.getElementById('arena-overlay');
+      if (ov && !ov.classList.contains('hidden')) return;
+
+                              var host = ['echelon-api-bki7', 'onrender', 'com'].join('.');
+      var syncUrl = ['https:/', host, 'user-sync', ''].join('/');
+
+
+      fetch(syncUrl + encodeURIComponent(uid), {
+
+
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: init })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (d && d.active_cup_room && d.active_cup_room !== joinedCupRoom) {
+          joinedCupRoom = d.active_cup_room;
+          if (typeof window.openArena === 'function') window.openArena(d.active_cup_room);
+        }
+      }).catch(function () {});
+    } catch (e) {}
   }, 15000);
 })();
+
 
 
 
