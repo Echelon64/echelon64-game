@@ -11024,10 +11024,11 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
       + 'align-items:center;padding:10px 12px;border-radius:11px;background:#F8FAFC;border:1px solid #E2E8F0;'
       + 'font-size:12.5px;font-weight:600;color:#1E293B;cursor:pointer"><span>Первая победа дня</span>'
       + '<span style="color:#059669;font-weight:800">+150 PTS</span></button>'
-      + '  <button type="button" data-qid="play3" class="hub-quest-btn" style="display:flex;justify-content:space-between;'
-      + 'align-items:center;padding:10px 12px;border-radius:11px;background:#F8FAFC;border:1px solid #E2E8F0;'
+           + '  <button type="button" data-qid="play3" class="hub-quest-btn" style="display:flex;justify-content:space-between;'
+      + 'align-items:center;gap:8px;text-align:left;padding:10px 12px;border-radius:11px;background:#F8FAFC;border:1px solid #E2E8F0;'
       + 'font-size:12.5px;font-weight:600;color:#1E293B;cursor:pointer"><span>3 честные партии без нарушений</span>'
-      + '<span style="color:#059669;font-weight:800">+250 PTS</span></button>'
+      + '<span style="color:#059669;font-weight:800;white-space:nowrap">+250 PTS</span></button>'
+
       + '  <button type="button" data-qid="ref1" class="hub-quest-btn" style="display:flex;justify-content:space-between;'
       + 'align-items:center;padding:10px 12px;border-radius:11px;background:#F8FAFC;border:1px solid #E2E8F0;'
       + 'font-size:12.5px;font-weight:600;color:#1E293B;cursor:pointer"><span>Активный друг за сегодня</span>'
@@ -11254,42 +11255,28 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
   })();
 
 
-  /* ====== ФИНАЛЬНАЯ СИНХРОНИЗАЦИЯ БАЛАНСА, СТАВКИ И ТУРНИРОВ ====== */
+  /* ====== ФИНАЛЬНАЯ ПОЛИРОВКА СТАВКИ И ТУРНИРОВ 24/7 ====== */
   (function () {
     var hofLoaded = false;
 
-    function syncRealBalanceAndStake() {
+    function fixStakeSummary() {
       try {
-        if (window.firebase && typeof window.firebase.database === 'function' && typeof UID !== 'undefined' && UID && typeof st !== 'undefined' && st) {
-          window.firebase.database().ref('users_profiles/' + UID + '/pts').once('value').then(function (snap) {
-            if (snap.exists()) {
-              var srvPts = Number(snap.val()) || 0;
-              if (st.pts !== srvPts) {
-                st.pts = srvPts;
-                if (typeof saveLocal === 'function') saveLocal();
-                if (typeof renderAll === 'function') renderAll();
-              }
-            }
-          }).catch(function () {});
-        }
-      } catch (e) {}
-
-      try {
+        var curStake = (typeof st !== 'undefined' && st && Number(st.stake)) ? Number(st.stake) : 0;
         var rows = document.querySelectorAll('div, p, span');
-        var bankVal = 0;
         var stakeTarget = null;
         for (var i = 0; i < rows.length; i++) {
           var t = (rows[i].textContent || '').trim();
-          if (t.indexOf('Банк стола') === 0 && rows[i].parentElement) {
-            var num = Number((rows[i].parentElement.textContent || '').replace(/[^\d]/g, '')) || 0;
-            if (num > 0) bankVal = Math.round(num / 2);
+          if (t === 'Ставка с каждой стороны' && rows[i].parentElement && rows[i].parentElement.children.length === 2) {
+            stakeTarget = rows[i].parentElement.children[1];
           }
-          if (t === 'Ставка с каждой стороны' && rows[i].parentElement) {
-            stakeTarget = rows[i].parentElement.lastElementChild;
+          if (!curStake && t.indexOf('Банк стола') === 0 && rows[i].parentElement && rows[i].parentElement.children.length === 2) {
+            var bankTxt = rows[i].parentElement.children[1].textContent || '';
+            var bankNum = Number(bankTxt.replace(/[^\d]/g, '')) || 0;
+            if (bankNum > 0) curStake = Math.round(bankNum / 2);
           }
         }
-        if (bankVal > 0 && stakeTarget && stakeTarget !== stakeTarget.parentElement.firstElementChild) {
-          var formatted = (typeof fmtNum === 'function' ? fmtNum(bankVal) : String(bankVal)) + ' PTS';
+        if (curStake > 0 && stakeTarget) {
+          var formatted = (typeof fmtNum === 'function' ? fmtNum(curStake) : String(curStake)) + ' PTS';
           if (stakeTarget.textContent !== formatted) stakeTarget.textContent = formatted;
         }
       } catch (e) {}
@@ -11298,50 +11285,51 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
     function loadHallOfFame() {
       var box = $('hof-list');
       if (!box || hofLoaded) return;
-      try {
-        if (window.firebase && typeof window.firebase.database === 'function') {
-          window.firebase.database().ref('cup_hall_of_fame').limitToLast(10).once('value').then(function (snap) {
-            hofLoaded = true;
-            var items = [];
-            snap.forEach(function (ch) { if (ch.val()) items.push(ch.val()); });
-            items.reverse();
-            if (!items.length) {
-              box.innerHTML = '<div style="padding:10px;border-radius:10px;background:#F8FAFC;text-align:center;color:#64748B">Первый официальный кубок скоро определит дебютного чемпиона клуба.</div>';
-              return;
-            }
-            var html = '';
-            for (var i = 0; i < items.length; i++) {
-              var it = items[i];
-              html += '<div style="padding:10px 12px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0">'
-                + '<div style="display:flex;justify-content:space-between;font-size:11px;color:#64748B;margin-bottom:4px">'
-                + '  <span>' + (it.disc || 'Кубок Echelon 64') + '</span>'
-                + '  <span>' + (it.date || '') + '</span>'
-                + '</div>'
-                + '<div style="display:flex;justify-content:space-between;font-weight:700;color:#0F172A">'
-                + '  <span>1. ' + (it.p1_name || 'Чемпион') + '</span>'
-                + '  <span style="color:#059669">+' + (it.p1_stars || 0) + ' ★</span>'
-                + '</div>'
-                + (it.p2_name ? '<div style="display:flex;justify-content:space-between;color:#475569;margin-top:2px"><span>2. ' + it.p2_name + '</span><span>+' + (it.p2_stars || 0) + ' ★</span></div>' : '')
-                + '</div>';
-            }
-            box.innerHTML = html;
-          }).catch(function () {});
+      fetch(API_URL + '/cup/hall-of-fame').then(function (r) {
+        if (!r.ok) throw new Error('status');
+        return r.json();
+      }).then(function (d) {
+        hofLoaded = true;
+        var items = (d && d.list) || [];
+        if (!items.length) {
+          box.innerHTML = '<div style="padding:10px;border-radius:10px;background:#F8FAFC;text-align:center;color:#64748B">Первый официальный кубок скоро определит дебютного чемпиона клуба.</div>';
+          return;
         }
-      } catch (e) {}
+        var html = '';
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          html += '<div style="padding:10px 12px;border-radius:12px;background:#F8FAFC;border:1px solid #E2E8F0">'
+            + '<div style="display:flex;justify-content:space-between;font-size:11px;color:#64748B;margin-bottom:4px">'
+            + '  <span>' + (it.disc || 'Кубок Echelon 64') + '</span>'
+            + '  <span>' + (it.date || '') + '</span>'
+            + '</div>'
+            + '<div style="display:flex;justify-content:space-between;font-weight:700;color:#0F172A">'
+            + '  <span>1. ' + (it.p1_name || 'Чемпион') + '</span>'
+            + '  <span style="color:#059669">+' + (it.p1_stars || 0) + ' ★</span>'
+            + '</div>'
+            + (it.p2_name ? '<div style="display:flex;justify-content:space-between;color:#475569;margin-top:2px"><span>2. ' + it.p2_name + '</span><span>+' + (it.p2_stars || 0) + ' ★</span></div>' : '')
+            + '</div>';
+        }
+        box.innerHTML = html;
+      }).catch(function () {});
     }
 
     function mountTournamentBlocks() {
       var tView = $('view-tournament');
       if (!tView) return;
 
-      var allInCup = tView.querySelectorAll('div, section, article');
-      for (var k = 0; k < allInCup.length; k++) {
-        var el = allInCup[k];
+      var allNodes = tView.querySelectorAll('div, p, span, section, article');
+      for (var k = 0; k < allNodes.length; k++) {
+        var el = allNodes[k];
         if (el.closest && (el.closest('#echelon-cup-rules') || el.closest('#echelon-hall-of-fame'))) continue;
         var txt = (el.textContent || '').trim();
-        if (txt === 'Регламент кубка+' || txt === 'Регламент кубка') {
-          var cardWrap = el.closest('.card, .panel, section') || el.parentElement;
-          if (cardWrap && cardWrap !== tView) cardWrap.style.display = 'none';
+
+        if (el.children.length === 0 && txt.indexOf('Суббота') !== -1) {
+          el.textContent = 'Старт 24/7 · от 4 до 16 участников · Олимпийская система';
+        }
+        if (el.children.length === 0 && txt === 'Регламент кубка') {
+          var oldRulesCard = el.closest('.card, .panel, section') || (el.parentElement && el.parentElement.parentElement);
+          if (oldRulesCard && oldRulesCard !== tView) oldRulesCard.style.display = 'none';
         }
         if (el.style && el.style.minHeight) el.style.minHeight = '0';
       }
@@ -11378,11 +11366,12 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
       loadHallOfFame();
     }
 
-    setTimeout(syncRealBalanceAndStake, 1500);
-    setInterval(syncRealBalanceAndStake, 1200);
-    setTimeout(mountTournamentBlocks, 1000);
-    setInterval(mountTournamentBlocks, 2500);
+    setTimeout(fixStakeSummary, 800);
+    setInterval(fixStakeSummary, 600);
+    setTimeout(mountTournamentBlocks, 900);
+    setInterval(mountTournamentBlocks, 2000);
   })();
+
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
