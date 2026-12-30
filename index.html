@@ -3192,7 +3192,7 @@ details .content em {
         <div class="cup-hero">
           <div>
             <div class="cup-hero-title">ECHELON Cup</div>
-            <div class="cup-hero-sub">Суббота · 19:00 МСК · Олимпийская система</div>
+            <div class="cup-hero-sub">Старт 24/7 · от 4 до 16 участников · Олимпийская система</div>
           </div>
           <span class="badge badge-gold" id="cup-discipline">Русские шашки</span>
         </div>
@@ -3346,7 +3346,7 @@ details .content em {
             <span>Регламент кубка</span>
           </summary>
           <div class="content">
-            <p><b>Старт.</b> Каждую субботу в 19:00 по московскому времени. Дисциплины чередуются по кругу: русские шашки, шахматы-блиц, международные шашки.</p>
+            <p><b>Старт 24/7.</b> Мгновенный запуск при сборе 16 участников или каждые 30 минут (:00 и :30) при наличии от 4 участников. Дисциплины чередуются по кругу: русские шашки, шахматы-блиц, международные шашки.</p>
             <p><b>Формат.</b> От 4 до 16 участников, олимпийская система на выбывание. При неполной сетке лидеры рейтинга получают автоматический проход в следующий круг.</p>
             <p><b>Призовой фонд.</b> Выплачивается призёрам в зависимости от числа зарегистрированных участников. Призовые Stars зачисляются на призовой баланс.</p>
             <p><b>Вывод Stars.</b> Минимальная сумма вывода — 150 ★. Заявка обрабатывается в течение 24 часов после финала турнира.</p>
@@ -11363,6 +11363,177 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
    ЗАКРЫТИЕ IIFE И ФАЙЛА
    ═══════════════════════════════════════════════════════════════════════════ */
 })();
+   /* ===== ECHELON 64 · Клиентский модуль 24/7, Сейф, Задания и Авто-турнир ===== */
+(function () {
+  var API = (typeof API_URL !== 'undefined' && API_URL) ? API_URL : 'https://onrender.com';
+  var getInit = function () {
+    return (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+  };
+  var getUid = function () {
+    var u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+    return u && u.id ? ('TG_' + u.id) : '';
+  };
+
+  function postApi(path, body) {
+    var payload = Object.assign({ initData: getInit() }, body || {});
+    return fetch(API + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json(); });
+  }
+
+  function showNotice(msg) {
+    if (typeof toast === 'function') { toast(msg); return; }
+    alert(msg);
+  }
+
+  /* 1. Строгая синхронизация баланса с сервером и авто-переход в турнирный матч */
+  var joinedCupRoom = '';
+  function syncServerState() {
+    var uid = getUid();
+    if (!uid || !getInit()) return;
+    postApi('/user-sync/' + uid, {}).then(function (d) {
+      if (!d || !d.profile) return;
+      if (typeof st !== 'undefined' && st) {
+        st.pts = Number(d.profile.pts) || 0;
+        st.elo = Number(d.profile.elo) || 1200;
+        st.tickets = Number(d.user && d.user.tickets) || 0;
+        st.stars_won = Number(d.profile.stars_won) || 0;
+      }
+      var topPts = document.querySelector('.pts-val, #top-pts, #pts-bal');
+      if (topPts) topPts.textContent = (Number(d.profile.pts) || 0).toLocaleString('ru-RU') + ' PTS';
+
+      if (d.active_cup_room && d.active_cup_room !== joinedCupRoom) {
+        joinedCupRoom = d.active_cup_room;
+        showNotice('Ваш турнирный матч начался! Входим за стол...');
+        if (typeof openPvpMatch === 'function') {
+          openPvpMatch(d.active_cup_room);
+        }
+      }
+    }).catch(function () {});
+  }
+
+  /* 2. Античит: контроль сворачивания вкладки во время партии */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && typeof st !== 'undefined' && st && st.matchId) {
+      postApi('/fairplay/blur', { matchId: st.matchId }).then(function (res) {
+        if (res && res.dq) showNotice('Партия завершена: дисквалификация за сворачивание окна.');
+      }).catch(function () {});
+    }
+  });
+
+  /* 3. Зал славы чемпионов во вкладке Турниры */
+  function renderHallOfFame() {
+    var tv = document.getElementById('view-tournament');
+    if (!tv || document.getElementById('echelon-hof')) return;
+    var card = document.createElement('div');
+    card.id = 'echelon-hof';
+    card.style.cssText = 'margin:12px 0 24px;padding:14px;border-radius:16px;background:#FFF;border:1px solid #E2E8F0;font-size:12.5px;color:#334155';
+    card.innerHTML = '<div style="font-weight:800;font-size:14px;color:#0F172A;margin-bottom:8px">Зал славы чемпионов</div><div id="hof-items">Загрузка результатов...</div>';
+    tv.appendChild(card);
+
+    fetch(API + '/cup/hall-of-fame').then(function (r) { return r.json(); }).then(function (d) {
+      var box = document.getElementById('hof-items');
+      if (!box) return;
+      var list = (d && d.list) || [];
+      if (!list.length) {
+        box.textContent = 'Первый официальный кубок 24/7 скоро определит чемпиона клуба.';
+        return;
+      }
+      box.innerHTML = list.map(function (it) {
+        return '<div style="padding:8px 10px;margin-top:6px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0;display:flex;justify-content:space-between">'
+          + '<span><b>1. ' + (it.p1 || 'Чемпион') + '</b> · ' + (it.disc || '') + '</span>'
+          + '<span style="color:#059669;font-weight:700">+' + (it.p1_stars || 0) + ' ★</span></div>';
+      }).join('');
+    }).catch(function () {});
+  }
+
+  /* 4. Клубный хаб в Профиле: Задания дня, Призовой сейф 90% и Реферальная лестница */
+  function renderProfileHub() {
+    var pv = document.getElementById('view-profile');
+    if (!pv || document.getElementById('echelon-hub')) return;
+    var uid = getUid();
+    var refLink = 'https://t.me_' + uid;
+    var hub = document.createElement('div');
+    hub.id = 'echelon-hub';
+    hub.style.cssText = 'margin:12px 0 24px;display:flex;flex-direction:column;gap:12px';
+    hub.innerHTML = ''
+      + '<div style="padding:14px;border-radius:16px;background:#FFF;border:1px solid #E2E8F0">'
+      + '  <div style="font-weight:800;font-size:14px;color:#0F172A;margin-bottom:8px">Ежедневные задания</div>'
+      + '  <div style="display:flex;flex-direction:column;gap:6px">'
+      + '    <button type="button" data-q="win1" class="ec-q-btn" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:11px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:12.5px;font-weight:600;color:#1E293B"><span>Первая победа дня</span><span style="color:#059669;font-weight:800">+150 PTS</span></button>'
+      + '    <button type="button" data-q="play3" class="ec-q-btn" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:11px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:12.5px;font-weight:600;color:#1E293B;text-align:left"><span>3 честные партии без нарушений</span><span style="color:#059669;font-weight:800;white-space:nowrap">+250 PTS</span></button>'
+      + '    <button type="button" data-q="ref1" class="ec-q-btn" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:11px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:12.5px;font-weight:600;color:#1E293B"><span>Активный друг за сегодня</span><span style="color:#059669;font-weight:800">+400 PTS</span></button>'
+      + '  </div>'
+      + '</div>'
+      + '<div style="padding:14px;border-radius:16px;background:#FFF;border:1px solid #E2E8F0;font-size:12.5px;color:#475569">'
+      + '  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-weight:800;font-size:14px;color:#0F172A">Призовой сейф (90%)</span><span id="ec-pool-val" style="font-weight:800;color:#059669">— ★</span></div>'
+      + '  <div style="margin-bottom:10px">Допуск от 5 партий и 3 побед. Обмен раз в 3 дня (PRO — раз в 24 ч).</div>'
+      + '  <div style="display:flex;gap:8px">'
+      + '    <button type="button" id="ec-ex-stars" style="flex:1;padding:10px;border-radius:11px;background:#0F172A;color:#FFF;font-weight:700;font-size:12px;border:none">2 000 PTS → 25 ★</button>'
+      + '    <button type="button" id="ec-ex-ticket" style="flex:1;padding:10px;border-radius:11px;background:#F1F5F9;color:#0F172A;font-weight:700;font-size:12px;border:1px solid #CBD5E1">2 500 PTS → 1 билет</button>'
+      + '  </div>'
+      + '</div>'
+      + '<div style="padding:14px;border-radius:16px;background:#FFF;border:1px solid #E2E8F0;font-size:12.5px;color:#475569">'
+      + '  <div style="font-weight:800;font-size:14px;color:#0F172A;margin-bottom:6px">Пригласи друга</div>'
+      + '  <div style="margin-bottom:8px">Друг засчитывается после <b>5 партий и 2 побед</b>: +500 PTS каждому. Ступени: 3 друга (+1 000 PTS), 5 друзей (+1 билет), 10 друзей (PRO 30 дней), 100 друзей (Вечный PRO + 10 000 ★).</div>'
+      + '  <button type="button" id="ec-copy-ref" style="width:100%;padding:10px;border-radius:11px;background:#F8FAFC;border:1px solid #CBD5E1;font-weight:700;color:#0F172A">Скопировать пригласительную ссылку</button>'
+      + '</div>';
+    pv.appendChild(hub);
+
+    fetch(API + '/pts/pool').then(function (r) { return r.json(); }).then(function (d) {
+      var el = document.getElementById('ec-pool-val');
+      if (el && d) el.textContent = (Number(d.pool) || 0) + ' ★';
+    }).catch(function () {});
+
+    hub.querySelectorAll('.ec-q-btn').forEach(function (btn) {
+      btn.onclick = function () {
+        postApi('/quests/claim', { qid: btn.getAttribute('data-q') }).then(function (r) {
+          showNotice(r.msg || r.error || 'Готово');
+          syncServerState();
+        });
+      };
+    });
+
+    document.getElementById('ec-ex-stars').onclick = function () {
+      postApi('/pts/exchange', { kind: 'stars' }).then(function (r) {
+        showNotice(r.msg || r.error || 'Готово');
+        syncServerState();
+      });
+    };
+    document.getElementById('ec-ex-ticket').onclick = function () {
+      postApi('/pts/exchange', { kind: 'ticket' }).then(function (r) {
+        showNotice(r.msg || r.error || 'Готово');
+        syncServerState();
+      });
+    };
+    document.getElementById('ec-copy-ref').onclick = function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(refLink);
+      showNotice('Ссылка скопирована: ' + refLink);
+    };
+  }
+
+  /* 5. Регистрация реферала при входе по startapp=ref_... */
+  function checkStartRef() {
+    var sp = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.start_param;
+    if (sp && String(sp).indexOf('ref_') === 0) {
+      postApi('/ref/register', { ref: String(sp) }).catch(function () {});
+    }
+    postApi('/ref/claim-friend', {}).then(function (r) {
+      if (r && r.ok && r.msg) showNotice(r.msg);
+    }).catch(function () {});
+  }
+
+  setTimeout(function () {
+    syncServerState();
+    renderHallOfFame();
+    renderProfileHub();
+    checkStartRef();
+  }, 1200);
+  setInterval(syncServerState, 15000);
+})();
+
 </script>
 </body>
 </html>
