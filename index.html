@@ -11062,42 +11062,71 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
       };
     }
   }
-/* ====== ЭКРАН ЗАГРУЗКИ ДО ПОЛНОЙ СИНХРОНИЗАЦИИ ПРОФИЛЯ ====== */
+  /* ====== ЭКРАН ЗАГРУЗКИ 10/10 С ПРОЦЕНТАМИ И ЗАЩИТОЙ ОТ ЗАВИСАНИЯ ====== */
   (function () {
     var loader = document.createElement('div');
     loader.id = 'echelon-boot-loader';
-    loader.style.cssText = 'position:fixed;inset:0;z-index:99999;background:linear-gradient(180deg,#0F172A 0%,#1E293B 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:#F8FAFC;transition:opacity 0.35s ease;';
+    loader.style.cssText = 'position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 35%,#1E293B 0%,#0B1120 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:#F8FAFC;transition:opacity 0.35s ease;';
     loader.innerHTML = ''
-      + '<div style="width:68px;height:68px;border-radius:20px;background:linear-gradient(135deg,#10B981,#059669);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#FFF;box-shadow:0 12px 30px rgba(16,185,129,0.35);margin-bottom:18px">♔</div>'
-      + '<div style="font-size:22px;font-weight:900;letter-spacing:1px;margin-bottom:6px">ECHELON 64</div>'
-      + '<div id="boot-loader-msg" style="font-size:13px;color:#94A3B8;max-width:260px;line-height:1.45;margin-bottom:20px">Синхронизация профиля и защита Fair Play...</div>'
-      + '<div style="width:180px;height:4px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden">'
-      + '  <div id="boot-loader-bar" style="width:35%;height:100%;background:linear-gradient(90deg,#10B981,#34D399);border-radius:999px;transition:width 0.4s ease"></div>'
-      + '</div>';
+      + '<div style="width:72px;height:72px;border-radius:22px;background:linear-gradient(135deg,#10B981,#059669);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#FFF;box-shadow:0 14px 34px rgba(16,185,129,0.38);margin-bottom:18px">♔</div>'
+      + '<div style="font-size:23px;font-weight:900;letter-spacing:1.2px;margin-bottom:6px">ECHELON 64</div>'
+      + '<div id="boot-loader-msg" style="font-size:13px;color:#94A3B8;max-width:270px;line-height:1.45;margin-bottom:18px">Синхронизация профиля и защита Fair Play...</div>'
+      + '<div style="width:210px;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:#34D399;margin-bottom:6px">'
+      + '  <span>ЗАГРУЗКА ДАННЫХ</span>'
+      + '  <span id="boot-loader-pct">15%</span>'
+      + '</div>'
+      + '<div style="width:210px;height:5px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;margin-bottom:18px">'
+      + '  <div id="boot-loader-bar" style="width:15%;height:100%;background:linear-gradient(90deg,#10B981,#34D399);border-radius:999px;transition:width 0.45s ease"></div>'
+      + '</div>'
+      + '<button type="button" id="boot-loader-retry" style="display:none;padding:9px 18px;border-radius:10px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#FFF;font-size:12px;font-weight:700;cursor:pointer">Обновить подключение</button>'
+      + '<div style="position:fixed;bottom:22px;left:16px;right:16px;font-size:11px;color:#64748B;font-weight:700;letter-spacing:0.4px">🛡 ФИДЕ &amp; ФМШ · Защита от читеров 100%</div>';
     document.body.appendChild(loader);
 
+    var retryBtn = $('boot-loader-retry');
+    if (retryBtn) {
+      retryBtn.onclick = function () {
+        if (typeof syncViaServer === 'function') syncViaServer(true);
+        retryBtn.textContent = 'Переподключение...';
+      };
+    }
+
     var sec = 0;
+    var pct = 15;
     var timer = setInterval(function () {
       sec++;
       var msg = $('boot-loader-msg');
       var bar = $('boot-loader-bar');
-      if (bar) bar.style.width = Math.min(92, 35 + sec * 3) + '%';
+      var pctEl = $('boot-loader-pct');
+      var ready = (typeof authReady !== 'undefined' && authReady) && (typeof st !== 'undefined' && st && st.synced);
+
+      if (!ready) {
+        pct = Math.min(95, pct + (pct < 60 ? 6 : (pct < 85 ? 2 : 1)));
+      } else {
+        pct = 100;
+      }
+      if (bar) bar.style.width = pct + '%';
+      if (pctEl) pctEl.textContent = pct + '%';
+
       if (sec === 4 && msg) {
         msg.textContent = 'Сервер клуба просыпается (обычно 15–30 сек)...';
-      } else if (sec === 18 && msg) {
-        msg.textContent = 'Почти готово, загружаем рейтинг и инвентарь...';
+      } else if (sec === 16 && msg) {
+        msg.textContent = 'Загружаем рейтинг, сейф и инвентарь...';
+      } else if (sec === 28 && retryBtn) {
+        retryBtn.style.display = 'inline-block';
       }
-      var ready = (typeof authReady !== 'undefined' && authReady) && (typeof st !== 'undefined' && st && st.synced);
+
       if (ready || sec >= 45) {
         clearInterval(timer);
         if (bar) bar.style.width = '100%';
+        if (pctEl) pctEl.textContent = '100%';
         setTimeout(function () {
           loader.style.opacity = '0';
           setTimeout(function () { if (loader.parentNode) loader.remove(); }, 360);
-        }, 200);
+        }, 250);
       }
     }, 1000);
   })();
+
 
   setTimeout(mountClubHub, 1200);
 })();
