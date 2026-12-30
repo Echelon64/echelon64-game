@@ -10928,6 +10928,125 @@ renderAll();
 function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = soundOn ? 'Вкл' : 'Выкл'; }
 
   bootstrap();
+/* ====== МОДУЛЬ FAIR PLAY, ПРИЗОВОГО СЕЙФА, ОБМЕННИКА И КВЕСТОВ ====== */
+(function () {
+  var _fpWarnedMatch = '';
+  document.addEventListener('visibilitychange', function () {
+    try {
+      if (!document.hidden || !arenaShown || !matchId || isTraining) return;
+      if (!mState || mState.status === 'finished') return;
+      if (typeof api === 'function') {
+        api('/fairplay/blur', { matchId: matchId }).then(function (r) {
+          if (r && r.dq) {
+            notify('⛔ Дисквалификация Fair Play: покидание окна партии (2/2)', 'error');
+          } else if (r && r.count === 1 && _fpWarnedMatch !== matchId) {
+            _fpWarnedMatch = matchId;
+            notify('⚠️ Арбитр Fair Play (1/2): не сворачивайте игру во время партии!', 'error');
+          }
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  });
+
+  function hapticTap(style) {
+    try {
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+        window.Telegram.WebApp.HapticFeedback.impactOccurred(style || 'light');
+      }
+    } catch (e) {}
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('button, .sq') : null;
+    if (btn) hapticTap('light');
+  }, true);
+
+  function mountClubHub() {
+    var profView = $('view-profile');
+    if (!profView || $('echelon-club-hub')) return;
+
+    var card = document.createElement('div');
+    card.id = 'echelon-club-hub';
+    card.style.cssText = 'margin:14px 0;padding:16px;border-radius:18px;background:linear-gradient(180deg,#FFFFFF,#F8FAFC);border:1px solid #E2E8F0;box-shadow:0 6px 20px rgba(15,23,42,0.05);';
+    card.innerHTML = ''
+      + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">'
+      + '  <div style="font-weight:900;font-size:15px;color:#0F172A">💎 Призовой сейф и Обменник</div>'
+      + '  <span style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#ECFDF5;color:#059669;border:1px solid #A7F3D0">🛡 Fair Play 100%</span>'
+      + '</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">'
+      + '  <div style="padding:10px;border-radius:12px;background:#FEFCE8;border:1px solid #FDE047">'
+      + '    <div style="font-size:11px;color:#854D0E;font-weight:700">В Призовом сейфе</div>'
+      + '    <div id="hub-pool-val" style="font-size:17px;font-weight:900;color:#713F12">0 ★</div>'
+      + '  </div>'
+      + '  <div style="padding:10px;border-radius:12px;background:#F1F5F9;border:1px solid #CBD5E1">'
+      + '    <div style="font-size:11px;color:#475569;font-weight:700">Забанено читеров</div>'
+      + '    <div id="hub-ban-val" style="font-size:17px;font-weight:900;color:#0F172A">0</div>'
+      + '  </div>'
+      + '</div>'
+      + '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">'
+      + '  <button type="button" id="btn-ex-stars" style="width:100%;padding:11px 14px;border-radius:12px;background:linear-gradient(135deg,#F59E0B,#D97706);color:#FFF;font-weight:800;font-size:13px;border:none;cursor:pointer">Обменять 2 000 PTS → 20 ★ (PRO: 30 ★)</button>'
+      + '  <button type="button" id="btn-ex-ticket" style="width:100%;padding:11px 14px;border-radius:12px;background:linear-gradient(135deg,#10B981,#059669);color:#FFF;font-weight:800;font-size:13px;border:none;cursor:pointer">Обменять 2 500 PTS → 1 Турнирный билет</button>'
+      + '</div>'
+      + '<div style="font-weight:800;font-size:13px;color:#0F172A;margin-bottom:8px">🎯 Ежедневные задания клуба</div>'
+      + '<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">'
+      + '  <button type="button" data-qid="win1" class="hub-quest-btn" style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:12px;font-weight:700;color:#1E293B;cursor:pointer"><span>Первая победа дня</span><span style="color:#059669;font-weight:800">+150 PTS</span></button>'
+      + '  <button type="button" data-qid="win3" class="hub-quest-btn" style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:12px;font-weight:700;color:#1E293B;cursor:pointer"><span>Серия: 3 победы</span><span style="color:#059669;font-weight:800">+350 PTS</span></button>'
+      + '  <button type="button" data-qid="stipend" class="hub-quest-btn" style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:12px;font-weight:700;color:#1E293B;cursor:pointer"><span>Стипендия клуба (если &lt; 100 PTS)</span><span style="color:#0284C7;font-weight:800">+150 PTS</span></button>'
+      + '</div>'
+      + '<details style="font-size:12px;color:#475569;line-height:1.45;background:#F8FAFC;padding:10px 12px;border-radius:12px;border:1px solid #E2E8F0">'
+      + '  <summary style="font-weight:800;color:#0F172A;cursor:pointer">⚖️ Официальный регламент и защита Fair Play</summary>'
+      + '  <div style="margin-top:8px">'
+      + '    <p style="margin:0 0 6px"><b>• Честный интеллект-спорт:</b> никакой случайности и рулетки. Победитель определяется исключительно мастерством по правилам ФИДЕ и ФМШ.</p>'
+      + '    <p style="margin:0 0 6px"><b>• Призовой сейф (90%):</b> 90% от всех покупок в клубе пополняют сейф. Обмен PTS на Stars (2 000 PTS → 20 ★ / 30 ★ с вечным PRO) и билеты (2 500 PTS → 1 билет) открывается после 5 партий (от 3 побед). Перезарядка — 3 дня (для PRO — 24 часа).</p>'
+      + '    <p style="margin:0 0 6px"><b>• Защита от читеров на 100%:</b> запрещено сворачивать окно Telegram или использовать программы-подсказки во время партии. На 2-м уходе из окна — мгновенная дисквалификация и вечный бан аккаунта с возвратом наград честному игроку.</p>'
+      + '    <p style="margin:0"><b>• Вывод призовых Stars:</b> от 150 ★ после подтверждения клиринга платежей Telegram (от 24 часов до 21 дня).</p>'
+      + '  </div>'
+      + '</details>';
+
+    profView.insertBefore(card, profView.firstChild);
+
+    function refreshPool() {
+      fetch(API_URL + '/pts/pool').then(function (r) { return r.json(); }).then(function (d) {
+        if (!d) return;
+        var pv = $('hub-pool-val');
+        var bv = $('hub-ban-val');
+        if (pv) pv.textContent = fmtNum(d.pool || 0) + ' ★';
+        if (bv) bv.textContent = fmtNum(d.banned || 0);
+      }).catch(function () {});
+    }
+    refreshPool();
+
+    function doExchange(kind) {
+      api('/pts/exchange', { kind: kind }).then(function (d) {
+        notify((d && d.msg) || 'Обмен выполнен!');
+        refreshPool();
+        if (typeof syncViaServer === 'function') syncViaServer(true);
+      }).catch(function (e) {
+        notify((e && e.message) || 'Не удалось выполнить обмен', 'error');
+      });
+    }
+
+    var bStars = $('btn-ex-stars');
+    var bTicket = $('btn-ex-ticket');
+    if (bStars) bStars.onclick = function () { doExchange('stars'); };
+    if (bTicket) bTicket.onclick = function () { doExchange('ticket'); };
+
+    var qBtns = card.querySelectorAll('.hub-quest-btn');
+    for (var i = 0; i < qBtns.length; i++) {
+      qBtns[i].onclick = function () {
+        var qid = this.getAttribute('data-qid');
+        api('/quests/claim', { qid: qid }).then(function (d) {
+          notify((d && d.msg) || 'Награда получена!');
+          if (typeof syncViaServer === 'function') syncViaServer(true);
+        }).catch(function (e) {
+          notify((e && e.message) || 'Условия задания ещё не выполнены', 'error');
+        });
+      };
+    }
+  }
+
+  setTimeout(mountClubHub, 1200);
+})();
 
 /* ═══════════════════════════════════════════════════════════════════════════
    ЗАКРЫТИЕ IIFE И ФАЙЛА
