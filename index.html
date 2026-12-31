@@ -10787,8 +10787,12 @@ function bindStaticButtons() {
 
                 if (typeof initBoardIfNeeded === 'function') initBoardIfNeeded();
                 if (typeof renderArena === 'function') renderArena();
-                          var oldVs = $('vs-intro-overlay');
-          if (oldVs) oldVs.remove();
+                                    if (!_vsShownFor[id] && val.status !== 'finished') {
+            _vsShownFor[id] = true;
+            setTimeout(function () { try { showVsIntro(val, detectedSide); } catch (e2) {} }, 60);
+            setTimeout(function () { var ov = $('vs-intro-overlay'); if (ov) ov.remove(); }, 2200);
+          }
+
 
                 if (typeof startClockLoop === 'function') startClockLoop();
                 if (val.status === 'finished') {
@@ -10819,7 +10823,7 @@ function bindStaticButtons() {
               window.openArena(mId);
             }
           });
-        } else if (matchId) {
+                } else if (matchId) {
           window.firebase.database().ref('pvp_matches/' + matchId + '/status').once('value').then(function (s) {
             var stVal = s.val();
             if (stVal && stVal !== 'finished') {
@@ -10828,8 +10832,21 @@ function bindStaticButtons() {
               matchId = null;
             }
           });
+        } else if (UID) {
+          window.firebase.database().ref('pvp_matches').orderByChild('status').equalTo('playing').limitToLast(10).once('value').then(function (snap) {
+            snap.forEach(function (ch) {
+              var v = ch.val();
+              if (!v) return;
+              var wId = (v.players && v.players.w && v.players.w.uid) || (v.w && v.w.uid) || v.wUid || '';
+              var bId = (v.players && v.players.b && v.players.b.uid) || (v.b && v.b.uid) || v.bUid || '';
+              if (wId === UID || bId === UID) {
+                window.openArena(ch.key, wId === UID ? 'w' : 'b');
+              }
+            });
+          });
         }
-      }, 2000);
+        }, 2000);
+
 
     } catch (e) {}
 
