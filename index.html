@@ -10809,20 +10809,27 @@ function bindStaticButtons() {
         }
       };
 
-             setInterval(function () {
-        if (!window.firebase || typeof window.firebase.database !== 'function' || arenaShown) return;
-        if (myTableKey) {
-          window.firebase.database().ref('pvp_open_tables/' + myTableKey).once('value').then(function (s) {
-            var tv = s.val();
-            if (tv && tv.matchId && tv.matchId !== 'pending') {
-              var mId = tv.matchId;
-              myTableKey = null;
-              myTableStake = 0;
-              if (typeof stopTablePing === 'function') stopTablePing();
-              if (typeof showWaitCard === 'function') showWaitCard(false);
-              window.openArena(mId);
-            }
-          });
+                     var _watchedTableKey = null;
+        setInterval(function () {
+          if (!window.firebase || typeof window.firebase.database !== 'function' || arenaShown) return;
+          if (myTableKey && _watchedTableKey !== myTableKey) {
+            _watchedTableKey = myTableKey;
+            var tRef = window.firebase.database().ref('pvp_open_tables/' + myTableKey);
+            tRef.on('value', function (s) {
+              var tv = s.val();
+              if (tv && tv.matchId && tv.matchId !== 'pending') {
+                var mId = tv.matchId;
+                tRef.off();
+                _watchedTableKey = null;
+                myTableKey = null;
+                myTableStake = 0;
+                if (typeof stopTablePing === 'function') stopTablePing();
+                if (typeof showWaitCard === 'function') showWaitCard(false);
+                window.openArena(mId);
+              }
+            });
+          
+
                 } else if (matchId) {
           window.firebase.database().ref('pvp_matches/' + matchId + '/status').once('value').then(function (s) {
             var stVal = s.val();
