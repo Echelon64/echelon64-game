@@ -8051,7 +8051,9 @@ function getSquareEl(boardEl, r, c) {
 
 /* Основной рендер арены (доска + панели + нотация) */
 function renderArena() {
-  if (!mState || !mState.live) return;
+    if (!mState) return;
+  if (!mState.live) mState.live = { board: initBoardServerModel(mState.mode || 'Шахматы FIDE'), turn: 'w', ply: 0, secW: 180, secB: 180 };
+
   var G = chainG || gameFromLive(mState);
   var size = G.size || 8;
   var board = G.board;
@@ -10781,10 +10783,9 @@ function bindStaticButtons() {
 
                 if (typeof initBoardIfNeeded === 'function') initBoardIfNeeded();
                 if (typeof renderArena === 'function') renderArena();
-                if (!_vsShownFor[id] && val.status !== 'finished') {
-                  _vsShownFor[id] = true;
-                  setTimeout(function () { try { showVsIntro(val, detectedSide); } catch (e2) {} }, 60);
-                }
+                          var oldVs = $('vs-intro-overlay');
+          if (oldVs) oldVs.remove();
+
                 if (typeof startClockLoop === 'function') startClockLoop();
                 if (val.status === 'finished') {
                   mRef.off();
