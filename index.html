@@ -11154,41 +11154,35 @@ function syncSoundUI() { var b = $('sound-toggle-btn'); if (b) b.textContent = s
       };
     }
 
-    var sec = 0;
-    var pct = 15;
-    var timer = setInterval(function () {
-      sec++;
-      var msg = $('boot-loader-msg');
-      var bar = $('boot-loader-bar');
-      var pctEl = $('boot-loader-pct');
-      var ready = (typeof authReady !== 'undefined' && authReady) && (typeof st !== 'undefined' && st && st.synced);
+      var sec = 0;
+  var pct = 35;
+  var timer = setInterval(function () {
+    sec += 0.25;
+    var msg = $('boot-loader-msg');
+    var bar = $('boot-loader-bar');
+    var pctEl = $('boot-loader-pct');
+    var ready = (typeof authReady !== 'undefined' && authReady) || (typeof st !== 'undefined' && st && (st.synced || st.uid));
 
-      if (!ready) {
-        pct = Math.min(95, pct + (pct < 60 ? 6 : (pct < 85 ? 2 : 1)));
-      } else {
-        pct = 100;
-      }
-      if (bar) bar.style.width = pct + '%';
-      if (pctEl) pctEl.textContent = pct + '%';
+    if (!ready) {
+      pct = Math.min(95, Math.round(pct + 6));
+    } else {
+      pct = 100;
+    }
 
-      if (sec === 4 && msg) {
-        msg.textContent = 'Сервер клуба просыпается (обычно 15–30 сек)...';
-      } else if (sec === 16 && msg) {
-        msg.textContent = 'Загружаем рейтинг, сейф и инвентарь...';
-      } else if (sec === 28 && retryBtn) {
-        retryBtn.style.display = 'inline-block';
-      }
+    if (bar) bar.style.width = pct + '%';
+    if (pctEl) pctEl.textContent = pct + '%';
 
-      if (ready || sec >= 45) {
-        clearInterval(timer);
-        if (bar) bar.style.width = '100%';
-        if (pctEl) pctEl.textContent = '100%';
-        setTimeout(function () {
-          loader.style.opacity = '0';
-          setTimeout(function () { if (loader.parentNode) loader.remove(); }, 360);
-        }, 250);
-      }
-    }, 1000);
+    if (ready || sec >= 2.5) {
+      clearInterval(timer);
+      if (bar) bar.style.width = '100%';
+      if (pctEl) pctEl.textContent = '100%';
+      setTimeout(function () {
+        loader.style.opacity = '0';
+        setTimeout(function () { if (loader.parentNode) loader.remove(); }, 250);
+      }, 100);
+    }
+  }, 250);
+
   })();
 
 
