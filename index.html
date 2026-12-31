@@ -8915,31 +8915,32 @@ function bindDrawOfferListener() {
    ═══════════════════════════════════════════════════════════════════════════ */
 
 function resignMatch() {
-  if (!mState || mState.winner || moveBusy) return;
+  if (!mState || mState.winner) return;
   if (isTraining) {
     finishTraining(other(mySide));
     return;
   }
   var btn = $('arena-resign-btn');
   var now = Date.now();
-  if (now - resignArmed > 3000) {
+  if (now - resignArmed > 5000) {
     resignArmed = now;
-    if (btn) btn.textContent = 'Нажмите ещё раз';
+    if (btn) btn.textContent = 'Подтвердить сдачу';
     playClubSound('tick');
     setTimeout(function () {
-      if (resignArmed && Date.now() - resignArmed >= 2900) {
+      if (resignArmed && Date.now() - resignArmed >= 4900) {
         resignArmed = 0;
         resetResignBtn();
       }
-    }, 3100);
+    }, 5100);
     return;
   }
   resignArmed = 0;
-  var release = lockBtn(btn, 'Отправка…');
-  api('/match/resign', { matchId: matchId })
+  var release = lockBtn(btn, 'Отправка...');
+  api('/match/resign', { matchId: matchId || mState.matchId })
     .catch(function (e) { notify(e.message || 'Не удалось сдаться', 'error'); })
     .then(function () { release(); resetResignBtn(); });
 }
+
 
 function resetResignBtn() {
   var btn = $('arena-resign-btn');
