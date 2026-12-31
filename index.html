@@ -8319,6 +8319,7 @@ function submitMove(mv) {
      if (didCapture) {
 
       chainG = applyFullCheckerMove(G, [mv]);
+        chainG.turn = side;
       chainPly = chainG.ply;
       forcedChainCell = { r: mv.r, c: mv.c };
       selCell = { r: mv.r, c: mv.c };
@@ -10798,7 +10799,13 @@ function bindStaticButtons() {
                                     if (!_vsShownFor[id] && val.status !== 'finished') {
             _vsShownFor[id] = true;
             setTimeout(function () { try { showVsIntro(val, detectedSide); } catch (e2) {} }, 60);
-            setTimeout(function () { var ov = $('vs-intro-overlay'); if (ov) ov.remove(); }, 2200);
+                        setTimeout(function () {
+              var ov = $('vs-intro-overlay');
+              if (ov) ov.remove();
+              if (mState && mState.live) mState.live.lastMoveTs = Date.now();
+              if (typeof renderArena === 'function') renderArena();
+            }, 1500);
+
           }
               var anEl = $('arena-notation');
               if (anEl) anEl.style.cssText = 'min-height:32px;height:32px;line-height:32px;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:0 10px;font-size:12px;';
