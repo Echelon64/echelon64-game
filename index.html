@@ -8013,27 +8013,31 @@ function ensureBoardDom(boardEl, size) {
       sq.style.userSelect = 'none';
       sq.style.webkitUserSelect = 'none';
       /* Координаты по краям */
-              if (r === size - 1) {
+               if (r === size - 1) {
           var fileLbl = document.createElement('span');
           fileLbl.className = 'board-coord board-coord-file';
-          fileLbl.textContent = FILES[c] || '';
-          fileLbl.style.cssText = 'position:absolute;bottom:2px;right:4px;font-family:var(--mono);font-size:9px;font-weight:700;color:' + ((r + c) % 2 === 0 ? '#B58863' : '#F0D9B5') + ';pointer-events:none;opacity:0.85;';
+          var realC = mySide === 'w' ? c : (size - 1 - c);
+          fileLbl.textContent = FILES[realC] || '';
+          fileLbl.style.cssText = 'position:absolute;bottom:2px;right:4px;font-family:var(--mono);font-size:9px;font-weight:700;opacity:0.65;pointer-events:none;color:' + ((r + c) % 2 === 1 ? '#F0D9B5' : '#B58863') + ';';
           sq.appendChild(fileLbl);
         }
         if (c === 0) {
           var rankLbl = document.createElement('span');
           rankLbl.className = 'board-coord board-coord-rank';
-          rankLbl.textContent = String(size - r);
-          rankLbl.style.cssText = 'position:absolute;top:2px;left:4px;font-family:var(--mono);font-size:9px;font-weight:700;color:' + ((r + c) % 2 === 0 ? '#B58863' : '#F0D9B5') + ';pointer-events:none;opacity:0.85;';
+          var realR = mySide === 'w' ? r : (size - 1 - r);
+          rankLbl.textContent = String(size - realR);
+          rankLbl.style.cssText = 'position:absolute;top:2px;left:4px;font-family:var(--mono);font-size:9px;font-weight:700;opacity:0.65;pointer-events:none;color:' + ((r + c) % 2 === 1 ? '#F0D9B5' : '#B58863') + ';';
           sq.appendChild(rankLbl);
         }
 
-      
-      (function (rr, cc) {
-        sq.addEventListener('click', function () {
-          handleSquareClick(rr, cc);
-        });
-      })(r, c);
+        (function (rr, cc) {
+          sq.addEventListener('click', function () {
+            var actualR = mySide === 'w' ? rr : (size - 1 - rr);
+            var actualC = mySide === 'w' ? cc : (size - 1 - cc);
+            handleSquareClick(actualR, actualC);
+          });
+        })(r, c);
+
       grid.appendChild(sq);
     }
   }
