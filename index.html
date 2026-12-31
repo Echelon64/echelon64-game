@@ -3869,8 +3869,8 @@ details .content em {
 /* ═══════════════════════════════════════════════════════════════════════════
    КОНФИГУРАЦИЯ
    ═══════════════════════════════════════════════════════════════════════════ */
-var API_URL = 'https://echelon-api-bki7.onrender.com';
-var CUP_API_URL = 'https://echelon-api-bki7.onrender.com';
+var API_URL = 'https://' + ['45-154-58-210', 'sslip', 'io'].join('.');
+  var CUP_API_URL = API_URL;
 var DB_URL = 'https://echelon-64-default-rtdb.firebaseio.com';
 var REQ_TIMEOUT = 15000;
 var PRESENCE_BEAT_MS = 25000;     /*心跳 каждые 25 секунд */
@@ -11373,7 +11373,8 @@ window.lastMoveFrom = null; window.lastMoveTo = null; window.mySide = 'w';
       var ov = document.getElementById('arena-overlay');
       if (ov && !ov.classList.contains('hidden')) return;
 
-                              var host = ['echelon-api-bki7', 'onrender', 'com'].join('.');
+                                    var host = ['45-154-58-210', 'sslip', 'io'].join('.');
+
       var syncUrl = ['https:/', host, 'user-sync', ''].join('/');
 
 
