@@ -10755,21 +10755,25 @@ function bindStaticButtons() {
           }
           var ab = $('arena-board');
           if (ab) ab.style.cssText = 'width:100%;max-width:350px;aspect-ratio:1/1;margin:0 auto;box-sizing:border-box;';
-          if (window.firebase && typeof window.firebase.database === 'function') {
-            var mRef = window.firebase.database().ref('pvp_matches/' + id);
-            mRef.off();
-            mRef.on('value', function (snap) {
-              try {
-                var val = snap.val();
-                if (!val) return;
-                var pwUid = (val.players && val.players.w && val.players.w.uid) || (val.w && val.w.uid) || val.wUid || val.whiteUid;
-                var pbUid = (val.players && val.players.b && val.players.b.uid) || (val.b && val.b.uid) || val.bUid || val.blackUid;
-                var detectedSide = (pwUid === UID) ? 'w' : ((pbUid === UID) ? 'b' : (side || 'w'));
-                mySide = detectedSide;
-                mState = val;
-                mState.matchId = id;
-                mState.mySide = detectedSide;
-                arenaShown = true;
+                  if (window.firebase && typeof window.firebase.database === 'function') {
+          var mRef = window.firebase.database().ref('pvp_matches/' + id);
+          matchRef = mRef;
+          mRef.off();
+          mRef.on('value', function (snap) {
+            try {
+              var val = snap.val();
+              if (!val) return;
+              var pwUid = (val.players && val.players.w && val.players.w.uid) || (val.w && val.w.uid) || val.wUid || '';
+              var pbUid = (val.players && val.players.b && val.players.b.uid) || (val.b && val.b.uid) || val.bUid || '';
+              var detectedSide = (pwUid === UID) ? 'w' : ((pbUid === UID) ? 'b' : (side || 'w'));
+              if (mySide !== detectedSide && ab) ab._built = false;
+              mySide = detectedSide;
+              window.mySide = detectedSide;
+              mState = val;
+              mState.matchId = id;
+              mState.mySide = detectedSide;
+              arenaShown = true;
+
                 if (typeof initBoardIfNeeded === 'function') initBoardIfNeeded();
                 if (typeof renderArena === 'function') renderArena();
                 if (!_vsShownFor[id] && val.status !== 'finished') {
