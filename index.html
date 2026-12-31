@@ -8316,7 +8316,8 @@ function submitMove(mv) {
     newG = applyChessMove(G, mv);
   } else {
     /* В PvP цепочки взятий игрок делает одним действием (через серию кликов) */
-    if (didCapture && forcedChainCell) {
+     if (didCapture) {
+
       chainG = applyFullCheckerMove(G, [mv]);
       chainPly = chainG.ply;
       forcedChainCell = { r: mv.r, c: mv.c };
