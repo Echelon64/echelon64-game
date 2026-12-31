@@ -10845,11 +10845,13 @@ function bindStaticButtons() {
             }
           });
         } else if (UID) {
-          window.firebase.database().ref('pvp_matches').orderByChild('status').equalTo('playing').limitToLast(10).once('value').then(function (snap) {
+                    window.firebase.database().ref('pvp_matches').limitToLast(15).once('value').then(function (snap) {
+
             snap.forEach(function (ch) {
               var v = ch.val();
-              if (!v) return;
-              var wId = (v.players && v.players.w && v.players.w.uid) || (v.w && v.w.uid) || v.wUid || '';
+                            if (!v || v.status === 'finished') return;
+
+               var wId = (v.players && v.players.w && v.players.w.uid) || (v.w && v.w.uid) || v.wUid || '';
               var bId = (v.players && v.players.b && v.players.b.uid) || (v.b && v.b.uid) || v.bUid || '';
               if (wId === UID || bId === UID) {
                 window.openArena(ch.key, wId === UID ? 'w' : 'b');
