@@ -10755,10 +10755,15 @@ function bindStaticButtons() {
           }
           var ab = $('arena-board');
           if (ab) ab.style.cssText = 'width:100%;max-width:350px;aspect-ratio:1/1;margin:0 auto;box-sizing:border-box;';
-                  if (window.firebase && typeof window.firebase.database === 'function') {
+                  
+                             if (window.firebase && typeof window.firebase.database === 'function') {
           var mRef = window.firebase.database().ref('pvp_matches/' + id);
           matchRef = mRef;
+          matchId = id;
+          isTraining = false;
           mRef.off();
+
+          
           mRef.on('value', function (snap) {
             try {
               var val = snap.val();
