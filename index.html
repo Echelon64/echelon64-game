@@ -10784,6 +10784,11 @@ function bindStaticButtons() {
               mState.matchId = id;
               mState.mySide = detectedSide;
               arenaShown = true;
+              if (typeof chainG === 'undefined' || !chainG) {
+                if (typeof selCell !== 'undefined') selCell = null;
+                if (typeof legalMoves !== 'undefined') legalMoves = [];
+              }
+              if (typeof moveBusy !== 'undefined') moveBusy = false;
 
                 if (typeof initBoardIfNeeded === 'function') initBoardIfNeeded();
                 if (typeof renderArena === 'function') renderArena();
