@@ -10798,6 +10798,10 @@ function bindStaticButtons() {
             setTimeout(function () { try { showVsIntro(val, detectedSide); } catch (e2) {} }, 60);
             setTimeout(function () { var ov = $('vs-intro-overlay'); if (ov) ov.remove(); }, 2200);
           }
+              var anEl = $('arena-notation');
+              if (anEl) anEl.style.cssText = 'min-height:32px;height:32px;line-height:32px;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:0 10px;font-size:12px;';
+              var pmEl = $('promo-modal') || document.querySelector('[id*="promo"], [class*="promo"]');
+              if (pmEl) pmEl.style.zIndex = '99999';
 
 
                 if (typeof startClockLoop === 'function') startClockLoop();
